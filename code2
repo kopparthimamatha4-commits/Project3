@@ -1,0 +1,7 @@
+git init
+git status
+git add index.html
+  git add.
+  git commit -m "add new file"
+  git remote origin add https://github.com/kopparthimamatha4-commits/Project3/new/main
+git push -u origin main
