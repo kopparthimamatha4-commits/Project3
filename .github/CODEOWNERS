@@ -1,0 +1,4 @@
+# Use GitHub usernames or teams
+/packages/frontend/ @your-org/frontend-team
+/packages/backend/ @your-org/backend-team
+/docs/ @your-org/lead
