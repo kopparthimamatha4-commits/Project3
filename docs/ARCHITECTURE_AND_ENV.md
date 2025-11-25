@@ -1,9 +1,9 @@
-# TechWorth Rides - Comprehensive Architecture & Environment Guide
+# Deepvibe Rides - Comprehensive Architecture & Environment Guide
 
 **Version:** 1.1
 **Last Updated:** November 2025
 
-This document is the **single source of truth** for the TechWorth Rides engineering team. It details the project structure, the purpose of every file and folder, the technology stack, and the exact environment configuration required to run the application.
+This document is the **single source of truth** for the Deepvibe Rides engineering team. It details the project structure, the purpose of every file and folder, the technology stack, and the exact environment configuration required to run the application.
 
 ---
 
