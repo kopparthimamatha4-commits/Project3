@@ -6,12 +6,12 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button: React.FC<ButtonProps> = ({ variant = 'primary', className = '', disabled, ...props }) => {
     const baseStyles = 'px-6 py-3 rounded-lg font-medium transition-all text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-    
+
     const getVariantStyles = () => {
         if (disabled) {
             return 'bg-gray-300 text-gray-500 cursor-not-allowed';
         }
-        
+
         switch (variant) {
             case 'primary':
                 return 'text-white hover:opacity-90 active:opacity-80';

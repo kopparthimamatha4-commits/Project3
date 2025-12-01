@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
@@ -9,8 +10,20 @@ import { authService } from '@/services/auth.service';
 type Step = 'role' | 'form' | 'otp';
 
 export default function SignupPage() {
+    const router = useRouter();
     const [step, setStep] = useState<Step>('role');
     const [selectedRole, setSelectedRole] = useState<UserRole | undefined>();
+
+    useEffect(() => {
+        if (router.query.role) {
+            const role = router.query.role as UserRole;
+            if (['rider', 'driver', 'admin'].includes(role)) {
+                setSelectedRole(role);
+                setStep('form');
+            }
+        }
+    }, [router.query]);
+
     const [values, setValues] = useState({
         fullName: '',
         email: '',
@@ -94,29 +107,38 @@ export default function SignupPage() {
 
     const handleOTPVerify = async (otp: string) => {
         setLoading(true);
-        
-        // Simulate OTP verification
-        setTimeout(() => {
-            try {
-                // In real app, verify OTP then signup
-                authService.signup({
-                    fullName: values.fullName,
-                    email: values.email,
-                    phone: values.phone,
-                    password: values.password,
-                    role: selectedRole
-                });
-                setStatus({ type: 'success', message: 'Account created successfully! Redirecting...' });
-                // Redirect to dashboard based on role
-            } catch (error: any) {
-                setStatus({
-                    type: 'error',
-                    message: error?.response?.data?.message || 'OTP verification failed. Please try again.'
-                });
-            } finally {
-                setLoading(false);
-            }
-        }, 1500);
+
+        try {
+            // In real app, verify OTP then signup
+            await authService.signup({
+                fullName: values.fullName,
+                email: values.email,
+                phone: values.phone,
+                password: values.password,
+                role: selectedRole
+            });
+            setStatus({ type: 'success', message: 'Account created successfully! Redirecting...' });
+
+            // Redirect to dashboard based on role
+            setTimeout(() => {
+                const dashboardRoutes = {
+                    rider: '/rider/dashboard',
+                    driver: '/driver/dashboard',
+                    admin: '/admin/dashboard'
+                };
+                if (selectedRole) {
+                    router.push(dashboardRoutes[selectedRole]);
+                }
+            }, 1500);
+
+        } catch (error: any) {
+            setStatus({
+                type: 'error',
+                message: error?.response?.data?.message || 'OTP verification failed. Please try again.'
+            });
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleResendOTP = () => {
@@ -141,11 +163,11 @@ export default function SignupPage() {
     };
 
     return (
-        <div 
+        <div
             className="min-h-screen py-10 flex items-center justify-center px-4"
             style={{ backgroundColor: '#F4F4F4' }}
         >
-            <div 
+            <div
                 className="mx-auto max-w-md w-full rounded-lg p-8 shadow-lg"
                 style={{ backgroundColor: '#FFFFFF' }}
             >
@@ -161,7 +183,7 @@ export default function SignupPage() {
                     <>
                         <div className="mb-6">
                             <button
-                                onClick={() => setStep('role')}
+                                onClick={() => router.push('/choose-role')}
                                 className="flex items-center gap-2 text-sm mb-4"
                                 style={{ color: '#1A3A86' }}
                             >
@@ -170,7 +192,7 @@ export default function SignupPage() {
                                 </svg>
                                 Back to role selection
                             </button>
-                            <p 
+                            <p
                                 className="text-sm mb-1"
                                 style={{ color: '#333333' }}
                             >
@@ -257,12 +279,12 @@ export default function SignupPage() {
                                 </div>
                             )}
 
-                            <div 
+                            <div
                                 className="text-center text-sm pt-2"
                                 style={{ color: '#333333' }}
                             >
-                                <Link 
-                                    href="/login" 
+                                <Link
+                                    href="/login"
                                     className="hover:underline font-medium"
                                     style={{ color: '#1A3A86' }}
                                 >

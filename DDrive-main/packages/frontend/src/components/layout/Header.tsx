@@ -13,22 +13,22 @@ export const Header: React.FC = () => {
             }}
         >
             {/* Logo on Left */}
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2 ml-4">
                 <img
                     src={DDriveLogo.src || DDriveLogo}
                     alt="D-Drive Logo"
-                    className="w-28 h-28 object-contain"
+                    className="w-[9.5rem] h-[9.5rem] object-contain"
                 />
             </Link>
 
             {/* Sign Up and Login buttons on Right */}
             <nav className="flex items-center gap-3">
-                <Link href="/signup">
+                <Link href="/choose-role">
                     <Button variant="outline" className="px-6">
                         Sign Up
                     </Button>
                 </Link>
-                <Link href="/login">
+                <Link href="/choose-role">
                     <Button variant="primary" className="px-6">
                         Login
                     </Button>
