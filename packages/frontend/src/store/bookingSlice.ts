@@ -1,9 +1,20 @@
-// Example slice if using Redux, or store if using Zustand
-// import { create } from 'zustand';
+import { createSlice } from '@reduxjs/toolkit';
 
-// export const useBookingStore = create((set) => ({
-//   bookings: [],
-//   addBooking: (booking) => set((state) => ({ bookings: [...state.bookings, booking] })),
-// }));
+const initialState = {
+    // initial state placeholder
+    currentBooking: null,
+};
 
-export const bookingSlice = {};
+export const bookingSlice = createSlice({
+    name: 'booking',
+    initialState,
+    reducers: {
+        setBooking: (state, action) => {
+            state.currentBooking = action.payload;
+        },
+    },
+});
+
+export const { setBooking } = bookingSlice.actions;
+
+export default bookingSlice.reducer;

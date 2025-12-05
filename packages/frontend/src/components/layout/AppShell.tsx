@@ -1,15 +1,11 @@
 "use client";
 import { useRouter } from 'next/router';
-import Header from "./Header";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const hideHeaderRoutes = ['/profile-setup', '/test-upload'];
-  const shouldShowHeader = !hideHeaderRoutes.includes(router.pathname);
 
   return (
     <div className="app-wrapper">
-      {shouldShowHeader && <Header />}
       <main className="main-content">
         {children}
       </main>

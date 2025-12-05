@@ -1,10 +1,15 @@
 import React from 'react';
+import { BookingCard as BookingCardUI } from '../ui/BookingCard';
 
 export const BookingCard: React.FC = () => {
     return (
-        <div className="bg-white p-4 rounded shadow border border-gray-100">
-            <h3 className="font-bold mb-2">Current Booking</h3>
-            <p className="text-sm text-gray-600">Details here...</p>
-        </div>
+        <BookingCardUI
+            bookingId="BK001"
+            pickupLocation="Current Location"
+            dropLocation="Destination"
+            status="pending"
+            fare={0}
+            time="Now"
+        />
     );
 };

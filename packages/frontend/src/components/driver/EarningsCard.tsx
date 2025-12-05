@@ -1,10 +1,15 @@
 import React from 'react';
+import { StatsCard } from '../ui/StatsCard';
+import { DollarSignIcon } from '../ui/icons';
 
 export const EarningsCard: React.FC = () => {
     return (
-        <div className="bg-white p-4 rounded shadow border border-gray-100">
-            <h3 className="font-bold mb-2">Today's Earnings</h3>
-            <p className="text-2xl font-bold text-green-600">$120.50</p>
-        </div>
+        <StatsCard
+            icon={<DollarSignIcon size={24} />}
+            value="₹120.50"
+            label="Today's Earnings"
+            trend={{ value: '+15%', direction: 'up' }}
+            accentColor="teal"
+        />
     );
 };
