@@ -1,0 +1,9 @@
+{
+    "name": "D Drive Dev Container",
+    "image": "mcr.microsoft.com/vscode/devcontainers/javascript-node:0-20",
+    "workspaceFolder": "/workspace",
+    "mounts": [
+        "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached"
+    ],
+    "postCreateCommand": "npm install --prefix packages/backend && npm install --prefix packages/frontend"
+}
