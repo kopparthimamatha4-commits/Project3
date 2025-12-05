@@ -10,40 +10,40 @@ interface RoleSelectionProps {
 }
 
 const roles = [
-    { 
-        id: 'rider' as UserRole, 
-        label: 'Rider', 
+    {
+        id: 'rider' as UserRole,
+        label: 'Rider',
         description: 'Book rides and travel comfortably',
-        icon: '🚗'
+        image: '/Rider-Illustraion-removebg-preview.png'
     },
-    { 
-        id: 'driver' as UserRole, 
-        label: 'Driver', 
+    {
+        id: 'driver' as UserRole,
+        label: 'Driver',
         description: 'Drive and earn money',
-        icon: '👨‍✈️'
+        image: '/Driver-illustration-removebg-preview.png'
     },
-    { 
-        id: 'admin' as UserRole, 
-        label: 'Admin', 
+    {
+        id: 'admin' as UserRole,
+        label: 'Admin',
         description: 'Manage the platform',
-        icon: '👨‍💼'
+        image: '/Admin-illustration-removebg-preview.png'
     }
 ];
 
-export const RoleSelection: React.FC<RoleSelectionProps> = ({ 
-    onRoleSelect, 
+export const RoleSelection: React.FC<RoleSelectionProps> = ({
+    onRoleSelect,
     selectedRole,
-    mode 
+    mode
 }) => {
     return (
         <div className="w-full">
-            <h2 
+            <h2
                 className="text-2xl font-semibold mb-2 text-center"
                 style={{ color: '#1A3A86' }}
             >
                 {mode === 'login' ? 'Login as' : 'Sign Up as'}
             </h2>
-            <p 
+            <p
                 className="text-sm mb-6 text-center"
                 style={{ color: '#333333' }}
             >
@@ -55,26 +55,29 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                     <button
                         key={role.id}
                         onClick={() => onRoleSelect(role.id)}
-                        className={`p-4 rounded-lg border-2 transition-all text-left ${
-                            selectedRole === role.id
+                        className={`p-4 rounded-lg border-2 transition-all text-left ${selectedRole === role.id
                                 ? 'shadow-md'
                                 : 'hover:shadow-sm'
-                        }`}
+                            }`}
                         style={{
                             borderColor: selectedRole === role.id ? '#1A3A86' : '#E5E5E5',
                             backgroundColor: selectedRole === role.id ? '#F0F4FF' : '#FFFFFF'
                         }}
                     >
                         <div className="flex items-center gap-4">
-                            <span className="text-3xl">{role.icon}</span>
+                            <img
+                                src={role.image}
+                                alt={role.label}
+                                className="w-16 h-16 object-contain"
+                            />
                             <div className="flex-1">
-                                <h3 
+                                <h3
                                     className="font-semibold mb-1"
                                     style={{ color: '#1A3A86' }}
                                 >
                                     {role.label}
                                 </h3>
-                                <p 
+                                <p
                                     className="text-xs"
                                     style={{ color: '#333333' }}
                                 >
@@ -82,19 +85,19 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                                 </p>
                             </div>
                             {selectedRole === role.id && (
-                                <div 
+                                <div
                                     className="w-5 h-5 rounded-full flex items-center justify-center"
                                     style={{ backgroundColor: '#1A3A86' }}
                                 >
-                                    <svg 
-                                        className="w-3 h-3 text-white" 
-                                        fill="currentColor" 
+                                    <svg
+                                        className="w-3 h-3 text-white"
+                                        fill="currentColor"
                                         viewBox="0 0 20 20"
                                     >
-                                        <path 
-                                            fillRule="evenodd" 
-                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" 
-                                            clipRule="evenodd" 
+                                        <path
+                                            fillRule="evenodd"
+                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                            clipRule="evenodd"
                                         />
                                     </svg>
                                 </div>

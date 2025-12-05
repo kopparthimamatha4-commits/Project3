@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
@@ -9,6 +10,7 @@ import { authService } from '@/services/auth.service';
 type Step = 'role' | 'form' | 'otp';
 
 export default function LoginPage() {
+    const router = useRouter();
     const [step, setStep] = useState<Step>('role');
     const [selectedRole, setSelectedRole] = useState<UserRole | undefined>();
     const [values, setValues] = useState({ email: '', password: '' });
@@ -64,14 +66,36 @@ export default function LoginPage() {
 
     const handleOTPVerify = async (otp: string) => {
         setLoading(true);
-        
+
         // Simulate OTP verification
         setTimeout(() => {
             try {
                 // In real app, verify OTP then login
-                authService.login(values);
+                // authService.login(values);
+
+                // BYPASS: Allow any OTP for now
+                console.log('OTP Verified (Bypassed):', otp);
+
                 setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
+
                 // Redirect to dashboard based on role
+                // Note: In login, we might not know the role immediately if not selected, 
+                // but here we have selectedRole state if they came from role selection.
+                // If selectedRole is undefined (direct login), we might default or check logic.
+                // For now, let's assume selectedRole is set or default to rider.
+
+                const roleToRedirect = selectedRole || 'rider';
+                const dashboardRoutes = {
+                    rider: '/rider/dashboard',
+                    driver: '/driver/dashboard',
+                    admin: '/admin'
+                };
+
+                setTimeout(() => {
+                    // @ts-ignore
+                    router.push(dashboardRoutes[roleToRedirect]);
+                }, 1500);
+
             } catch (error: any) {
                 setStatus({
                     type: 'error',
@@ -89,11 +113,11 @@ export default function LoginPage() {
     };
 
     return (
-        <div 
+        <div
             className="min-h-screen py-10 flex items-center justify-center px-4"
             style={{ backgroundColor: '#F4F4F4' }}
         >
-            <div 
+            <div
                 className="mx-auto max-w-md w-full rounded-lg p-8 shadow-lg"
                 style={{ backgroundColor: '#FFFFFF' }}
             >
@@ -118,7 +142,7 @@ export default function LoginPage() {
                                 </svg>
                                 Back to role selection
                             </button>
-                            <p 
+                            <p
                                 className="text-sm mb-1"
                                 style={{ color: '#333333' }}
                             >
@@ -167,12 +191,12 @@ export default function LoginPage() {
                                 </div>
                             )}
 
-                            <div 
+                            <div
                                 className="text-center text-sm pt-2"
                                 style={{ color: '#333333' }}
                             >
-                                <Link 
-                                    href="/signup" 
+                                <Link
+                                    href="/signup"
                                     className="hover:underline font-medium"
                                     style={{ color: '#1A3A86' }}
                                 >

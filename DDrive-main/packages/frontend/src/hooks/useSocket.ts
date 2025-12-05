@@ -1,15 +1,69 @@
 import { useEffect, useState } from 'react';
+import io, { Socket } from 'socket.io-client';
 
-export function useSocket() {
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:4000';
+
+export const useSocket = (tripId?: string) => {
+    const [socket, setSocket] = useState<Socket | null>(null);
     const [isConnected, setIsConnected] = useState(false);
+    const [driverLocation, setDriverLocation] = useState<{ lat: number; lng: number } | null>(null);
+    const [tripStatus, setTripStatus] = useState<{ status: string; eta?: number } | null>(null);
 
     useEffect(() => {
-        // Initialize socket connection
-        setIsConnected(true);
+        const socketInstance = io(SOCKET_URL, {
+            transports: ['websocket'],
+            withCredentials: false
+        });
+
+        socketInstance.on('connect', () => {
+            console.log('Socket connected');
+            setIsConnected(true);
+        });
+
+        socketInstance.on('disconnect', () => {
+            console.log('Socket disconnected');
+            setIsConnected(false);
+        });
+
+        socketInstance.on('driver-location', (location: { lat: number; lng: number }) => {
+            setDriverLocation(location);
+        });
+
+        socketInstance.on('trip-status', (data: { status: string; eta?: number }) => {
+            setTripStatus(data);
+        });
+
+        setSocket(socketInstance);
+
         return () => {
-            // Cleanup
+            socketInstance.disconnect();
         };
     }, []);
 
-    return { isConnected };
-}
+    useEffect(() => {
+        if (socket && tripId) {
+            socket.emit('join-trip', tripId);
+        }
+    }, [socket, tripId]);
+
+    const updateDriverLocation = (location: { lat: number; lng: number }) => {
+        if (socket && tripId) {
+            socket.emit('driver-location-update', { tripId, location });
+        }
+    };
+
+    const updateTripStatus = (status: string, eta?: number) => {
+        if (socket && tripId) {
+            socket.emit('trip-status-update', { tripId, status, eta });
+        }
+    };
+
+    return {
+        socket,
+        isConnected,
+        driverLocation,
+        tripStatus,
+        updateDriverLocation,
+        updateTripStatus,
+    };
+};

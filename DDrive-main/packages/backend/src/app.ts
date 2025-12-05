@@ -1,22 +1,23 @@
 import express from 'express';
 import cors from 'cors';
-import authRoutes from './routes/auth.routes';
-import bookingRoutes from './routes/booking.routes';
-import driverRoutes from './routes/driver.routes';
-import adminRoutes from './routes/admin.routes';
+import userRoutes from './routes/userRoutes';
+import tripRoutes from './routes/tripRoutes';
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use('/api/auth', authRoutes);
-app.use('/api/bookings', bookingRoutes);
-app.use('/api/drivers', driverRoutes);
-app.use('/api/admin', adminRoutes);
+// API Routes
+app.use('/api/users', userRoutes);
+app.use('/api/trips', tripRoutes);
 
 app.get('/', (req, res) => {
     res.send('D-Drive API is running');
+});
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 export default app;

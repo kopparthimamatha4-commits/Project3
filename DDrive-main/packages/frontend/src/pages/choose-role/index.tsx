@@ -73,8 +73,12 @@ export default function ChooseRole() {
                                         : 'border-slate-100 hover:border-blue-200 hover:shadow-lg bg-white'}
                 `}
                             >
-                                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 transition-colors ${selectedRole === 'rider' ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white'}`}>
-                                    <User className="w-6 h-6" />
+                                <div className="w-24 h-24 flex items-center justify-center mb-4">
+                                    <img
+                                        src="/Rider-Illustraion-removebg-preview.png"
+                                        alt="Rider"
+                                        className="w-full h-full object-contain"
+                                    />
                                 </div>
                                 <h3 className="font-bold text-slate-900 mb-1">Rider</h3>
                                 <p className="text-xs text-slate-500">Book rides and track drivers in real-time.</p>
@@ -95,8 +99,12 @@ export default function ChooseRole() {
                                         : 'border-slate-100 hover:border-emerald-200 hover:shadow-lg bg-white'}
                 `}
                             >
-                                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 transition-colors ${selectedRole === 'driver' ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white'}`}>
-                                    <Car className="w-6 h-6" />
+                                <div className="w-24 h-24 flex items-center justify-center mb-4">
+                                    <img
+                                        src="/Driver-illustration-removebg-preview.png"
+                                        alt="Driver"
+                                        className="w-full h-full object-contain"
+                                    />
                                 </div>
                                 <h3 className="font-bold text-slate-900 mb-1">Driver</h3>
                                 <p className="text-xs text-slate-500">Earn money by driving your own vehicle.</p>
@@ -117,8 +125,12 @@ export default function ChooseRole() {
                                         : 'border-slate-100 hover:border-slate-300 hover:shadow-lg bg-white'}
                 `}
                             >
-                                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 transition-colors ${selectedRole === 'admin' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-slate-800 group-hover:text-white'}`}>
-                                    <Shield className="w-6 h-6" />
+                                <div className="w-24 h-24 flex items-center justify-center mb-4">
+                                    <img
+                                        src="/Admin-illustration-removebg-preview.png"
+                                        alt="Admin"
+                                        className="w-full h-full object-contain"
+                                    />
                                 </div>
                                 <h3 className="font-bold text-slate-900 mb-1">Admin</h3>
                                 <p className="text-xs text-slate-500">Manage platform settings and users.</p>

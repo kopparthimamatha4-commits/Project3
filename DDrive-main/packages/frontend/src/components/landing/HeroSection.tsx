@@ -1,9 +1,20 @@
 import React from 'react';
 import { useRouter } from 'next/router';
 import { Navigation, ArrowRight } from 'lucide-react';
+import { useAuthContext } from '../../context/AuthContext';
 
 export const HeroSection: React.FC = () => {
     const router = useRouter();
+    const { user } = useAuthContext() || {}; // Fallback if context is missing
+
+    const handleBookDriver = () => {
+        if (user) {
+            router.push('/rider/dashboard');
+        } else {
+            router.push('/signup?role=rider');
+        }
+    };
+
     // Straight road path, positioned lower for better perspective
     const roadPath = "M -200,500 L 1640,500";
 
@@ -42,20 +53,20 @@ export const HeroSection: React.FC = () => {
                 </div>
 
                 <h1 className="text-3xl md:text-5xl font-bold text-slate-900 tracking-tight mb-4 animate-slide-in">
-                    Smart Rides. <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-500">Smooth Journeys.</span>
+                    Smart Drivers. <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-500">Smooth Journeys.</span>
                 </h1>
 
                 <p className="text-sm md:text-base text-slate-600 max-w-2xl mx-auto mb-8 animate-slide-in leading-relaxed" style={{ animationDelay: '0.1s' }}>
-                    Book your ride instantly and track your driver in real time. <br className="hidden sm:block" />
-                    Experience the future of comfortable and reliable travel.
+                    Book your driver instantly and track them in real time. <br className="hidden sm:block" />
+                    Experience the future of comfortable and reliable travel in your own car.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-in" style={{ animationDelay: '0.2s' }}>
                     <button
-                        onClick={() => router.push('/choose-role')}
+                        onClick={handleBookDriver}
                         className="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-full font-semibold text-sm shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-1 flex items-center gap-2"
                     >
-                        Book a Ride
+                        Book a Driver
                         <ArrowRight className="w-4 h-4" />
                     </button>
                     <button

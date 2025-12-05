@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/router';
 
 export default function BookRide() {
-    return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold">Book a Ride</h1>
-        </div>
-    );
+    const router = useRouter();
+
+    useEffect(() => {
+        router.push('/rider/dashboard');
+    }, [router]);
+
+    return null;
 }

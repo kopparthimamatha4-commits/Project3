@@ -1,8 +1,9 @@
 import app from './app';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-import { locationSocket } from './sockets/location.socket';
-import { config } from './config';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const server = createServer(app);
 const io = new Server(server, {
@@ -11,10 +12,36 @@ const io = new Server(server, {
     },
 });
 
-locationSocket(io);
+// Socket.IO for real-time updates
+io.on('connection', (socket) => {
+    console.log('Client connected:', socket.id);
 
-const PORT = config.port || 4000;
+    // Join trip room
+    socket.on('join-trip', (tripId: string) => {
+        socket.join(`trip-${tripId}`);
+        console.log(`Socket ${socket.id} joined trip-${tripId}`);
+    });
+
+    // Driver location updates
+    socket.on('driver-location-update', (data: { tripId: string; location: { lat: number; lng: number } }) => {
+        io.to(`trip-${data.tripId}`).emit('driver-location', data.location);
+    });
+
+    // Trip status updates
+    socket.on('trip-status-update', (data: { tripId: string; status: string; eta?: number }) => {
+        io.to(`trip-${data.tripId}`).emit('trip-status', data);
+    });
+
+    socket.on('disconnect', () => {
+        console.log('Client disconnected:', socket.id);
+    });
+});
+
+const PORT = process.env.PORT || 4000;
 
 server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+    console.log(`🚀 D-Drive Backend running on port ${PORT}`);
+    console.log(`📡 Socket.IO enabled for real-time updates`);
 });
+
+export { io };

@@ -1,28 +1,27 @@
 import React from 'react';
 import { RoleCard } from './RoleCard';
-import { Zap, ShieldCheck, Wallet, ThumbsUp } from 'lucide-react';
 
 export const FeaturesSection: React.FC = () => {
     const features = [
         {
-            icon: <Zap className="w-10 h-10 text-blue-600" />,
+            icon: <img src="/Fast.gif" alt="Fast" className="w-24 h-24 object-contain" />,
             title: 'Fast',
-            desc: 'Quick booking and pickup'
+            desc: 'Experience lightning-fast driver booking and arrival times. Our optimized routing algorithm ensures your driver reaches you in record time.'
         },
         {
-            icon: <ShieldCheck className="w-10 h-10 text-blue-600" />,
+            icon: <img src="/Secure.gif" alt="Secure" className="w-24 h-24 object-contain" />,
             title: 'Secure',
-            desc: 'Safe and reliable rides'
+            desc: 'Your safety is our top priority. With verified drivers, real-time tracking, and 24/7 support, you can travel with complete peace of mind.'
         },
         {
-            icon: <Wallet className="w-10 h-10 text-blue-600" />,
+            icon: <img src="/affordable.gif" alt="Affordable" className="w-24 h-24 object-contain" />,
             title: 'Affordable',
-            desc: 'Competitive pricing'
+            desc: 'Enjoy premium chauffeur service at competitive prices. No hidden fees, transparent pricing, and regular discounts make D-Drive the smart choice.'
         },
         {
-            icon: <ThumbsUp className="w-10 h-10 text-blue-600" />,
+            icon: <img src="/Rate.gif" alt="Rated" className="w-24 h-24 object-contain" />,
             title: 'Rated',
-            desc: '5-star service quality'
+            desc: 'Join a community of happy customers. Our 5-star rating system ensures high-quality service from courteous and professional drivers.'
         }
     ];
 
@@ -30,41 +29,28 @@ export const FeaturesSection: React.FC = () => {
         <section className="w-full bg-white py-16 px-4">
             <div className="mx-auto max-w-6xl flex flex-col items-center">
                 {/* Role Cards moved from Hero */}
-                <div className="grid gap-6 w-full md:grid-cols-3 justify-items-center mb-20">
-                    <RoleCard
-                        imageSrc="/Rider-Illustraion-removebg-preview.png"
-                        title="For Riders"
-                    />
-                    <RoleCard
-                        imageSrc="/Driver-illustration-removebg-preview.png"
-                        title="For Drivers"
-                    />
-                    <RoleCard
-                        imageSrc="/Admin-illustration-removebg-preview.png"
-                        title="For Admins"
-                    />
-                </div>
+                {/* Role Cards moved from Hero - REMOVED */}
 
                 <h2 className="text-3xl font-bold text-center text-blue-800 mb-2">
                     Why Choose D-Drive?
                 </h2>
                 <p className="text-sm sm:text-base text-slate-500 text-center mb-12">
-                    Experience the best ride-sharing service in town
+                    Experience the best driver-on-demand service in town
                 </p>
 
                 <div className="grid gap-6 w-full sm:grid-cols-2 lg:grid-cols-4">
                     {features.map((feature, index) => (
                         <div
                             key={index}
-                            className="flex flex-col items-center gap-4 bg-white rounded-2xl shadow-md p-6 border-2 border-transparent hover:border-blue-600 hover:shadow-xl hover:-translate-y-2 transition-all duration-300 cursor-pointer group"
+                            className="flex flex-col items-center gap-4 bg-white rounded-2xl shadow-md p-6 border-2 border-transparent hover:border-blue-600 hover:shadow-xl hover:-translate-y-2 transition-all duration-300 cursor-pointer group h-full"
                         >
-                            <div className="p-4 bg-blue-50 rounded-full group-hover:bg-blue-100 transition-colors">
+                            <div className="p-2 transition-colors">
                                 {feature.icon}
                             </div>
                             <h3 className="text-lg font-semibold text-blue-800">
                                 {feature.title}
                             </h3>
-                            <p className="text-sm text-slate-600 text-center">
+                            <p className="text-sm text-slate-600 text-justify leading-relaxed">
                                 {feature.desc}
                             </p>
                         </div>

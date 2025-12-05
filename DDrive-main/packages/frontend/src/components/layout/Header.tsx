@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
+import { DropdownButton } from '@/components/ui/DropdownButton';
 import DDriveLogo from '@/utils/ddrive-logo.svg';
 
 export const Header: React.FC = () => {
@@ -23,16 +24,16 @@ export const Header: React.FC = () => {
 
             {/* Sign Up and Login buttons on Right */}
             <nav className="flex items-center gap-3">
-                <Link href="/choose-role">
-                    <Button variant="outline" className="px-6">
-                        Sign Up
-                    </Button>
-                </Link>
-                <Link href="/choose-role">
-                    <Button variant="primary" className="px-6">
-                        Login
-                    </Button>
-                </Link>
+                <DropdownButton
+                    label="Sign Up"
+                    variant="outline"
+                    mode="signup"
+                />
+                <DropdownButton
+                    label="Login"
+                    variant="primary"
+                    mode="login"
+                />
             </nav>
         </header>
     );

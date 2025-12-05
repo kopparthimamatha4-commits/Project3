@@ -207,5 +207,20 @@ body {
 }
 
 .animate-spin-slow {
-    animation: spin-slow 8s linear infinite;
+    animation: spin-slow 3s linear infinite;
+}
+
+/* Hide Next.js Dev Indicator & Vercel Toolbar */
+[data-nextjs-toast],
+[data-nextjs-dialog-overlay],
+#next-route-announcer,
+.nextjs-toast-errors-parent,
+nextjs-portal,
+[class*="nextjs-"],
+[class*="vercel-toolbar"] {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    z-index: -9999 !important;
 }

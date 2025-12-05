@@ -23,7 +23,7 @@ export const OTPVerification: React.FC<OTPVerificationProps> = ({
 
     const handleChange = (index: number, value: string) => {
         if (value.length > 1) return;
-        
+
         const newOtp = [...otp];
         newOtp[index] = value;
         setOtp(newOtp);
@@ -44,13 +44,13 @@ export const OTPVerification: React.FC<OTPVerificationProps> = ({
         e.preventDefault();
         const pastedData = e.clipboardData.getData('text').slice(0, 6).split('');
         const newOtp = [...otp];
-        
+
         pastedData.forEach((char, index) => {
             if (index < 6 && /^\d$/.test(char)) {
                 newOtp[index] = char;
             }
         });
-        
+
         setOtp(newOtp);
         const nextIndex = Math.min(pastedData.length, 5);
         inputRefs.current[nextIndex]?.focus();
@@ -67,19 +67,19 @@ export const OTPVerification: React.FC<OTPVerificationProps> = ({
 
     return (
         <div className="w-full">
-            <h2 
+            <h2
                 className="text-2xl font-semibold mb-2 text-center"
                 style={{ color: '#1A3A86' }}
             >
                 Verify OTP
             </h2>
-            <p 
+            <p
                 className="text-sm mb-2 text-center"
                 style={{ color: '#333333' }}
             >
                 Enter the 6-digit code sent to
             </p>
-            <p 
+            <p
                 className="text-sm mb-6 text-center font-medium"
                 style={{ color: '#1A3A86' }}
             >
@@ -90,7 +90,7 @@ export const OTPVerification: React.FC<OTPVerificationProps> = ({
                 {otp.map((digit, index) => (
                     <input
                         key={index}
-                        ref={(el) => (inputRefs.current[index] = el)}
+                        ref={(el) => { inputRefs.current[index] = el; }}
                         type="text"
                         inputMode="numeric"
                         maxLength={1}

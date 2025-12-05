@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRouter } from 'next/router';
 import { Header } from './Header';
 
 interface AppShellProps {
@@ -6,9 +7,12 @@ interface AppShellProps {
 }
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
+    const router = useRouter();
+    const isRiderPage = router.pathname.startsWith('/rider');
+
     return (
         <div className="min-h-screen flex flex-col">
-            <Header />
+            {!isRiderPage && <Header />}
             <main className="flex-1">
                 {children}
             </main>
