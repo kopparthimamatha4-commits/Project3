@@ -62,7 +62,7 @@ export default function RiderBookPage() {
         console.log("Booking Payload:", payload);
 
         try {
-            const response = await bookingService.createBooking(payload);
+            const response = await bookingService.create(payload);
             console.log("Booking Successful:", response.data);
             // Redirect to tracking page or show success message
         } catch (error) {

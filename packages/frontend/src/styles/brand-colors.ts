@@ -43,6 +43,19 @@ export const COLOR_USAGE = {
 
 // Typography Scale - Minimal Sizes
 export const TYPOGRAPHY = {
+    // Font Family
+    fontFamily: {
+        sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    },
+
+    // Font Weights
+    fontWeight: {
+        normal: 400,
+        medium: 500,
+        semibold: 600,
+        bold: 700,
+    },
+
     // Headings
     h1: { size: '24px', weight: 700, color: BRAND_COLORS.black },
     h2: { size: '18px', weight: 700, color: BRAND_COLORS.black },
