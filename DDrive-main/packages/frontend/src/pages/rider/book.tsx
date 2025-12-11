@@ -5,7 +5,7 @@ export default function BookRide() {
     const router = useRouter();
 
     useEffect(() => {
-        router.push('/rider/dashboard');
+        router.push('/rider/dashboard?mode=booking');
     }, [router]);
 
     return null;

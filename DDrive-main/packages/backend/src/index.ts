@@ -45,3 +45,5 @@ server.listen(PORT, () => {
 });
 
 export { io };
+
+// Trigger restart for vehicle routes update

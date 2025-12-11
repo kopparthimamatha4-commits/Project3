@@ -6,10 +6,35 @@ export const api = {
         return res.json();
     },
     post: async (url: string, data: any) => {
+        const isFormData = data instanceof FormData;
+        const headers: any = {};
+        if (!isFormData) {
+            headers['Content-Type'] = 'application/json';
+        }
         const res = await fetch(`${API_BASE_URL}${url}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
+            headers: headers,
+            body: isFormData ? data : JSON.stringify(data),
+        });
+        return res.json();
+    },
+    put: async (url: string, data: any) => {
+        const isFormData = data instanceof FormData;
+        const headers: any = {};
+        if (!isFormData) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        const res = await fetch(`${API_BASE_URL}${url}`, {
+            method: 'PUT',
+            headers: headers,
+            body: isFormData ? data : JSON.stringify(data),
+        });
+        return res.json();
+    },
+    delete: async (url: string) => {
+        const res = await fetch(`${API_BASE_URL}${url}`, {
+            method: 'DELETE',
         });
         return res.json();
     }

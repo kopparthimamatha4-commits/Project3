@@ -24,7 +24,7 @@ interface MapViewProps {
     driverLocation?: { lat: number; lng: number } | null;
     showSurge?: boolean;
     showTraffic?: boolean;
-    routeStatus?: 'idle' | 'searching' | 'assigned' | 'arriving' | 'in_progress' | 'completed';
+    routeStatus?: 'idle' | 'searching' | 'driver_found' | 'assigned' | 'arriving' | 'arrived' | 'in_progress' | 'completed';
     nearbyDrivers?: { lat: number; lng: number }[];
     routePolyline?: [number, number][];
 }

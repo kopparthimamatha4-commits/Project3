@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { RiderSidebar } from './RiderSidebar';
-import { Menu } from 'lucide-react';
+import { BottomNav } from './BottomNav';
+import { HomeHeader } from '../home/HomeHeader';
 
 interface RiderLayoutProps {
     children: React.ReactNode;
@@ -17,6 +19,7 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
     disableScroll = false,
     showMenuButton = true
 }) => {
+    const router = useRouter();
     // Internal state for persistence if no external state is provided
     const [internalSidebarOpen, setInternalSidebarOpen] = useState(true);
     const [isClient, setIsClient] = useState(false);
@@ -57,13 +60,13 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
     if (!isClient) return null;
 
     return (
-        <div className="h-screen w-screen overflow-hidden bg-slate-50 flex">
+        <div className="h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex transition-colors duration-300">
             {/* Sidebar Container */}
             <div
                 className={`
-                    fixed inset-y-0 left-0 z-50 bg-white shadow-xl transform transition-all duration-300 ease-in-out
+                    fixed inset-y-0 left-0 z-50 bg-white dark:bg-slate-900 shadow-xl transform transition-all duration-300 ease-in-out
                     ${isSidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-0'}
-                    lg:relative lg:shadow-none lg:border-r border-slate-200
+                    lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800
                     ${isSidebarOpen ? 'lg:w-64 lg:translate-x-0' : 'lg:w-0 lg:-translate-x-full lg:overflow-hidden'}
                 `}
             >
@@ -72,24 +75,22 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col h-full relative overflow-hidden transition-all duration-300">
-                {/* Menu Button (Visible when sidebar is closed) */}
-                {!isSidebarOpen && showMenuButton && (
-                    <div className="absolute top-4 left-4 z-40">
-                        <button
-                            onClick={handleToggleSidebar}
-                            className="p-3 bg-white text-slate-900 rounded-full shadow-lg hover:bg-slate-50 transition-all hover:scale-105 active:scale-95"
-                        >
-                            <Menu size={24} />
-                        </button>
-                    </div>
-                )}
+                {/* Fixed Top Header */}
+                <HomeHeader
+                    onMenuClick={handleToggleSidebar}
+                    sidebarOpen={isSidebarOpen}
+                    onProfileClick={() => router.push('/rider/profile')}
+                />
 
-                <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto bg-slate-50'}`}>
-                    {/* Add top padding if menu button is visible to prevent overlap */}
-                    <div className={`${!isSidebarOpen && showMenuButton ? 'pt-16' : ''} h-full`}>
+                <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto bg-slate-50 dark:bg-slate-950'}`}>
+                    {/* Add top padding if menu button is visible to prevent overlap on mobile */}
+                    <div className="h-full pb-24 sm:pb-0">
                         {children}
                     </div>
                 </main>
+
+                {/* Mobile Bottom Nav */}
+                <BottomNav />
             </div>
         </div>
     );

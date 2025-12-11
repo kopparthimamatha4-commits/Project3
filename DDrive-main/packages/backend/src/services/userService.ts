@@ -1,4 +1,4 @@
-import { User, SavedPlace, PaymentMethod } from '../models/User';
+import { User, SavedPlace, PaymentMethod, Vehicle } from '../models/User';
 import { v4 as uuidv4 } from 'uuid';
 
 class UserService {
@@ -22,6 +22,9 @@ class UserService {
             paymentMethods: [
                 { id: '1', type: 'upi', name: 'Google Pay', detail: 'Linked ••••@oksbi' }
             ],
+            vehicles: [
+                { id: '1', make: 'Toyota', model: 'Innova', plate: 'TS09EA1234', type: 'suv', color: 'White' }
+            ],
             createdAt: new Date()
         });
     }
@@ -38,6 +41,7 @@ class UserService {
             walletBalance: 0,
             savedPlaces: [],
             paymentMethods: [],
+            vehicles: [],
             createdAt: new Date(),
             ...userData
         };
@@ -102,6 +106,44 @@ class UserService {
         if (!user) return undefined;
 
         user.walletBalance = (user.walletBalance || 0) + amount;
+        return user;
+    }
+
+    // Vehicle Methods
+    async addVehicle(userId: string, vehicle: Omit<Vehicle, 'id'>): Promise<User | undefined> {
+        const user = await this.findUserById(userId);
+        if (!user) return undefined;
+
+        const newVehicle: Vehicle = { id: uuidv4(), ...vehicle };
+        user.vehicles = [...(user.vehicles || []), newVehicle];
+        return user;
+    }
+
+    async updateVehicle(userId: string, vehicleId: string, updates: Partial<Vehicle>): Promise<User | undefined> {
+        const user = await this.findUserById(userId);
+        if (!user || !user.vehicles) return undefined;
+
+        const index = user.vehicles.findIndex(v => v.id === vehicleId);
+        if (index === -1) return undefined;
+
+        user.vehicles[index] = { ...user.vehicles[index], ...updates };
+        return user;
+    }
+
+    async removeVehicle(userId: string, vehicleId: string): Promise<User | undefined> {
+        const user = await this.findUserById(userId);
+        if (!user) return undefined;
+
+        user.vehicles = user.vehicles?.filter(v => v.id !== vehicleId);
+        return user;
+    }
+
+    // Preferences
+    async updatePreferences(userId: string, preferences: any): Promise<User | undefined> {
+        const user = await this.findUserById(userId);
+        if (!user) return undefined;
+
+        user.preferences = { ...user.preferences, ...preferences };
         return user;
     }
 }

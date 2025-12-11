@@ -11,17 +11,27 @@ export interface User {
     walletBalance?: number;
     paymentMethods?: PaymentMethod[];
     createdAt: Date;
-    vehicle?: {
-        make: string;
-        model: string;
-        plate: string;
-        type: string;
-        documents?: {
-            license?: string;
-            insurance?: string;
-            rc?: string;
-        }
+    preferences?: {
+        theme?: 'light' | 'dark' | 'system';
+        notifications?: boolean;
+        language?: string;
     };
+    vehicles?: Vehicle[];
+}
+
+export interface Vehicle {
+    id: string;
+    make: string;
+    model: string;
+    plate: string;
+    type: string;
+    color?: string;
+    documents?: {
+        license?: string;
+        insurance?: string;
+        rc?: string;
+    };
+    vehicleImage?: string;
 }
 
 export interface SavedPlace {

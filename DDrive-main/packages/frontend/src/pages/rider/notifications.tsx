@@ -99,16 +99,19 @@ export default function RiderNotifications() {
 
     return (
         <RiderLayout>
-            <div className="min-h-full p-4 lg:p-8 bg-slate-50">
+            <div className="min-h-full p-6 lg:p-10 lg:pt-12 bg-slate-50">
                 <div className="max-w-4xl mx-auto space-y-6">
 
                     {/* Header */}
                     <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
-                            <p className="text-slate-500">
-                                {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}` : 'All caught up!'}
-                            </p>
+                        <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 shrink-0 invisible"></div>
+                            <div>
+                                <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
+                                <p className="text-slate-500">
+                                    {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}` : 'All caught up!'}
+                                </p>
+                            </div>
                         </div>
                         {notifications.length > 0 && (
                             <div className="flex gap-2">

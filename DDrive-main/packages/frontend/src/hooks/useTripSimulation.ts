@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 export type TripStatus =
     | 'idle'
     | 'searching'
-    | 'assigned'
+    | 'driver_found' // New: Waiting for user confirmation
     | 'arriving'
+    | 'arrived'      // New: Driver at pickup
     | 'in_progress'
     | 'completed';
 
@@ -32,7 +33,9 @@ export const useTripSimulation = ({ pickup, dropoff }: UseTripSimulationProps) =
 
     // 1. Generate Nearby Drivers (Idle State)
     useEffect(() => {
-        if (pickup && status === 'idle') {
+        const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+
+        if (pickup && isValid(pickup.lat) && isValid(pickup.lng) && status === 'idle') {
             // Generate 3-5 random drivers around pickup
             const drivers = Array.from({ length: 4 }).map(() => ({
                 lat: pickup.lat + (Math.random() - 0.5) * 0.01,
@@ -40,53 +43,63 @@ export const useTripSimulation = ({ pickup, dropoff }: UseTripSimulationProps) =
             }));
             setNearbyDrivers(drivers);
         }
-    }, [pickup, status]);
+    }, [pickup?.lat, pickup?.lng, status]);
 
     // 2. Start Booking Flow
     const startBooking = () => {
         setStatus('searching');
 
-        // Simulate searching delay (3 seconds)
+        // Simulate searching delay (3 seconds) -> Driver Found
         searchTimeoutRef.current = setTimeout(() => {
-            assignDriver();
+            // Force transition for demo robustness
+            // Use current pickup or fallback for driver location
+            let startLat = 17.3850;
+            let startLng = 78.4867;
+
+            const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+            if (pickup && isValid(pickup.lat)) {
+                startLat = pickup.lat + 0.005;
+                startLng = pickup.lng + 0.005;
+            }
+
+            setDriverLocation({ lat: startLat, lng: startLng });
+            setEta('3 min');
+            setStatus('driver_found'); // Wait for confirmation
         }, 3000);
     };
 
-    // 3. Assign Driver
-    const assignDriver = () => {
-        if (!pickup) return;
+    // 3. User Confirms Driver -> Arriving
+    const confirmDriver = () => {
+        setStatus('arriving');
+        const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
 
-        setStatus('assigned');
-        // Start driver slightly away from pickup
-        const startLat = pickup.lat + 0.005;
-        const startLng = pickup.lng + 0.005;
-        setDriverLocation({ lat: startLat, lng: startLng });
-        setEta('4 min');
+        // Use current driver location or fallback near pickup
+        const startLoc = driverLocation || (pickup ? { lat: pickup.lat + 0.005, lng: pickup.lng + 0.005 } : { lat: 17.0, lng: 78.0 });
 
-        // Transition to Arriving after 2 seconds
-        setTimeout(() => {
-            setStatus('arriving');
-            simulateMovement(
-                { lat: startLat, lng: startLng },
-                pickup,
-                5000, // 5 seconds to arrive
-                () => {
-                    setStatus('in_progress');
-                    startTrip();
-                }
-            );
-        }, 2000);
+        if (!pickup || !isValid(pickup.lat)) return;
+
+        // Simulate Driver Arriving (8s - increased for visibility)
+        simulateMovement(
+            startLoc,
+            pickup,
+            8000,
+            () => {
+                setStatus('arrived');
+                setEta('Arrived');
+            }
+        );
     };
 
-    // 4. Start Trip (Pickup -> Dropoff)
-    const startTrip = () => {
+    // 4. Start Trip (OTP Verified) -> In Progress
+    const startRide = () => {
         if (!pickup || !dropoff) return;
-
+        setStatus('in_progress');
         setEta('15 min');
+
         simulateMovement(
             pickup,
             dropoff,
-            10000, // 10 seconds trip
+            15000, // 15 seconds trip - increased for visibility
             () => {
                 setStatus('completed');
                 setDriverLocation(null);
@@ -101,6 +114,12 @@ export const useTripSimulation = ({ pickup, dropoff }: UseTripSimulationProps) =
         duration: number,
         onComplete: () => void
     ) => {
+        const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+        if (!isValid(start.lat) || !isValid(start.lng) || !isValid(end.lat) || !isValid(end.lng)) {
+            console.warn("Invalid coordinates for movement simulation", { start, end });
+            return;
+        }
+
         const startTime = Date.now();
 
         if (movementIntervalRef.current) clearInterval(movementIntervalRef.current);
@@ -138,6 +157,12 @@ export const useTripSimulation = ({ pickup, dropoff }: UseTripSimulationProps) =
         setEta(null);
     };
 
+    const endRide = () => {
+        if (movementIntervalRef.current) clearInterval(movementIntervalRef.current);
+        setStatus('completed');
+        setDriverLocation(null);
+    };
+
     return {
         status,
         driverLocation,
@@ -145,6 +170,9 @@ export const useTripSimulation = ({ pickup, dropoff }: UseTripSimulationProps) =
         eta,
         routeProgress,
         startBooking,
+        confirmDriver,
+        startRide,
+        endRide,
         resetTrip
     };
 };

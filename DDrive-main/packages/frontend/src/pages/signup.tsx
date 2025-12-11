@@ -131,7 +131,11 @@ export default function SignupPage() {
                     admin: '/admin'
                 };
                 if (selectedRole) {
-                    router.push(dashboardRoutes[selectedRole]);
+                    if (selectedRole === 'rider') {
+                        router.push('/rider/verify-vehicle');
+                    } else {
+                        router.push(dashboardRoutes[selectedRole]);
+                    }
                 }
             }, 1500);
 

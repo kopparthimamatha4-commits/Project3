@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Clock, CreditCard, Settings, HelpCircle, LogOut, User, Tag, Trash2, Shield, Gift, Bell } from 'lucide-react';
+import { Home, Clock, CreditCard, Settings, HelpCircle, LogOut, FileText, Trash2, Moon, Sun } from 'lucide-react';
 import { useAuthContext } from '../../../context/AuthContext';
 
 export const RiderSidebar: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -10,15 +10,11 @@ export const RiderSidebar: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
     const menuItems = [
         { icon: Home, label: 'Home', href: '/rider/dashboard' },
-        { icon: User, label: 'Profile Settings', href: '/rider/profile' },
-        { icon: Clock, label: 'Trips', href: '/rider/history' },
-        { icon: CreditCard, label: 'Wallet', href: '/rider/wallet' },
-        { icon: Tag, label: 'Promo Codes', href: '/rider/promos' },
-        { icon: Gift, label: 'Refer & Earn', href: '/rider/referrals' },
-        { icon: Bell, label: 'Notifications', href: '/rider/notifications' },
-        { icon: Shield, label: 'Safety', href: '/rider/safety' },
+        { icon: Clock, label: 'My Bookings', href: '/rider/history' },
+        { icon: FileText, label: 'Vehicle Details', href: '/rider/verify-vehicle' },
+        { icon: CreditCard, label: 'Payments & Wallet', href: '/rider/wallet' },
+        { icon: HelpCircle, label: 'Help & Support', href: '/rider/support' },
         { icon: Settings, label: 'Settings', href: '/rider/settings' },
-        { icon: HelpCircle, label: 'Support', href: '/rider/support' },
     ];
 
     const handleLogout = () => {
@@ -34,76 +30,61 @@ export const RiderSidebar: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     };
 
     return (
-        <div className="h-full w-full bg-white flex flex-col">
-            {/* Header */}
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
-                        <User size={20} />
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-slate-900">{user?.name || 'Rider'}</h3>
-                        <p className="text-xs text-slate-500">View Profile</p>
-                    </div>
-                </div>
-                <button onClick={onClose} className="lg:hidden p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-                <button onClick={onClose} className="hidden lg:block p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="9" y1="3" x2="9" y2="21"></line>
-                        <path d="M15 9l-3 3 3 3"></path>
-                    </svg>
-                </button>
-            </div>
+        <div className="h-full w-full bg-white dark:bg-slate-900 flex flex-col border-r border-slate-100 dark:border-slate-800 transition-colors duration-300">
+            {/* Header Removed to let list occupy space, relying on external toggle */}
 
-            <div className="flex-1 overflow-y-auto py-4">
-                <nav className="px-3 space-y-1">
+            <div className="flex-1 overflow-y-auto pt-6 pb-4">
+                <nav className="px-3 space-y-2">
                     {menuItems.map((item) => {
-                        const isActive = router.pathname === item.href;
+                        const isActive = router.pathname === item.href || (item.href.includes('?') && router.asPath === item.href);
                         return (
                             <Link
                                 key={item.href}
                                 href={item.href}
                                 className={`
-                                        flex items-center gap-4 px-4 py-3.5 rounded-xl text-sm font-medium transition-all
+                                        flex items-center gap-4 px-4 py-3.5 text-sm font-medium transition-all rounded-xl
                                         ${isActive
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}
+                                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                                        : 'text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'}
                                     `}
                             >
-                                <item.icon size={22} strokeWidth={1.5} />
+                                <item.icon
+                                    size={20}
+                                    strokeWidth={2}
+                                    className={`${isActive ? 'text-[#1A3A86] dark:text-blue-400' : 'text-slate-400 dark:text-slate-300 group-hover:text-slate-600 dark:group-hover:text-white'}`}
+                                />
                                 {item.label}
                             </Link>
                         );
                     })}
                 </nav>
 
-                <div className="mt-6 px-3">
-                    <div className="h-px bg-slate-100 mb-6 mx-4"></div>
+                <div className="mt-8 px-3">
+                    <div className="h-px bg-slate-100 dark:bg-slate-800 mb-6 mx-4"></div>
+
                     <button
                         onClick={handleDeleteAccount}
-                        className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+                        className="w-full flex items-center gap-4 px-4 py-3.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors rounded-xl group"
                     >
-                        <Trash2 size={22} strokeWidth={1.5} />
+                        <Trash2 size={20} className="opacity-80 group-hover:opacity-100" />
                         Delete Account
                     </button>
+
                     <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                        className="w-full flex items-center gap-4 px-4 py-3.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200 transition-colors rounded-xl group"
                     >
-                        <LogOut size={22} strokeWidth={1.5} />
+                        <LogOut size={20} className="opacity-80 group-hover:opacity-100 dark:text-slate-500 dark:group-hover:text-slate-300" />
                         Logout
                     </button>
                 </div>
             </div>
 
-            <div className="p-4 border-t border-slate-100 text-center">
-                <p className="text-xs text-slate-400">D-Drive v1.0.0</p>
+            <div className="p-6 border-t border-slate-100 dark:border-slate-800">
+                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4 text-center">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-200">D-Drive Rider</p>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">v1.0.0 (Build 240)</p>
+                </div>
             </div>
         </div>
     );

@@ -2,7 +2,84 @@ import { Trip, Driver, Transaction } from '../models/Trip';
 import { v4 as uuidv4 } from 'uuid';
 
 class TripService {
-    private trips: Trip[] = [];
+    private trips: Trip[] = [
+        {
+            id: 'trip_1001',
+            riderId: '1',
+            driverId: '1',
+            status: 'completed',
+            createdAt: new Date('2024-12-11T10:30:00'),
+            pickup: { lat: 17.4435, lng: 78.3772, name: 'Hitech City', address: 'Hitech City, Hyderabad, Telangana' },
+            dropoff: { lat: 17.4311, lng: 78.4112, name: 'Jubilee Hills', address: 'Jubilee Hills, Hyderabad, Telangana' },
+            vehicleType: 'Sedan',
+            fare: 250,
+            distance: 12,
+            duration: 45,
+            driver: {
+                id: '1', name: 'Rajesh Kumar', rating: 4.8, vehicleType: 'Sedan', vehicleModel: 'Swift Dzire', vehicleNumber: 'TS 09 AB 1234', phone: '+91 98765 12345'
+            }
+        },
+        {
+            id: 'trip_1002',
+            riderId: '1',
+            driverId: '2',
+            status: 'completed',
+            createdAt: new Date('2024-12-10T18:15:00'),
+            pickup: { lat: 17.4401, lng: 78.3489, name: 'Gachibowli', address: 'Gachibowli, Hyderabad, Telangana' },
+            dropoff: { lat: 17.4483, lng: 78.3915, name: 'Madhapur', address: 'Madhapur, Hyderabad, Telangana' },
+            vehicleType: 'Sedan',
+            fare: 180,
+            distance: 8,
+            duration: 30,
+            driver: {
+                id: '2', name: 'Mohammed Ali', rating: 4.9, vehicleType: 'SUV', vehicleModel: 'Honda City', vehicleNumber: 'TS 09 CD 5678', phone: '+91 98765 67890'
+            }
+        },
+        {
+            id: 'trip_1003',
+            riderId: '1',
+            status: 'cancelled',
+            createdAt: new Date('2024-11-28T09:00:00'),
+            pickup: { lat: 17.4399, lng: 78.4983, name: 'Secunderabad', address: 'Secunderabad Station, Telangana' },
+            dropoff: { lat: 17.4126, lng: 78.4398, name: 'Banjara Hills', address: 'Banjara Hills, Hyderabad' },
+            vehicleType: 'SUV',
+            fare: 320,
+            distance: 0,
+            duration: 0
+        },
+        {
+            id: 'trip_1004',
+            riderId: '1',
+            driverId: '3',
+            status: 'completed',
+            createdAt: new Date('2024-11-25T14:45:00'),
+            pickup: { lat: 17.2403, lng: 78.4294, name: 'Airport', address: 'RGIA Airport, Hyderabad' },
+            dropoff: { lat: 17.4401, lng: 78.3489, name: 'Gachibowli', address: 'Gachibowli, Hyderabad' },
+            vehicleType: 'SUV',
+            fare: 850,
+            distance: 35,
+            duration: 75,
+            driver: {
+                id: '3', name: 'Sai Krishna', rating: 5.0, vehicleType: 'SUV', vehicleModel: 'Ertiga', vehicleNumber: 'TS 08 EF 9012', phone: '+91 99887 76655'
+            }
+        },
+        {
+            id: 'trip_1005',
+            riderId: '1',
+            driverId: '4',
+            status: 'completed',
+            createdAt: new Date('2024-11-20T08:15:00'),
+            pickup: { lat: 17.4622, lng: 78.3569, name: 'Kondapur', address: 'Kondapur, Hyderabad' },
+            dropoff: { lat: 17.4435, lng: 78.3772, name: 'Hitech City', address: 'Hitech City, Hyderabad' },
+            vehicleType: 'Auto',
+            fare: 150,
+            distance: 5,
+            duration: 20,
+            driver: {
+                id: '4', name: 'Ravi Teja', rating: 4.7, vehicleType: 'Auto', vehicleModel: 'Bajaj RE', vehicleNumber: 'TS 07 GH 3456', phone: '+91 91234 56789'
+            }
+        }
+    ];
     private transactions: Transaction[] = [];
     private mockDrivers: Driver[] = [
         {
