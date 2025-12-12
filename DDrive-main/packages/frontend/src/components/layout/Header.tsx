@@ -17,7 +17,7 @@ export const Header: React.FC = () => {
             <Link href="/" className="flex items-center gap-2 ml-4">
                 <img
                     src={DDriveLogo.src || DDriveLogo}
-                    alt="D-Drive Logo"
+                    alt="D-Drive Home"
                     className="w-[9.5rem] h-[9.5rem] object-contain"
                 />
             </Link>
