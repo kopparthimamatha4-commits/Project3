@@ -36,7 +36,7 @@ export const BottomNav: React.FC = () => {
                             )}
 
                             <item.icon
-                                size={item.highlight ? 24 : 24}
+                                size={24}
                                 strokeWidth={isActive ? 2.5 : 2}
                                 className={`
                                     ${isActive ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300'}

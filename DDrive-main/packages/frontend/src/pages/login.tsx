@@ -67,44 +67,49 @@ export default function LoginPage() {
     const handleOTPVerify = async (otp: string) => {
         setLoading(true);
 
-        // Simulate OTP verification
-        setTimeout(() => {
+        try {
+            // Verify credentials with backend
+            const response = await authService.login({
+                email: values.email,
+                password: values.password
+            });
+
+            // Store credentials
             try {
-                // In real app, verify OTP then login
-                // authService.login(values);
-
-                // BYPASS: Allow any OTP for now
-                console.log('OTP Verified (Bypassed):', otp);
-
-                setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
-
-                // Redirect to dashboard based on role
-                // Note: In login, we might not know the role immediately if not selected, 
-                // but here we have selectedRole state if they came from role selection.
-                // If selectedRole is undefined (direct login), we might default or check logic.
-                // For now, let's assume selectedRole is set or default to rider.
-
-                const roleToRedirect = selectedRole || 'rider';
-                const dashboardRoutes = {
-                    rider: '/rider/dashboard',
-                    driver: '/driver/dashboard',
-                    admin: '/admin'
-                };
-
-                setTimeout(() => {
-                    // @ts-ignore
-                    router.push(dashboardRoutes[roleToRedirect]);
-                }, 1500);
-
-            } catch (error: any) {
-                setStatus({
-                    type: 'error',
-                    message: error?.response?.data?.message || 'OTP verification failed. Please try again.'
-                });
-            } finally {
-                setLoading(false);
+                if (typeof window !== 'undefined') {
+                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                }
+            } catch (storageError) {
+                console.warn('Failed to save to localStorage:', storageError);
             }
-        }, 1500);
+
+            console.log('Login Successful', response);
+
+            setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
+
+            const roleToRedirect = selectedRole || response.user.role || 'rider';
+
+            const dashboardRoutes = {
+                rider: '/rider/dashboard',
+                driver: '/driver/dashboard',
+                admin: '/admin'
+            };
+
+            setTimeout(() => {
+                // @ts-ignore
+                router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
+            }, 1000);
+
+        } catch (error: any) {
+            console.error('Login Error:', error);
+            setStatus({
+                type: 'error',
+                message: error?.message || 'Login failed. Please check your credentials.'
+            });
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleResendOTP = () => {

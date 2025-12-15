@@ -2,30 +2,23 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.userService = void 0;
 const uuid_1 = require("uuid");
+const jsonStore_1 = require("../utils/jsonStore");
+const userStore = new jsonStore_1.JsonStore('users.json');
+const notificationStore = new jsonStore_1.JsonStore('notifications.json');
+const walletStore = new jsonStore_1.JsonStore('wallet.json');
 class UserService {
-    constructor() {
-        this.users = [];
-        // Add a dummy user for testing
-        this.users.push({
-            id: '1',
-            name: 'Demo Rider',
-            email: 'rider@example.com',
-            phone: '+91 98765 43210',
-            passwordHash: '$2a$10$demohash', // Mock hash
-            role: 'rider',
-            rating: 4.8,
-            walletBalance: 450,
-            savedPlaces: [
-                { id: '1', name: 'Home', address: 'Flat 402, Sunshine Apts, Madhapur', type: 'home' },
-                { id: '2', name: 'Work', address: 'Building 12, Raheja Mindspace, Hitech City', type: 'work' }
-            ],
-            paymentMethods: [
-                { id: '1', type: 'upi', name: 'Google Pay', detail: 'Linked ••••@oksbi' }
-            ],
-            createdAt: new Date()
-        });
+    async readUsers() {
+        return await userStore.read();
+    }
+    async writeUsers(users) {
+        await userStore.write(users);
     }
     async createUser(userData) {
+        const users = await this.readUsers();
+        // Check for duplicate email
+        if (users.find(u => u.email === userData.email)) {
+            throw new Error('User already exists');
+        }
         const newUser = {
             id: (0, uuid_1.v4)(),
             name: userData.name || '',
@@ -37,63 +30,152 @@ class UserService {
             walletBalance: 0,
             savedPlaces: [],
             paymentMethods: [],
+            vehicles: [],
             createdAt: new Date(),
             ...userData
         };
-        this.users.push(newUser);
+        // Initialize wallet for new user
+        const wallets = await walletStore.read();
+        wallets.push({ userId: newUser.id, balance: 0, cards: [], transactions: [] });
+        await walletStore.write(wallets);
+        users.push(newUser);
+        await this.writeUsers(users);
         return newUser;
     }
     async findUserByEmail(email) {
-        return this.users.find(u => u.email === email);
+        const users = await this.readUsers();
+        return users.find(u => u.email === email);
     }
     async findUserById(id) {
-        return this.users.find(u => u.id === id);
+        const users = await this.readUsers();
+        return users.find(u => u.id === id);
     }
     async updateUser(id, updates) {
-        const index = this.users.findIndex(u => u.id === id);
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === id);
         if (index === -1)
             return undefined;
-        this.users[index] = { ...this.users[index], ...updates };
-        return this.users[index];
+        users[index] = { ...users[index], ...updates };
+        await this.writeUsers(users);
+        return users[index];
+    }
+    // Notifications
+    async getUserNotifications(userId) {
+        const notifications = await notificationStore.read();
+        return notifications.filter(n => n.userId === userId).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+    // Wallet Data (Transactions & Cards potentially if separated)
+    async getUserWallet(userId) {
+        const wallets = await walletStore.read();
+        return wallets.find(w => w.userId === userId) || { userId, balance: 0, transactions: [], cards: [] };
     }
     // Saved Places Methods
     async addSavedPlace(userId, place) {
-        const user = await this.findUserById(userId);
-        if (!user)
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
             return undefined;
         const newPlace = { id: (0, uuid_1.v4)(), ...place };
-        user.savedPlaces = [...(user.savedPlaces || []), newPlace];
-        return user;
+        users[index].savedPlaces = [...(users[index].savedPlaces || []), newPlace];
+        await this.writeUsers(users);
+        return users[index];
     }
     async removeSavedPlace(userId, placeId) {
-        const user = await this.findUserById(userId);
-        if (!user)
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
             return undefined;
-        user.savedPlaces = user.savedPlaces?.filter(p => p.id !== placeId);
-        return user;
+        users[index].savedPlaces = users[index].savedPlaces?.filter(p => p.id !== placeId);
+        await this.writeUsers(users);
+        return users[index];
     }
-    // Wallet Methods
+    // Wallet Methods (Payment Methods stored in User profile for quick access)
     async addPaymentMethod(userId, method) {
-        const user = await this.findUserById(userId);
-        if (!user)
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
             return undefined;
         const newMethod = { id: (0, uuid_1.v4)(), ...method };
-        user.paymentMethods = [...(user.paymentMethods || []), newMethod];
-        return user;
+        users[index].paymentMethods = [...(users[index].paymentMethods || []), newMethod];
+        await this.writeUsers(users);
+        return users[index];
     }
     async removePaymentMethod(userId, methodId) {
-        const user = await this.findUserById(userId);
-        if (!user)
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
             return undefined;
-        user.paymentMethods = user.paymentMethods?.filter(m => m.id !== methodId);
-        return user;
+        users[index].paymentMethods = users[index].paymentMethods?.filter(m => m.id !== methodId);
+        await this.writeUsers(users);
+        return users[index];
     }
     async updateBalance(userId, amount) {
-        const user = await this.findUserById(userId);
-        if (!user)
+        // Update both User profile balance (for quick access) and Wallet Ledger
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
             return undefined;
-        user.walletBalance = (user.walletBalance || 0) + amount;
-        return user;
+        users[index].walletBalance = (users[index].walletBalance || 0) + amount;
+        await this.writeUsers(users);
+        // Update Wallet JSON
+        const wallets = await walletStore.read();
+        const walletIndex = wallets.findIndex(w => w.userId === userId);
+        if (walletIndex >= 0) {
+            wallets[walletIndex].balance = users[index].walletBalance;
+            wallets[walletIndex].transactions.unshift({
+                id: (0, uuid_1.v4)(),
+                amount: amount,
+                description: amount > 0 ? 'Top up' : 'Payment',
+                date: new Date().toISOString(),
+                type: amount > 0 ? 'credit' : 'debit'
+            });
+            await walletStore.write(wallets);
+        }
+        return users[index];
+    }
+    // Vehicle Methods
+    async addVehicle(userId, vehicle) {
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
+            return undefined;
+        const newVehicle = { id: (0, uuid_1.v4)(), ...vehicle };
+        users[index].vehicles = [...(users[index].vehicles || []), newVehicle];
+        await this.writeUsers(users);
+        return users[index];
+    }
+    async updateVehicle(userId, vehicleId, updates) {
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
+            return undefined;
+        if (!users[index].vehicles)
+            return undefined;
+        const vIndex = users[index].vehicles.findIndex(v => v.id === vehicleId);
+        if (vIndex === -1)
+            return undefined;
+        users[index].vehicles[vIndex] = { ...users[index].vehicles[vIndex], ...updates };
+        await this.writeUsers(users);
+        return users[index];
+    }
+    async removeVehicle(userId, vehicleId) {
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
+            return undefined;
+        users[index].vehicles = users[index].vehicles?.filter(v => v.id !== vehicleId);
+        await this.writeUsers(users);
+        return users[index];
+    }
+    // Preferences
+    async updatePreferences(userId, preferences) {
+        const users = await this.readUsers();
+        const index = users.findIndex(u => u.id === userId);
+        if (index === -1)
+            return undefined;
+        users[index].preferences = { ...users[index].preferences, ...preferences };
+        await this.writeUsers(users);
+        return users[index];
     }
 }
 exports.userService = new UserService();

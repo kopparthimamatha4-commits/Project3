@@ -735,7 +735,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     pickup={pickup!}
                     dropoff={dropoff!}
                     eta={tripEta || '12:45 PM'}
-                    onEndSession={onEndRide}
+                    onEndSession={onEndRide || (() => { })}
                 />
                 {/* Chat/Call not typically needed in-ride but can be added if requested */}
             </>
@@ -785,3 +785,5 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
 
     return null;
 };
+
+export default BookingPanel;

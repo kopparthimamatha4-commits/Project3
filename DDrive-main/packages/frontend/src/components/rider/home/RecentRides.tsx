@@ -1,31 +1,38 @@
 import React from 'react';
 import { RefreshCw, MapPin, Navigation } from 'lucide-react';
+import { api } from '../../../services/api';
 
 export const RecentRides: React.FC = () => {
-    // Mock data
-    const rides = [
-        {
-            id: '1',
-            driverName: 'Rajesh',
-            pickup: 'Home',
-            drop: 'Office, Tech Park',
-            price: '₹145',
-            date: 'Yesterday'
-        },
-        {
-            id: '2',
-            driverName: 'Suresh',
-            pickup: 'Forum Mall',
-            drop: 'Home',
-            price: '₹210',
-            date: '2 Oct'
-        }
-    ];
+    const [rides, setRides] = React.useState<any[]>([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const fetchRides = async () => {
+            try {
+                // Hardcoded user ID '1' for now
+                const data = await api.get('/trips/history');
+                const recent = data.slice(0, 5).map((trip: any) => ({
+                    id: trip.id,
+                    pickup: trip.pickup?.name || trip.pickup?.address || 'Unknown Pickup',
+                    drop: trip.dropoff?.name || trip.dropoff?.address || 'Unknown Dropoff',
+                    price: trip.fare || 0,
+                    date: new Date(trip.createdAt || trip.date).toLocaleDateString()
+                }));
+                setRides(recent);
+            } catch (error) {
+                console.error('Failed to fetch recent rides', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchRides();
+    }, []);
 
     if (rides.length === 0) return null;
 
     return (
-        <section className="px-4 py-4 max-w-7xl mx-auto pb-24">
+        <section className="px-4 py-2 max-w-7xl mx-auto pb-4">
             <div className="flex items-center justify-between mb-4 border-b border-slate-100 dark:border-slate-800 pb-2">
                 <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">Recent Rides</h2>
             </div>

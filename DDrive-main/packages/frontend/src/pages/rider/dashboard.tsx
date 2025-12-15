@@ -1,168 +1,288 @@
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import MapView from '@/components/map/MapView';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
-import { BookingPanel, Location, Driver, RideType } from '@/components/rider/booking/BookingPanel';
-import { RiderHome } from '@/components/rider/home/RiderHome';
-import { useTripSimulation } from '@/hooks/useTripSimulation';
-import { Menu } from 'lucide-react';
+import { useRouter } from 'next/router';
+import BookingPanel from '@/components/rider/booking/BookingPanel';
+import {
+    MapPin, Search, Shield, Star, Clock, AlertCircle,
+    Phone, Share2, Bell, ChevronRight, Home, Briefcase, Dumbbell, Calendar
+} from 'lucide-react';
 
 export default function RiderDashboard() {
     const router = useRouter();
-    // HMR Trigger
-    // View mode state to toggle between Home and Booking flow
-    const [viewMode, setViewMode] = useState<'HOME' | 'BOOKING'>('HOME');
+    const { mode, destination } = router.query;
+    const [searchQuery, setSearchQuery] = useState('');
+    const [userName, setUserName] = useState('Rahul');
+    const [showBooking, setShowBooking] = useState(false);
+    const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-        if (router.query.mode === 'booking') {
-            setViewMode('BOOKING');
+        setIsClient(true);
+    }, []);
+
+    useEffect(() => {
+        if (mode === 'booking') {
+            setShowBooking(true);
+            if (destination && typeof destination === 'string') {
+                setSearchQuery(destination);
+            }
         }
-    }, [router.query]);
+    }, [mode, destination]);
 
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const topPlaces = [
+        {
+            id: 1,
+            name: 'Hitech City',
+            rides: '2.5k',
+            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop'
+        },
+        {
+            id: 2,
+            name: 'Jubilee Hills',
+            rides: '1.8k',
+            image: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop'
+        },
+        {
+            id: 3,
+            name: 'Financial District',
+            rides: '2.1k',
+            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop'
+        },
+        {
+            id: 4,
+            name: 'Banjara Hills',
+            rides: '1.5k',
+            image: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=400&h=300&fit=crop'
+        },
+        {
+            id: 5,
+            name: 'Gachibowli',
+            rides: '1.9k',
+            image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&h=300&fit=crop'
+        },
+        {
+            id: 6,
+            name: 'KPHB',
+            rides: '1.2k',
+            image: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop'
+        }
+    ];
 
-    // 1. Location State
-    const [pickup, setPickup] = useState<Location | null>(null);
-    const [dropoff, setDropoff] = useState<Location | null>(null);
-    const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
-    const [selectedRideType, setSelectedRideType] = useState<RideType>('normal');
+    const savedPlaces = [
+        { id: 1, label: 'Home', address: 'Flat 301, Sai Residency, Hitech City', icon: Home },
+        { id: 2, label: 'Office', address: 'Tech Park, Block A, Financial District', icon: Briefcase },
+        { id: 3, label: 'Gym', address: 'Fitness First, Jubilee Hills', icon: Dumbbell }
+    ];
 
-    // 2. Simulation Hook
-    const {
-        status,
-        driverLocation,
-        nearbyDrivers,
-        eta,
-        startBooking,
-        confirmDriver,
-        startRide,
-        endRide,
-        resetTrip
-    } = useTripSimulation({
-        pickup: pickup ? { lat: pickup.lat, lng: pickup.lng } : null,
-        dropoff: dropoff ? { lat: dropoff.lat, lng: dropoff.lng } : null
-    });
+    const safetyTools = [
+        { id: 1, title: 'Emergency SOS', description: 'Quick access to emergency services', icon: AlertCircle, color: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/40' },
+        { id: 2, title: 'Share Trip', description: 'Share your ride with friends', icon: Share2, color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-900/40' },
+        { id: 3, title: 'Safety Helpline', description: '24/7 support hotline', icon: Phone, color: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/40' },
+        { id: 4, title: 'Ride Check', description: 'Verify driver details', icon: Shield, color: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-900/40' }
+    ];
 
-    // 3. Handlers
-    const handleLocationSelect = (p: Location, d: Location) => {
-        setPickup(p);
-        setDropoff(d);
+    const recentRides = [
+        { id: 'TRP-001', from: 'Hitech City', to: 'Jubilee Hills', date: '2024-12-12', time: '14:30', fare: '₹285' },
+        { id: 'TRP-002', from: 'Banjara Hills', to: 'KPHB Colony', date: '2024-12-11', time: '09:15', fare: '₹195' },
+        { id: 'TRP-003', from: 'Gachibowli', to: 'Airport', date: '2024-12-10', time: '06:00', fare: '₹850' }
+    ];
+
+    const handleSearch = () => {
+        if (searchQuery.trim()) {
+            setShowBooking(true);
+        }
     };
 
-    const handleDriverSelect = (driver: Driver) => {
-        setSelectedDriver(driver);
+    const handleQuickBook = (place: any) => {
+        setShowBooking(true);
     };
 
-    const handleConfirmBooking = () => {
-        // Step 1: Searching
-        startBooking();
-    };
-
-    const handleConfirmDriver = () => {
-        // Step 2: Driver Found -> Arriving
-        confirmDriver();
-    }
-
-    // Step 3: Arrived -> Start Ride (OTP)
-    const handleStartRide = () => {
-        startRide();
-    }
-
-    const handleCancelTrip = () => {
-        resetTrip();
-        setPickup(null);
-        setDropoff(null);
-        setSelectedDriver(null);
-        // Optional: stay in booking mode or go home?
-        // Usually stay in booking mode to book another
-    };
-
-    const handleReset = () => {
-        resetTrip();
-        setPickup(null);
-        setDropoff(null);
-        setSelectedDriver(null);
-        setViewMode('HOME'); // Go home on full reset/completion
+    const handleTopPlaceClick = (place: any) => {
+        setShowBooking(true);
     };
 
     return (
-        <RiderLayout
-            disableScroll={viewMode === 'BOOKING'}
-            showMenuButton={true} // Enabled global menu/collapse toggle
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-        >
-            {viewMode === 'HOME' ? (
-                <RiderHome
-                    onMenuClick={() => setSidebarOpen(true)}
-                    onProfileClick={() => router.push('/rider/profile')}
-                    onActionClick={(action) => {
-                        console.log('Action:', action);
-                        setSelectedRideType(action as RideType);
-                        setViewMode('BOOKING');
-                    }}
-                    currentLocation="Hi-Tech City, Hyderabad"
-                    onLocationClick={() => setViewMode('BOOKING')}
-                    onPlaceSelect={(place) => {
-                        handleLocationSelect({
-                            name: 'Current Location',
-                            address: 'Your Location',
-                            lat: 17.3850,
-                            lng: 78.4867
-                        }, {
-                            name: place.name,
-                            address: place.address,
-                            lat: place.lat,
-                            lng: place.lng
-                        });
-                        setViewMode('BOOKING');
-                    }}
-                />
-            ) : (
-                <div className="relative h-full w-full bg-slate-50 dark:bg-slate-950 flex transition-colors duration-300">
+        <RiderLayout>
+            <div className="min-h-screen bg-white dark:bg-slate-950">
+                {/* Header */}
+                <div className="bg-[#1A3A86] dark:bg-slate-900 text-white px-6 py-6 border-b-4 border-[#152e6b] dark:border-slate-800">
+                    <div className="max-w-6xl mx-auto">
+                        <h1 className="text-2xl font-bold mb-1">Welcome back, {userName}!</h1>
+                        <p className="text-blue-100 dark:text-slate-400 text-sm">Where would you like to go today?</p>
+                    </div>
+                </div>
 
-                    {/* Left Panel: Booking & Trip Details */}
-                    <div className={`
-                        relative z-20 h-full transition-all duration-300 shadow-xl border-r border-slate-200 dark:border-slate-800
-                        ${status === 'idle' ? 'w-full' : 'w-full lg:w-[450px] shrink-0'}
-                    `}>
-                        <BookingPanel
-                            onLocationSelect={handleLocationSelect}
-                            onDriverSelect={handleDriverSelect}
-                            onConfirmBooking={handleConfirmBooking}
-                            onDriverConfirmed={handleConfirmDriver}
-                            onRideStart={handleStartRide}
-                            currentLocation={{ lat: 17.3850, lng: 78.4867 }}
-                            tripStatus={status}
-                            tripEta={eta}
-                            assignedDriver={selectedDriver}
-                            onCancelTrip={handleCancelTrip}
-                            onReset={handleReset}
-                            onClose={() => setViewMode('HOME')}
-                            initialRideType={selectedRideType}
-                            initialPickup={pickup}
-                            initialDropoff={dropoff}
-                            onEndRide={endRide}
-                        />
+                <div className="max-w-6xl mx-auto px-6 py-6 space-y-6">
+                    {/* 1. Search Bar - Minimized height with rounded corners */}
+                    <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-lg p-2">
+                        <div className="flex items-center gap-2">
+                            <div className="flex-1 flex items-center gap-3 px-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <Search size={20} className="text-slate-400" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                                    placeholder="Where to?"
+                                    className="flex-1 bg-transparent outline-none text-slate-900 dark:text-white placeholder-slate-400"
+                                />
+                            </div>
+                            <button
+                                onClick={handleSearch}
+                                className="px-6 py-2 bg-[#1A3A86] hover:bg-[#152e6b] text-white font-medium rounded-lg transition-colors"
+                            >
+                                Search
+                            </button>
+                        </div>
                     </div>
 
-                    {/* Right Panel: Map View (Hidden on mobile when idle/initial, visible on desktop or when active) */}
-                    <div className={`
-                        absolute inset-0 z-0 lg:relative lg:flex-1 bg-slate-200 dark:bg-slate-900
-                        ${status === 'idle' ? 'hidden' : 'block'}
-                    `}>
-                        <MapView
-                            lat={pickup?.lat || 17.3850}
-                            lng={pickup?.lng || 78.4867}
-                            zoom={14}
-                            className="w-full h-full"
-                            pickup={pickup}
-                            dropoff={dropoff}
-                            driverLocation={driverLocation}
-                            nearbyDrivers={nearbyDrivers}
-                            showSurge={status === 'searching'}
-                            showTraffic={status === 'in_progress'}
-                            routeStatus={status}
+                    {/* 2. Quick Access (Saved Places) */}
+                    <div>
+                        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Quick Access</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {savedPlaces.map((place) => {
+                                const Icon = place.icon;
+                                return (
+                                    <button
+                                        key={place.id}
+                                        onClick={() => handleQuickBook(place)}
+                                        className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-none p-4 text-left transition-all group"
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center rounded-none shrink-0">
+                                                <Icon size={20} className="text-[#1A3A86] dark:text-blue-400" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="font-bold text-slate-900 dark:text-white mb-1">{place.label}</p>
+                                                <p className="text-xs text-slate-600 dark:text-slate-400">{place.address}</p>
+                                            </div>
+                                            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1A3A86] dark:group-hover:text-blue-400 transition-colors" />
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* 3. Top Places in Your Area - With Real Images */}
+                    <div>
+                        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Top Places in Your Area</h2>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                            {topPlaces.map((place) => (
+                                <button
+                                    key={place.id}
+                                    onClick={() => handleTopPlaceClick(place)}
+                                    className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-none overflow-hidden transition-all group"
+                                >
+                                    <div className="relative h-24 w-full overflow-hidden">
+                                        <img
+                                            src={place.image}
+                                            alt={place.name}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                        <div className="absolute bottom-2 left-2 right-2">
+                                            <p className="text-sm font-bold text-white mb-0.5">{place.name}</p>
+                                            <p className="text-xs text-white/80">{place.rides} rides</p>
+                                        </div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* 4. Recent Rides */}
+                    <div>
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Recent Rides</h2>
+                            <button
+                                onClick={() => router.push('/rider/history')}
+                                className="text-sm text-[#1A3A86] dark:text-blue-400 hover:underline flex items-center gap-1"
+                            >
+                                View All
+                                <ChevronRight size={14} />
+                            </button>
+                        </div>
+                        <div className="space-y-3">
+                            {recentRides.map((ride) => (
+                                <div
+                                    key={ride.id}
+                                    className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-none p-4 transition-all cursor-pointer"
+                                    onClick={() => router.push(`/rider/history?trip=${ride.id}`)}
+                                >
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div className="flex items-start gap-3 flex-1">
+                                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center rounded-none shrink-0">
+                                                <MapPin size={20} className="text-[#1A3A86] dark:text-blue-400" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="font-bold text-slate-900 dark:text-white text-sm mb-1">
+                                                    {ride.from} → {ride.to}
+                                                </p>
+                                                <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                                    <span className="flex items-center gap-1">
+                                                        <Calendar size={12} />
+                                                        {new Date(ride.date).toLocaleDateString()}
+                                                    </span>
+                                                    <span className="flex items-center gap-1">
+                                                        <Clock size={12} />
+                                                        {ride.time}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-lg font-bold text-slate-900 dark:text-white">{ride.fare}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* 5. Safety Toolkit */}
+                    <div>
+                        <div className="flex items-center gap-2 mb-4">
+                            <Shield size={24} className="text-[#1A3A86] dark:text-blue-400" />
+                            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Safety Toolkit</h2>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            {safetyTools.map((tool) => {
+                                const Icon = tool.icon;
+                                return (
+                                    <button
+                                        key={tool.id}
+                                        onClick={() => router.push('/rider/safety')}
+                                        className={`bg-white dark:bg-slate-950 border-2 ${tool.color} rounded-none p-4 hover:shadow-lg transition-all text-left`}
+                                    >
+                                        <Icon size={24} className="text-[#1A3A86] dark:text-blue-400 mb-3" />
+                                        <p className="text-sm font-bold text-slate-900 dark:text-white mb-1">{tool.title}</p>
+                                        <p className="text-xs text-slate-600 dark:text-slate-400">{tool.description}</p>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Booking Panel Modal */}
+            {isClient && showBooking && (
+                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm">
+                    <div className="h-full overflow-auto">
+                        <BookingPanel
+                            onLocationSelect={(pickup, dropoff) => {
+                                console.log('Locations selected:', pickup, dropoff);
+                            }}
+                            onDriverSelect={(driver) => {
+                                console.log('Driver selected:', driver);
+                            }}
+                            onConfirmBooking={() => {
+                                console.log('Booking confirmed');
+                            }}
+                            onClose={() => {
+                                setShowBooking(false);
+                                router.push('/rider/dashboard', undefined, { shallow: true });
+                            }}
                         />
                     </div>
                 </div>

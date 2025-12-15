@@ -1,86 +1,12 @@
 import { Trip, Driver, Transaction } from '../models/Trip';
 import { v4 as uuidv4 } from 'uuid';
+import { JsonStore } from '../utils/jsonStore';
+
+const tripStore = new JsonStore<Trip[]>('trips.json');
+const walletStore = new JsonStore<any[]>('wallet.json');
 
 class TripService {
-    private trips: Trip[] = [
-        {
-            id: 'trip_1001',
-            riderId: '1',
-            driverId: '1',
-            status: 'completed',
-            createdAt: new Date('2024-12-11T10:30:00'),
-            pickup: { lat: 17.4435, lng: 78.3772, name: 'Hitech City', address: 'Hitech City, Hyderabad, Telangana' },
-            dropoff: { lat: 17.4311, lng: 78.4112, name: 'Jubilee Hills', address: 'Jubilee Hills, Hyderabad, Telangana' },
-            vehicleType: 'Sedan',
-            fare: 250,
-            distance: 12,
-            duration: 45,
-            driver: {
-                id: '1', name: 'Rajesh Kumar', rating: 4.8, vehicleType: 'Sedan', vehicleModel: 'Swift Dzire', vehicleNumber: 'TS 09 AB 1234', phone: '+91 98765 12345'
-            }
-        },
-        {
-            id: 'trip_1002',
-            riderId: '1',
-            driverId: '2',
-            status: 'completed',
-            createdAt: new Date('2024-12-10T18:15:00'),
-            pickup: { lat: 17.4401, lng: 78.3489, name: 'Gachibowli', address: 'Gachibowli, Hyderabad, Telangana' },
-            dropoff: { lat: 17.4483, lng: 78.3915, name: 'Madhapur', address: 'Madhapur, Hyderabad, Telangana' },
-            vehicleType: 'Sedan',
-            fare: 180,
-            distance: 8,
-            duration: 30,
-            driver: {
-                id: '2', name: 'Mohammed Ali', rating: 4.9, vehicleType: 'SUV', vehicleModel: 'Honda City', vehicleNumber: 'TS 09 CD 5678', phone: '+91 98765 67890'
-            }
-        },
-        {
-            id: 'trip_1003',
-            riderId: '1',
-            status: 'cancelled',
-            createdAt: new Date('2024-11-28T09:00:00'),
-            pickup: { lat: 17.4399, lng: 78.4983, name: 'Secunderabad', address: 'Secunderabad Station, Telangana' },
-            dropoff: { lat: 17.4126, lng: 78.4398, name: 'Banjara Hills', address: 'Banjara Hills, Hyderabad' },
-            vehicleType: 'SUV',
-            fare: 320,
-            distance: 0,
-            duration: 0
-        },
-        {
-            id: 'trip_1004',
-            riderId: '1',
-            driverId: '3',
-            status: 'completed',
-            createdAt: new Date('2024-11-25T14:45:00'),
-            pickup: { lat: 17.2403, lng: 78.4294, name: 'Airport', address: 'RGIA Airport, Hyderabad' },
-            dropoff: { lat: 17.4401, lng: 78.3489, name: 'Gachibowli', address: 'Gachibowli, Hyderabad' },
-            vehicleType: 'SUV',
-            fare: 850,
-            distance: 35,
-            duration: 75,
-            driver: {
-                id: '3', name: 'Sai Krishna', rating: 5.0, vehicleType: 'SUV', vehicleModel: 'Ertiga', vehicleNumber: 'TS 08 EF 9012', phone: '+91 99887 76655'
-            }
-        },
-        {
-            id: 'trip_1005',
-            riderId: '1',
-            driverId: '4',
-            status: 'completed',
-            createdAt: new Date('2024-11-20T08:15:00'),
-            pickup: { lat: 17.4622, lng: 78.3569, name: 'Kondapur', address: 'Kondapur, Hyderabad' },
-            dropoff: { lat: 17.4435, lng: 78.3772, name: 'Hitech City', address: 'Hitech City, Hyderabad' },
-            vehicleType: 'Auto',
-            fare: 150,
-            distance: 5,
-            duration: 20,
-            driver: {
-                id: '4', name: 'Ravi Teja', rating: 4.7, vehicleType: 'Auto', vehicleModel: 'Bajaj RE', vehicleNumber: 'TS 07 GH 3456', phone: '+91 91234 56789'
-            }
-        }
-    ];
-    private transactions: Transaction[] = [];
+    // Mock Drivers can stay in memory for simulation
     private mockDrivers: Driver[] = [
         {
             id: '1',
@@ -105,13 +31,15 @@ class TripService {
     ];
 
     async createTrip(tripData: Omit<Trip, 'id' | 'createdAt' | 'status'>): Promise<Trip> {
+        const trips = await tripStore.read();
         const newTrip: Trip = {
             id: uuidv4(),
             status: 'searching',
             createdAt: new Date(),
             ...tripData
         };
-        this.trips.push(newTrip);
+        trips.push(newTrip);
+        await tripStore.write(trips);
 
         // Simulate driver assignment after 2 seconds
         setTimeout(() => {
@@ -122,8 +50,11 @@ class TripService {
     }
 
     async assignDriver(tripId: string): Promise<Trip | undefined> {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip) return undefined;
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+
+        if (tripIndex === -1) return undefined;
+        const trip = trips[tripIndex];
 
         // Assign a random driver
         const driver = this.mockDrivers[Math.floor(Math.random() * this.mockDrivers.length)];
@@ -132,13 +63,17 @@ class TripService {
         trip.driver = driver;
         trip.eta = Math.floor(Math.random() * 10) + 5; // 5-15 minutes
 
+        trips[tripIndex] = trip;
+        await tripStore.write(trips);
         return trip;
     }
 
     async updateTripStatus(tripId: string, status: Trip['status']): Promise<Trip | undefined> {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip) return undefined;
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1) return undefined;
 
+        const trip = trips[tripIndex];
         trip.status = status;
 
         if (status === 'in_progress' && !trip.startedAt) {
@@ -159,55 +94,101 @@ class TripService {
             });
         }
 
+        trips[tripIndex] = trip;
+        await tripStore.write(trips);
         return trip;
     }
 
     async getTripById(tripId: string): Promise<Trip | undefined> {
-        return this.trips.find(t => t.id === tripId);
+        const trips = await tripStore.read();
+        return trips.find(t => t.id === tripId);
     }
 
     async getTripsByRider(riderId: string): Promise<Trip[]> {
-        return this.trips.filter(t => t.riderId === riderId);
+        const trips = await tripStore.read();
+        // Check both riderId and userId for compatibility
+        return trips.filter(t => t.riderId === riderId || (t as any).userId === riderId)
+            .sort((a, b) => new Date(b.createdAt || (a as any).bookingTime).getTime() - new Date(a.createdAt || (b as any).bookingTime).getTime());
     }
 
     async rateTrip(tripId: string, rating: number): Promise<Trip | undefined> {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip) return undefined;
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1) return undefined;
 
-        trip.rating = rating;
-        return trip;
+        trips[tripIndex].rating = rating;
+        await tripStore.write(trips);
+        return trips[tripIndex];
     }
 
     async cancelTrip(tripId: string): Promise<Trip | undefined> {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip) return undefined;
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1) return undefined;
 
-        trip.status = 'cancelled';
-        return trip;
+        trips[tripIndex].status = 'cancelled';
+        await tripStore.write(trips);
+        return trips[tripIndex];
     }
 
     // Transaction Methods
     async createTransaction(txData: Omit<Transaction, 'id' | 'createdAt'>): Promise<Transaction> {
+        const wallets = await walletStore.read();
+        const walletIndex = wallets.findIndex(w => w.userId === txData.userId);
+
         const newTx: Transaction = {
             id: uuidv4(),
             createdAt: new Date(),
             ...txData
         };
-        this.transactions.push(newTx);
+
+        if (walletIndex >= 0) {
+            // Update ledger
+            wallets[walletIndex].transactions.unshift({
+                ...newTx,
+                date: newTx.createdAt.toISOString(),
+                description: txData.title
+            });
+            // Update balance
+            wallets[walletIndex].balance = (wallets[walletIndex].balance || 0) + txData.amount;
+            await walletStore.write(wallets);
+        } else {
+            // Create new wallet entry if missing (shouldn't happen for valid users)
+            wallets.push({
+                userId: txData.userId,
+                balance: txData.amount,
+                cards: [],
+                transactions: [{
+                    ...newTx,
+                    date: newTx.createdAt.toISOString(),
+                    description: txData.title
+                }]
+            });
+            await walletStore.write(wallets);
+        }
+
         return newTx;
     }
 
     async getTransactionsByUser(userId: string): Promise<Transaction[]> {
-        return this.transactions.filter(t => t.userId === userId);
+        const wallets = await walletStore.read();
+        const wallet = wallets.find(w => w.userId === userId);
+        return wallet ? wallet.transactions : [];
     }
 
     async getTransactionById(txId: string): Promise<Transaction | undefined> {
-        return this.transactions.find(t => t.id === txId);
+        const wallets = await walletStore.read();
+        for (const wallet of wallets) {
+            if (wallet.transactions) {
+                const tx = wallet.transactions.find((t: any) => t.id === txId);
+                if (tx) return tx;
+            }
+        }
+        return undefined;
     }
 
     // Nearby Drivers
     async getNearbyDrivers(location: { lat: number; lng: number }, radius: number = 5): Promise<Driver[]> {
-        // Simple mock: return all drivers within a certain distance
         return this.mockDrivers.filter(driver => {
             if (!driver.currentLocation) return false;
             const distance = this.calculateDistance(

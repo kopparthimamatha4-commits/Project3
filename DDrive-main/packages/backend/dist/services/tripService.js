@@ -2,10 +2,12 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.tripService = void 0;
 const uuid_1 = require("uuid");
+const jsonStore_1 = require("../utils/jsonStore");
+const tripStore = new jsonStore_1.JsonStore('trips.json');
+const walletStore = new jsonStore_1.JsonStore('wallet.json');
 class TripService {
     constructor() {
-        this.trips = [];
-        this.transactions = [];
+        // Mock Drivers can stay in memory for simulation
         this.mockDrivers = [
             {
                 id: '1',
@@ -30,13 +32,15 @@ class TripService {
         ];
     }
     async createTrip(tripData) {
+        const trips = await tripStore.read();
         const newTrip = {
             id: (0, uuid_1.v4)(),
             status: 'searching',
             createdAt: new Date(),
             ...tripData
         };
-        this.trips.push(newTrip);
+        trips.push(newTrip);
+        await tripStore.write(trips);
         // Simulate driver assignment after 2 seconds
         setTimeout(() => {
             this.assignDriver(newTrip.id);
@@ -44,21 +48,27 @@ class TripService {
         return newTrip;
     }
     async assignDriver(tripId) {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip)
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1)
             return undefined;
+        const trip = trips[tripIndex];
         // Assign a random driver
         const driver = this.mockDrivers[Math.floor(Math.random() * this.mockDrivers.length)];
         trip.status = 'assigned';
         trip.driverId = driver.id;
         trip.driver = driver;
         trip.eta = Math.floor(Math.random() * 10) + 5; // 5-15 minutes
+        trips[tripIndex] = trip;
+        await tripStore.write(trips);
         return trip;
     }
     async updateTripStatus(tripId, status) {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip)
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1)
             return undefined;
+        const trip = trips[tripIndex];
         trip.status = status;
         if (status === 'in_progress' && !trip.startedAt) {
             trip.startedAt = new Date();
@@ -76,47 +86,92 @@ class TripService {
                 tripId: trip.id
             });
         }
+        trips[tripIndex] = trip;
+        await tripStore.write(trips);
         return trip;
     }
     async getTripById(tripId) {
-        return this.trips.find(t => t.id === tripId);
+        const trips = await tripStore.read();
+        return trips.find(t => t.id === tripId);
     }
     async getTripsByRider(riderId) {
-        return this.trips.filter(t => t.riderId === riderId);
+        const trips = await tripStore.read();
+        // Check both riderId and userId for compatibility
+        return trips.filter(t => t.riderId === riderId || t.userId === riderId)
+            .sort((a, b) => new Date(b.createdAt || a.bookingTime).getTime() - new Date(a.createdAt || b.bookingTime).getTime());
     }
     async rateTrip(tripId, rating) {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip)
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1)
             return undefined;
-        trip.rating = rating;
-        return trip;
+        trips[tripIndex].rating = rating;
+        await tripStore.write(trips);
+        return trips[tripIndex];
     }
     async cancelTrip(tripId) {
-        const trip = this.trips.find(t => t.id === tripId);
-        if (!trip)
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1)
             return undefined;
-        trip.status = 'cancelled';
-        return trip;
+        trips[tripIndex].status = 'cancelled';
+        await tripStore.write(trips);
+        return trips[tripIndex];
     }
     // Transaction Methods
     async createTransaction(txData) {
+        const wallets = await walletStore.read();
+        const walletIndex = wallets.findIndex(w => w.userId === txData.userId);
         const newTx = {
             id: (0, uuid_1.v4)(),
             createdAt: new Date(),
             ...txData
         };
-        this.transactions.push(newTx);
+        if (walletIndex >= 0) {
+            // Update ledger
+            wallets[walletIndex].transactions.unshift({
+                ...newTx,
+                date: newTx.createdAt.toISOString(),
+                description: txData.title
+            });
+            // Update balance
+            wallets[walletIndex].balance = (wallets[walletIndex].balance || 0) + txData.amount;
+            await walletStore.write(wallets);
+        }
+        else {
+            // Create new wallet entry if missing (shouldn't happen for valid users)
+            wallets.push({
+                userId: txData.userId,
+                balance: txData.amount,
+                cards: [],
+                transactions: [{
+                        ...newTx,
+                        date: newTx.createdAt.toISOString(),
+                        description: txData.title
+                    }]
+            });
+            await walletStore.write(wallets);
+        }
         return newTx;
     }
     async getTransactionsByUser(userId) {
-        return this.transactions.filter(t => t.userId === userId);
+        const wallets = await walletStore.read();
+        const wallet = wallets.find(w => w.userId === userId);
+        return wallet ? wallet.transactions : [];
     }
     async getTransactionById(txId) {
-        return this.transactions.find(t => t.id === txId);
+        const wallets = await walletStore.read();
+        for (const wallet of wallets) {
+            if (wallet.transactions) {
+                const tx = wallet.transactions.find((t) => t.id === txId);
+                if (tx)
+                    return tx;
+            }
+        }
+        return undefined;
     }
     // Nearby Drivers
     async getNearbyDrivers(location, radius = 5) {
-        // Simple mock: return all drivers within a certain distance
         return this.mockDrivers.filter(driver => {
             if (!driver.currentLocation)
                 return false;

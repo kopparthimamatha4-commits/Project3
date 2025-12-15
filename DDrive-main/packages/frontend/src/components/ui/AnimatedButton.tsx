@@ -1,7 +1,8 @@
 import React from 'react';
 interface AnimatedButtonProps extends React.HTMLAttributes<HTMLDivElement> {
     text: string;
-    icon: React.ElementType;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    icon: any;
     onClick?: () => void;
     className?: string;
 }

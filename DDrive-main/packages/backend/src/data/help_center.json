@@ -1,0 +1,127 @@
+{
+    "topics": [
+        {
+            "id": "account",
+            "title": "Account & Profile",
+            "description": "Manage your profile, settings, and privacy.",
+            "articleCount": 5,
+            "icon": "User",
+            "articles": [
+                {
+                    "id": "a1",
+                    "title": "How to change any password",
+                    "content": "Go to Profile > Security to update your password."
+                },
+                {
+                    "id": "a2",
+                    "title": "Updating email address",
+                    "content": "You can update your email in Profile settings."
+                }
+            ]
+        },
+        {
+            "id": "trips",
+            "title": "Trips & Fares",
+            "description": "Questions about your rides and pricing.",
+            "articleCount": 12,
+            "icon": "Car",
+            "articles": [
+                {
+                    "id": "t1",
+                    "title": "Understanding surge pricing",
+                    "content": "Surge pricing activates during high demand..."
+                },
+                {
+                    "id": "t2",
+                    "title": "Reviewing past trips",
+                    "content": "Check your history for details on past rides."
+                }
+            ]
+        },
+        {
+            "id": "payment",
+            "title": "Payments & Wallet",
+            "description": "Methods, wallets, and refunds.",
+            "articleCount": 8,
+            "icon": "CreditCard",
+            "articles": [
+                {
+                    "id": "p1",
+                    "title": "Adding money to wallet",
+                    "content": "Go to Wallet and click Add Money."
+                },
+                {
+                    "id": "p2",
+                    "title": "Refund policy",
+                    "content": "Refunds are processed within 5-7 business days."
+                }
+            ]
+        },
+        {
+            "id": "rewards",
+            "title": "Rewards & Referrals",
+            "description": "Earn points and invite friends.",
+            "articleCount": 4,
+            "icon": "Gift",
+            "articles": [
+                {
+                    "id": "r1",
+                    "title": "How to earn points",
+                    "content": "Earn points for every km you ride."
+                }
+            ]
+        }
+    ],
+    "faqs": [
+        {
+            "id": "f1",
+            "question": "How do I book a ride?",
+            "answer": "Enter your destination on the home screen and confirm booking."
+        },
+        {
+            "id": "f2",
+            "question": "Can I schedule a ride for later?",
+            "answer": "Yes, use the schedule icon next to the 'Book Now' button."
+        },
+        {
+            "id": "f3",
+            "question": "What if I leave an item behind?",
+            "answer": "Contact us immediately via 'Report Safety Issue' or Chat."
+        },
+        {
+            "id": "f4",
+            "question": "How to contact the driver?",
+            "answer": "You can call or chat with the driver once a ride is assigned."
+        },
+        {
+            "id": "f5",
+            "question": "Is my payment information secure?",
+            "answer": "Yes, we use industry-standard encryption for all payments."
+        }
+    ],
+    "canned_responses": [
+        "My ride is late",
+        "I was overcharged",
+        "Driver was rude",
+        "App is crashing",
+        "Lost item"
+    ],
+    "inbox_templates": [
+        {
+            "subject": "Payment Issue",
+            "body": "I have a discrepancy with my latest ride fare..."
+        },
+        {
+            "subject": "Safety Concern",
+            "body": "I want to report a safety incident during my trip..."
+        },
+        {
+            "subject": "Feedback",
+            "body": "I have some feedback about the app experience..."
+        },
+        {
+            "subject": "Account Recovery",
+            "body": "I cannot access my account..."
+        }
+    ]
+}

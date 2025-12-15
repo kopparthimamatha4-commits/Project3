@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { Bell, Gift, AlertCircle, Check, Trash2, CheckCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { api } from '../../services/api';
 
 interface Notification {
     id: string;
-    type: 'promo' | 'trip' | 'system' | 'reward';
+    type: 'promo' | 'trip' | 'system' | 'reward' | 'info';
     title: string;
     message: string;
     time: string;
@@ -13,48 +14,31 @@ interface Notification {
 }
 
 export default function RiderNotifications() {
-    const [notifications, setNotifications] = useState<Notification[]>([
-        {
-            id: '1',
-            type: 'trip',
-            title: 'Trip Completed',
-            message: 'Your trip to Jubilee Hills has been completed. Fare: ₹250',
-            time: '2 hours ago',
-            read: false
-        },
-        {
-            id: '2',
-            type: 'promo',
-            title: 'New Promo Code!',
-            message: 'Use code WEEKEND30 and get 30% off on your next ride',
-            time: '5 hours ago',
-            read: false
-        },
-        {
-            id: '3',
-            type: 'reward',
-            title: 'Referral Bonus Credited',
-            message: '₹100 has been added to your wallet for successful referral',
-            time: '1 day ago',
-            read: true
-        },
-        {
-            id: '4',
-            type: 'system',
-            title: 'App Update Available',
-            message: 'New version 2.5.0 is available with exciting features',
-            time: '2 days ago',
-            read: true
-        },
-        {
-            id: '5',
-            type: 'trip',
-            title: 'Driver Assigned',
-            message: 'Rajesh Kumar is on the way to pick you up. ETA: 5 mins',
-            time: '3 days ago',
-            read: true
-        }
-    ]);
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            try {
+                // Hardcoded user 1
+                const data = await api.get('/users/1/notifications');
+                const mapped = data.map((n: any) => ({
+                    id: n.id,
+                    type: n.type || 'system',
+                    title: n.title,
+                    message: n.message,
+                    time: new Date(n.date).toLocaleDateString(),
+                    read: n.read
+                }));
+                setNotifications(mapped);
+            } catch (error) {
+                console.error('Failed to fetch notifications', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchNotifications();
+    }, []);
 
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
 

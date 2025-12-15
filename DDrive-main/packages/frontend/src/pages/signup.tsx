@@ -109,17 +109,26 @@ export default function SignupPage() {
         setLoading(true);
 
         try {
-            // In real app, verify OTP then signup
-            // await authService.signup({
-            //     fullName: values.fullName,
-            //     email: values.email,
-            //     phone: values.phone,
-            //     password: values.password,
-            //     role: selectedRole
-            // });
+            // Register user via API
+            const response = await authService.signup({
+                name: values.fullName,
+                email: values.email,
+                phone: values.phone,
+                password: values.password,
+                role: selectedRole
+            });
 
-            // BYPASS: Allow any OTP for now
-            console.log('OTP Verified (Bypassed):', otp);
+            // Store credentials
+            try {
+                if (typeof window !== 'undefined') {
+                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                }
+            } catch (storageError) {
+                console.warn('Failed to save to localStorage:', storageError);
+            }
+
+            console.log('Signup Successful', response);
 
             setStatus({ type: 'success', message: 'Account created successfully! Redirecting...' });
 
@@ -137,12 +146,13 @@ export default function SignupPage() {
                         router.push(dashboardRoutes[selectedRole]);
                     }
                 }
-            }, 1500);
+            }, 1000);
 
         } catch (error: any) {
+            console.error('Signup Error:', error);
             setStatus({
                 type: 'error',
-                message: error?.response?.data?.message || 'OTP verification failed. Please try again.'
+                message: error?.message || 'Signup failed. Please try again.'
             });
         } finally {
             setLoading(false);

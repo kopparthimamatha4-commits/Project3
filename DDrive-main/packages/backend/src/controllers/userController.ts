@@ -41,6 +41,21 @@ export const updateUserProfile = async (req: Request, res: Response) => {
 };
 
 // Saved Places
+export const getSavedPlaces = async (req: Request, res: Response) => {
+    try {
+        const userId = req.params.userId || '1';
+        const user = await userService.findUserById(userId);
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.savedPlaces || []);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 export const addSavedPlace = async (req: Request, res: Response) => {
     try {
         const userId = req.params.userId || '1';
@@ -76,6 +91,21 @@ export const removeSavedPlace = async (req: Request, res: Response) => {
 };
 
 // Payment Methods
+export const getPaymentMethods = async (req: Request, res: Response) => {
+    try {
+        const userId = req.params.userId || '1';
+        const user = await userService.findUserById(userId);
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(user.paymentMethods || []);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 export const addPaymentMethod = async (req: Request, res: Response) => {
     try {
         const userId = req.params.userId || '1';
@@ -220,6 +250,27 @@ export const updatePreferences = async (req: Request, res: Response) => {
         }
 
         res.json(updatedUser.preferences);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// Data Endpoints for Dashboard
+export const getUserNotifications = async (req: Request, res: Response) => {
+    try {
+        const userId = req.params.userId || '1';
+        const notifications = await userService.getUserNotifications(userId);
+        res.json(notifications);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const getUserWallet = async (req: Request, res: Response) => {
+    try {
+        const userId = req.params.userId || '1';
+        const wallet = await userService.getUserWallet(userId);
+        res.json(wallet);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }

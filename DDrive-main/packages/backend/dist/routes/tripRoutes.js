@@ -5,11 +5,16 @@ const tripController_1 = require("../controllers/tripController");
 const router = (0, express_1.Router)();
 // Trip Management
 router.post('/', tripController_1.createTrip);
-router.get('/:tripId', tripController_1.getTripById);
+// Specific routes MUST come before parameterized routes
+router.get('/history', tripController_1.getRiderTrips); // Default to user ID 1
 router.get('/rider/:riderId', tripController_1.getRiderTrips);
+router.get('/rider/:riderId/export', tripController_1.exportTrips);
+// Parameterized routes come after
+router.get('/:tripId', tripController_1.getTripById);
 router.put('/:tripId/status', tripController_1.updateTripStatus);
 router.post('/:tripId/cancel', tripController_1.cancelTrip);
 router.post('/:tripId/rate', tripController_1.rateTrip);
+router.get('/:tripId/invoice', tripController_1.generateInvoice);
 // Drivers
 router.get('/drivers/nearby', tripController_1.getNearbyDrivers);
 // Transactions

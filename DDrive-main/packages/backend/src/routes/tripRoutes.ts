@@ -17,10 +17,13 @@ const router = Router();
 
 // Trip Management
 router.post('/', createTrip);
-router.get('/:tripId', getTripById);
+// Specific routes MUST come before parameterized routes
+router.get('/history', getRiderTrips); // Default to user ID 1
 router.get('/rider/:riderId', getRiderTrips);
-router.put('/:tripId/status', updateTripStatus);
 router.get('/rider/:riderId/export', exportTrips);
+// Parameterized routes come after
+router.get('/:tripId', getTripById);
+router.put('/:tripId/status', updateTripStatus);
 router.post('/:tripId/cancel', cancelTrip);
 router.post('/:tripId/rate', rateTrip);
 router.get('/:tripId/invoice', generateInvoice);

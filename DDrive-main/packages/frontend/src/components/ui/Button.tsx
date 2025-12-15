@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+    variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
     size?: 'sm' | 'md' | 'lg';
 }
 
@@ -29,6 +29,8 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
                 return 'text-white hover:opacity-90 active:opacity-80';
             case 'secondary':
                 return 'text-white hover:opacity-90 active:opacity-80';
+            case 'danger':
+                return 'text-white hover:opacity-90 active:opacity-80';
             case 'outline':
                 return 'bg-white hover:bg-gray-50 active:bg-gray-100';
             case 'ghost':
@@ -45,6 +47,8 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
                 return '#1A3A86';
             case 'secondary':
                 return '#20B59A';
+            case 'danger':
+                return '#DC2626';
             case 'outline':
                 return '#FFFFFF';
             case 'ghost':
@@ -75,6 +79,8 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
                 return '#1A3A86';
             case 'secondary':
                 return '#20B59A';
+            case 'danger':
+                return '#DC2626';
             case 'outline':
                 return '#333333';
             case 'ghost':

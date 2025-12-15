@@ -13,7 +13,7 @@ export const RiderSidebar: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         { icon: Clock, label: 'My Bookings', href: '/rider/history' },
         { icon: FileText, label: 'Vehicle Details', href: '/rider/verify-vehicle' },
         { icon: CreditCard, label: 'Payments & Wallet', href: '/rider/wallet' },
-        { icon: HelpCircle, label: 'Help & Support', href: '/rider/support' },
+        { icon: HelpCircle, label: 'Help & Support', href: '/rider/help' },
         { icon: Settings, label: 'Settings', href: '/rider/settings' },
     ];
 

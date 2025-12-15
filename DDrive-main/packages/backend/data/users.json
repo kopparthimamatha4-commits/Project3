@@ -1,0 +1,17 @@
+[
+  {
+    "id": "5ea19568-95cb-424b-ace9-f97e254bbedc",
+    "name": "Revanth Kumar",
+    "email": "revanth.kumar4466@gmail.com",
+    "phone": "8978391962",
+    "passwordHash": "$2b$10$TGFZfihRw3wTmYP0gHlbrOesCQ3AqsQTdb8LSWBXdqN0gCQPuvDJ2",
+    "role": "rider",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2025-12-12T07:16:09.316Z",
+    "profileImage": "profileImage-1765523810793-875759143.jpg"
+  }
+]

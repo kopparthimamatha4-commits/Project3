@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getTransactionById = exports.getUserTransactions = exports.getNearbyDrivers = exports.rateTrip = exports.cancelTrip = exports.updateTripStatus = exports.getRiderTrips = exports.getTripById = exports.createTrip = void 0;
+exports.exportTrips = exports.generateInvoice = exports.getTransactionById = exports.getUserTransactions = exports.getNearbyDrivers = exports.rateTrip = exports.cancelTrip = exports.updateTripStatus = exports.getRiderTrips = exports.getTripById = exports.createTrip = void 0;
 const tripService_1 = require("../services/tripService");
 const createTrip = async (req, res) => {
     try {
@@ -136,3 +136,220 @@ const getTransactionById = async (req, res) => {
     }
 };
 exports.getTransactionById = getTransactionById;
+// --- PDF & Export Handling ---
+const generateInvoice = async (req, res) => {
+    try {
+        const tripId = req.params.tripId;
+        const trip = await tripService_1.tripService.getTripById(tripId);
+        if (!trip) {
+            return res.status(404).json({ error: 'Trip not found' });
+        }
+        const PDFDocument = require('pdfkit');
+        const doc = new PDFDocument({ margin: 50 });
+        res.setHeader('Content-disposition', `attachment; filename=invoice-${tripId}.pdf`);
+        res.setHeader('Content-type', 'application/pdf');
+        doc.pipe(res);
+        // Header
+        doc.fontSize(20).text('INVOICE', { align: 'right' });
+        doc.fontSize(10).text(`Invoice ID: INV-${trip.id.substring(0, 8).toUpperCase()}`, { align: 'right' });
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, { align: 'right' });
+        doc.moveDown();
+        // Branding
+        doc.fontSize(20).fillColor('#1A3A86').text('D-DRIVE', 50, 50);
+        doc.fontSize(10).fillColor('black').text('123 Tech Park, Hitech City', 50, 75);
+        doc.text('Hyderabad, Telangana 500081', 50, 90);
+        doc.strokeColor('#aaaaaa').lineWidth(1).moveTo(50, 140).lineTo(550, 140).stroke();
+        doc.moveDown(2);
+        // Trip Info
+        const startY = 160;
+        doc.fontSize(12).font('Helvetica-Bold').text('Trip Details', 50, startY);
+        doc.fontSize(10).font('Helvetica');
+        doc.text('Pickup:', 50, startY + 20).font('Helvetica-Bold').text(trip.pickup.address, 120, startY + 20);
+        doc.font('Helvetica').text('Dropoff:', 50, startY + 35).font('Helvetica-Bold').text(trip.dropoff.address, 120, startY + 35);
+        doc.font('Helvetica').text('Vehicle:', 350, startY + 20).font('Helvetica-Bold').text(trip.vehicleType, 400, startY + 20);
+        // Financials Box
+        const tableTop = 250;
+        doc.rect(50, tableTop, 500, 20).fill('#f3f4f6');
+        doc.fillColor('black').fontSize(10).font('Helvetica-Bold').text('Description', 60, tableTop + 5);
+        doc.text('Amount', 450, tableTop + 5, { align: 'right', width: 90 });
+        doc.font('Helvetica').fontSize(10);
+        let y = tableTop + 30;
+        const baseFare = trip.fare * 0.8;
+        const tax = trip.fare * 0.2;
+        doc.text(`Ride Fare (${trip.distance} km)`, 60, y);
+        doc.text(`₹${baseFare.toFixed(2)}`, 450, y, { align: 'right', width: 90 });
+        y += 20;
+        doc.text('Taxes & Fees', 60, y);
+        doc.text(`₹${tax.toFixed(2)}`, 450, y, { align: 'right', width: 90 });
+        y += 20;
+        doc.strokeColor('#aaaaaa').lineWidth(0.5).moveTo(50, y + 10).lineTo(550, y + 10).stroke();
+        y += 20;
+        doc.fontSize(12).font('Helvetica-Bold').text('Total', 350, y);
+        doc.text(`₹${trip.fare.toFixed(2)}`, 450, y, { align: 'right', width: 90 });
+        doc.fontSize(10).font('Helvetica').fillColor('#666666');
+        doc.text('Thank you for riding with D-Drive.', 50, 700, { align: 'center', width: 500 });
+        doc.end();
+    }
+    catch (error) {
+        console.error('Invoice error:', error);
+        res.status(500).json({ error: 'Could not generate invoice' });
+    }
+};
+exports.generateInvoice = generateInvoice;
+const exportTrips = async (req, res) => {
+    try {
+        const riderId = req.params.riderId || '1';
+        const format = req.query.format || 'csv';
+        const trips = await tripService_1.tripService.getTripsByRider(riderId);
+        if (format === 'csv' || format === 'excel') {
+            // PROFESSIONAL CSV
+            const csvRows = [
+                ['Trip ID', 'Date', 'Time', 'Pickup Location', 'Dropoff Location', 'Vehicle', 'Driver', 'Status', 'Fare (INR)'].join(','),
+                ...trips.map(trip => {
+                    const dateObj = new Date(trip.createdAt);
+                    return [
+                        trip.id,
+                        dateObj.toLocaleDateString(),
+                        dateObj.toLocaleTimeString(),
+                        `"${trip.pickup.address.replace(/"/g, '""')}"`,
+                        `"${trip.dropoff.address.replace(/"/g, '""')}"`,
+                        trip.vehicleType,
+                        trip.driver ? `"${trip.driver.name}"` : '"N/A"',
+                        trip.status,
+                        trip.fare.toFixed(2)
+                    ].join(',');
+                })
+            ];
+            res.setHeader('Content-disposition', `attachment; filename=d-drive-history.csv`);
+            res.setHeader('Content-type', 'text/csv');
+            res.send(csvRows.join('\n'));
+        }
+        else if (format === 'pdf') {
+            // PROFESSIONAL PDF REPORT
+            const PDFDocument = require('pdfkit');
+            const doc = new PDFDocument({ margin: 30, size: 'A4' });
+            res.setHeader('Content-disposition', `attachment; filename=d-drive-history.pdf`);
+            res.setHeader('Content-type', 'application/pdf');
+            doc.pipe(res);
+            // Report Header
+            doc.fontSize(24).fillColor('#1A3A86').text('D-DRIVE', { align: 'center' });
+            doc.fontSize(14).fillColor('black').text('Trip History Statement', { align: 'center' });
+            doc.fontSize(10).text(`Generated on: ${new Date().toLocaleString()}`, { align: 'center' });
+            doc.moveDown(2);
+            // Summary
+            const totalTrips = trips.length;
+            const totalSpent = trips.reduce((sum, t) => sum + t.fare, 0);
+            doc.fontSize(12).font('Helvetica-Bold').text('Summary');
+            doc.fontSize(10).font('Helvetica');
+            doc.text(`Total Trips: ${totalTrips}`);
+            doc.text(`Total Spent: ₹${totalSpent.toFixed(2)}`);
+            doc.moveDown(2);
+            // Table Header
+            const headers = ['Date', 'Pickup', 'Dropoff', 'Status', 'Fare'];
+            const startX = 30;
+            let currentY = doc.y;
+            const colWidths = [80, 160, 160, 70, 60];
+            doc.fontSize(10).font('Helvetica-Bold');
+            let currentX = startX;
+            headers.forEach((h, i) => {
+                doc.text(h, currentX, currentY, { width: colWidths[i], align: 'left' });
+                currentX += colWidths[i];
+            });
+            // Draw header line
+            currentY += 15;
+            doc.moveTo(startX, currentY).lineTo(startX + 530, currentY).stroke();
+            currentY += 10;
+            // Table Rows
+            doc.font('Helvetica').fontSize(9);
+            trips.forEach((trip) => {
+                // Check page break
+                if (currentY > 750) {
+                    doc.addPage();
+                    currentY = 50;
+                }
+                currentX = startX;
+                const dateStr = new Date(trip.createdAt).toLocaleDateString();
+                doc.text(dateStr, currentX, currentY, { width: colWidths[0] });
+                currentX += colWidths[0];
+                doc.text(trip.pickup.address, currentX, currentY, { width: colWidths[1] - 10, lineBreak: false, ellipsis: true });
+                currentX += colWidths[1];
+                doc.text(trip.dropoff.address, currentX, currentY, { width: colWidths[2] - 10, lineBreak: false, ellipsis: true });
+                currentX += colWidths[2];
+                doc.text(trip.status, currentX, currentY, { width: colWidths[3] });
+                currentX += colWidths[3];
+                doc.text(`₹${trip.fare}`, currentX, currentY, { width: colWidths[4], align: 'right' });
+                currentY += 20; // Row height
+            });
+            doc.end();
+        }
+        else if (format === 'doc') {
+            // PROFESSIONAL DOC (HTML-based for Word compatibility)
+            // This technique creates a file Word opens as a native document with tables
+            const totalSpent = trips.reduce((sum, t) => sum + t.fare, 0);
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Trip History</title>
+                <style>
+                    body { font-family: 'Arial', sans-serif; }
+                    .header { text-align: center; color: #1A3A86; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; font-weight: bold; }
+                    .summary { margin: 20px 0; padding: 10px; background: #f9f9f9; border: 1px solid #eee; }
+                </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>D-DRIVE</h1>
+                        <h3>Trip History Statement</h3>
+                        <p>Generated on: ${new Date().toLocaleString()}</p>
+                    </div>
+                    
+                    <div class="summary">
+                        <p><strong>Total Trips:</strong> ${trips.length}</p>
+                        <p><strong>Total Spent:</strong> ₹${totalSpent.toFixed(2)}</p>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Pickup</th>
+                                <th>Dropoff</th>
+                                <th>Vehicle</th>
+                                <th>Status</th>
+                                <th>Fare (INR)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${trips.map(t => `
+                                <tr>
+                                    <td>${new Date(t.createdAt).toLocaleDateString()}</td>
+                                    <td>${t.pickup.address}</td>
+                                    <td>${t.dropoff.address}</td>
+                                    <td>${t.vehicleType}</td>
+                                    <td>${t.status}</td>
+                                    <td>₹${t.fare.toFixed(2)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <br/>
+                    <p style="text-align: center; color: #666; font-size: 10px;">Thank you for choosing D-Drive.</p>
+                </body>
+                </html>
+            `;
+            res.setHeader('Content-disposition', `attachment; filename=d-drive-history.doc`);
+            res.setHeader('Content-type', 'application/vnd.ms-word');
+            res.send(htmlContent);
+        }
+        else {
+            res.status(400).json({ error: 'Unsupported format' });
+        }
+    }
+    catch (error) {
+        console.error('Export error:', error);
+        res.status(500).json({ error: 'Export failed' });
+    }
+};
+exports.exportTrips = exportTrips;
