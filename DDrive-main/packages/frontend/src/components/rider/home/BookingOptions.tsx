@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { Car, Clock, Map, Calendar, GitCommitHorizontal, Palmtree } from 'lucide-react';
 
 interface BookingOptionProps {
     onSelect?: (option: string) => void;
@@ -8,12 +7,12 @@ interface BookingOptionProps {
 
 export const BookingOptions: React.FC<BookingOptionProps> = ({ onSelect }) => {
     const options = [
-        { id: 'daily', label: 'Ride', icon: Car, color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-        { id: 'reserve', label: 'Reserve', icon: Calendar, color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-        { id: 'multistop', label: 'Multi-stop', icon: GitCommitHorizontal, color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-        { id: 'outstation', label: 'Outstation', icon: Map, color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-        { id: 'rentals', label: 'Rentals', icon: Clock, color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-        { id: 'tourist', label: 'Tourist', icon: Palmtree, color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
+        { id: 'daily', label: 'Daily', image: '/rider-app-assets/normal-point-to-point.png', bg: 'bg-[#F2F6F7] dark:bg-slate-800' },
+        { id: 'rentals', label: 'Rentals', image: '/rider-app-assets/rental.png', bg: 'bg-[#F2F6F7] dark:bg-slate-800' },
+        { id: 'outstation', label: 'Outstation', image: '/rider-app-assets/outstation.png', bg: 'bg-[#F2F6F7] dark:bg-slate-800' },
+        { id: 'tourist', label: 'Tourist', image: '/rider-app-assets/tourists.png', bg: 'bg-[#F2F6F7] dark:bg-slate-800' },
+        { id: 'multistop', label: 'Multi-stop', image: '/rider-app-assets/multi-stop.png', bg: 'bg-[#F2F6F7] dark:bg-slate-800' },
+        { id: 'parcel', label: 'Parcel', image: '/rider-app-assets/courier.png', bg: 'bg-[#F2F6F7] dark:bg-slate-800' },
     ];
 
     return (
@@ -25,8 +24,12 @@ export const BookingOptions: React.FC<BookingOptionProps> = ({ onSelect }) => {
                         onClick={() => onSelect && onSelect(opt.id)}
                         className="flex flex-col items-center gap-1.5 group min-w-[72px]"
                     >
-                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${opt.bg} group-hover:bg-[#2D4A53] group-hover:text-white dark:group-hover:bg-teal-600 transition-all duration-300 shadow-sm border border-slate-100 dark:border-slate-800 group-hover:border-[#2D4A53] dark:group-hover:border-teal-600`}>
-                            <opt.icon size={22} className={`${opt.color} group-hover:text-white transition-colors duration-300 stroke-[2]`} />
+                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${opt.bg} group-hover:bg-[#2D4A53] dark:group-hover:bg-teal-600 transition-all duration-300 shadow-sm border border-slate-100 dark:border-slate-800 group-hover:border-[#2D4A53] dark:group-hover:border-teal-600 p-2`}>
+                            <img
+                                src={opt.image}
+                                alt={opt.label}
+                                className="w-full h-full object-contain grayscale group-hover:grayscale-0 transition-all duration-300"
+                            />
                         </div>
                         <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 group-hover:text-[#2D4A53] dark:group-hover:text-teal-400 tracking-tight">
                             {opt.label}
