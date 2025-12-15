@@ -5,7 +5,29 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     size?: 'sm' | 'md' | 'lg';
 }
 
-export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md', className = '', disabled, ...props }) => {
+export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md', className = '', disabled, children, ...props }) => {
+
+    // WCAG-compliant contrast updated
+    const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+
+    const getVariantStyles = () => {
+        switch (variant) {
+            case 'primary':
+                return 'bg-blue-800 text-white hover:bg-blue-900 focus:ring-blue-800 active:bg-blue-950 border border-transparent';
+            case 'secondary':
+                return 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-600 active:bg-emerald-800 border border-transparent';
+            case 'outline':
+                return 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-400 active:bg-slate-100';
+            case 'ghost':
+                // Updated text-slate-600 for better contrast on white (WCAG AA)
+                return 'bg-transparent text-slate-600 hover:bg-slate-100 focus:ring-slate-400 active:bg-slate-200 border border-transparent';
+            case 'danger':
+                return 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-600 active:bg-red-800 border border-transparent';
+            default:
+                return 'bg-blue-800 text-white hover:bg-blue-900 border border-transparent';
+        }
+    };
+
     const getSizeStyles = () => {
         switch (size) {
             case 'sm':
@@ -17,100 +39,15 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
         }
     };
 
-    const baseStyles = `rounded-lg font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${getSizeStyles()}`;
-
-    const getVariantStyles = () => {
-        if (disabled) {
-            return 'bg-gray-300 text-gray-500 cursor-not-allowed';
-        }
-
-        switch (variant) {
-            case 'primary':
-                return 'text-white hover:opacity-90 active:opacity-80';
-            case 'secondary':
-                return 'text-white hover:opacity-90 active:opacity-80';
-            case 'danger':
-                return 'text-white hover:opacity-90 active:opacity-80';
-            case 'outline':
-                return 'bg-white hover:bg-gray-50 active:bg-gray-100';
-            case 'ghost':
-                return 'bg-transparent hover:bg-slate-100 active:bg-slate-200';
-            default:
-                return 'text-white hover:opacity-90 active:opacity-80';
-        }
-    };
-
-    const getBackgroundColor = () => {
-        if (disabled) return '#E5E5E5';
-        switch (variant) {
-            case 'primary':
-                return '#1A3A86';
-            case 'secondary':
-                return '#20B59A';
-            case 'danger':
-                return '#DC2626';
-            case 'outline':
-                return '#FFFFFF';
-            case 'ghost':
-                return 'transparent';
-            default:
-                return '#1A3A86';
-        }
-    };
-
-    const getBorderColor = () => {
-        if (variant === 'outline') {
-            return disabled ? '#E5E5E5' : '#333333';
-        }
-        return 'transparent';
-    };
-
-    const getTextColor = () => {
-        if (disabled) return '#999999';
-        if (variant === 'outline') return '#333333';
-        if (variant === 'ghost') return '#64748b'; // slate-500
-        return '#FFFFFF';
-    };
-
-    const getFocusRingColor = () => {
-        if (disabled) return 'transparent';
-        switch (variant) {
-            case 'primary':
-                return '#1A3A86';
-            case 'secondary':
-                return '#20B59A';
-            case 'danger':
-                return '#DC2626';
-            case 'outline':
-                return '#333333';
-            case 'ghost':
-                return '#64748b';
-            default:
-                return '#1A3A86';
-        }
-    };
 
     return (
         <button
-            className={`${baseStyles} ${getVariantStyles()} ${className}`}
-            style={{
-                backgroundColor: getBackgroundColor(),
-                borderColor: getBorderColor(),
-                color: getTextColor(),
-                borderWidth: variant === 'outline' ? '1px' : '0',
-                borderStyle: variant === 'outline' ? 'solid' : 'none',
-                boxShadow: variant === 'outline' ? 'none' : '0 2px 4px rgba(0,0,0,0.1)',
-            }}
-            onFocus={(e) => {
-                if (!disabled) {
-                    e.currentTarget.style.boxShadow = `0 0 0 3px ${getFocusRingColor()}40`;
-                }
-            }}
-            onBlur={(e) => {
-                e.currentTarget.style.boxShadow = variant === 'outline' ? 'none' : '0 2px 4px rgba(0,0,0,0.1)';
-            }}
+            className={`${baseStyles} ${getVariantStyles()} ${getSizeStyles()} ${className}`}
             disabled={disabled}
             {...props}
-        />
+        >
+            {children}
+        </button>
     );
 };
+

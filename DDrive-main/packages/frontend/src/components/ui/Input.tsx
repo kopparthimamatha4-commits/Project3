@@ -11,13 +11,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         const inputId = id ?? props.name ?? autoId;
         const errorId = error ? `${inputId}-error` : undefined;
 
+        // WCAG-compliant contrast updated
         return (
             <div className="flex flex-col gap-1.5">
                 {label && (
-                    <label 
-                        htmlFor={inputId} 
-                        className="text-sm font-medium"
-                        style={{ color: '#333333' }}
+                    <label
+                        htmlFor={inputId}
+                        className="text-sm font-medium text-slate-700"
                     >
                         {label}
                     </label>
@@ -27,24 +27,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                     ref={ref}
                     aria-invalid={Boolean(error)}
                     aria-describedby={errorId}
-                    className={`px-4 py-3 border rounded-lg focus:outline-none transition-all text-sm ${className}`}
-                    style={{
-                        borderColor: error ? '#DC2626' : '#E5E5E5',
-                        backgroundColor: '#FFFFFF',
-                        color: '#333333',
-                    }}
-                    onFocus={(e) => {
-                        e.currentTarget.style.borderColor = error ? '#DC2626' : '#1A3A86';
-                        e.currentTarget.style.boxShadow = `0 0 0 3px ${error ? 'rgba(220, 38, 38, 0.1)' : 'rgba(26, 58, 134, 0.1)'}`;
-                    }}
-                    onBlur={(e) => {
-                        e.currentTarget.style.borderColor = error ? '#DC2626' : '#E5E5E5';
-                        e.currentTarget.style.boxShadow = 'none';
-                    }}
+                    className={`
+                        px-4 py-3 rounded-lg border text-sm transition-all focus:outline-none
+                        ${error
+                            ? 'border-red-600 bg-red-50 text-red-900 placeholder-red-900/50 focus:ring-2 focus:ring-red-600 focus:border-transparent'
+                            : 'border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-800 focus:border-transparent hover:border-slate-400'
+                        }
+                        ${className}
+                    `}
                     {...props}
                 />
                 {error && (
-                    <p id={errorId} className="text-xs font-medium" style={{ color: '#DC2626' }}>
+                    <p id={errorId} className="text-xs font-medium text-red-600">
                         {error}
                     </p>
                 )}
