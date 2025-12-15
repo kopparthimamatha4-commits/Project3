@@ -18,6 +18,9 @@ import { RatingScreen } from './flow/RatingScreen';
 import { ChatModule } from './flow/ChatModule';
 import { ShareModule } from './flow/ShareModule';
 import { CallModule } from './flow/CallModule';
+import { PaymentProcessingScreen } from './flow/PaymentProcessingScreen';
+import { PaymentSuccessScreen } from './flow/PaymentSuccessScreen';
+import { FeedbackSubmittedScreen } from './flow/FeedbackSubmittedScreen';
 
 // --- Types ---
 
@@ -81,7 +84,10 @@ export type PanelState =
     | 'completed'
     | 'payment'
     | 'payment_failure'
-    | 'rating';
+    | 'payment_processing'
+    | 'payment_success'
+    | 'rating'
+    | 'rating_submitted';
 
 export type RideType = 'normal' | 'hourly' | 'weekly' | 'monthly';
 
@@ -766,24 +772,55 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                 amount={selectedDriverType.price}
                 isFailed={panelState === 'payment_failure'}
                 onPay={() => {
-                    // Sim success or fail
-                    // For demo, we just go to success rating
-                    setPanelState('rating');
+                    setPanelState('payment_processing');
                 }}
                 onRetry={() => setPanelState('payment')}
             />
         );
     }
 
-    // 14. RATING
+    // 14. PAYMENT PROCESSING
+    if (panelState === 'payment_processing') {
+        // Simulate processing delay
+        setTimeout(() => {
+            setPanelState('payment_success');
+        }, 2000);
+
+        return <PaymentProcessingScreen />;
+    }
+
+    // 15. PAYMENT SUCCESS
+    if (panelState === 'payment_success') {
+        return (
+            <PaymentSuccessScreen
+                amount={selectedDriverType.price}
+                onContinue={() => setPanelState('rating')}
+            />
+        );
+    }
+
+    // 16. RATING
     if (panelState === 'rating') {
         return (
             <RatingScreen
                 driver={driverToShow}
                 onSubmit={(rating) => {
                     console.log('Rated:', rating);
+                    setPanelState('rating_submitted');
+                }}
+            />
+        );
+    }
+
+    // 17. FEEDBACK SUBMITTED
+    if (panelState === 'rating_submitted') {
+        return (
+            <FeedbackSubmittedScreen
+                onClose={() => {
                     if (onReset) onReset();
                     setPanelState('initial');
+                    // Ensure dashboard state is reset too
+                    if (onClose) onClose();
                 }}
             />
         );
