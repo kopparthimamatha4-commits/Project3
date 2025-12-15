@@ -12,36 +12,52 @@ interface Place {
 
 const TOP_PLACES: Place[] = [
     {
-        id: 'airport',
-        name: 'RGIA Airport',
-        image: '/rider-app-assets/RGIA-Hyderabad.png',
-        lat: 17.2403,
-        lng: 78.4294,
-        address: 'Shamshabad, Hyderabad'
-    },
-    {
-        id: 'charminar',
-        name: 'Charminar',
-        image: '/rider-app-assets/Charminar.png',
-        lat: 17.3616,
-        lng: 78.4747,
-        address: 'Old City, Hyderabad'
-    },
-    {
         id: 'hitech',
         name: 'Hitech City',
-        image: '/rider-app-assets/Hitech-City.png',
+        image: 'https://images.unsplash.com/photo-1605218427368-35b86558bd05?q=80&w=600',
         lat: 17.4435,
         lng: 78.3772,
-        address: 'Tech Hub'
+        address: 'Cyber Towers, Hyderabad'
     },
     {
-        id: 'ikea',
-        name: 'IKEA Store',
-        image: '/rider-app-assets/IKEA-Store.png',
-        lat: 17.4375,
-        lng: 78.3725,
-        address: 'Raidurg, Hyderabad'
+        id: 'jubilee',
+        name: 'Jubilee Hills',
+        image: 'https://images.unsplash.com/photo-1623492701902-47dc207df5b5?q=80&w=600',
+        lat: 17.4326,
+        lng: 78.4071,
+        address: 'Premium Residential, Hyderabad'
+    },
+    {
+        id: 'financial',
+        name: 'Financial District',
+        image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=600',
+        lat: 17.4107,
+        lng: 78.3392,
+        address: 'Gachibowli, Hyderabad'
+    },
+    {
+        id: 'banjara',
+        name: 'Banjara Hills',
+        image: 'https://images.unsplash.com/photo-1517409405607-42283995f573?q=80&w=600',
+        lat: 17.4138,
+        lng: 78.4419,
+        address: 'Luxury Shopping, Hyderabad'
+    },
+    {
+        id: 'gachibowli',
+        name: 'Gachibowli',
+        image: 'https://images.unsplash.com/photo-1545642412-f77c229ec12d?q=80&w=600',
+        lat: 17.4401,
+        lng: 78.3489,
+        address: 'Sports Village, Hyderabad'
+    },
+    {
+        id: 'kphb',
+        name: 'KPHB',
+        image: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b91d?q=80&w=600',
+        lat: 17.4933,
+        lng: 78.4017,
+        address: 'Kukatpally Housing Board'
     }
 ];
 
