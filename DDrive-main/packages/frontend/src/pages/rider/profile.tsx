@@ -248,7 +248,7 @@ export default function RiderProfile() {
                                                         <Star size={18} className="text-yellow-400 fill-yellow-400" />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Rating</p>
+                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Rating</p>
                                                         <p className="font-bold text-xl">4.8</p>
                                                     </div>
                                                 </div>
@@ -258,7 +258,7 @@ export default function RiderProfile() {
                                                         <Clock size={18} className="text-blue-400" />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Total Hours</p>
+                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Total Hours</p>
                                                         <p className="font-bold text-xl">42.5 hrs</p>
                                                     </div>
                                                 </div>
@@ -268,7 +268,7 @@ export default function RiderProfile() {
                                                         <Calendar size={18} className="text-green-400" />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Total Trips</p>
+                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Total Trips</p>
                                                         <p className="font-bold text-xl">124</p>
                                                     </div>
                                                 </div>
@@ -281,7 +281,7 @@ export default function RiderProfile() {
 
                                             <div className="space-y-5">
                                                 <div className="space-y-2">
-                                                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Membership</p>
+                                                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Membership</p>
                                                     <div className="flex items-center gap-2 text-yellow-400">
                                                         <div className="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
                                                             <Award size={16} />
@@ -291,7 +291,7 @@ export default function RiderProfile() {
                                                 </div>
 
                                                 <div className="space-y-2">
-                                                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Verification</p>
+                                                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Verification</p>
                                                     <div className="flex items-center gap-2 text-green-400">
                                                         <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
                                                             <Shield size={16} />

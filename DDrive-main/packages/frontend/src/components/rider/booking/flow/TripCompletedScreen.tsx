@@ -1,64 +1,147 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Driver } from '../BookingPanel';
 import { ShineButton } from '@/components/ui/ShineButton';
-import { Check, MapPin, Clock } from 'lucide-react';
+import { Check, MapPin, Clock, Download, Star, CreditCard, Receipt, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { UserInfoCard } from '@/components/shared/UserInfoCard';
+import { FareCard } from '@/components/shared/FareCard';
 
 interface TripCompletedScreenProps {
     driver: Driver;
     price: number;
+    paymentStatus?: 'pending' | 'paid';
     onProceedToPay: () => void;
+    onDownloadReceipt?: () => void;
+    onRateDriver?: (rating: number, feedback: string) => void;
 }
 
-export const TripCompletedScreen: React.FC<TripCompletedScreenProps> = ({ driver, price, onProceedToPay }) => {
+export const TripCompletedScreen: React.FC<TripCompletedScreenProps> = ({
+    driver,
+    price,
+    paymentStatus = 'pending',
+    onProceedToPay,
+    onDownloadReceipt,
+    onRateDriver
+}) => {
+    const [rating, setRating] = useState(0);
+    const [feedback, setFeedback] = useState('');
+    const [ratingSubmitted, setRatingSubmitted] = useState(false);
+
+    const handleRatingSubmit = () => {
+        if (onRateDriver) {
+            onRateDriver(rating, feedback);
+            setRatingSubmitted(true);
+        }
+    };
+
     return (
-        <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-950 animate-in slide-in-from-bottom duration-500 font-sans transition-colors duration-300">
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-                {/* Success Animation */}
-                <div className="w-24 h-24 bg-[#5AB4A7]/10 dark:bg-teal-500/10 rounded-full flex items-center justify-center mb-6 animate-in zoom-in-50 duration-700 ease-spring">
-                    <div className="w-16 h-16 bg-[#20B59A] dark:bg-teal-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-200 dark:shadow-emerald-900/50 animate-in zoom-in duration-500 delay-150">
-                        <Check size={32} className="text-white stroke-[3] animate-in fade-in duration-700 delay-300" />
+        <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-950 animate-in slide-in-from-bottom duration-500 font-sans transition-colors duration-300 overflow-y-auto">
+            <div className="flex-1 flex flex-col items-center p-6 text-center">
+
+                {/* 1. Completion Animation */}
+                <div className="w-20 h-20 bg-emerald-100 dark:bg-teal-500/10 rounded-full flex items-center justify-center mb-4 animate-in zoom-in-50 duration-700 ease-spring mt-4">
+                    <div className="w-12 h-12 bg-emerald-500 dark:bg-teal-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-200 dark:shadow-emerald-900/50 animate-in zoom-in duration-500 delay-150">
+                        <Check size={24} className="text-white stroke-[3] animate-in fade-in duration-700 delay-300" />
                     </div>
                 </div>
 
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Trip Completed</h2>
-                <p className="text-slate-500 dark:text-slate-400 mb-8">You've arrived at your destination</p>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Trip Completed</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Thank you for riding with D-Drive</p>
 
-                {/* Receipt Card */}
-                <div className="w-full bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 mb-8 max-w-sm">
-                    <div className="flex items-center gap-4 mb-6 border-b border-slate-100 dark:border-slate-800 pb-6">
-                        <div className="w-14 h-14 rounded-full overflow-hidden">
-                            {/* @ts-ignore */}
-                            <img src={driver.image || "/rider-app-assets/standard-driver.png"} alt={driver.name} className="w-full h-full object-cover" />
-                        </div>
-                        <div className="text-left">
-                            <h3 className="font-bold text-slate-900 dark:text-white">{driver.name}</h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">{driver.vehicleModel}</p>
-                        </div>
-                        <div className="ml-auto text-right">
-                            <p className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase">Total</p>
-                            <p className="text-xl font-black text-slate-900 dark:text-white">₹{price}</p>
+                <div className="w-full max-w-sm space-y-4 mb-6">
+                    {/* 2. Driver Info (Refactored) */}
+                    <div className="relative">
+                        <UserInfoCard
+                            image={driver.image}
+                            name={driver.name}
+                            subtitle={driver.vehicleModel}
+                            rating={driver.rating || 4.9}
+                            className="text-left w-full relative z-10"
+                        />
+                        {/* Payment Status Badge overlay */}
+                        <div className={`absolute top-4 right-4 z-20 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1
+                            ${paymentStatus === 'paid'
+                                ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100'
+                                : 'bg-amber-50 text-amber-600 ring-1 ring-amber-100'}
+                        `}>
+                            {paymentStatus === 'paid' ? <Check size={10} /> : <Clock size={10} />}
+                            {paymentStatus === 'paid' ? 'PAID' : 'PENDING'}
                         </div>
                     </div>
 
-                    <div className="flex justify-between items-center text-sm">
-                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                            <Clock size={16} />
-                            <span>45:12</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                            <MapPin size={16} />
-                            <span>12.4 km</span>
-                        </div>
-                    </div>
+                    {/* 3. Fare Breakdown (Refactored) */}
+                    <FareCard
+                        items={[
+                            { label: 'Base Fare', value: `₹${(price * 0.8).toFixed(0)}` },
+                            { label: 'Taxes & Fees', value: `₹${(price * 0.2).toFixed(0)}` }
+                        ]}
+                        total={price}
+                    />
+
+                    {/* 4. Download Receipt */}
+                    {paymentStatus === 'paid' && (
+                        <button
+                            onClick={onDownloadReceipt}
+                            className="w-full py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 shadow-sm"
+                        >
+                            <Download size={16} />
+                            Download Receipt
+                        </button>
+                    )}
                 </div>
+
+                {/* 5. Rate Driver UI */}
+                {paymentStatus === 'paid' && !ratingSubmitted && (
+                    <div className="w-full max-w-sm animate-in slide-in-from-bottom-4 duration-500 delay-200">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Rate your Driver</h3>
+                        <div className="flex justify-center gap-3 mb-4">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                    key={star}
+                                    onClick={() => setRating(star)}
+                                    className="focus:outline-none hover:scale-110 transition-transform"
+                                >
+                                    <Star
+                                        size={32}
+                                        className={`transition-colors ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-slate-200 dark:text-slate-700'}`}
+                                        strokeWidth={rating >= star ? 0 : 2}
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                        {rating > 0 && (
+                            <div className="animate-in fade-in duration-300">
+                                <textarea
+                                    value={feedback}
+                                    onChange={(e) => setFeedback(e.target.value)}
+                                    placeholder="Write a review (optional)..."
+                                    className="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 mb-3 resize-none h-20"
+                                />
+                                <Button onClick={handleRatingSubmit} className="w-full bg-slate-900 text-white rounded-xl py-3 text-sm font-bold">
+                                    Submit Rating
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
 
-            <div className="p-6 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
-                <ShineButton
-                    text="Proceed to Payment"
-                    onClick={onProceedToPay}
-                    className="w-full rounded-xl py-4 shadow-lg shadow-emerald-900/10"
-                />
+            {/* Bottom Actions */}
+            <div className="p-6 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)]">
+                {paymentStatus === 'pending' ? (
+                    <ShineButton
+                        text={`Pay ₹${price}`}
+                        onClick={onProceedToPay}
+                        className="w-full rounded-xl py-4 shadow-lg shadow-emerald-900/10"
+                    />
+                ) : (
+                    <Button
+                        onClick={() => window.location.reload()} // Placeholder for "Back to Home"
+                        className="w-full bg-[#2D4A53] hover:bg-[#233b41] text-white rounded-xl py-4 font-bold shadow-lg shadow-[#2D4A53]/20"
+                    >
+                        Book Another Ride
+                    </Button>
+                )}
             </div>
         </div>
     );

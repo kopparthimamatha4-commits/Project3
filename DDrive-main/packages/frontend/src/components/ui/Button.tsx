@@ -13,18 +13,18 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
     const getVariantStyles = () => {
         switch (variant) {
             case 'primary':
-                return 'bg-blue-800 text-white hover:bg-blue-900 focus:ring-blue-800 active:bg-blue-950 border border-transparent';
+                return 'bg-[#2D4A53] text-white hover:bg-[#233b41] focus:ring-[#2D4A53] active:scale-[0.98] border border-transparent shadow-sm';
             case 'secondary':
                 return 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-600 active:bg-emerald-800 border border-transparent';
             case 'outline':
-                return 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-400 active:bg-slate-100';
+                return 'bg-white text-[#2D4A53] border border-slate-200 hover:bg-slate-50 focus:ring-slate-200 active:bg-slate-100';
             case 'ghost':
                 // Updated text-slate-600 for better contrast on white (WCAG AA)
-                return 'bg-transparent text-slate-600 hover:bg-slate-100 focus:ring-slate-400 active:bg-slate-200 border border-transparent';
+                return 'bg-transparent text-[#2D4A53] hover:bg-slate-50 focus:ring-slate-200 active:bg-slate-100 border border-transparent';
             case 'danger':
                 return 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-600 active:bg-red-800 border border-transparent';
             default:
-                return 'bg-blue-800 text-white hover:bg-blue-900 border border-transparent';
+                return 'bg-[#2D4A53] text-white hover:bg-[#233b41] border border-transparent';
         }
     };
 
