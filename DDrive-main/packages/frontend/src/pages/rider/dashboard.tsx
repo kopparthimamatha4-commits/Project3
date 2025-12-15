@@ -15,6 +15,9 @@ export default function RiderDashboard() {
     const [showBooking, setShowBooking] = useState(false);
     const [isClient, setIsClient] = useState(false);
 
+    const [tripStatus, setTripStatus] = useState<string>('idle');
+    const [assignedDriver, setAssignedDriver] = useState<any>(null);
+
     useEffect(() => {
         setIsClient(true);
     }, []);
@@ -27,6 +30,22 @@ export default function RiderDashboard() {
             }
         }
     }, [mode, destination]);
+
+    // Simulation Effect
+    useEffect(() => {
+        if (tripStatus === 'searching') {
+            const timer = setTimeout(() => {
+                setTripStatus('driver_found');
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+        if (tripStatus === 'arriving') {
+            const timer = setTimeout(() => {
+                setTripStatus('arrived');
+            }, 5000); // Driver arrives in 5s
+            return () => clearTimeout(timer);
+        }
+    }, [tripStatus]);
 
     const topPlaces = [
         {
@@ -87,9 +106,7 @@ export default function RiderDashboard() {
     ];
 
     const handleSearch = () => {
-        if (searchQuery.trim()) {
-            setShowBooking(true);
-        }
+        setShowBooking(true);
     };
 
     const handleQuickBook = (place: any) => {
@@ -113,22 +130,21 @@ export default function RiderDashboard() {
 
                 <div className="max-w-6xl mx-auto px-6 py-6 space-y-6">
                     {/* 1. Search Bar - Minimized height with rounded corners */}
-                    <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-lg p-2">
+                    <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-full p-2" onClick={handleSearch}>
                         <div className="flex items-center gap-2">
-                            <div className="flex-1 flex items-center gap-3 px-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                            <div className="flex-1 flex items-center gap-3 px-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-full cursor-pointer">
                                 <Search size={20} className="text-slate-400" />
                                 <input
                                     type="text"
                                     value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                                    readOnly // Make it readonly to force modal usage, or keep editable if you want to pass query
                                     placeholder="Where to?"
-                                    className="flex-1 bg-transparent outline-none text-slate-900 dark:text-white placeholder-slate-400"
+                                    className="flex-1 bg-transparent outline-none text-slate-900 dark:text-white placeholder-slate-400 cursor-pointer"
                                 />
                             </div>
                             <button
-                                onClick={handleSearch}
-                                className="px-6 py-2 bg-[#1A3A86] hover:bg-[#152e6b] text-white font-medium rounded-lg transition-colors"
+                                onClick={(e) => { e.stopPropagation(); handleSearch(); }}
+                                className="px-6 py-2 bg-[#1A3A86] hover:bg-[#152e6b] text-white font-medium rounded-full transition-colors"
                             >
                                 Search
                             </button>
@@ -145,10 +161,10 @@ export default function RiderDashboard() {
                                     <button
                                         key={place.id}
                                         onClick={() => handleQuickBook(place)}
-                                        className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-none p-4 text-left transition-all group"
+                                        className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-2xl p-4 text-left transition-all group"
                                     >
                                         <div className="flex items-start gap-3">
-                                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center rounded-none shrink-0">
+                                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center rounded-xl shrink-0">
                                                 <Icon size={20} className="text-[#1A3A86] dark:text-blue-400" />
                                             </div>
                                             <div className="flex-1">
@@ -171,7 +187,7 @@ export default function RiderDashboard() {
                                 <button
                                     key={place.id}
                                     onClick={() => handleTopPlaceClick(place)}
-                                    className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-none overflow-hidden transition-all group"
+                                    className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-2xl overflow-hidden transition-all group"
                                 >
                                     <div className="relative h-24 w-full overflow-hidden">
                                         <img
@@ -206,12 +222,12 @@ export default function RiderDashboard() {
                             {recentRides.map((ride) => (
                                 <div
                                     key={ride.id}
-                                    className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-none p-4 transition-all cursor-pointer"
+                                    className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-[#1A3A86] dark:hover:border-blue-600 rounded-2xl p-4 transition-all cursor-pointer"
                                     onClick={() => router.push(`/rider/history?trip=${ride.id}`)}
                                 >
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="flex items-start gap-3 flex-1">
-                                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center rounded-none shrink-0">
+                                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center rounded-xl shrink-0">
                                                 <MapPin size={20} className="text-[#1A3A86] dark:text-blue-400" />
                                             </div>
                                             <div className="flex-1">
@@ -252,7 +268,7 @@ export default function RiderDashboard() {
                                     <button
                                         key={tool.id}
                                         onClick={() => router.push('/rider/safety')}
-                                        className={`bg-white dark:bg-slate-950 border-2 ${tool.color} rounded-none p-4 hover:shadow-lg transition-all text-left`}
+                                        className={`bg-white dark:bg-slate-950 border-2 ${tool.color} rounded-2xl p-4 hover:shadow-lg transition-all text-left`}
                                     >
                                         <Icon size={24} className="text-[#1A3A86] dark:text-blue-400 mb-3" />
                                         <p className="text-sm font-bold text-slate-900 dark:text-white mb-1">{tool.title}</p>
@@ -265,25 +281,68 @@ export default function RiderDashboard() {
                 </div>
             </div>
 
-            {/* Booking Panel Modal */}
+            {/* Booking Panel Modal - SPLIT SCREEN */}
             {isClient && showBooking && (
-                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm">
-                    <div className="h-full overflow-auto">
+                <div className="fixed inset-0 z-50 bg-white dark:bg-slate-950 flex animate-in fade-in duration-200">
+
+                    {/* LEFT SIDE: Booking Flow (400px - 450px or 35%) */}
+                    <div className="w-full md:w-[450px] lg:w-[35%] h-full border-r border-slate-200 dark:border-slate-800 shadow-2xl relative z-10 flex flex-col bg-white dark:bg-slate-950">
                         <BookingPanel
+                            tripStatus={tripStatus}
+                            assignedDriver={assignedDriver}
+                            currentLocation={{ lat: 17.4435, lng: 78.3772 }}
                             onLocationSelect={(pickup, dropoff) => {
                                 console.log('Locations selected:', pickup, dropoff);
                             }}
                             onDriverSelect={(driver) => {
                                 console.log('Driver selected:', driver);
+                                setAssignedDriver(driver);
                             }}
                             onConfirmBooking={() => {
                                 console.log('Booking confirmed');
+                                setTripStatus('searching');
+                            }}
+                            onDriverConfirmed={() => {
+                                setTripStatus('arriving');
+                            }}
+                            onRideStart={() => {
+                                setTripStatus('in_progress');
+                            }}
+                            onEndRide={() => {
+                                setTripStatus('completed');
+                            }}
+                            onCancelTrip={() => {
+                                setTripStatus('idle');
+                                setAssignedDriver(null);
+                            }}
+                            onReset={() => {
+                                setTripStatus('idle');
+                                setAssignedDriver(null);
                             }}
                             onClose={() => {
                                 setShowBooking(false);
+                                setTripStatus('idle');
                                 router.push('/rider/dashboard', undefined, { shallow: true });
                             }}
                         />
+                    </div>
+
+                    {/* RIGHT SIDE: Map (Remaining width) */}
+                    <div className="hidden md:block flex-1 h-full bg-slate-100 dark:bg-slate-900 relative">
+                        {/* Static Google Map Iframe - Hyderabad */}
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15224.999272541426!2d78.37570835!3d17.44775315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb93dc8c5d69df%3A0x19688eb5c550c00b!2sHITEC%20City%2C%20Hyderabad%2C%20Telangana!5e0!3m2!1sen!2sin!4v1709623842142!5m2!1sen!2sin"
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0, filter: 'grayscale(0.2) contrast(1.1)' }}
+                            allowFullScreen
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            title="Map"
+                            className="w-full h-full object-cover"
+                        ></iframe>
+
+                        {/* Overlay elements if needed (e.g. back button on mobile but this is desktop view) */}
                     </div>
                 </div>
             )}

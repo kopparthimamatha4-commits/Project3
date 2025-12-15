@@ -13,7 +13,7 @@ export const LocationBanner: React.FC<LocationBannerProps> = ({
 }) => {
     return (
         <section className="px-4 py-2 max-w-7xl mx-auto mb-2">
-            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col sm:flex-row shadow-sm hover:shadow-md transition-all duration-300">
+            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col sm:flex-row shadow-sm hover:shadow-md transition-all duration-300">
 
                 {/* Search / Current Location Block */}
                 <button

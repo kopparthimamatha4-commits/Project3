@@ -16,9 +16,8 @@ import { TripCompletedScreen } from './flow/TripCompletedScreen';
 import { PaymentScreen } from './flow/PaymentScreen';
 import { RatingScreen } from './flow/RatingScreen';
 import { ChatModule } from './flow/ChatModule';
+import { ShareModule } from './flow/ShareModule';
 import { CallModule } from './flow/CallModule';
-
-// ... (Types & Data remain the same) ...
 
 // --- Types ---
 
@@ -44,7 +43,7 @@ export interface Driver {
     image?: string; // Standardize
 }
 
-interface BookingPanelProps {
+export interface BookingPanelProps {
     onLocationSelect: (pickup: Location, dropoff: Location) => void;
     onDriverSelect: (driver: Driver) => void;
     onConfirmBooking: () => void;
@@ -64,19 +63,19 @@ interface BookingPanelProps {
     onEndRide?: () => void;
 }
 
-type PanelState =
+export type PanelState =
     | 'initial'
     | 'pickup_select'
     | 'dropoff_select'
     | 'ride_select'
     | 'fare_estimate'
-    | 'payment_selection_pre' // Renamed from payment_select to avoid confusion
+    | 'payment_selection_pre'
     | 'confirm'
     | 'searching'
     | 'searching_timeout'
     | 'driver_found'
     | 'assigned'
-    | 'arriving' // Covers 'assigned' and 'arriving' visually in new flow if needed, but we keep distinct
+    | 'arriving'
     | 'arrived'
     | 'in_progress'
     | 'completed'
@@ -104,9 +103,6 @@ const DRIVER_TYPES = [
     { id: 'standard', name: 'Standard Driver', eta: '10 min', price: 99, icon: User, desc: 'Experienced drivers', image: '/rider-app-assets/standard-driver.png' },
     { id: 'premium', name: 'Premium Driver', eta: '15 min', price: 149, icon: User, desc: 'Top-rated, uniformed', image: '/rider-app-assets/premium-driver.png' },
 ];
-
-// --- Components ---
-
 export const BookingPanel: React.FC<BookingPanelProps> = ({
     onLocationSelect,
     onDriverSelect,
@@ -146,6 +142,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
     // Module State
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [isCallOpen, setIsCallOpen] = useState(false);
+    const [isShareOpen, setIsShareOpen] = useState(false);
 
     // Guest Booking State
     const [isGuestBooking, setIsGuestBooking] = useState(false);
@@ -232,14 +229,29 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
 
     const handleUseCurrentLocation = () => {
         if (currentLocation) {
-            const curr = {
+            handleLocationSelect({
                 name: 'Current Location',
                 address: 'Your current location',
                 lat: currentLocation.lat,
                 lng: currentLocation.lng,
                 type: 'gps'
-            };
-            handleLocationSelect(curr, 'pickup');
+            }, 'pickup');
+        } else if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    handleLocationSelect({
+                        name: 'Current Location',
+                        address: 'Your current location',
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        type: 'gps'
+                    }, 'pickup');
+                },
+                (err) => {
+                    console.error("Geolocation failed", err);
+                    alert("Could not fetch location. Please enable location services.");
+                }
+            );
         }
     };
 
@@ -289,14 +301,14 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
     if (panelState === 'initial') {
         return (
             <div className="h-full w-full bg-slate-50 dark:bg-slate-950 overflow-y-auto font-sans transition-colors duration-300">
-                <div className="max-w-5xl mx-auto px-4 pb-8 pt-10 sm:px-6 sm:pt-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="flex items-center gap-4 mb-6">
+                <div className="max-w-5xl mx-auto px-4 pb-6 pt-4 sm:px-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="flex items-center gap-4 mb-4">
                         {!onClose && onMenuClick && (
                             <button onClick={onMenuClick} className="lg:hidden p-2 -ml-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
                                 <Navigation size={24} />
                             </button>
                         )}
-                        <h2 className="flex-1 text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Where to?</h2>
+                        <h2 className="flex-1 text-xl font-bold text-slate-900 dark:text-white tracking-tight">Where to?</h2>
                         {onClose && (
                             <button
                                 onClick={onClose}
@@ -307,16 +319,16 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                         )}
                     </div>
 
-                    {/* Ride Type Tabs - Dashboard Style */}
-                    <div className="flex p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto scrollbar-hide shadow-sm max-w-2xl rounded-xl">
+                    {/* Ride Type Tabs - Compact */}
+                    <div className="flex p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 overflow-x-auto scrollbar-hide shadow-sm max-w-2xl rounded-lg">
                         {(['normal', 'hourly', 'weekly', 'monthly'] as RideType[]).map((t) => (
                             <button
                                 key={t}
                                 onClick={() => setRideType(t)}
                                 className={`
-                                flex-1 py-2 px-4 text-sm font-bold transition-all capitalize whitespace-nowrap outline-none rounded-lg
+                                flex-1 py-1.5 px-3 text-xs font-bold transition-all capitalize whitespace-nowrap outline-none rounded-md
                                 ${rideType === t
-                                        ? 'bg-[#2D4A53] dark:bg-blue-600 text-white shadow-md'
+                                        ? 'bg-[#2D4A53] dark:bg-blue-600 text-white shadow-sm'
                                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}
                             `}
                             >
@@ -325,50 +337,44 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                         ))}
                     </div>
 
-                    {/* Main Input Grid */}
-                    <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    {/* Main Input Grid - Stacked for better mobile/sidebar fit */}
+                    <div className="flex flex-col gap-3 mb-4">
                         {/* Pickup */}
-                        <div className="bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 relative group hover:shadow-md dark:hover:border-slate-700 transition-all cursor-pointer rounded-xl" onClick={() => setPanelState('pickup_select')}>
-                            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1 block">Pickup Location</label>
+                        <div className="bg-white dark:bg-slate-900 p-3 shadow-sm border border-slate-200 dark:border-slate-800 relative group hover:border-[#2D4A53] dark:hover:border-blue-500 transition-all cursor-pointer rounded-lg" onClick={() => setPanelState('pickup_select')}>
+                            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5 block">Pickup</label>
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-[#F0F4F5] dark:bg-slate-800 flex items-center justify-center text-[#2D4A53] dark:text-blue-400 group-hover:scale-105 transition-transform rounded-full">
-                                    <Navigation size={16} className="fill-current" />
+                                <div className="w-6 h-6 bg-[#F0F4F5] dark:bg-slate-800 flex items-center justify-center text-[#2D4A53] dark:text-blue-400 rounded-full shrink-0">
+                                    <Navigation size={12} className="fill-current" />
                                 </div>
                                 <div className="flex-1 overflow-hidden">
-                                    <h3 className={`text-base font-bold truncate ${pickup ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
+                                    <h3 className={`text-sm font-bold truncate ${pickup ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
                                         {pickup?.name || 'Current Location'}
                                     </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                        {pickup?.address || 'Tap to search pickup'}
-                                    </p>
                                 </div>
                             </div>
                         </div>
 
                         {/* Dropoff */}
-                        <div className="bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200 dark:border-slate-800 relative group hover:shadow-md dark:hover:border-slate-700 transition-all cursor-pointer rounded-xl" onClick={() => setPanelState('dropoff_select')}>
-                            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1 block">Drop Location</label>
+                        <div className="bg-white dark:bg-slate-900 p-3 shadow-sm border border-slate-200 dark:border-slate-800 relative group hover:border-[#5AB4A7] dark:hover:border-teal-500 transition-all cursor-pointer rounded-lg" onClick={() => setPanelState('dropoff_select')}>
+                            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5 block">Dropoff</label>
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-[#F0F4F5] dark:bg-slate-800 flex items-center justify-center text-[#5AB4A7] dark:text-teal-400 group-hover:scale-105 transition-transform rounded-full">
-                                    <MapPin size={16} className="fill-current" />
+                                <div className="w-6 h-6 bg-[#F0F4F5] dark:bg-slate-800 flex items-center justify-center text-[#5AB4A7] dark:text-teal-400 rounded-full shrink-0">
+                                    <MapPin size={12} className="fill-current" />
                                 </div>
                                 <div className="flex-1 overflow-hidden">
-                                    <h3 className={`text-base font-bold truncate ${dropoff ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
+                                    <h3 className={`text-sm font-bold truncate ${dropoff ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
                                         {dropoff?.name || 'Enter Destination'}
                                     </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                        {dropoff?.address || 'Tap to search destination'}
-                                    </p>
                                 </div>
                             </div>
 
                             {/* Action Buttons (Add Stop / Schedule) */}
-                            <div className="absolute top-4 right-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                                <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full" title="Add Stop">
-                                    <CircleDot size={18} />
+                            <div className="absolute top-3 right-3 flex gap-1" onClick={(e) => e.stopPropagation()}>
+                                <button className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-300 dark:text-slate-600 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full">
+                                    <CircleDot size={14} />
                                 </button>
-                                <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full" title="Schedule Ride">
-                                    <Clock size={18} />
+                                <button className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-300 dark:text-slate-600 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full">
+                                    <Clock size={14} />
                                 </button>
                             </div>
                         </div>
@@ -376,56 +382,56 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
 
                     {/* Specific Inputs for Hourly/Weekly */}
                     {['hourly', 'weekly', 'monthly'].includes(rideType) && (
-                        <div className="bg-white p-6 shadow-sm border border-slate-200 mb-8 animate-in fade-in slide-in-from-top-4">
-                            <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <Clock size={16} className="text-[#2D4A53]" />
+                        <div className="bg-white p-4 shadow-sm border border-slate-200 mb-4 animate-in fade-in slide-in-from-top-4 rounded-lg">
+                            <h3 className="text-xs font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                <Clock size={14} className="text-[#2D4A53]" />
                                 Duration & Timing
                             </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1">
-                                    <label className="text-xs font-bold text-slate-400 uppercase">
-                                        {rideType === 'hourly' ? 'Number of Hours' : 'Duration'}
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase">
+                                        {rideType === 'hourly' ? 'Hours' : 'Duration'}
                                     </label>
                                     <input
                                         type="number"
                                         min="1"
                                         value={duration}
                                         onChange={(e) => setDuration(parseInt(e.target.value) || 1)}
-                                        className="w-full p-4 bg-slate-50 text-base font-bold text-slate-900 outline-none focus:ring-2 focus:ring-[#2D4A53]/20"
+                                        className="w-full p-2 bg-slate-50 text-sm font-bold text-slate-900 outline-none focus:ring-1 focus:ring-[#2D4A53]/20 rounded"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-bold text-slate-400 uppercase">Start Time</label>
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase">Start Time</label>
                                     <input
                                         type="datetime-local"
                                         value={startDate}
                                         onChange={(e) => setStartDate(e.target.value)}
-                                        className="w-full p-4 bg-slate-50 text-base font-bold text-slate-900 outline-none focus:ring-2 focus:ring-[#2D4A53]/20"
+                                        className="w-full p-2 bg-slate-50 text-xs font-bold text-slate-900 outline-none focus:ring-1 focus:ring-[#2D4A53]/20 rounded"
                                     />
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* Recent Locations Grid - Compact */}
+                    {/* Recent Locations Grid - Minimal List */}
                     {rideType === 'normal' && (
-                        <div className="mb-6">
-                            <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <History size={14} className="text-slate-400 dark:text-slate-500" />
+                        <div className="mb-4">
+                            <h3 className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 flex items-center gap-1.5 pl-1">
+                                <History size={12} className="text-slate-400 dark:text-slate-500" />
                                 Recent Destinations
                             </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                {HYDERABAD_LOCATIONS.slice(0, 6).map((loc, idx) => (
+                            <div className="space-y-1.5">
+                                {HYDERABAD_LOCATIONS.slice(0, 3).map((loc, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => handleLocationSelect(loc, 'dropoff')}
-                                        className="flex items-center gap-3 p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-[#5AB4A7] dark:hover:border-teal-500 hover:shadow-sm transition-all text-left group rounded-xl"
+                                        className="w-full flex items-center gap-3 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-left group rounded-lg"
                                     >
-                                        <div className="w-8 h-8 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 group-hover:bg-[#5AB4A7] dark:group-hover:bg-teal-600 group-hover:text-white transition-colors shrink-0 rounded-full">
-                                            <MapPin size={16} />
+                                        <div className="w-6 h-6 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 group-hover:bg-[#5AB4A7] dark:group-hover:bg-teal-600 group-hover:text-white transition-colors shrink-0 rounded-full">
+                                            <MapPin size={12} />
                                         </div>
                                         <div className="overflow-hidden">
-                                            <p className="font-bold text-slate-900 dark:text-white text-sm truncate">{loc.name}</p>
+                                            <p className="font-bold text-slate-900 dark:text-white text-xs truncate">{loc.name}</p>
                                             <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{loc.address}</p>
                                         </div>
                                     </button>
@@ -435,14 +441,13 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     )}
 
                     {/* Footer Actions */}
-                    <div className="mt-auto pt-6 border-t border-slate-200">
-                        {/* Guest Booking Toggle - Compact Inline */}
-                        <div className="flex items-center justify-between mb-4">
-                            <label className="flex items-center gap-3 cursor-pointer select-none group">
-                                <span className="text-sm font-bold text-slate-700 group-hover:text-slate-900">Book for someone else</span>
-                                <div className={`relative w-10 h-5 rounded-full transition-colors ${isGuestBooking ? 'bg-[#2D4A53]' : 'bg-slate-200'}`}>
-                                    <div className={`absolute top-1 left-1 w-3 h-3 rounded-full bg-white shadow-sm transition-transform ${isGuestBooking ? 'translate-x-5' : 'translate-x-0'}`}></div>
+                    <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between mb-3">
+                            <label className="flex items-center gap-2 cursor-pointer select-none group">
+                                <div className={`relative w-8 h-4 rounded-full transition-colors ${isGuestBooking ? 'bg-[#2D4A53]' : 'bg-slate-200'}`}>
+                                    <div className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-transform ${isGuestBooking ? 'translate-x-4' : 'translate-x-0'}`}></div>
                                 </div>
+                                <span className="text-xs font-bold text-slate-500 group-hover:text-slate-700">Book for someone else</span>
                                 <input
                                     type="checkbox"
                                     checked={isGuestBooking}
@@ -452,12 +457,11 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                             </label>
                         </div>
 
-                        {/* Search Button */}
                         <ShineButton
                             text="Find Driver"
                             onClick={handleNext}
                             disabled={!pickup || !dropoff}
-                            className={`w-full py-4 text-lg font-bold shadow-lg shadow-[#5AB4A7]/20 rounded-none ${!pickup || !dropoff ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`w-full py-3 text-base font-bold shadow-lg shadow-[#5AB4A7]/20 rounded-xl ${!pickup || !dropoff ? 'opacity-50 cursor-not-allowed' : ''}`}
                         />
                     </div>
                 </div>
@@ -719,9 +723,11 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     onCancel={onCancelTrip || (() => { })}
                     onCall={() => setIsCallOpen(true)}
                     onChat={() => setIsChatOpen(true)}
+                    onShare={() => setIsShareOpen(true)}
                 />
                 <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
                 <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
+                <ShareModule isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
             </>
         );
     }
