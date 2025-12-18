@@ -19,7 +19,7 @@ export const HeroSection: React.FC = () => {
     const roadPath = "M -200,500 L 1640,500";
 
     return (
-        <section className="relative w-full min-h-[85vh] bg-slate-50 overflow-hidden flex flex-col justify-center pt-20 pb-48">
+        <section className="relative w-full min-h-[85vh] bg-slate-50 overflow-hidden flex flex-col justify-center pt-16 pb-24">
 
             {/* Grey Map Background Pattern */}
             <div className="absolute inset-0 z-0 opacity-30 pointer-events-none">
@@ -64,17 +64,17 @@ export const HeroSection: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-in" style={{ animationDelay: '0.2s' }}>
                     <button
                         onClick={handleBookDriver}
-                        className="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-full font-semibold text-sm shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-1 flex items-center gap-2"
+                        className="w-48 justify-center px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-full font-semibold text-sm shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-1 flex items-center gap-2"
                     >
                         Book a Driver
                         <ArrowRight className="w-4 h-4" />
                     </button>
                     <button
                         onClick={() => router.push('/choose-role')}
-                        className="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 rounded-full font-semibold text-sm shadow-sm hover:shadow-slate-200/50 transition-all transform hover:-translate-y-1 flex items-center gap-2"
+                        className="w-48 justify-center px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-full font-semibold text-sm shadow-lg hover:shadow-green-500/30 transition-all transform hover:-translate-y-1 flex items-center gap-2"
                     >
-                        <Navigation className="w-4 h-4" />
-                        Track Driver
+                        Become a Driver
+                        <ArrowRight className="w-4 h-4" />
                     </button>
                 </div>
             </div>

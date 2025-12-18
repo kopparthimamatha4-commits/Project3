@@ -26,7 +26,7 @@ export const FeaturesSection: React.FC = () => {
     ];
 
     return (
-        <section className="w-full bg-white py-16 px-4">
+        <section className="w-full bg-white py-10 px-4">
             <div className="mx-auto max-w-6xl flex flex-col items-center">
                 {/* Role Cards moved from Hero */}
                 {/* Role Cards moved from Hero - REMOVED */}
@@ -34,7 +34,7 @@ export const FeaturesSection: React.FC = () => {
                 <h2 className="text-3xl font-bold text-center text-blue-800 mb-2">
                     Why Choose D-Drive?
                 </h2>
-                <p className="text-sm sm:text-base text-slate-500 text-center mb-12">
+                <p className="text-sm sm:text-base text-slate-500 text-center mb-8">
                     Experience the best driver-on-demand service in town
                 </p>
 
@@ -50,7 +50,7 @@ export const FeaturesSection: React.FC = () => {
                             <h3 className="text-lg font-semibold text-blue-800">
                                 {feature.title}
                             </h3>
-                            <p className="text-sm text-slate-600 text-justify leading-relaxed">
+                            <p className="text-sm text-slate-600 text-justify leading-relaxed hyphens-auto">
                                 {feature.desc}
                             </p>
                         </div>

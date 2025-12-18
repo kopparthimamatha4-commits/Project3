@@ -1,0 +1,16 @@
+<svg width="1000" height="400" viewBox="0 0 1000 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Smooth Solid Connection Path -->
+    <path d="M100 150 C 300 400, 600 0, 900 300" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round" fill="none"/>
+    
+    <!-- Left Pin (Green) -->
+    <g transform="translate(50, 50)">
+        <path d="M50 0C22.4 0 0 22.4 0 50C0 85 50 140 50 140C50 140 100 85 100 50C100 22.4 77.6 0 50 0ZM50 70C39 70 30 61 30 50C30 39 39 30 50 30C61 30 70 39 70 50C70 61 61 70 50 70Z" 
+              fill="#A5D6A7"/>
+    </g>
+
+    <!-- Right Pin (Blue) -->
+    <g transform="translate(850, 200)">
+        <path d="M50 0C22.4 0 0 22.4 0 50C0 85 50 140 50 140C50 140 100 85 100 50C100 22.4 77.6 0 50 0ZM50 70C39 70 30 61 30 50C30 39 39 30 50 30C61 30 70 39 70 50C70 61 61 70 50 70Z" 
+              fill="#90CAF9"/>
+    </g>
+</svg>
