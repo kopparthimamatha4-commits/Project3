@@ -21,6 +21,7 @@ import { CallModule } from './flow/CallModule';
 import { PaymentProcessingScreen } from './flow/PaymentProcessingScreen';
 import { PaymentSuccessScreen } from './flow/PaymentSuccessScreen';
 import { FeedbackSubmittedScreen } from './flow/FeedbackSubmittedScreen';
+import { SafetyModule } from './flow/SafetyModule';
 
 // --- Types ---
 
@@ -43,7 +44,7 @@ export interface Driver {
     vehicleModel: string;
     vehicleNumber?: string;
     photo?: string;
-    image?: string; // Standardize
+    image?: string;
 }
 
 export interface BookingPanelProps {
@@ -89,7 +90,7 @@ export type PanelState =
     | 'rating'
     | 'rating_submitted';
 
-export type RideType = 'normal' | 'hourly' | 'weekly' | 'monthly';
+export type RideType = 'normal' | 'hourly' | 'weekly' | 'monthly' | 'reserve' | 'multistop' | 'outstation' | 'tourist';
 
 // --- Data ---
 
@@ -109,6 +110,7 @@ const DRIVER_TYPES = [
     { id: 'standard', name: 'Standard Driver', eta: '10 min', price: 99, icon: User, desc: 'Experienced drivers', image: '/rider-app-assets/standard-driver.png' },
     { id: 'premium', name: 'Premium Driver', eta: '15 min', price: 149, icon: User, desc: 'Top-rated, uniformed', image: '/rider-app-assets/premium-driver.png' },
 ];
+
 export const BookingPanel: React.FC<BookingPanelProps> = ({
     onLocationSelect,
     onDriverSelect,
@@ -134,14 +136,20 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
     const [pickup, setPickup] = useState<Location | null>(initialPickup || null);
     const [dropoff, setDropoff] = useState<Location | null>(initialDropoff || null);
 
+    // Update effect for initialRideType prop changes
+    useEffect(() => {
+        if (initialRideType) setRideType(initialRideType);
+    }, [initialRideType]);
+
     // Sync Props to State
     useEffect(() => {
         if (initialPickup) setPickup(initialPickup);
         if (initialDropoff) setDropoff(initialDropoff);
     }, [initialPickup, initialDropoff]);
+
     const [selectedDriverType, setSelectedDriverType] = useState(DRIVER_TYPES[0]);
 
-    // Outstation State ... (Keep existing if needed, or clean up)
+    // Outstation State ...
     const [duration, setDuration] = useState<number>(1);
     const [startDate, setStartDate] = useState<string>('');
 
@@ -149,6 +157,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [isCallOpen, setIsCallOpen] = useState(false);
     const [isShareOpen, setIsShareOpen] = useState(false);
+    const [isSafetyOpen, setIsSafetyOpen] = useState(false);
 
     // Guest Booking State
     const [isGuestBooking, setIsGuestBooking] = useState(false);
@@ -156,12 +165,57 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
     const [searchQuery, setSearchQuery] = useState('');
     const [suggestions, setSuggestions] = useState<Location[]>([]);
 
-    // Sync external trip status with panel state
+    // Socket State
+    const [socket, setSocket] = useState<any>(null);
+    const [currentTripId, setCurrentTripId] = useState<string | null>(null);
+    const [tripOtp, setTripOtp] = useState<string>('----');
+
+    // Initialize Socket
+    useEffect(() => {
+        const io = require('socket.io-client');
+        const newSocket = io('http://127.0.0.1:4000');
+        setSocket(newSocket);
+
+        newSocket.on('connect', () => {
+            console.log('Socket connected:', newSocket.id);
+        });
+
+        newSocket.on('trip-status', (data: any) => {
+            console.log('Trip Status Update:', data);
+
+            // Only update if it matches current trip (or if we are waiting for one)
+            if (currentTripId && data.tripId !== currentTripId) return;
+
+            if (data.otp) {
+                setTripOtp(data.otp);
+            }
+
+            if (data.status === 'driver_found') {
+                setPanelState('driver_found');
+                onDriverSelect(data.driver); // Update parent/map
+            } else if (data.status === 'assigned') {
+                setPanelState('assigned');
+            } else if (data.status === 'arriving') {
+                setPanelState('arriving');
+            } else if (data.status === 'arrived') {
+                setPanelState('arrived');
+            } else if (data.status === 'in_progress') {
+                setPanelState('in_progress');
+            } else if (data.status === 'completed') {
+                setPanelState('completed');
+            }
+        });
+
+        return () => newSocket.close();
+    }, [currentTripId]); // Re-bind if trip ID changes (optional, but keep simple)
+
+    // Sync external trip status with panel state (Legacy/Fallback)
     useEffect(() => {
         if (tripStatus === 'idle') {
-            // Only reset if we are not already in a flow (manual reset handles this usually)
+            // Only reset if we are not already in a flow
         } else if (tripStatus && ['searching', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'completed'].includes(tripStatus)) {
-            setPanelState(tripStatus as PanelState);
+            // If socket is handling it, we might ignore this, but for now allow both
+            // setPanelState(tripStatus as PanelState);
         }
     }, [tripStatus]);
 
@@ -175,48 +229,39 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
         }
     }, [panelState, onRideStart]);
 
-    // MapTiler Search Logic
+    // REAL BACKEND SEARCH LOGIC
     useEffect(() => {
         const timer = setTimeout(async () => {
             if (searchQuery.length > 2) {
-                const apiKey = process.env.NEXT_PUBLIC_MAPTILER_API_KEY;
-                if (apiKey) {
-                    try {
-                        // Bbox for Hyderabad approx: 78.2, 17.2, 78.7, 17.6
-                        const bbox = '78.2,17.2,78.7,17.6';
-                        const res = await fetch(`https://api.maptiler.com/geocoding/${encodeURIComponent(searchQuery)}.json?key=${apiKey}&bbox=${bbox}&limit=5`);
-                        const data = await res.json();
+                try {
+                    const res = await fetch(`http://127.0.0.1:4000/api/rider/search?query=${encodeURIComponent(searchQuery)}`);
+                    const data = await res.json();
 
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        const results: Location[] = data.features.map((f: any) => ({
-                            name: f.text,
-                            address: f.place_name,
-                            lat: f.center[1],
-                            lng: f.center[0],
-                            type: 'api'
-                        }));
-                        setSuggestions(results);
-                    } catch (err) {
-                        console.error("MapTiler search failed, falling back to local", err);
-                        // Fallback logic
-                        const filtered = HYDERABAD_LOCATIONS.filter(loc =>
-                            loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            loc.address.toLowerCase().includes(searchQuery.toLowerCase())
-                        );
-                        setSuggestions(filtered);
+                    if (data.suggestions) {
+                        setSuggestions(data.suggestions);
+                    } else {
+                        setSuggestions([]);
                     }
-                } else {
+                } catch (err) {
+                    console.error("Search failed, falling back to local", err);
                     // Local Fallback
                     const filtered = HYDERABAD_LOCATIONS.filter(loc =>
                         loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                         loc.address.toLowerCase().includes(searchQuery.toLowerCase())
                     );
-                    setSuggestions(filtered.sort((a, b) => a.name.localeCompare(b.name)));
+                    setSuggestions(filtered);
                 }
             } else if (searchQuery.length === 0) {
-                setSuggestions(HYDERABAD_LOCATIONS.slice(0, 5));
+                // Fetch default recommendations from backend or use local
+                try {
+                    const res = await fetch(`http://127.0.0.1:4000/api/rider/search`); // Default suggestions
+                    const data = await res.json();
+                    setSuggestions(data.suggestions || HYDERABAD_LOCATIONS.slice(0, 5));
+                } catch {
+                    setSuggestions(HYDERABAD_LOCATIONS.slice(0, 5));
+                }
             }
-        }, 500); // 500ms debounce
+        }, 300); // 300ms debounce
 
         return () => clearTimeout(timer);
     }, [searchQuery]);
@@ -278,7 +323,59 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
         setPanelState('fare_estimate');
     };
 
+    // CONFIRM BOOKING - CALL BACKEND
+    const handleConfirmBooking = async () => {
+        try {
+            // Call Backend to Create Trip
+            const res = await fetch('http://127.0.0.1:4000/api/trips', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    riderId: "1", // Hardcoded for now
+                    pickup,
+                    dropoff,
+                    vehicleType: selectedDriverType.name,
+                    fare: selectedDriverType.price,
+                    distance: 5.5, // Mock distance
+                    duration: 15,   // Mock duration
+                    paymentMethod: 'Cash'
+                })
+            });
 
+            if (res.ok) {
+                const trip = await res.json();
+                console.log("Trip Created:", trip);
+                setCurrentTripId(trip.id);
+
+                // Join Socket Room
+                if (socket) {
+                    socket.emit('join-trip', trip.id);
+                }
+
+                setPanelState('searching');
+                // onConfirmBooking(); // Legacy prop call
+            } else {
+                alert("Failed to book trip. Please try again.");
+            }
+        } catch (error) {
+            console.error("Booking error:", error);
+            alert("Booking failed due to network error.");
+        }
+    };
+
+    const handleAcceptDriver = async () => {
+        if (!currentTripId) return;
+        try {
+            const res = await fetch(`http://127.0.0.1:4000/api/trips/${currentTripId}/accept`, {
+                method: 'POST'
+            });
+            if (res.ok) {
+                setPanelState('assigned'); // Wait for socket 'arriving'
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     const handleNext = () => {
         if (pickup && dropoff) {
@@ -325,9 +422,9 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                         )}
                     </div>
 
-                    {/* Ride Type Tabs - Compact */}
-                    <div className="flex p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 overflow-x-auto scrollbar-hide shadow-sm max-w-2xl rounded-lg">
-                        {(['normal', 'hourly', 'weekly', 'monthly'] as RideType[]).map((t) => (
+                    {/* Ride Type Tabs - Scrollable */}
+                    <div className="flex p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 overflow-x-auto scrollbar-hide shadow-sm max-w-full rounded-lg">
+                        {(['normal', 'reserve', 'multistop', 'outstation', 'tourist', 'hourly'] as RideType[]).map((t) => (
                             <button
                                 key={t}
                                 onClick={() => setRideType(t)}
@@ -338,7 +435,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}
                             `}
                             >
-                                {t}
+                                {t === 'normal' ? 'Daily' : t}
                             </button>
                         ))}
                     </div>
@@ -427,7 +524,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                                 Recent Destinations
                             </h3>
                             <div className="space-y-1.5">
-                                {HYDERABAD_LOCATIONS.slice(0, 3).map((loc, idx) => (
+                                {suggestions.slice(0, 3).map((loc, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => handleLocationSelect(loc, 'dropoff')}
@@ -510,19 +607,21 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     </button>
                 )}
                 <div className="flex-1 overflow-y-auto -mx-2 px-2 scrollbar-hide">
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2">
                         {suggestions.map((loc, idx) => (
                             <button
                                 key={idx}
                                 onClick={() => handleLocationSelect(loc, isPickup ? 'pickup' : 'dropoff')}
                                 className="flex flex-col gap-2 p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-500 hover:bg-blue-50/30 dark:hover:bg-slate-800 transition-all text-left shadow-sm rounded-xl"
                             >
-                                <div className="w-8 h-8 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 rounded-full shrink-0">
-                                    <MapPin size={16} />
-                                </div>
-                                <div>
-                                    <p className="font-semibold text-slate-900 dark:text-white text-sm truncate w-full">{loc.name}</p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate w-full">{loc.address}</p>
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 rounded-full shrink-0">
+                                        <MapPin size={16} />
+                                    </div>
+                                    <div className="flex-1 overflow-hidden">
+                                        <p className="font-semibold text-slate-900 dark:text-white text-sm truncate">{loc.name}</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{loc.address}</p>
+                                    </div>
                                 </div>
                             </button>
                         ))}
@@ -667,7 +766,7 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                 <div className="mt-auto pt-4">
                     <ShineButton
                         text="Confirm Ride"
-                        onClick={onConfirmBooking}
+                        onClick={handleConfirmBooking}
                         bgColor="bg-[#5AB4A7] dark:bg-teal-600"
                         className="w-full shadow-emerald-900/10 rounded-xl"
                     />
@@ -708,8 +807,10 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                 <DriverFoundScreen
                     driver={driverToShow}
                     eta={tripEta || '3 min'}
-                    onConfirm={onDriverConfirmed || (() => { })}
+                    onConfirm={handleAcceptDriver} // UPDATED: Calls API
                     onChangeDriver={onCancelTrip || (() => { })}
+                    onChat={() => setIsChatOpen(true)}
+                    onCall={() => setIsCallOpen(true)}
                 />
                 <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
                 <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
@@ -725,15 +826,17 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     status={panelState === 'arrived' ? 'arrived' : 'arriving'}
                     driver={driverToShow}
                     eta={tripEta || '3 min'}
-                    otp="4592" // Static OTP for demo
+                    otp={tripOtp}
                     onCancel={onCancelTrip || (() => { })}
                     onCall={() => setIsCallOpen(true)}
                     onChat={() => setIsChatOpen(true)}
                     onShare={() => setIsShareOpen(true)}
+                    onSafety={() => setIsSafetyOpen(true)}
                 />
                 <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
                 <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
                 <ShareModule isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
+                <SafetyModule isOpen={isSafetyOpen} onClose={() => setIsSafetyOpen(false)} />
             </>
         );
     }
@@ -748,8 +851,15 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                     dropoff={dropoff!}
                     eta={tripEta || '12:45 PM'}
                     onEndSession={onEndRide || (() => { })}
+                    onChat={() => setIsChatOpen(true)}
+                    onCall={() => setIsCallOpen(true)}
+                    onShare={() => setIsShareOpen(true)}
+                    onSafety={() => setIsSafetyOpen(true)}
                 />
-                {/* Chat/Call not typically needed in-ride but can be added if requested */}
+                <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
+                <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
+                <ShareModule isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
+                <SafetyModule isOpen={isSafetyOpen} onClose={() => setIsSafetyOpen(false)} />
             </>
         );
     }
@@ -780,13 +890,19 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
     }
 
     // 14. PAYMENT PROCESSING
-    if (panelState === 'payment_processing') {
-        // Simulate processing delay
-        setTimeout(() => {
-            setPanelState('payment_success');
-        }, 2000);
+    useEffect(() => {
+        if (panelState === 'payment_processing') {
+            const timer = setTimeout(() => {
+                setPanelState('payment_success');
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [panelState]);
 
-        return <PaymentProcessingScreen />;
+    if (panelState === 'payment_processing') {
+        return (
+            <PaymentProcessingScreen />
+        );
     }
 
     // 15. PAYMENT SUCCESS
@@ -817,10 +933,9 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
         return (
             <FeedbackSubmittedScreen
                 onClose={() => {
-                    if (onReset) onReset();
                     setPanelState('initial');
-                    // Ensure dashboard state is reset too
-                    if (onClose) onClose();
+                    onReset?.(); // Reset everything
+                    onClose?.();
                 }}
             />
         );

@@ -9,10 +9,11 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     const router = useRouter();
     const isRiderPage = router.pathname.startsWith('/rider');
+    const isDriverPage = router.pathname.startsWith('/driver');
 
     return (
         <div className="min-h-screen flex flex-col">
-            {!isRiderPage && <Header />}
+            {!isRiderPage && !isDriverPage && <Header />}
             <main className="flex-1">
                 {children}
             </main>

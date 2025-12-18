@@ -7,12 +7,18 @@ import dataRoutes from './routes/dataRoutes';
 import vehicleRoutes from './routes/vehicleRoutes';
 import walletRoutes from './routes/walletRoutes';
 import settingsRoutes from './routes/settingsRoutes';
+import riderRoutes from './routes/riderRoutes';
+import driverRoutes from './routes/driver.routes';
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static('uploads'));
+
+app.get('/', (req, res) => {
+    res.send('D-Drive API is running');
+});
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -22,6 +28,8 @@ app.use('/api/data', dataRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/rider', riderRoutes);
+app.use('/api/drivers', driverRoutes);
 
 app.get('/', (req, res) => {
     res.send('D-Drive API is running');

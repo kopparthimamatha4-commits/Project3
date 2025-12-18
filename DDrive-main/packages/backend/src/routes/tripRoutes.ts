@@ -10,7 +10,9 @@ import {
     getUserTransactions,
     getTransactionById,
     generateInvoice,
-    exportTrips
+    exportTrips,
+    acceptDriver,
+    driverAcceptTrip
 } from '../controllers/tripController';
 
 const router = Router();
@@ -24,6 +26,8 @@ router.get('/rider/:riderId/export', exportTrips);
 // Parameterized routes come after
 router.get('/:tripId', getTripById);
 router.put('/:tripId/status', updateTripStatus);
+router.post('/:tripId/accept', acceptDriver);
+router.post('/:tripId/driver-accept', driverAcceptTrip);
 router.post('/:tripId/cancel', cancelTrip);
 router.post('/:tripId/rate', rateTrip);
 router.get('/:tripId/invoice', generateInvoice);

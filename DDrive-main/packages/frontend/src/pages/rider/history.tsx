@@ -60,9 +60,9 @@ export default function MyBookings() {
 
     const filteredTrips = trips.filter(trip => {
         const matchesSearch =
-            trip.pickupLocation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            trip.dropLocation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            trip.id.toLowerCase().includes(searchQuery.toLowerCase());
+            (trip.pickupLocation?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
+            (trip.dropLocation?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
+            (trip.id?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 
         const matchesFilter = filterStatus === 'all' || trip.status === filterStatus;
 
@@ -186,8 +186,8 @@ export default function MyBookings() {
                                 <button
                                     onClick={() => setFilterStatus('all')}
                                     className={`px-4 py-2 font-medium rounded-none transition-all text-sm border-2 ${filterStatus === 'all'
-                                            ? 'bg-white text-[#1A3A86] border-white'
-                                            : 'bg-white/10 text-white border-white/30 hover:bg-white/20'
+                                        ? 'bg-white text-[#1A3A86] border-white'
+                                        : 'bg-white/10 text-white border-white/30 hover:bg-white/20'
                                         }`}
                                 >
                                     All
@@ -195,8 +195,8 @@ export default function MyBookings() {
                                 <button
                                     onClick={() => setFilterStatus('completed')}
                                     className={`px-4 py-2 font-medium rounded-none transition-all text-sm border-2 ${filterStatus === 'completed'
-                                            ? 'bg-white text-[#1A3A86] border-white'
-                                            : 'bg-white/10 text-white border-white/30 hover:bg-white/20'
+                                        ? 'bg-white text-[#1A3A86] border-white'
+                                        : 'bg-white/10 text-white border-white/30 hover:bg-white/20'
                                         }`}
                                 >
                                     Completed
@@ -204,8 +204,8 @@ export default function MyBookings() {
                                 <button
                                     onClick={() => setFilterStatus('cancelled')}
                                     className={`px-4 py-2 font-medium rounded-none transition-all text-sm border-2 ${filterStatus === 'cancelled'
-                                            ? 'bg-white text-[#1A3A86] border-white'
-                                            : 'bg-white/10 text-white border-white/30 hover:bg-white/20'
+                                        ? 'bg-white text-[#1A3A86] border-white'
+                                        : 'bg-white/10 text-white border-white/30 hover:bg-white/20'
                                         }`}
                                 >
                                     Cancelled

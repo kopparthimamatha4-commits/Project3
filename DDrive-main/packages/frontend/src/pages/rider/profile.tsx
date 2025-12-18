@@ -40,12 +40,17 @@ export default function RiderProfile() {
             if (storedUser) {
                 setUser(JSON.parse(storedUser));
             } else {
-                setLoading(false); // No user, stop loading
+                // Demo Mode: Default to User 1
+                const demoUser = { id: '1', name: 'Demo User', email: 'demo@ddrive.com' };
+                setUser(demoUser);
+                localStorage.setItem('user', JSON.stringify(demoUser));
             }
         } catch (error) {
             console.error('Access to storage is not allowed', error);
-            setLoading(false);
+            // Fallback for SSR/Error
+            setUser({ id: '1', name: 'Demo User' });
         }
+        setLoading(false);
     }, []);
 
     useEffect(() => {
@@ -154,7 +159,7 @@ export default function RiderProfile() {
                             </div>
                         </div>
                         {!isEditing && (
-                            <Button variant="outline" onClick={() => setIsEditing(true)} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Edit Profile</Button>
+                            <Button variant="outline" onClick={() => setIsEditing(true)} className="text-slate-900 border-slate-200 dark:border-slate-700 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-700 dark:hover:text-white transition-colors">Edit Profile</Button>
                         )}
                     </div>
 
@@ -371,7 +376,7 @@ export default function RiderProfile() {
                                                 <Button
                                                     variant="outline"
                                                     onClick={() => setShowPasswordModal(true)}
-                                                    className="bg-transparent border-slate-200 dark:border-white/20 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-none h-10 px-4 text-xs font-bold uppercase tracking-wide"
+                                                    className="border-slate-200 dark:border-slate-700 text-slate-900 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-700 dark:hover:text-white rounded-none h-10 px-4 text-xs font-bold uppercase tracking-wide transition-colors"
                                                 >
                                                     Update
                                                 </Button>

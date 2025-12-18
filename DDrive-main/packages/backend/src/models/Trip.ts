@@ -23,7 +23,7 @@ export interface Trip {
     driverId?: string;
     pickup: Location;
     dropoff: Location;
-    status: 'searching' | 'assigned' | 'arriving' | 'in_progress' | 'completed' | 'cancelled';
+    status: 'searching' | 'driver_found' | 'assigned' | 'arriving' | 'arrived' | 'in_progress' | 'completed' | 'cancelled';
     vehicleType: string;
     fare: number;
     distance: number;
@@ -32,6 +32,7 @@ export interface Trip {
     driver?: Driver;
     rating?: number;
     paymentMethod?: string;
+    otp?: string;
     createdAt: Date;
     startedAt?: Date;
     completedAt?: Date;

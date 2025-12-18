@@ -2,11 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { api } from '@/services/api';
 
 interface HomeHeaderProps {
     onMenuClick: () => void;
     onProfileClick?: () => void;
     sidebarOpen?: boolean;
+    showSearch?: boolean;
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick, onProfileClick, sidebarOpen }) => {
@@ -44,11 +46,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick, onProfileCl
         const newTheme = theme === 'dark' ? 'light' : 'dark';
         setTheme(newTheme);
         try {
-            await fetch('http://localhost:5000/api/users/1/preferences', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ theme: newTheme })
-            });
+            // Using centralized API service which points to the correct backend port (4000)
+            // and handles headers/auth if needed.
+            // Assuming the endpoint '/users/1/preferences' exists relative to API_BASE_URL
+            await api.put('/users/1/preferences', { theme: newTheme });
         } catch (error) {
             console.error('Failed to sync theme preference:', error);
         }

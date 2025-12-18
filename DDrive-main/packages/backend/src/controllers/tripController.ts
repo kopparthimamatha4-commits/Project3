@@ -1,6 +1,38 @@
 import { Request, Response } from 'express';
 import { tripService } from '../services/tripService';
 
+export const acceptDriver = async (req: Request, res: Response) => {
+    try {
+        const tripId = req.params.tripId;
+        const trip = await tripService.acceptDriver(tripId);
+
+        if (!trip) {
+            return res.status(404).json({ error: 'Trip not found' });
+        }
+
+        res.json(trip);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const driverAcceptTrip = async (req: Request, res: Response) => {
+    try {
+        const tripId = req.params.tripId;
+        const driverInfo = req.body; // Expect driver object in body
+
+        const trip = await tripService.driverAcceptTrip(tripId, driverInfo);
+
+        if (!trip) {
+            return res.status(404).json({ error: 'Trip not found or already assigned' });
+        }
+
+        res.json(trip);
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 export const createTrip = async (req: Request, res: Response) => {
     try {
         const { riderId, pickup, dropoff, vehicleType, fare, distance, duration, paymentMethod } = req.body;
@@ -51,9 +83,9 @@ export const getRiderTrips = async (req: Request, res: Response) => {
 export const updateTripStatus = async (req: Request, res: Response) => {
     try {
         const tripId = req.params.tripId;
-        const { status } = req.body;
+        const { status, otp } = req.body;
 
-        const trip = await tripService.updateTripStatus(tripId, status);
+        const trip = await tripService.updateTripStatus(tripId, status, otp);
 
         if (!trip) {
             return res.status(404).json({ error: 'Trip not found' });

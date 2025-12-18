@@ -8,9 +8,16 @@ interface TripScreenProps {
     dropoff: Location;
     eta: string;
     onEndSession: () => void;
+    onSafety?: () => void;
+    onShare?: () => void;
+    onChat?: () => void;
+    onCall?: () => void;
 }
 
-export const TripScreen: React.FC<TripScreenProps> = ({ driver, pickup, dropoff, eta, onEndSession }) => {
+export const TripScreen: React.FC<TripScreenProps> = ({
+    driver, pickup, dropoff, eta, onEndSession,
+    onSafety, onShare, onChat, onCall
+}) => {
     const [elapsed, setElapsed] = useState(0);
 
     useEffect(() => {
@@ -56,25 +63,25 @@ export const TripScreen: React.FC<TripScreenProps> = ({ driver, pickup, dropoff,
 
                     {/* Bottom Actions - Compact Grid */}
                     <div className="grid grid-cols-4 gap-2 mb-4">
-                        <button className="flex flex-col items-center gap-1 group">
+                        <button onClick={onSafety} className="flex flex-col items-center gap-1 group">
                             <div className="w-10 h-10 bg-slate-50 dark:bg-slate-800 group-hover:bg-[#1A3A86] dark:group-hover:bg-blue-600 group-hover:text-white rounded-xl flex items-center justify-center transition-all text-slate-600 dark:text-slate-400">
                                 <Shield size={16} />
                             </div>
                             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Safety</span>
                         </button>
-                        <button className="flex flex-col items-center gap-1 group">
+                        <button onClick={onShare} className="flex flex-col items-center gap-1 group">
                             <div className="w-10 h-10 bg-slate-50 dark:bg-slate-800 group-hover:bg-[#1A3A86] dark:group-hover:bg-blue-600 group-hover:text-white rounded-xl flex items-center justify-center transition-all text-slate-600 dark:text-slate-400">
                                 <Share2 size={16} />
                             </div>
                             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Share</span>
                         </button>
-                        <button className="flex flex-col items-center gap-1 group">
+                        <button onClick={onChat} className="flex flex-col items-center gap-1 group">
                             <div className="w-10 h-10 bg-slate-50 dark:bg-slate-800 group-hover:bg-[#1A3A86] dark:group-hover:bg-blue-600 group-hover:text-white rounded-xl flex items-center justify-center transition-all text-slate-600 dark:text-slate-400">
                                 <MessageSquare size={16} />
                             </div>
                             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Chat</span>
                         </button>
-                        <button className="flex flex-col items-center gap-1 group">
+                        <button onClick={onCall} className="flex flex-col items-center gap-1 group">
                             <div className="w-10 h-10 bg-slate-50 dark:bg-slate-800 group-hover:bg-[#1A3A86] dark:group-hover:bg-blue-600 group-hover:text-white rounded-xl flex items-center justify-center transition-all text-slate-600 dark:text-slate-400">
                                 <Phone size={16} />
                             </div>

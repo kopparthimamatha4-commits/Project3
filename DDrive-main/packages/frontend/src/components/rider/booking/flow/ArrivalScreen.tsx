@@ -12,9 +12,10 @@ interface ArrivalScreenProps {
     onCall: () => void;
     onChat: () => void;
     onShare: () => void;
+    onSafety: () => void;
 }
 
-export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({ status, driver, eta, otp, onCancel, onCall, onChat, onShare }) => {
+export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({ status, driver, eta, otp, onCancel, onCall, onChat, onShare, onSafety }) => {
     return (
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-950 animate-in fade-in duration-500 font-sans transition-colors duration-300">
 
@@ -79,7 +80,7 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({ status, driver, et
                         <button onClick={onShare} className="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs">
                             <Share2 size={14} /> Share
                         </button>
-                        <button className="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs">
+                        <button onClick={onSafety} className="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs">
                             <Shield size={14} /> Safety
                         </button>
                     </div>

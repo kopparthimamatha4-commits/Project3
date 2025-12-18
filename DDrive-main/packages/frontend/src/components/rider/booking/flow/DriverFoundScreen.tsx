@@ -8,9 +8,11 @@ interface DriverFoundScreenProps {
     eta: string;
     onConfirm: () => void;
     onChangeDriver: () => void;
+    onChat: () => void;
+    onCall: () => void;
 }
 
-export const DriverFoundScreen: React.FC<DriverFoundScreenProps> = ({ driver, eta, onConfirm, onChangeDriver }) => {
+export const DriverFoundScreen: React.FC<DriverFoundScreenProps> = ({ driver, eta, onConfirm, onChangeDriver, onChat, onCall }) => {
     return (
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-950 relative animate-in fade-in duration-500 font-sans transition-colors duration-300">
             {/* Main Content Area */}
@@ -72,10 +74,10 @@ export const DriverFoundScreen: React.FC<DriverFoundScreenProps> = ({ driver, et
                                 Change
                             </button>
                             <div className="flex gap-2">
-                                <button className="p-1.5 text-slate-400 hover:text-[#2D4A53] dark:hover:text-teal-400 hover:bg-[#F0F4F5] dark:hover:bg-slate-800 rounded-full transition-all">
+                                <button onClick={onChat} className="p-1.5 text-slate-400 hover:text-[#2D4A53] dark:hover:text-teal-400 hover:bg-[#F0F4F5] dark:hover:bg-slate-800 rounded-full transition-all">
                                     <MessageSquare size={16} />
                                 </button>
-                                <button className="p-1.5 text-slate-400 hover:text-[#2D4A53] dark:hover:text-teal-400 hover:bg-[#F0F4F5] dark:hover:bg-slate-800 rounded-full transition-all">
+                                <button onClick={onCall} className="p-1.5 text-slate-400 hover:text-[#2D4A53] dark:hover:text-teal-400 hover:bg-[#F0F4F5] dark:hover:bg-slate-800 rounded-full transition-all">
                                     <Phone size={16} />
                                 </button>
                             </div>

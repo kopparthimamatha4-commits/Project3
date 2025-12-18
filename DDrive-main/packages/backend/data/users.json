@@ -13,5 +13,19 @@
     "vehicles": [],
     "createdAt": "2025-12-12T07:16:09.316Z",
     "profileImage": "profileImage-1765523810793-875759143.jpg"
+  },
+  {
+    "id": "ac4d8488-3f67-4929-b5a0-0f6f4628ad83",
+    "name": "revanth",
+    "email": "revanth@gmail.com",
+    "phone": "+918341227770",
+    "passwordHash": "$2b$10$Fw2Z840uY3eDm6cOz.ERguNk5XzlS5ZYF3ACUIY4VjXhuCguhzcoS",
+    "role": "driver",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2025-12-18T06:56:02.348Z"
   }
 ]

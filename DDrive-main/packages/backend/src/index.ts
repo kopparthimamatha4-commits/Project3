@@ -37,6 +37,9 @@ io.on('connection', (socket) => {
     });
 });
 
+import { tripService } from './services/tripService';
+tripService.setSocket(io);
+
 const PORT = process.env.PORT || 4000;
 
 server.listen(PORT, () => {

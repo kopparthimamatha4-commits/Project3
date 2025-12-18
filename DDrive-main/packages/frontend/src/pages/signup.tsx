@@ -149,11 +149,39 @@ export default function SignupPage() {
             }, 1000);
 
         } catch (error: any) {
-            console.error('Signup Error:', error);
-            setStatus({
-                type: 'error',
-                message: error?.message || 'Signup failed. Please try again.'
-            });
+            let errorMessage = error?.message || 'Signup failed. Please try again.';
+
+            // Try to parse JSON error message from backend
+            try {
+                const parsed = JSON.parse(errorMessage);
+                if (parsed && parsed.error) {
+                    errorMessage = parsed.error;
+                }
+            } catch (e) {
+                // Not JSON, use original string
+            }
+
+            // Handle duplicate user error specifically
+            if (errorMessage.includes('User already exists')) {
+                // Don't log as error to console, it's a handled business case
+                console.log('Signup: User already exists, redirecting to login...');
+
+                setStatus({
+                    type: 'error',
+                    message: 'User already exists. Redirecting to login...'
+                });
+
+                // Redirect immediately/quickly
+                setTimeout(() => {
+                    router.push('/login');
+                }, 1500);
+            } else {
+                console.error('Signup Error:', error);
+                setStatus({
+                    type: 'error',
+                    message: errorMessage
+                });
+            }
         } finally {
             setLoading(false);
         }

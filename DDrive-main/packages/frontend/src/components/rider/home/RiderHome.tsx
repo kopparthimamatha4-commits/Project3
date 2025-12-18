@@ -34,6 +34,8 @@ export const RiderHome: React.FC<RiderHomeProps> = ({
 
                 <BookingOptions onSelect={(opt) => console.log('Selected booking option:', opt)} />
 
+                <QuickActionCards onActionClick={onActionClick} />
+
                 <TopPlaces onPlaceSelect={onPlaceSelect} />
 
                 <PromoCarousel />
