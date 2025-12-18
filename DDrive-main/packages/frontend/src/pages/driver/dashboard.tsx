@@ -9,6 +9,8 @@ import { RideCompletionSummary } from '@/components/driver/booking/RideCompletio
 import { StatusHeader } from '@/components/driver/dashboard/StatusHeader';
 import { OfflineScreen } from '@/components/driver/dashboard/OfflineScreen';
 import { OnboardingCards } from '@/components/driver/onboarding/OnboardingCards';
+import { DriverHomeStats } from '@/components/driver/dashboard/DriverHomeStats';
+import { LocationPermission } from '@/components/shared/LocationPermission';
 import { io } from 'socket.io-client';
 import { api } from '@/services/api';
 
@@ -61,7 +63,7 @@ const DUMMY_DRIVER_LOC = { lat: 17.4400, lng: 78.3800 }; // Nearby
 
 export default function DriverDashboard() {
     // --- State ---
-    const [status, setStatus] = useState<DriverStatus>('offline');
+    const [status, setStatus] = useState<DriverStatus>('online'); // Start online for verified drivers
     const [ride, setRide] = useState<any>(null);
     const [showRideRequest, setShowRideRequest] = useState(false);
     const [isQueueModeOn, setIsQueueModeOn] = useState(false);
@@ -72,12 +74,13 @@ export default function DriverDashboard() {
 
     // Modals & Flows
     const [isLocationCheckOpen, setIsLocationCheckOpen] = useState(false);
+    const [showLocationPermission, setShowLocationPermission] = useState(false);
     const [isPhotoUploadOpen, setIsPhotoUploadOpen] = useState(false);
     const [isCallActive, setIsCallActive] = useState(false);
     const [isChatActive, setIsChatActive] = useState(false);
 
     // Toggle for simulation purposes
-    const [isVerified, setIsVerified] = useState(false);
+    const [isVerified, setIsVerified] = useState(true); // Default to verified
 
     // Driver Profile State
     const [currentDriver, setCurrentDriver] = useState<any>(null);
@@ -117,31 +120,35 @@ export default function DriverDashboard() {
             console.log('Driver App connected to socket');
         });
 
-        // Listen for new trips
+        // Listen for new trips - Only process if driver is online
         newSocket.on('new-trip-available', (trip: any) => {
-            if (status === 'online') {
-                console.log('New Trip Received:', trip);
-
-                const formattedRide = {
-                    rideId: trip.id,
-                    passenger: {
-                        name: "Rahul",
-                        rating: 4.8,
-                        image: "/rider-app-assets/user-avatar.png"
-                    },
-                    pickup: trip.pickup,
-                    dropoff: trip.dropoff,
-                    fare: trip.fare,
-                    distance: `${trip.distance} km`,
-                    duration: `${trip.duration} mins`,
-                    otp: trip.otp, // Use trip OTP from backend
-                    ...trip
-                };
-
-                setRide(formattedRide);
-                setStatus('request');
-                setShowRideRequest(true);
+            // Critical: Only accept ride requests when driver is online
+            if (status !== 'online') {
+                console.log('Ride request ignored - Driver is offline');
+                return;
             }
+
+            console.log('New Trip Received:', trip);
+
+            const formattedRide = {
+                rideId: trip.id,
+                passenger: {
+                    name: "Rahul",
+                    rating: 4.8,
+                    image: "/rider-app-assets/user-avatar.png"
+                },
+                pickup: trip.pickup,
+                dropoff: trip.dropoff,
+                fare: trip.fare,
+                distance: `${trip.distanceKm || trip.distance} km`,
+                duration: `${trip.estimatedArrivalMins || trip.duration} mins`,
+                otp: trip.otp,
+                ...trip
+            };
+
+            setRide(formattedRide);
+            setStatus('request');
+            setShowRideRequest(true);
         });
 
         newSocket.on('trip-updated', (updatedTrip: any) => {
@@ -158,12 +165,20 @@ export default function DriverDashboard() {
         };
     }, [status, ride]);
 
-    // Separate effect to register when status changes to online while socket is already connected
+    // Register/Deregister driver based on online status
     useEffect(() => {
-        if (socket && status === 'online' && currentDriver) {
+        if (!socket || !currentDriver) return;
+
+        if (status === 'online') {
+            // Register driver when going online
             socket.emit('register-driver', currentDriver);
+            console.log('✅ Driver registered as ONLINE');
+        } else if (status === 'offline') {
+            // Deregister driver when going offline
+            socket.emit('deregister-driver', currentDriver.id);
+            console.log('⛔ Driver deregistered - OFFLINE (notifications stopped)');
         }
-    }, [status, socket, currentDriver]);
+    }, [status]); // Only re-run when status changes, not on socket/currentDriver changes
 
     // Real-time Location Emissions
     useEffect(() => {
@@ -187,14 +202,36 @@ export default function DriverDashboard() {
     }, [socket, status, currentDriver, ride]);
 
     // --- Handlers ---
+    const handleToggleOnline = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const isChecked = e.target.checked;
+
+        if (isChecked) {
+            // Trying to go online - show location permission first
+            e.preventDefault();
+            setShowLocationPermission(true);
+        } else {
+            // Going offline - immediate
+            setStatus('offline');
+            setRide(null);
+            console.log('🔴 Driver went OFFLINE - No longer receiving ride requests');
+        }
+    };
+
     const handleGoOnline = () => {
         if (!isVerified) return;
+        setShowLocationPermission(true);
+    };
+
+    const handleLocationGranted = (location: { lat: number; lng: number }) => {
+        setShowLocationPermission(false);
         setIsLocationCheckOpen(true);
-        // Simulate checking location
+
+        // Simulate checking location with shorter timeout
         setTimeout(() => {
             setIsLocationCheckOpen(false);
-            setStatus('online');
-        }, 2000);
+            setStatus('online'); // Set to online after location is verified
+            console.log('✅ Driver is now ONLINE and ready to receive rides');
+        }, 1500); // Reduced from 2000ms to 1500ms
     };
 
     const handleGoOffline = () => {
@@ -273,15 +310,16 @@ export default function DriverDashboard() {
     }
 
     // --- View: Phase 2 (Live Dashboard) ---
-    const isMapVisible = status !== 'offline' && status !== 'completed';
+    // Map should only be visible when there's an active ride
+    const isMapVisible = ride && (status === 'pickup_nav' || status === 'arrived_pickup' || status === 'otp_verification' || status === 'in_progress');
 
     return (
         <DriverLayout disableScroll={isMapVisible}>
             <div className="relative h-full w-full flex flex-col">
 
-                {/* --- Map Layer (INTERACTIVE) --- */}
-                <div className={`absolute inset-0 z-0 transition-opacity duration-500 ${isMapVisible ? 'opacity-100' : 'opacity-0'}`}>
-                    {status !== 'offline' && (
+                {/* --- Map Layer (INTERACTIVE) - Only show during active ride --- */}
+                <div className={`absolute inset-0 z-0 transition-opacity duration-500 ${isMapVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                    {isMapVisible && ride && (
                         <MapContainer
                             startLocation={DUMMY_DRIVER_LOC}
                             pickup={ride?.pickup}
@@ -326,9 +364,36 @@ export default function DriverDashboard() {
                 )}
 
 
-                {/* --- Offline Cover --- */}
-                {status === 'offline' && !isLocationCheckOpen && (
-                    <OfflineScreen onGoOnline={handleGoOnline} />
+
+                {/* --- Location Permission Modal --- */}
+                {showLocationPermission && (
+                    <LocationPermission
+                        appType="driver"
+                        onPermissionGranted={handleLocationGranted}
+                        onPermissionDenied={() => setShowLocationPermission(false)}
+                    />
+                )}
+
+                {/* --- Home Dashboard (Online or Offline - No Active Ride) --- */}
+                {!ride && (status === 'online' || status === 'offline') && !isLocationCheckOpen && !showLocationPermission && (
+                    <div className="relative z-10 h-full">
+                        <DriverHomeStats
+                            earnings={{
+                                today: DRIVER_PHASE2_DATA.earnings_today,
+                                week: 8500,
+                                month: 32000
+                            }}
+                            trips={{
+                                today: DRIVER_PHASE2_DATA.rides_today,
+                                week: 28,
+                                total: 1247
+                            }}
+                            rating={4.8}
+                            onlineHours={6}
+                            isOnline={status === 'online'}
+                            onToggleOnline={handleToggleOnline}
+                        />
+                    </div>
                 )}
 
 

@@ -2,6 +2,7 @@ import { Trip, Driver, Transaction } from '../models/Trip';
 import { v4 as uuidv4 } from 'uuid';
 import { JsonStore } from '../utils/jsonStore';
 import { Server } from 'socket.io';
+import DriverMatchingService from './driverMatchingService';
 
 const tripStore = new JsonStore<Trip[]>('trips.json');
 const walletStore = new JsonStore<any[]>('wallet.json');
@@ -18,8 +19,17 @@ class TripService {
             console.log('Socket Connected:', socket.id);
 
             socket.on('register-driver', (driver: Driver) => {
-                console.log('Driver Registered:', driver.id, driver.name);
+                console.log('✅ Driver Registered:', driver.id, driver.name);
                 this.activeDrivers.set(driver.id, { socketId: socket.id, driver });
+                console.log(`📊 Total active drivers: ${this.activeDrivers.size}`);
+            });
+
+            socket.on('deregister-driver', (driverId: string) => {
+                const removed = this.activeDrivers.delete(driverId);
+                if (removed) {
+                    console.log('⛔ Driver Deregistered (went offline):', driverId);
+                    console.log(`📊 Total active drivers: ${this.activeDrivers.size}`);
+                }
             });
 
             socket.on('update-location', (data: { driverId: string, location: { lat: number, lng: number }, tripId?: string }) => {
@@ -84,9 +94,62 @@ class TripService {
         trips.push(newTrip);
         await tripStore.write(trips);
 
-        // Notify Real Drivers
+        // Smart Nearby Driver Notification Algorithm using DriverMatchingService
         if (this.io) {
-            this.io.emit('new-trip-available', newTrip); // Broadcast to all
+            // Get all active online drivers
+            const activeDriversList = Array.from(this.activeDrivers.values())
+                .map(session => session.driver);
+
+            // Use efficient matching algorithm
+            const nearbyDrivers = DriverMatchingService.findNearbyDrivers(
+                tripData.pickup,
+                activeDriversList,
+                5, // 5km radius
+                10 // Top 10 drivers
+            );
+
+            console.log(`\n🚗 RIDE REQUEST MATCHING`);
+            console.log(`📍 Pickup: ${tripData.pickup.lat}, ${tripData.pickup.lng}`);
+            console.log(`🎯 Found ${nearbyDrivers.length} nearby drivers`);
+
+            // Get distribution stats for analytics
+            const stats = DriverMatchingService.getDriverDistributionStats(
+                tripData.pickup,
+                activeDriversList
+            );
+            console.log(`📊 Driver Distribution:`);
+            console.log(`   Within 1km: ${stats.within1km}`);
+            console.log(`   Within 3km: ${stats.within3km}`);
+            console.log(`   Within 5km: ${stats.within5km}`);
+            console.log(`   Average distance: ${stats.avgDistance.toFixed(2)}km\n`);
+
+            // Notify matched drivers with enhanced data
+            nearbyDrivers.forEach((driver, index) => {
+                const driverSession = this.activeDrivers.get(driver.id);
+                if (driverSession) {
+                    this.io!.to(driverSession.socketId).emit('new-trip-available', {
+                        ...newTrip,
+                        matchRank: index + 1,
+                        distanceKm: driver.distanceKm,
+                        estimatedArrivalMins: driver.estimatedArrivalMins,
+                        priorityScore: driver.priorityScore
+                    });
+
+                    console.log(
+                        `✅ Notified #${index + 1}: ${driver.name} | ` +
+                        `${driver.distanceKm}km | ` +
+                        `ETA: ${driver.estimatedArrivalMins}min | ` +
+                        `Rating: ${driver.rating}⭐ | ` +
+                        `Score: ${driver.priorityScore}`
+                    );
+                }
+            });
+
+            // If no nearby drivers found, broadcast to all as fallback
+            if (nearbyDrivers.length === 0) {
+                console.log('⚠️  No nearby drivers found, broadcasting to all active drivers');
+                this.io.emit('new-trip-available', newTrip);
+            }
         }
 
         // Fallback: Simulate driver assignment after 15 seconds if no one accepts
@@ -95,6 +158,47 @@ class TripService {
         }, 15000);
 
         return newTrip;
+    }
+
+    // Efficient nearby driver finder with priority scoring
+    private async findNearbyDriversForTrip(
+        pickupLocation: { lat: number; lng: number },
+        radiusKm: number = 5
+    ): Promise<Array<Driver & { distanceFromPickup: number; priority: number }>> {
+        // Get all active online drivers
+        const activeDriversList = Array.from(this.activeDrivers.values())
+            .map(session => session.driver)
+            .filter(driver => driver.currentLocation);
+
+        // Calculate distance and priority for each driver
+        const driversWithDistance = activeDriversList.map(driver => {
+            const distance = this.calculateDistance(
+                pickupLocation.lat,
+                pickupLocation.lng,
+                driver.currentLocation!.lat,
+                driver.currentLocation!.lng
+            );
+
+            // Priority scoring: closer drivers get higher priority
+            // Also consider rating (if available)
+            const distancePriority = Math.max(0, 100 - (distance * 10)); // Closer = higher score
+            const ratingPriority = (driver.rating || 4.0) * 10; // Rating contribution
+            const priority = distancePriority + ratingPriority;
+
+            return {
+                ...driver,
+                distanceFromPickup: distance,
+                priority
+            };
+        });
+
+        // Filter by radius and sort by priority (closest + highest rated first)
+        const nearbyDrivers = driversWithDistance
+            .filter(driver => driver.distanceFromPickup <= radiusKm)
+            .sort((a, b) => b.priority - a.priority); // Higher priority first
+
+        // Return top 10 drivers to avoid overwhelming
+        return nearbyDrivers.slice(0, 10);
     }
 
     // Called when a REAL driver accepts from the app

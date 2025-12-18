@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { LayoutDashboard, Wallet, User, Car, FileText, Settings, HelpCircle, LogOut, Gift, BarChart2, BookOpen, Clock } from 'lucide-react';
+import { LayoutDashboard, Wallet, User, Car, FileText, Settings, HelpCircle, LogOut, Bell, Clock } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 
 interface DriverSidebarProps {
@@ -14,8 +14,10 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose }) => {
 
     const menuItems = [
         { icon: LayoutDashboard, label: 'Home', href: '/driver/dashboard' },
-        { icon: FileText, label: 'Documents', href: '/driver/documents' },
+        { icon: Bell, label: 'Notifications', href: '/driver/notifications' },
+        { icon: Clock, label: 'Trip History', href: '/driver/history' },
         { icon: Wallet, label: 'Earnings', href: '/driver/earnings' },
+        { icon: FileText, label: 'Documents', href: '/driver/documents' },
         { icon: HelpCircle, label: 'Help & Support', href: '/driver/help' },
         { icon: Settings, label: 'Settings', href: '/driver/settings' },
     ];
@@ -47,18 +49,21 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose }) => {
                                 href={item.href}
                                 onClick={onClose}
                                 className={`
-                                    flex items-center gap-4 px-4 py-3.5 text-sm font-bold transition-all rounded-xl group
+                                    flex items-center gap-4 px-4 py-3.5 text-sm font-bold transition-all duration-200 rounded-xl group relative overflow-hidden
                                     ${isActive
-                                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/20'
-                                        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}
+                                        ? 'bg-emerald-700 text-white shadow-md shadow-emerald-900/30'
+                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white hover:translate-x-1'}
                                 `}
                             >
                                 <item.icon
                                     size={20}
-                                    strokeWidth={2}
-                                    className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'}
+                                    strokeWidth={2.5}
+                                    className={`transition-all duration-200 ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:scale-110'}`}
                                 />
-                                {item.label}
+                                <span className="relative z-10">{item.label}</span>
+                                {!isActive && (
+                                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-50 to-transparent dark:from-emerald-900/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                                )}
                             </Link>
                         );
                     })}
