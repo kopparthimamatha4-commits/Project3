@@ -9,6 +9,8 @@ import walletRoutes from './routes/walletRoutes';
 import settingsRoutes from './routes/settingsRoutes';
 import riderRoutes from './routes/riderRoutes';
 import driverRoutes from './routes/driver.routes';
+import driverProfileRoutes from './routes/driverProfile';
+import driverDocumentsRoutes from './routes/driverDocuments';
 
 const app = express();
 
@@ -30,6 +32,8 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/rider', riderRoutes);
 app.use('/api/drivers', driverRoutes);
+app.use('/api/driver', driverProfileRoutes);
+app.use('/api/driver', driverDocumentsRoutes);
 
 app.get('/', (req, res) => {
     res.send('D-Drive API is running');
