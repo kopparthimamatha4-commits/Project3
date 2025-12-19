@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { Bell, Check, Trash2, X, DollarSign, AlertCircle, Info, TrendingUp } from 'lucide-react';
+import { Bell, Check, Trash2, X, IndianRupee, AlertCircle, Info, TrendingUp } from 'lucide-react';
 
 interface Notification {
     id: string;
@@ -77,7 +77,7 @@ export default function DriverNotifications() {
     const getIcon = (type: string) => {
         switch (type) {
             case 'ride': return <Bell size={20} className="text-blue-500" />;
-            case 'earnings': return <DollarSign size={20} className="text-green-500" />;
+            case 'earnings': return <IndianRupee size={20} className="text-green-500" />;
             case 'system': return <Info size={20} className="text-slate-500" />;
             case 'alert': return <TrendingUp size={20} className="text-orange-500" />;
             default: return <Bell size={20} />;
@@ -118,8 +118,8 @@ export default function DriverNotifications() {
                             <button
                                 onClick={() => setFilter('all')}
                                 className={`px-4 py-2 text-sm font-bold rounded-lg transition-all ${filter === 'all'
-                                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                                     }`}
                             >
                                 All ({notifications.length})
@@ -127,8 +127,8 @@ export default function DriverNotifications() {
                             <button
                                 onClick={() => setFilter('unread')}
                                 className={`px-4 py-2 text-sm font-bold rounded-lg transition-all ${filter === 'unread'
-                                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                                     }`}
                             >
                                 Unread ({unreadCount})
@@ -155,8 +155,8 @@ export default function DriverNotifications() {
                                 <div
                                     key={notification.id}
                                     className={`bg-white dark:bg-slate-900 rounded-2xl p-4 border-2 transition-all ${notification.read
-                                            ? 'border-slate-100 dark:border-slate-800'
-                                            : 'border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-900/10'
+                                        ? 'border-slate-100 dark:border-slate-800'
+                                        : 'border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-900/10'
                                         }`}
                                 >
                                     <div className="flex items-start gap-4">

@@ -52,19 +52,48 @@ export default function DriverEarnings() {
         }, 2000);
     };
 
+    // Enhanced Chart Data for defined periods
+    const GRAPH_DATA = {
+        today: [
+            { label: '8 AM', amount: 120 },
+            { label: '10 AM', amount: 350 },
+            { label: '12 PM', amount: 420 },
+            { label: '2 PM', amount: 180 },
+            { label: '4 PM', amount: 290 },
+            { label: '6 PM', amount: 450 },
+            { label: '8 PM', amount: 380 },
+        ],
+        weekly: [
+            { label: 'Mon', amount: 1200 },
+            { label: 'Tue', amount: 1450 },
+            { label: 'Wed', amount: 1100 },
+            { label: 'Thu', amount: 1800 },
+            { label: 'Fri', amount: 2100 },
+            { label: 'Sat', amount: 2400 },
+            { label: 'Sun', amount: 1900 },
+        ],
+        monthly: [
+            { label: 'Week 1', amount: 8500 },
+            { label: 'Week 2', amount: 9200 },
+            { label: 'Week 3', amount: 10500 },
+            { label: 'Week 4', amount: 9800 },
+        ]
+    };
+
     // Custom CSS Bar Chart Component
     const EarningsChart = () => {
-        const maxAmount = Math.max(...EARNINGS_DATA.chart.map(d => d.amount));
+        const currentData = GRAPH_DATA[activeTab];
+        const maxAmount = Math.max(...currentData.map(d => d.amount));
 
         return (
             <div className="h-48 flex items-end justify-between gap-2 mt-4">
-                {EARNINGS_DATA.chart.map((data, idx) => {
-                    const heightPercentage = (data.amount / maxAmount) * 100;
+                {currentData.map((data, idx) => {
+                    const heightPercentage = maxAmount > 0 ? (data.amount / maxAmount) * 100 : 0;
                     return (
                         <div key={idx} className="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
                             <div className="relative w-full h-full flex items-end">
                                 <div
-                                    className="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative overflow-hidden transition-all duration-300 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30"
+                                    className="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative overflow-hidden transition-all duration-500 ease-out group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30"
                                     style={{ height: `${heightPercentage}%` }}
                                 >
                                     <div className="absolute inset-x-0 bottom-0 bg-emerald-500 opacity-80 h-full rounded-t-lg transform scale-y-0 origin-bottom transition-transform duration-500 group-hover:scale-y-100"></div>
@@ -74,7 +103,7 @@ export default function DriverEarnings() {
                                     ₹{data.amount}
                                 </div>
                             </div>
-                            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">{data.day}</span>
+                            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 whitespace-nowrap">{data.label}</span>
                         </div>
                     );
                 })}
@@ -130,13 +159,26 @@ export default function DriverEarnings() {
                         <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{EARNINGS_DATA.weekly}</h2>
                     </div>
 
-                    {/* Lifetime */}
+                    {/* Monthly (Changed from Lifetime) */}
                     <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:border-purple-200 dark:hover:border-purple-900 transition-colors group">
                         <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                             <Wallet size={20} />
                         </div>
-                        <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">Lifetime Earnings</p>
-                        <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{EARNINGS_DATA.lifetime.toLocaleString()}</h2>
+                        <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">This Month</p>
+                        <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹{EARNINGS_DATA.monthly.toLocaleString()}</h2>
+                    </div>
+                </div>
+
+                {/* Maintenance & Insight Paragraph */}
+                <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 p-4 rounded-xl flex gap-4 items-start">
+                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center shrink-0">
+                        <AlertCircle size={18} />
+                    </div>
+                    <div>
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">Earnings & Maintenance Insight</h3>
+                        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                            To ensure consistent performance and earnings, we recommend setting aside a portion of your <strong>daily, weekly, and monthly income</strong> for vehicle <strong>maintenance</strong>. Regular upkeep not only extends your vehicle's life but also guarantees a smoother experience for your riders, leading to better ratings and higher tier incentives.
+                        </p>
                     </div>
                 </div>
 

@@ -27,5 +27,19 @@
     "paymentMethods": [],
     "vehicles": [],
     "createdAt": "2025-12-18T06:56:02.348Z"
+  },
+  {
+    "id": "1169713e-f86d-484e-83e4-6820cf4c54c2",
+    "name": "vivek",
+    "email": "vivek26@gmail.com",
+    "phone": "9390997955",
+    "passwordHash": "$2b$10$SM4mkxY60YsN8jVVrLpSEeEoJVoJc4H.N3qBOVa8soQZjKI4E7nn.",
+    "role": "driver",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2025-12-19T05:41:03.995Z"
   }
 ]
