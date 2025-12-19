@@ -1,0 +1,163 @@
+{
+  "driver": {
+    "id": "DRV-001",
+    "name": "Rajesh Kumar",
+    "email": "rajesh.kumar@ddrive.com",
+    "phone": "+91 98765 43210",
+    "alternatePhone": "+91 98765 43211",
+    "profileImage": "",
+    "address": {
+      "street": "Plot No. 123, Madhapur",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500081",
+      "country": "India"
+    },
+    "emergencyContact": {
+      "name": "Priya Kumar",
+      "relationship": "Spouse",
+      "phone": "+91 98765 43212"
+    },
+    "membershipType": "gold",
+    "rating": 4.8,
+    "totalTrips": 1247,
+    "joinedDate": "2023-06-15",
+    "vehicleInfo": {
+      "type": "Sedan",
+      "model": "Honda City",
+      "year": 2021,
+      "color": "White",
+      "licensePlate": "TS 09 AB 1234",
+      "registrationNumber": "TS09AB1234"
+    },
+    "documents": {
+      "drivingLicense": {
+        "number": "TN1234567890",
+        "expiryDate": "2028-12-31",
+        "status": "verified"
+      },
+      "vehicleRegistration": {
+        "number": "TS09AB1234",
+        "expiryDate": "2026-06-30",
+        "status": "verified"
+      },
+      "insurance": {
+        "policyNumber": "POL123456789",
+        "expiryDate": "2025-12-31",
+        "status": "verified"
+      },
+      "backgroundCheck": {
+        "status": "verified",
+        "verifiedDate": "2023-06-10"
+      }
+    },
+    "earnings": {
+      "today": 850,
+      "week": 8500,
+      "month": 32000,
+      "total": 485000
+    },
+    "statistics": {
+      "acceptanceRate": 94,
+      "completionRate": 98,
+      "cancellationRate": 2,
+      "onlineHours": 1250,
+      "averageRating": 4.8
+    },
+    "membership": {
+      "type": "standard",
+      "commission": 18,
+      "benefits": [
+        "Standard ride requests",
+        "Basic support",
+        "Weekly earnings report"
+      ],
+      "validUntil": "2025-12-31",
+      "earnedBadges": [
+        "Verified Driver"
+      ]
+    },
+    "bankDetails": {
+      "accountHolderName": "Rajesh Kumar",
+      "accountNumber": "1234567890",
+      "ifscCode": "HDFC0001234",
+      "bankName": "HDFC Bank",
+      "branch": "Hitech City, Hyderabad"
+    },
+    "preferences": {
+      "language": "English",
+      "notifications": {
+        "rides": true,
+        "earnings": true,
+        "promotions": false,
+        "updates": true
+      },
+      "workingHours": {
+        "preferredStart": "08:00",
+        "preferredEnd": "20:00"
+      }
+    }
+  },
+  "membershipPlans": {
+    "standard": {
+      "name": "Standard",
+      "price": 0,
+      "commission": 18,
+      "color": "slate",
+      "benefits": [
+        "Standard ride requests",
+        "Basic support",
+        "Weekly earnings report"
+      ]
+    },
+    "gold": {
+      "name": "Gold",
+      "price": 999,
+      "commission": 12,
+      "color": "yellow",
+      "benefits": [
+        "Priority ride requests",
+        "Lower commission (12% vs 18%)",
+        "24/7 premium support",
+        "Exclusive bonuses",
+        "Free vehicle maintenance"
+      ],
+      "savings": "Save ₹6,000/month on commission"
+    },
+    "premium": {
+      "name": "Premium",
+      "price": 1999,
+      "commission": 10,
+      "color": "purple",
+      "benefits": [
+        "Highest priority requests",
+        "Lowest commission (10%)",
+        "Dedicated account manager",
+        "Premium insurance coverage",
+        "Exclusive airport pickups",
+        "VIP customer support"
+      ],
+      "savings": "Save ₹8,000/month on commission"
+    }
+  },
+  "standardDriver": {
+    "membershipType": "standard",
+    "commission": 18,
+    "benefits": [
+      "Standard ride requests",
+      "Basic support",
+      "Weekly earnings report"
+    ]
+  },
+  "premiumDriver": {
+    "membershipType": "premium",
+    "commission": 10,
+    "benefits": [
+      "Highest priority requests",
+      "Lowest commission (10%)",
+      "Dedicated account manager",
+      "Premium insurance coverage",
+      "Exclusive airport pickups"
+    ]
+  }
+}

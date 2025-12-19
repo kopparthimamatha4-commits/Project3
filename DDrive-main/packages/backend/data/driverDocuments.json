@@ -1,0 +1,89 @@
+{
+    "driverId": "DRV-001",
+    "verificationStatus": "incomplete",
+    "lastUpdated": "2025-12-19T12:00:00Z",
+    "driverType": "Four-Wheeler",
+    "documents": {
+        "aadhaar": {
+            "name": "Aadhaar Card",
+            "required": true,
+            "front": {
+                "uploaded": true,
+                "fileName": "aadhaar_front.jpg",
+                "uploadedAt": "2025-12-15T10:30:00Z",
+                "status": "verified",
+                "rejectionReason": null
+            },
+            "back": {
+                "uploaded": true,
+                "fileName": "aadhaar_back.jpg",
+                "uploadedAt": "2025-12-15T10:30:00Z",
+                "status": "verified",
+                "rejectionReason": null
+            },
+            "overallStatus": "verified"
+        },
+        "pan": {
+            "name": "PAN Card",
+            "required": true,
+            "front": {
+                "uploaded": true,
+                "fileName": "pan_card.jpg",
+                "uploadedAt": "2025-12-16T14:20:00Z",
+                "status": "pending",
+                "rejectionReason": null
+            },
+            "overallStatus": "pending"
+        },
+        "drivingLicense": {
+            "name": "Driving License",
+            "required": true,
+            "front": {
+                "uploaded": true,
+                "fileName": "license_front.jpg",
+                "uploadedAt": "2025-12-14T09:15:00Z",
+                "status": "verified",
+                "rejectionReason": null
+            },
+            "back": {
+                "uploaded": true,
+                "fileName": "license_back.jpg",
+                "uploadedAt": "2025-12-14T09:15:00Z",
+                "status": "verified",
+                "rejectionReason": null
+            },
+            "expiryDate": "2028-08-24",
+            "licenseNumber": "TN1234567890",
+            "vehicleClass": "LMV",
+            "authorizedVehicles": "Four-Wheeler (Car, SUV, Sedan)",
+            "overallStatus": "verified"
+        }
+    },
+    "verificationChecklist": {
+        "aadhaarVerified": true,
+        "panVerified": false,
+        "licenseVerified": true,
+        "allDocumentsVerified": false
+    },
+    "canAcceptRides": false,
+    "pendingDocuments": [
+        "PAN Card"
+    ],
+    "expiringDocuments": [],
+    "uploadInstructions": {
+        "acceptedFormats": [
+            "JPG",
+            "JPEG",
+            "PNG",
+            "PDF"
+        ],
+        "maxFileSize": "5MB",
+        "imageQuality": "Clear and readable",
+        "requirements": [
+            "All corners of the document must be visible",
+            "Text should be clearly readable",
+            "No glare or shadows",
+            "Original documents only (no photocopies)"
+        ]
+    }
+}

@@ -1,361 +1,1034 @@
-import React, { useState } from 'react';
-import { useRouter } from 'next/router';
+import React, { useState, useEffect, useRef } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { User, Star, Award, Shield, ChevronRight, Edit2, Mail, Phone, Car, Clock, Gift, BarChart2, FileText, Settings, X, Plus, Trash2, Zap, CheckCircle, TrendingUp, AlertTriangle } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { ShineButton } from '@/components/ui/ShineButton';
+import {
+    User, Mail, Phone, Star, TrendingUp, Award,
+    Shield, CreditCard, FileText, MapPin, Clock, Crown, Zap,
+    CheckCircle, XCircle, ChevronRight, Edit2, Camera, Eye, Plus, X, Upload, Trash2, Home,
+    ArrowRight, Lock, Check
+} from 'lucide-react';
 
-// Dummy Data
-const DRIVER_PROFILE = {
-    name: "Suresh Kumar",
-    phone: "+91 98765 43210",
-    email: "suresh.kumar@example.com",
-    joined: "Nov 2024",
-    total_trips: 142,
-    rating: 4.8,
-    ratings_count: 112,
-    acceptance_rate: "94%",
-    cancellation_rate: "2%"
-};
+interface MembershipPlan {
+    name: string;
+    price: number;
+    commission: number;
+    color: string;
+    benefits: string[];
+    savings?: string;
+}
 
-const SHIFTS_DATA = [
-    { id: 1, date: "2025-01-18", start: "09:00", end: "18:00", break: 30, status: "Scheduled" },
-    { id: 2, date: "2025-01-19", start: "10:00", end: "19:00", break: 30, status: "Scheduled" },
-];
-
-const INCENTIVES_DATA = {
-    active: [
-        { id: 1, title: "10 Rides Challenge", progress: 6, total: 10, reward: 500, expiresIn: "3h", status: "Active" }
-    ],
-    completed: [
-        { id: 101, title: "Welcome Bonus", date: "Dec 10", reward: 200 },
-        { id: 102, title: "Diwali Bonus", date: "Nov 12", reward: 1000 }
-    ]
-};
-
-const PERFORMANCE_DATA = {
-    acceptanceRate: 92,
-    cancellationRate: 3,
-    completionRate: 97,
-    averageRating: 4.8
-};
+interface DriverProfile {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    alternatePhone: string;
+    profileImage: string;
+    address: {
+        street: string;
+        city: string;
+        state: string;
+        pincode: string;
+        country: string;
+    };
+    emergencyContact: {
+        name: string;
+        relationship: string;
+        phone: string;
+    };
+    membershipType: 'standard' | 'gold' | 'premium';
+    rating: number;
+    totalTrips: number;
+    joinedDate: string;
+    documents: any;
+    earnings: {
+        today: number;
+        week: number;
+        month: number;
+        total: number;
+    };
+    statistics: {
+        acceptanceRate: number;
+        completionRate: number;
+        cancellationRate: number;
+        onlineHours: number;
+        averageRating: number;
+    };
+    membership: {
+        type: string;
+        commission: number;
+        benefits: string[];
+        validUntil?: string;
+        earnedBadges?: string[];
+    };
+    bankDetails: {
+        accountHolderName: string;
+        accountNumber: string;
+        ifscCode: string;
+        bankName: string;
+        branch: string;
+    };
+}
 
 export default function DriverProfile() {
-    const router = useRouter();
-    const [activeTab, setActiveTab] = useState('Overview');
-    const [isShiftModalOpen, setIsShiftModalOpen] = useState(false);
-    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+    const [profile, setProfile] = useState<DriverProfile | null>(null);
+    const [membershipPlans, setMembershipPlans] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [showImageUploadModal, setShowImageUploadModal] = useState(false);
+    const [showBankOTPModal, setShowBankOTPModal] = useState(false);
+    const [showBankDetails, setShowBankDetails] = useState(false);
+    const [showAddBankModal, setShowAddBankModal] = useState(false);
+    const [showDocumentModal, setShowDocumentModal] = useState(false);
+    const [showContactEditModal, setShowContactEditModal] = useState(false);
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [selectedPlan, setSelectedPlan] = useState<'gold' | 'premium' | null>(null);
+    const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi' | 'netbanking'>('card');
+    const [selectedImage, setSelectedImage] = useState<string>('');
+    const [imagePreview, setImagePreview] = useState<string>('');
+    const [otp, setOtp] = useState(['', '', '', '', '', '']);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // --- Tab Components ---
+    useEffect(() => {
+        // Fetch driver profile from backend
+        fetch('http://127.0.0.1:4000/api/driver/profile/DRV-001')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setProfile(data.data);
+                    if (data.data.profileImage) {
+                        setImagePreview(data.data.profileImage);
+                    }
+                }
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error('Failed to fetch profile:', err);
+                setLoading(false);
+            });
 
-    const OverviewSection = () => (
-        <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
-            {/* Performance Highlights */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <MetricCard label="Trips" value={DRIVER_PROFILE.total_trips.toString()} color="text-slate-900 dark:text-white" />
-                <MetricCard label="Rating" value={DRIVER_PROFILE.rating.toString()} color="text-yellow-500" icon={<Star size={12} className="fill-current" />} />
-                <MetricCard label="Acceptance" value={DRIVER_PROFILE.acceptance_rate} color="text-emerald-500" />
-                <MetricCard label="Cancellation" value={DRIVER_PROFILE.cancellation_rate} color="text-red-500" />
-            </div>
+        // Fetch membership plans
+        fetch('http://127.0.0.1:4000/api/driver/profile/DRV-001')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // In real app, this would be a separate endpoint
+                    setMembershipPlans({
+                        standard: { name: 'Standard', price: 0, commission: 18, color: 'slate', benefits: ['Standard ride requests', 'Basic support', 'Weekly earnings report'] },
+                        gold: { name: 'Gold', price: 999, commission: 12, color: 'yellow', benefits: ['Priority ride requests', 'Lower commission (12%)', '24/7 premium support', 'Exclusive bonuses', 'Free vehicle maintenance'], savings: 'Save ₹6,000/month' },
+                        premium: { name: 'Premium', price: 1999, commission: 10, color: 'purple', benefits: ['Highest priority requests', 'Lowest commission (10%)', 'Dedicated account manager', 'Premium insurance', 'Airport pickups', 'VIP support'], savings: 'Save ₹8,000/month' }
+                    });
+                }
+            });
+    }, []);
 
-            {/* Recent Feedback */}
-            <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Recent Feedback</h3>
-                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-blue-100 transition-colors">
-                    <div className="absolute top-0 right-0 p-4 opacity-10">
-                        <MessageSquareIcon size={40} className="text-blue-500" />
+    const handleMembershipChange = async (newType: 'standard' | 'gold' | 'premium') => {
+        try {
+            const res = await fetch('http://127.0.0.1:4000/api/driver/profile/DRV-001/membership', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ membershipType: newType })
+            });
+            const data = await res.json();
+            if (data.success) {
+                setProfile(data.data);
+                setShowPaymentModal(false);
+                setShowUpgradeModal(false);
+            }
+        } catch (err) {
+            console.error('Failed to update membership:', err);
+        }
+    };
+
+    const handleUpgradeClick = (plan: 'gold' | 'premium') => {
+        setSelectedPlan(plan);
+        setShowUpgradeModal(true);
+    };
+
+    const handleProceedToPayment = () => {
+        setShowUpgradeModal(false);
+        setShowPaymentModal(true);
+    };
+
+    const handlePaymentSubmit = () => {
+        // Simulate payment processing
+        setTimeout(() => {
+            if (selectedPlan) {
+                handleMembershipChange(selectedPlan);
+            }
+        }, 1500);
+    };
+
+    const handleOTPSubmit = () => {
+        const otpValue = otp.join('');
+        if (otpValue === '123456') {
+            setShowBankDetails(true);
+            setShowBankOTPModal(false);
+            setOtp(['', '', '', '', '', '']);
+        } else {
+            alert('Invalid OTP. Use 123456 for demo.');
+        }
+    };
+
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setSelectedImage(reader.result as string);
+                setShowImageUploadModal(true);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleImageUpload = () => {
+        setImagePreview(selectedImage);
+        setShowImageUploadModal(false);
+        console.log('Uploading image to server...');
+    };
+
+    const handleRemoveImage = () => {
+        setImagePreview('');
+        setSelectedImage('');
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+
+    if (loading || !profile) {
+        return (
+            <DriverLayout>
+                <div className="h-full flex items-center justify-center">
+                    <div className="text-center">
+                        <div className="w-16 h-16 border-4 border-emerald-700 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                        <p className="text-slate-600 dark:text-slate-400">Loading profile...</p>
                     </div>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 italic pr-8">"Great driving, was very polite and reached on time. Car was clean."</p>
-                    <div className="flex items-center gap-1 mt-3">
-                        <div className="flex text-yellow-400">
-                            {[...Array(5)].map((_, i) => <Star key={i} size={12} className="fill-current" />)}
-                        </div>
-                        <span className="text-xs text-slate-400 font-bold ml-2">- Rahul, Yesterday</span>
-                    </div>
                 </div>
-            </div>
-        </div>
-    );
-
-    const ShiftsSection = () => (
-        <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
-            <div className="flex justify-between items-center bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-2xl border border-indigo-100 dark:border-indigo-900/40">
-                <div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">Shift Schedule</h3>
-                    <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">Plan your week ahead</p>
-                </div>
-                <Button onClick={() => setIsShiftModalOpen(true)} size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-md">
-                    <Plus size={16} className="mr-1" /> Add Shift
-                </Button>
-            </div>
-
-            <div className="space-y-4">
-                {SHIFTS_DATA.map(shift => (
-                    <div key={shift.id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-between group hover:border-indigo-100 transition-colors">
-                        <div className="flex items-center gap-4">
-                            <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 p-3 rounded-xl group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
-                                <Clock size={20} />
-                            </div>
-                            <div>
-                                <p className="font-bold text-slate-900 dark:text-white">{shift.date}</p>
-                                <p className="text-xs text-slate-500 font-bold mt-0.5">{shift.start} - {shift.end}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <span className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-500 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">Scheduled</span>
-                            <button className="text-slate-300 hover:text-red-500 p-2 transition-colors"><Trash2 size={16} /></button>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-
-    const IncentivesSection = () => (
-        <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
-            {/* Active */}
-            <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 pl-1">Active Quests</h3>
-                {INCENTIVES_DATA.active.map(quest => (
-                    <div key={quest.id} className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl p-6 text-white relative overflow-hidden shadow-xl mb-4 transform hover:scale-[1.02] transition-transform duration-300">
-                        <div className="relative z-10 flex justify-between items-start">
-                            <div>
-                                <h4 className="text-xl font-black">{quest.title}</h4>
-                                <p className="text-indigo-100 text-sm mt-1 font-medium">Get <span className="text-yellow-300 font-bold">₹{quest.reward}</span> bonus!</p>
-                            </div>
-                            <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                                <Clock size={12} className="text-yellow-300" /> {quest.expiresIn} Left
-                            </div>
-                        </div>
-                        <div className="mt-8 relative z-10">
-                            <div className="flex justify-between text-xs font-bold mb-2 opacity-90">
-                                <span>Progress</span>
-                                <span>{quest.progress}/{quest.total} Rides</span>
-                            </div>
-                            <div className="bg-black/20 h-2.5 rounded-full overflow-hidden backdrop-blur-sm">
-                                <div className="bg-white h-full rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(255,255,255,0.5)]" style={{ width: `${(quest.progress / quest.total) * 100}%` }}></div>
-                            </div>
-                        </div>
-                        <Gift className="absolute bottom-0 right-0 opacity-10 transform translate-y-1/4 translate-x-1/4 rotate-12" size={120} />
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Completed */}
-            <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 pl-1">History</h3>
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-                    {INCENTIVES_DATA.completed.map(item => (
-                        <div key={item.id} className="p-4 border-b border-slate-50 dark:border-slate-800 last:border-0 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600">
-                                    <CheckCircle size={14} />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</p>
-                                    <p className="text-[10px] text-slate-400 font-bold">{item.date}</p>
-                                </div>
-                            </div>
-                            <span className="font-black text-emerald-600 text-sm">+ ₹{item.reward}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-
-    const PerformanceSection = () => (
-        <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
-            <div className="grid grid-cols-2 gap-4">
-                <ScoreCard label="Acceptance Rate" value={`${PERFORMANCE_DATA.acceptanceRate}%`} color="text-emerald-500" trend="Good" trendUp={true} />
-                <ScoreCard label="Cancellation Rate" value={`${PERFORMANCE_DATA.cancellationRate}%`} color="text-red-500" trend="Low" trendUp={false} />
-                <ScoreCard label="Completion Rate" value={`${PERFORMANCE_DATA.completionRate}%`} color="text-blue-500" trend="Excellent" trendUp={true} />
-                <ScoreCard label="Avg Rating" value={PERFORMANCE_DATA.averageRating.toString()} color="text-yellow-500" trend="Stable" icon={<Star size={14} className="fill-current" />} />
-            </div>
-
-            <div className="bg-orange-50 dark:bg-orange-900/10 p-5 rounded-2xl border border-orange-100 dark:border-orange-900/30 flex items-center gap-4 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-4 opacity-5">
-                    <TrendingUp size={80} className="text-orange-500" />
-                </div>
-                <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 flex items-center justify-center shrink-0 z-10">
-                    <Zap size={24} className="fill-current" />
-                </div>
-                <div className="relative z-10">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">Pro Tip</h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed font-medium">Accepting rides during peak hours (8 AM - 11 AM) can boost your earnings by up to <strong>20%</strong>.</p>
-                </div>
-            </div>
-        </div>
-    );
-
+            </DriverLayout>
+        );
+    }
 
     return (
         <DriverLayout>
-            <div className="max-w-4xl mx-auto p-4 lg:p-8 space-y-6">
+            <div className="h-full overflow-y-auto bg-gradient-to-br from-slate-50 to-emerald-50/20 dark:from-slate-950 dark:to-emerald-950/20">
+                {/* Header */}
+                <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b-2 border-emerald-200 dark:border-emerald-900/30 p-8">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="flex items-start justify-between">
+                            <div className="flex items-center gap-6">
+                                {/* Profile Image */}
+                                <div className="relative group">
+                                    <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-800 flex items-center justify-center text-white text-3xl font-black border-4 border-white dark:border-slate-900 shadow-xl overflow-hidden">
+                                        {imagePreview ? (
+                                            <img src={imagePreview} alt="Profile" className="w-full h-full object-cover" />
+                                        ) : (
+                                            profile.name.charAt(0)
+                                        )}
+                                    </div>
+                                    <label className="absolute bottom-0 right-0 w-8 h-8 bg-emerald-700 text-white rounded-lg flex items-center justify-center border-2 border-white dark:border-slate-900 hover:bg-emerald-800 transition-colors cursor-pointer">
+                                        <Camera size={14} />
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handleImageSelect}
+                                        />
+                                    </label>
+                                </div>
 
-                {/* 1. Profile Header Card */}
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden">
-                    {/* Background Pattern */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-slate-50 dark:bg-slate-800/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-
-                    <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-8">
-                        <div className="relative group cursor-pointer" onClick={() => setIsEditProfileOpen(true)}>
-                            <div className="w-28 h-28 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-4xl font-bold text-slate-500 border-4 border-white dark:border-slate-800 shadow-2xl overflow-hidden">
-                                {/* Fallback Initials */}
-                                SK
-                            </div>
-                            <div className="absolute bottom-0 right-1 p-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full shadow-lg group-hover:scale-110 transition-transform">
-                                <Edit2 size={14} />
-                            </div>
-                        </div>
-
-                        <div className="text-center md:text-left flex-1 w-full">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                {/* Basic Info */}
                                 <div>
-                                    <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{DRIVER_PROFILE.name}</h1>
-                                    <p className="text-sm text-slate-500 font-bold mt-1 flex items-center justify-center md:justify-start gap-2">
-                                        <Award size={14} className="text-emerald-500" />
-                                        Gold Partner • Joined {DRIVER_PROFILE.joined}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-1.5 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-2 rounded-full shadow-lg self-center md:self-start">
-                                    <Star size={14} className="fill-yellow-400 text-yellow-400" />
-                                    <span className="text-base font-black">{DRIVER_PROFILE.rating}</span>
-                                    <span className="text-xs font-medium opacity-60 ml-0.5">({DRIVER_PROFILE.ratings_count})</span>
+                                    <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-1">{profile.name}</h1>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400 font-medium mb-2">Driver ID: {profile.id}</p>
+                                    <div className="flex items-center gap-4">
+                                        <div className="flex items-center gap-1">
+                                            <Star size={16} className="text-yellow-500 fill-yellow-500" />
+                                            <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.rating}</span>
+                                        </div>
+                                        <div className="text-sm text-slate-600 dark:text-slate-400">
+                                            {profile.totalTrips} trips
+                                        </div>
+                                        <div className="text-sm text-slate-600 dark:text-slate-400">
+                                            Joined {new Date(profile.joinedDate).toLocaleDateString()}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-6">
-                                <ContactBadge icon={Phone} text={DRIVER_PROFILE.phone} />
-                                <ContactBadge icon={Mail} text={DRIVER_PROFILE.email} />
-                                <ContactBadge icon={Car} text="TS09 EH 5521" />
-                            </div>
+                            <button
+                                onClick={() => setShowEditModal(true)}
+                                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm flex items-center gap-2 transition-colors"
+                            >
+                                <Edit2 size={16} />
+                                Edit Profile
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                {/* 2. Navigation Tabs */}
-                <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-hide -mx-4 px-4 lg:mx-0 lg:px-0">
-                    {['Overview', 'Shifts', 'Incentives', 'Performance', 'Documents', 'Settings'].map(tab => (
-                        <button
-                            key={tab}
-                            onClick={() => {
-                                if (tab === 'Documents') router.push('/driver/documents');
-                                else if (tab === 'Settings') router.push('/driver/settings');
-                                else setActiveTab(tab);
-                            }}
-                            className={`px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wide whitespace-nowrap transition-all duration-300 ${activeTab === tab
-                                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-lg scale-105'
-                                : 'bg-white dark:bg-slate-900 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800'
-                                }`}
-                        >
-                            {tab}
+                <div className="max-w-7xl mx-auto p-8 space-y-6">
+                    {/* Membership Card */}
+                    <MembershipCard
+                        membership={profile.membership}
+                        currentType={profile.membershipType}
+                        onUpgrade={handleUpgradeClick}
+                    />
+
+                    {/* Stats Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <StatCard icon={TrendingUp} label="Acceptance Rate" value={`${profile.statistics.acceptanceRate}%`} color="emerald" />
+                        <StatCard icon={CheckCircle} label="Completion Rate" value={`${profile.statistics.completionRate}%`} color="blue" />
+                        <StatCard icon={Clock} label="Online Hours" value={profile.statistics.onlineHours} color="purple" />
+                        <StatCard icon={Star} label="Avg Rating" value={profile.statistics.averageRating} color="yellow" />
+                    </div>
+
+                    {/* Contact Information */}
+                    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-700 rounded-2xl p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-sm font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Contact Information</h3>
+                            <button
+                                onClick={() => setShowContactEditModal(true)}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                            >
+                                <Edit2 size={14} />
+                                Update
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <InfoItem icon={Mail} label="Email" value={profile.email} />
+                            <InfoItem icon={Phone} label="Primary Phone" value={profile.phone} />
+                            <InfoItem icon={Phone} label="Alternate Phone" value={profile.alternatePhone} />
+                            <InfoItem icon={Home} label="Address" value={`${profile.address.street}, ${profile.address.city}`} />
+                            <InfoItem icon={MapPin} label="City & State" value={`${profile.address.city}, ${profile.address.state}`} />
+                            <InfoItem icon={MapPin} label="Pincode" value={profile.address.pincode} />
+                            <InfoItem icon={User} label="Emergency Contact" value={profile.emergencyContact.name} />
+                            <InfoItem icon={Phone} label="Emergency Phone" value={profile.emergencyContact.phone} />
+                        </div>
+                    </div>
+
+                    {/* Documents and Bank Details */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Documents */}
+                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-700 rounded-2xl p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-sm font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Documents</h3>
+                                <button
+                                    onClick={() => setShowDocumentModal(true)}
+                                    className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                                >
+                                    <Upload size={14} />
+                                    Update
+                                </button>
+                            </div>
+                            <div className="space-y-3">
+                                <DocumentItem
+                                    label="Driving License"
+                                    status={profile.documents.drivingLicense.status}
+                                    expiry={profile.documents.drivingLicense.expiryDate}
+                                />
+                                <DocumentItem
+                                    label="Vehicle Registration"
+                                    status={profile.documents.vehicleRegistration.status}
+                                    expiry={profile.documents.vehicleRegistration.expiryDate}
+                                />
+                                <DocumentItem
+                                    label="Insurance"
+                                    status={profile.documents.insurance.status}
+                                    expiry={profile.documents.insurance.expiryDate}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Bank Details */}
+                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-700 rounded-2xl p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-sm font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Bank Details</h3>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => setShowBankOTPModal(true)}
+                                        className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                                    >
+                                        <Eye size={14} />
+                                        View
+                                    </button>
+                                    <button
+                                        onClick={() => setShowAddBankModal(true)}
+                                        className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1 transition-colors"
+                                    >
+                                        <Plus size={14} />
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="space-y-3">
+                                <InfoItem icon={CreditCard} label="Account Holder" value={profile.bankDetails.accountHolderName} />
+                                <InfoItem
+                                    icon={CreditCard}
+                                    label="Account Number"
+                                    value={showBankDetails ? profile.bankDetails.accountNumber : `****${profile.bankDetails.accountNumber.slice(-4)}`}
+                                />
+                                <InfoItem
+                                    icon={CreditCard}
+                                    label="IFSC Code"
+                                    value={showBankDetails ? profile.bankDetails.ifscCode : '****1234'}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Earnings Summary */}
+                    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-700 rounded-2xl p-6">
+                        <h3 className="text-sm font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-4">Earnings Summary</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Today</p>
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">₹{profile.earnings.today}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Week</p>
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">₹{profile.earnings.week}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Month</p>
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">₹{profile.earnings.month}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Total</p>
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">₹{profile.earnings.total.toLocaleString()}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Upgrade Plan Selection Modal */}
+            {showUpgradeModal && selectedPlan && membershipPlans && (
+                <UpgradeModal
+                    plan={membershipPlans[selectedPlan]}
+                    onClose={() => setShowUpgradeModal(false)}
+                    onProceed={handleProceedToPayment}
+                />
+            )}
+
+            {/* Payment Modal */}
+            {showPaymentModal && selectedPlan && membershipPlans && (
+                <PaymentModal
+                    plan={membershipPlans[selectedPlan]}
+                    paymentMethod={paymentMethod}
+                    setPaymentMethod={setPaymentMethod}
+                    onClose={() => setShowPaymentModal(false)}
+                    onSubmit={handlePaymentSubmit}
+                />
+            )}
+
+            {/* Other Modals */}
+            {showImageUploadModal && (
+                <Modal title="Upload Profile Picture" onClose={() => setShowImageUploadModal(false)}>
+                    <div className="space-y-4">
+                        <div className="flex justify-center">
+                            <div className="w-48 h-48 rounded-2xl overflow-hidden border-4 border-emerald-700">
+                                {selectedImage && (
+                                    <img src={selectedImage} alt="Preview" className="w-full h-full object-cover" />
+                                )}
+                            </div>
+                        </div>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={handleImageUpload}
+                                className="flex-1 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors"
+                            >
+                                Upload & Save
+                            </button>
+                            <button
+                                onClick={handleRemoveImage}
+                                className="px-4 py-3 rounded-lg bg-red-500 hover:bg-red-600 text-white font-bold transition-colors"
+                            >
+                                <Trash2 size={18} />
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
+
+            {showContactEditModal && (
+                <Modal title="Update Contact Information" onClose={() => setShowContactEditModal(false)}>
+                    <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Email</label>
+                            <input
+                                type="email"
+                                defaultValue={profile.email}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Primary Phone</label>
+                            <input
+                                type="tel"
+                                defaultValue={profile.phone}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Alternate Phone</label>
+                            <input
+                                type="tel"
+                                defaultValue={profile.alternatePhone}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Street Address</label>
+                            <input
+                                type="text"
+                                defaultValue={profile.address.street}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">City</label>
+                                <input
+                                    type="text"
+                                    defaultValue={profile.address.city}
+                                    className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Pincode</label>
+                                <input
+                                    type="text"
+                                    defaultValue={profile.address.pincode}
+                                    className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Emergency Contact Name</label>
+                            <input
+                                type="text"
+                                defaultValue={profile.emergencyContact.name}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Emergency Contact Phone</label>
+                            <input
+                                type="tel"
+                                defaultValue={profile.emergencyContact.phone}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <button className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors">
+                            Save Changes
                         </button>
+                    </div>
+                </Modal>
+            )}
+
+            {showEditModal && (
+                <Modal title="Edit Profile" onClose={() => setShowEditModal(false)}>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Full Name</label>
+                            <input
+                                type="text"
+                                defaultValue={profile.name}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <button className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors">
+                            Save Changes
+                        </button>
+                    </div>
+                </Modal>
+            )}
+
+            {showBankOTPModal && (
+                <Modal title="Verify OTP" onClose={() => setShowBankOTPModal(false)}>
+                    <div className="text-center space-y-6">
+                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                            Enter the 6-digit OTP sent to your registered mobile number
+                        </p>
+                        <div className="flex justify-center gap-2">
+                            {otp.map((digit, index) => (
+                                <input
+                                    key={index}
+                                    type="text"
+                                    maxLength={1}
+                                    value={digit}
+                                    onChange={(e) => {
+                                        const newOtp = [...otp];
+                                        newOtp[index] = e.target.value;
+                                        setOtp(newOtp);
+                                        if (e.target.value && index < 5) {
+                                            const nextInput = document.getElementById(`otp-${index + 1}`);
+                                            nextInput?.focus();
+                                        }
+                                    }}
+                                    id={`otp-${index}`}
+                                    className="w-12 h-12 text-center text-xl font-bold rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                                />
+                            ))}
+                        </div>
+                        <p className="text-xs text-slate-500">Demo OTP: 123456</p>
+                        <button
+                            onClick={handleOTPSubmit}
+                            className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors"
+                        >
+                            Verify & View Details
+                        </button>
+                    </div>
+                </Modal>
+            )}
+
+            {showAddBankModal && (
+                <Modal title="Add Bank Account" onClose={() => setShowAddBankModal(false)}>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Account Holder Name</label>
+                            <input
+                                type="text"
+                                placeholder="Enter account holder name"
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Account Number</label>
+                            <input
+                                type="text"
+                                placeholder="Enter account number"
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">IFSC Code</label>
+                            <input
+                                type="text"
+                                placeholder="Enter IFSC code"
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Bank Name</label>
+                            <input
+                                type="text"
+                                placeholder="Enter bank name"
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <button className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors">
+                            Add Account
+                        </button>
+                    </div>
+                </Modal>
+            )}
+
+            {showDocumentModal && (
+                <Modal title="Update Documents" onClose={() => setShowDocumentModal(false)}>
+                    <div className="space-y-4">
+                        {['Driving License', 'Vehicle Registration', 'Insurance Policy'].map((doc) => (
+                            <div key={doc} className="p-4 rounded-lg border-2 border-slate-200 dark:border-slate-700">
+                                <div className="flex items-center justify-between mb-2">
+                                    <p className="text-sm font-bold text-slate-900 dark:text-white">{doc}</p>
+                                    <label className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                                        Upload
+                                        <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" />
+                                    </label>
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Accepted: PDF, JPG, PNG (Max 5MB)</p>
+                            </div>
+                        ))}
+                        <button className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors">
+                            Submit for Verification
+                        </button>
+                    </div>
+                </Modal>
+            )}
+        </DriverLayout>
+    );
+}
+
+// Upgrade Modal Component
+const UpgradeModal: React.FC<{
+    plan: MembershipPlan;
+    onClose: () => void;
+    onProceed: () => void;
+}> = ({ plan, onClose, onProceed }) => (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-8 shadow-2xl border-2 border-emerald-700">
+            <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Crown size={32} className="text-white" />
+                </div>
+                <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Upgrade to {plan.name}</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400">Unlock premium features and save more</p>
+            </div>
+
+            <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-6 mb-6">
+                <div className="text-center mb-4">
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">Monthly Plan</p>
+                    <div className="flex items-baseline justify-center gap-1">
+                        <span className="text-4xl font-black text-slate-900 dark:text-white">₹{plan.price}</span>
+                        <span className="text-sm text-slate-500">/month</span>
+                    </div>
+                    {plan.savings && (
+                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-2">{plan.savings}</p>
+                    )}
+                </div>
+
+                <div className="space-y-2">
+                    <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">What you'll get:</p>
+                    {plan.benefits.map((benefit, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                            <Check size={16} className="text-emerald-600 flex-shrink-0" />
+                            <span className="text-sm text-slate-700 dark:text-slate-300">{benefit}</span>
+                        </div>
                     ))}
                 </div>
+            </div>
 
-                {/* 3. Tab Content Area */}
-                <div className="min-h-[400px]">
-                    {activeTab === 'Overview' && <OverviewSection />}
-                    {activeTab === 'Shifts' && <ShiftsSection />}
-                    {activeTab === 'Incentives' && <IncentivesSection />}
-                    {activeTab === 'Performance' && <PerformanceSection />}
+            <div className="flex gap-3">
+                <button
+                    onClick={onClose}
+                    className="flex-1 py-3 rounded-lg border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                    Cancel
+                </button>
+                <button
+                    onClick={onProceed}
+                    className="flex-1 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-center gap-2 transition-colors"
+                >
+                    Proceed to Payment
+                    <ArrowRight size={18} />
+                </button>
+            </div>
+        </div>
+    </div>
+);
+
+// Payment Modal Component
+const PaymentModal: React.FC<{
+    plan: MembershipPlan;
+    paymentMethod: 'card' | 'upi' | 'netbanking';
+    setPaymentMethod: (method: 'card' | 'upi' | 'netbanking') => void;
+    onClose: () => void;
+    onSubmit: () => void;
+}> = ({ plan, paymentMethod, setPaymentMethod, onClose, onSubmit }) => {
+    const [processing, setProcessing] = useState(false);
+
+    const handleSubmit = () => {
+        setProcessing(true);
+        setTimeout(() => {
+            onSubmit();
+        }, 2000);
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-8 shadow-2xl border-2 border-emerald-700 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-black text-slate-900 dark:text-white">Complete Payment</h2>
+                    <button
+                        onClick={onClose}
+                        className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+                    >
+                        <X size={16} />
+                    </button>
                 </div>
 
-                {/* Create Shift Modal */}
-                {isShiftModalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                        <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-                            <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-xl font-black text-slate-900 dark:text-white">Create Shift</h3>
-                                <button onClick={() => setIsShiftModalOpen(false)} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 hover:text-red-500"><X size={20} /></button>
-                            </div>
+                {/* Order Summary */}
+                <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 mb-6">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-slate-600 dark:text-slate-400">{plan.name} Membership</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">₹{plan.price}</span>
+                    </div>
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-slate-600 dark:text-slate-400">GST (18%)</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">₹{Math.round(plan.price * 0.18)}</span>
+                    </div>
+                    <div className="border-t border-slate-200 dark:border-slate-700 pt-2 mt-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-base font-bold text-slate-900 dark:text-white">Total Amount</span>
+                            <span className="text-xl font-black text-emerald-700">₹{plan.price + Math.round(plan.price * 0.18)}</span>
+                        </div>
+                    </div>
+                </div>
 
-                            <div className="space-y-5">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Date</label>
-                                    <input type="date" className="w-full bg-slate-50 dark:bg-slate-800 border-0 rounded-xl p-4 text-sm font-bold focus:ring-2 ring-indigo-500 outline-none" />
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Start</label>
-                                        <input type="time" className="w-full bg-slate-50 dark:bg-slate-800 border-0 rounded-xl p-4 text-sm font-bold focus:ring-2 ring-indigo-500 outline-none" />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">End</label>
-                                        <input type="time" className="w-full bg-slate-50 dark:bg-slate-800 border-0 rounded-xl p-4 text-sm font-bold focus:ring-2 ring-indigo-500 outline-none" />
-                                    </div>
-                                </div>
-                                <div className="pt-2">
-                                    <ShineButton
-                                        text="CONFIRM SHIFT"
-                                        onClick={() => setIsShiftModalOpen(false)}
-                                        className="w-full h-12 rounded-xl font-bold tracking-normal"
-                                        bgColor="bg-indigo-600"
-                                    />
-                                </div>
+                {/* Payment Method Selection */}
+                <div className="mb-6">
+                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Select Payment Method</p>
+                    <div className="space-y-2">
+                        <label className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${paymentMethod === 'card'
+                            ? 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30'
+                            : 'border-slate-200 dark:border-slate-700 hover:border-emerald-700'
+                            }`}>
+                            <input
+                                type="radio"
+                                name="payment"
+                                value="card"
+                                checked={paymentMethod === 'card'}
+                                onChange={() => setPaymentMethod('card')}
+                                className="w-4 h-4"
+                            />
+                            <CreditCard size={20} className="text-emerald-700" />
+                            <span className="text-sm font-bold text-slate-900 dark:text-white">Credit/Debit Card</span>
+                        </label>
+                        <label className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${paymentMethod === 'upi'
+                            ? 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30'
+                            : 'border-slate-200 dark:border-slate-700 hover:border-emerald-700'
+                            }`}>
+                            <input
+                                type="radio"
+                                name="payment"
+                                value="upi"
+                                checked={paymentMethod === 'upi'}
+                                onChange={() => setPaymentMethod('upi')}
+                                className="w-4 h-4"
+                            />
+                            <span className="text-xl">📱</span>
+                            <span className="text-sm font-bold text-slate-900 dark:text-white">UPI</span>
+                        </label>
+                        <label className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${paymentMethod === 'netbanking'
+                            ? 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30'
+                            : 'border-slate-200 dark:border-slate-700 hover:border-emerald-700'
+                            }`}>
+                            <input
+                                type="radio"
+                                name="payment"
+                                value="netbanking"
+                                checked={paymentMethod === 'netbanking'}
+                                onChange={() => setPaymentMethod('netbanking')}
+                                className="w-4 h-4"
+                            />
+                            <span className="text-xl">🏦</span>
+                            <span className="text-sm font-bold text-slate-900 dark:text-white">Net Banking</span>
+                        </label>
+                    </div>
+                </div>
+
+                {/* Payment Form */}
+                {paymentMethod === 'card' && (
+                    <div className="space-y-4 mb-6">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Card Number</label>
+                            <input
+                                type="text"
+                                placeholder="1234 5678 9012 3456"
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                            />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Expiry Date</label>
+                                <input
+                                    type="text"
+                                    placeholder="MM/YY"
+                                    className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">CVV</label>
+                                <input
+                                    type="text"
+                                    placeholder="123"
+                                    maxLength={3}
+                                    className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
+                                />
                             </div>
                         </div>
                     </div>
                 )}
 
-                {/* Mock Edit Profile Modal */}
-                {isEditProfileOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                        <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-8 shadow-2xl text-center">
-                            <h3 className="text-lg font-black text-slate-900 dark:text-white mb-2">Edit Profile</h3>
-                            <p className="text-sm text-slate-500 mb-6">Contact support to update your sensitive information.</p>
-                            <ShineButton
-                                text="CLOSE"
-                                onClick={() => setIsEditProfileOpen(false)}
-                                className="w-full h-12 rounded-xl font-bold tracking-normal"
-                                bgColor="bg-slate-900 dark:bg-white dark:text-slate-900"
+                {paymentMethod === 'upi' && (
+                    <div className="space-y-4 mb-6">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">UPI ID</label>
+                            <input
+                                type="text"
+                                placeholder="yourname@upi"
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none"
                             />
                         </div>
                     </div>
                 )}
 
-            </div>
-        </DriverLayout>
-    );
-}
+                {paymentMethod === 'netbanking' && (
+                    <div className="space-y-4 mb-6">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Select Bank</label>
+                            <select className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-emerald-700 outline-none">
+                                <option>HDFC Bank</option>
+                                <option>ICICI Bank</option>
+                                <option>SBI</option>
+                                <option>Axis Bank</option>
+                            </select>
+                        </div>
+                    </div>
+                )}
 
-// Helper Components
-const MetricCard = ({ label, value, color, icon }: any) => (
-    <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl text-center border border-slate-100 dark:border-slate-800 shadow-sm hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-default">
-        <div className={`text-2xl font-black ${color} flex items-center justify-center gap-1.5`}>
-            {icon} {value}
-        </div>
-        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1.5">{label}</p>
-    </div>
-);
-
-const ScoreCard = ({ label, value, color, trend, icon, trendUp }: any) => (
-    <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:border-slate-200 dark:hover:border-slate-700 transition-colors">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</p>
-        <div className="flex items-center gap-2 my-2">
-            {icon}
-            <p className={`text-3xl font-black ${color}`}>{value}</p>
-        </div>
-        <div className="flex items-center gap-1">
-            {trendUp !== undefined && (
-                <div className={`p-0.5 rounded-full ${trendUp ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
-                    {trendUp ? <TrendingUp size={10} /> : <TrendingUp size={10} className="rotate-180" />}
+                {/* Secure Payment Notice */}
+                <div className="flex items-center gap-2 p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg mb-6">
+                    <Lock size={16} className="text-emerald-700" />
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">Your payment is secure and encrypted</p>
                 </div>
-            )}
-            <span className="text-[10px] font-bold text-slate-500">{trend}</span>
+
+                {/* Submit Button */}
+                <button
+                    onClick={handleSubmit}
+                    disabled={processing}
+                    className="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    {processing ? (
+                        <>
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            Processing...
+                        </>
+                    ) : (
+                        <>
+                            Pay ₹{plan.price + Math.round(plan.price * 0.18)}
+                            <Lock size={16} />
+                        </>
+                    )}
+                </button>
+            </div>
+        </div>
+    );
+};
+
+// Modal Component
+const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-emerald-700 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-black text-slate-900 dark:text-white">{title}</h2>
+                <button
+                    onClick={onClose}
+                    className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+                >
+                    <X size={16} />
+                </button>
+            </div>
+            {children}
         </div>
     </div>
 );
 
-const ContactBadge = ({ icon: Icon, text }: any) => (
-    <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300">
-        <Icon size={14} />
-        <span>{text}</span>
+// Membership Card Component
+const MembershipCard: React.FC<{
+    membership: any;
+    currentType: string;
+    onUpgrade: (type: 'gold' | 'premium') => void;
+}> = ({ membership, currentType, onUpgrade }) => {
+    const getCardStyle = (type: string) => {
+        switch (type) {
+            case 'premium':
+                return 'bg-gradient-to-br from-purple-600 to-purple-800';
+            case 'gold':
+                return 'bg-gradient-to-br from-yellow-600 to-yellow-800';
+            default:
+                return 'bg-gradient-to-br from-slate-600 to-slate-800';
+        }
+    };
+
+    return (
+        <div className={`${getCardStyle(currentType)} rounded-2xl p-8 text-white relative overflow-hidden`}>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
+            <div className="relative z-10">
+                <div className="flex items-start justify-between mb-6">
+                    <div>
+                        <div className="flex items-center gap-2 mb-2">
+                            <Crown size={24} />
+                            <h2 className="text-2xl font-black uppercase">{currentType} Member</h2>
+                        </div>
+                        {membership.validUntil && (
+                            <p className="text-sm opacity-90">Valid until {new Date(membership.validUntil).toLocaleDateString()}</p>
+                        )}
+                        <p className="text-sm opacity-90 mt-1">Commission: {membership.commission}%</p>
+                    </div>
+                    {currentType !== 'premium' && (
+                        <button
+                            onClick={() => onUpgrade(currentType === 'standard' ? 'gold' : 'premium')}
+                            className="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-sm flex items-center gap-2 transition-colors"
+                        >
+                            <Zap size={16} />
+                            Upgrade
+                        </button>
+                    )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h3 className="text-sm font-bold opacity-90 mb-2">Benefits</h3>
+                        <ul className="space-y-1">
+                            {membership.benefits?.map((benefit: string, index: number) => (
+                                <li key={index} className="text-sm flex items-center gap-2">
+                                    <CheckCircle size={14} />
+                                    {benefit}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    {membership.earnedBadges && membership.earnedBadges.length > 0 && (
+                        <div>
+                            <h3 className="text-sm font-bold opacity-90 mb-2">Earned Badges</h3>
+                            <div className="flex flex-wrap gap-2">
+                                {membership.earnedBadges.map((badge: string, index: number) => (
+                                    <span key={index} className="px-3 py-1 rounded-lg bg-white/20 text-xs font-bold">
+                                        {badge}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// Stat Card Component
+const StatCard: React.FC<{ icon: any; label: string; value: any; color: string }> = ({ icon: Icon, label, value, color }) => (
+    <div className="bg-white dark:bg-slate-900 shadow-lg rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-4">
+            <div className={`w-10 h-10 bg-${color}-100 dark:bg-${color}-900/30 rounded-lg flex items-center justify-center`}>
+                <Icon size={20} className={`text-${color}-700 dark:text-${color}-400`} />
+            </div>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">{label}</p>
+        <p className="text-2xl font-black text-slate-900 dark:text-white">{value}</p>
     </div>
 );
 
-const MessageSquareIcon = (props: any) => (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-)
+// Info Item Component
+const InfoItem: React.FC<{ icon: any; label: string; value: string }> = ({ icon: Icon, label, value }) => (
+    <div className="flex items-center gap-3">
+        <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
+            <Icon size={16} className="text-emerald-700 dark:text-emerald-400" />
+        </div>
+        <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-white">{value}</p>
+        </div>
+    </div>
+);
+
+// Document Item Component
+const DocumentItem: React.FC<{ label: string; status: string; expiry: string }> = ({ label, status, expiry }) => (
+    <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-800">
+        <div className="flex items-center gap-3">
+            <FileText size={16} className="text-emerald-700" />
+            <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">{label}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Expires: {new Date(expiry).toLocaleDateString()}</p>
+            </div>
+        </div>
+        {status === 'verified' ? (
+            <CheckCircle size={20} className="text-green-600" />
+        ) : (
+            <XCircle size={20} className="text-red-600" />
+        )}
+    </div>
+);
