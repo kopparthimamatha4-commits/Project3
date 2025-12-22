@@ -1,541 +1,345 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import {
-    MapPin, Search, Clock, ChevronLeft, Navigation,
-    Car, CreditCard, Wallet, Banknote, Phone, MessageSquare,
-    Shield, Star, X, Loader2, CircleDot, ChevronRight, Package, User, History
-} from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { ShineButton } from '@/components/ui/ShineButton';
+    FaCar,
+    FaPlus,
+    FaClock,
+    FaMapMarkedAlt,
+    FaMapMarkerAlt,
+    FaLocationArrow,
+    FaTimes,
+    FaSearch,
+    FaMotorcycle,
+    FaStar,
+    FaCrown,
+    FaCalendarAlt
+} from 'react-icons/fa';
+import { MdMyLocation } from 'react-icons/md';
 
-// Flow Components
-import { SearchingScreen } from './flow/SearchingScreen';
-import { DriverFoundScreen } from './flow/DriverFoundScreen';
-import { ArrivalScreen } from './flow/ArrivalScreen';
-import { TripScreen } from './flow/TripScreen';
-import { TripCompletedScreen } from './flow/TripCompletedScreen';
-import { PaymentScreen } from './flow/PaymentScreen';
-import { RatingScreen } from './flow/RatingScreen';
-import { ChatModule } from './flow/ChatModule';
-import { ShareModule } from './flow/ShareModule';
-import { CallModule } from './flow/CallModule';
-import { PaymentProcessingScreen } from './flow/PaymentProcessingScreen';
-import { PaymentSuccessScreen } from './flow/PaymentSuccessScreen';
-import { FeedbackSubmittedScreen } from './flow/FeedbackSubmittedScreen';
-import { SafetyModule } from './flow/SafetyModule';
+// Hyderabad locations database
+const HYDERABAD_LOCATIONS = [
+    { id: '1', name: 'Hitech City', address: 'Madhapur, Hyderabad', coords: { lat: 17.4485, lng: 78.3908 } },
+    { id: '2', name: 'Gachibowli', address: 'Financial District, Hyderabad', coords: { lat: 17.4399, lng: 78.3489 } },
+    { id: '3', name: 'Kondapur', address: 'IT Hub, Hyderabad', coords: { lat: 17.4647, lng: 78.3654 } },
+    { id: '4', name: 'Jubilee Hills', address: 'Jubilee Hills, Hyderabad', coords: { lat: 17.4326, lng: 78.4071 } },
+    { id: '5', name: 'Banjara Hills', address: 'Banjara Hills, Hyderabad', coords: { lat: 17.4239, lng: 78.4738 } },
+    { id: '6', name: 'Kukatpally', address: 'Kukatpally, Hyderabad', coords: { lat: 17.4849, lng: 78.4138 } },
+    { id: '7', name: 'Secunderabad', address: 'Secunderabad, Hyderabad', coords: { lat: 17.4399, lng: 78.4983 } },
+    { id: '8', name: 'Charminar', address: 'Old City, Hyderabad', coords: { lat: 17.3616, lng: 78.4747 } },
+    { id: '9', name: 'RGIA Airport', address: 'Shamshabad, Hyderabad', coords: { lat: 17.2403, lng: 78.4294 } },
+    { id: '10', name: 'Madhapur', address: 'Madhapur, Hyderabad', coords: { lat: 17.4474, lng: 78.3914 } },
+];
 
-// --- Types ---
-
-export interface Location {
-    name: string;
-    address: string;
-    lat: number;
-    lng: number;
-    type?: string;
-}
-
-export interface Driver {
-    id: number;
-    name: string;
-    rating: number;
-    trips: number;
-    exp: string;
-    price: number;
-    eta: string;
-    vehicleModel: string;
-    vehicleNumber?: string;
-    photo?: string;
-    image?: string;
-}
-
-export interface BookingPanelProps {
-    onLocationSelect: (pickup: Location, dropoff: Location) => void;
-    onDriverSelect: (driver: Driver) => void;
-    onConfirmBooking: () => void;
-    onDriverConfirmed?: () => void;
-    onRideStart?: () => void;
-    currentLocation?: { lat: number; lng: number };
-    onMenuClick?: () => void;
-    tripStatus?: string;
-    tripEta?: string | null;
-    assignedDriver?: Driver | null;
-    onCancelTrip?: () => void;
-    onReset?: () => void;
-    onClose?: () => void;
-    initialRideType?: RideType;
-    initialPickup?: Location | null;
-    initialDropoff?: Location | null;
-    onEndRide?: () => void;
-}
-
-export type PanelState =
-    | 'initial'
-    | 'pickup_select'
-    | 'dropoff_select'
-    | 'ride_select'
-    | 'fare_estimate'
-    | 'payment_selection_pre'
-    | 'confirm'
-    | 'searching'
-    | 'searching_timeout'
-    | 'driver_found'
-    | 'assigned'
-    | 'arriving'
-    | 'arrived'
-    | 'in_progress'
-    | 'completed'
-    | 'payment'
-    | 'payment_failure'
-    | 'payment_processing'
-    | 'payment_success'
-    | 'rating'
-    | 'rating_submitted';
-
-export type RideType = 'normal' | 'hourly' | 'weekly' | 'monthly' | 'reserve' | 'multistop' | 'outstation' | 'tourist';
-
-// --- Data ---
-
-const HYDERABAD_LOCATIONS: Location[] = [
-    { name: 'Rajiv Gandhi Int. Airport', address: 'Shamshabad', lat: 17.2403, lng: 78.4294, type: 'transport' },
-    { name: 'Secunderabad Station', address: 'Secunderabad', lat: 17.4399, lng: 78.5011, type: 'transport' },
-    { name: 'Hitech City', address: 'Madhapur', lat: 17.4435, lng: 78.3772, type: 'work' },
-    { name: 'Gachibowli', address: 'Financial District', lat: 17.4401, lng: 78.3489, type: 'work' },
-    { name: 'Banjara Hills', address: 'Road No. 12', lat: 17.4138, lng: 78.4398, type: 'city' },
-    { name: 'Jubilee Hills', address: 'Road No. 36', lat: 17.4326, lng: 78.4071, type: 'city' },
-    { name: 'Charminar', address: 'Old City', lat: 17.3616, lng: 78.4747, type: 'tourist' },
-    { name: 'Inorbit Mall', address: 'Madhapur', lat: 17.4368, lng: 78.3609, type: 'mall' },
-    { name: 'IKEA Hyderabad', address: 'Raidurg', lat: 17.4375, lng: 78.3725, type: 'shop' },
+const SAVED_VEHICLES = [
+    { id: 'v1', name: 'Honda Activa', type: 'two-wheeler', number: 'TS09AB1234' },
+    { id: 'v2', name: 'Maruti Swift', type: 'four-wheeler', number: 'TS09CD5678' },
 ];
 
 const DRIVER_TYPES = [
-    { id: 'standard', name: 'Standard Driver', eta: '10 min', price: 99, icon: User, desc: 'Experienced drivers', image: '/rider-app-assets/standard-driver.png' },
-    { id: 'premium', name: 'Premium Driver', eta: '15 min', price: 149, icon: User, desc: 'Top-rated, uniformed', image: '/rider-app-assets/premium-driver.png' },
+    { id: 'standard', label: 'Standard', icon: FaStar, price: '₹50', desc: 'Regular service' },
+    { id: 'premium', label: 'Premium', icon: FaCrown, price: '₹80', desc: 'Premium comfort' },
 ];
 
-export const BookingPanel: React.FC<BookingPanelProps> = ({
-    onLocationSelect,
-    onDriverSelect,
-    onConfirmBooking,
-    onDriverConfirmed,
-    onRideStart,
-    currentLocation,
-    onMenuClick,
-    tripStatus = 'idle',
-    tripEta,
-    assignedDriver,
-    onCancelTrip,
-    onReset,
-    onClose,
-    initialRideType,
-    initialPickup,
-    initialDropoff,
-    onEndRide
-}) => {
-    // State
-    const [panelState, setPanelState] = useState<PanelState>('initial');
-    const [rideType, setRideType] = useState<RideType>(initialRideType || 'normal');
-    const [pickup, setPickup] = useState<Location | null>(initialPickup || null);
-    const [dropoff, setDropoff] = useState<Location | null>(initialDropoff || null);
+const VEHICLE_TYPES = [
+    { id: 'two-wheeler', label: 'Two-Wheeler', icon: FaMotorcycle },
+    { id: 'four-wheeler', label: 'Four-Wheeler', icon: FaCar },
+];
 
-    // Update effect for initialRideType prop changes
-    useEffect(() => {
-        if (initialRideType) setRideType(initialRideType);
-    }, [initialRideType]);
+interface BookingPanelProps {
+    onFindDrivers?: (bookingData: any) => void;
+}
 
-    // Sync Props to State
-    useEffect(() => {
-        if (initialPickup) setPickup(initialPickup);
-        if (initialDropoff) setDropoff(initialDropoff);
-    }, [initialPickup, initialDropoff]);
+export default function BookingPanel({ onFindDrivers }: BookingPanelProps) {
+    const router = useRouter();
 
-    const [selectedDriverType, setSelectedDriverType] = useState(DRIVER_TYPES[0]);
-
-    // Outstation State ...
-    const [duration, setDuration] = useState<number>(1);
-    const [startDate, setStartDate] = useState<string>('');
-
-    // Module State
-    const [isChatOpen, setIsChatOpen] = useState(false);
-    const [isCallOpen, setIsCallOpen] = useState(false);
-    const [isShareOpen, setIsShareOpen] = useState(false);
-    const [isSafetyOpen, setIsSafetyOpen] = useState(false);
-
-    // Guest Booking State
-    const [isGuestBooking, setIsGuestBooking] = useState(false);
-    const [guestDetails, setGuestDetails] = useState({ name: '', phone: '' });
+    const [rideType, setRideType] = useState('ride');
+    const [pickup, setPickup] = useState<any>({
+        name: 'Current Location',
+        type: 'current',
+        coords: { lat: 17.385, lng: 78.4867 } // Default Hyderabad coordinates
+    });
+    const [dropoff, setDropoff] = useState<any>(null);
+    const [stops, setStops] = useState<any[]>([]);
+    const [driverType, setDriverType] = useState('standard');
+    const [vehicleType, setVehicleType] = useState('four-wheeler');
+    const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [suggestions, setSuggestions] = useState<Location[]>([]);
+    const [searchFocus, setSearchFocus] = useState<'pickup' | 'dropoff' | number | null>(null);
+    const [scheduleDate, setScheduleDate] = useState('');
+    const [scheduleTime, setScheduleTime] = useState('');
+    const [tripType, setTripType] = useState('one-way');
 
-    // Socket State
-    const [socket, setSocket] = useState<any>(null);
-    const [currentTripId, setCurrentTripId] = useState<string | null>(null);
-    const [tripOtp, setTripOtp] = useState<string>('----');
+    const filteredLocations = HYDERABAD_LOCATIONS
+        .filter(loc =>
+            loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            loc.address.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        .sort((a, b) => a.name.localeCompare(b.name));
 
-    // Initialize Socket
-    useEffect(() => {
-        const io = require('socket.io-client');
-        const newSocket = io('http://127.0.0.1:4000');
-        setSocket(newSocket);
-
-        newSocket.on('connect', () => {
-            console.log('Socket connected:', newSocket.id);
-        });
-
-        newSocket.on('trip-status', (data: any) => {
-            console.log('Trip Status Update:', data);
-
-            // Only update if it matches current trip (or if we are waiting for one)
-            if (currentTripId && data.tripId !== currentTripId) return;
-
-            if (data.otp) {
-                setTripOtp(data.otp);
-            }
-
-            if (data.status === 'driver_found') {
-                setPanelState('driver_found');
-                onDriverSelect(data.driver); // Update parent/map
-            } else if (data.status === 'assigned') {
-                setPanelState('assigned');
-            } else if (data.status === 'arriving') {
-                setPanelState('arriving');
-            } else if (data.status === 'arrived') {
-                setPanelState('arrived');
-            } else if (data.status === 'in_progress') {
-                setPanelState('in_progress');
-            } else if (data.status === 'completed') {
-                setPanelState('completed');
-            }
-        });
-
-        return () => newSocket.close();
-    }, [currentTripId]); // Re-bind if trip ID changes (optional, but keep simple)
-
-    // Sync external trip status with panel state (Legacy/Fallback)
-    useEffect(() => {
-        if (tripStatus === 'idle') {
-            // Only reset if we are not already in a flow
-        } else if (tripStatus && ['searching', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'completed'].includes(tripStatus)) {
-            // If socket is handling it, we might ignore this, but for now allow both
-            // setPanelState(tripStatus as PanelState);
-        }
-    }, [tripStatus]);
-
-    // Demo: Auto-start ride after arrival (Simulate driver input)
-    useEffect(() => {
-        if (panelState === 'arrived' && onRideStart) {
-            const timer = setTimeout(() => {
-                onRideStart();
-            }, 8000); // 8s to view OTP
-            return () => clearTimeout(timer);
-        }
-    }, [panelState, onRideStart]);
-
-    // REAL BACKEND SEARCH LOGIC
-    useEffect(() => {
-        const timer = setTimeout(async () => {
-            if (searchQuery.length > 2) {
-                try {
-                    const res = await fetch(`http://127.0.0.1:4000/api/rider/search?query=${encodeURIComponent(searchQuery)}`);
-                    const data = await res.json();
-
-                    if (data.suggestions) {
-                        setSuggestions(data.suggestions);
-                    } else {
-                        setSuggestions([]);
-                    }
-                } catch (err) {
-                    console.error("Search failed, falling back to local", err);
-                    // Local Fallback
-                    const filtered = HYDERABAD_LOCATIONS.filter(loc =>
-                        loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        loc.address.toLowerCase().includes(searchQuery.toLowerCase())
-                    );
-                    setSuggestions(filtered);
-                }
-            } else if (searchQuery.length === 0) {
-                // Fetch default recommendations from backend or use local
-                try {
-                    const res = await fetch(`http://127.0.0.1:4000/api/rider/search`); // Default suggestions
-                    const data = await res.json();
-                    setSuggestions(data.suggestions || HYDERABAD_LOCATIONS.slice(0, 5));
-                } catch {
-                    setSuggestions(HYDERABAD_LOCATIONS.slice(0, 5));
-                }
-            }
-        }, 300); // 300ms debounce
-
-        return () => clearTimeout(timer);
-    }, [searchQuery]);
-
-    // Handlers
-    const handleLocationSelect = (loc: Location, type: 'pickup' | 'dropoff') => {
-        if (type === 'pickup') {
-            setPickup(loc);
-            setPanelState('initial');
-        } else {
-            setDropoff(loc);
-            setPanelState('initial');
+    const handleLocationSelect = (location: any) => {
+        if (searchFocus === 'pickup') {
+            setPickup(location);
+        } else if (searchFocus === 'dropoff') {
+            setDropoff(location);
+        } else if (typeof searchFocus === 'number') {
+            const newStops = [...stops];
+            newStops[searchFocus] = location;
+            setStops(newStops);
         }
         setSearchQuery('');
+        setSearchFocus(null);
     };
 
-    const handleUseCurrentLocation = () => {
-        if (currentLocation) {
-            handleLocationSelect({
-                name: 'Current Location',
-                address: 'Your current location',
-                lat: currentLocation.lat,
-                lng: currentLocation.lng,
-                type: 'gps'
-            }, 'pickup');
-        } else if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    handleLocationSelect({
-                        name: 'Current Location',
-                        address: 'Your current location',
-                        lat: pos.coords.latitude,
-                        lng: pos.coords.longitude,
-                        type: 'gps'
-                    }, 'pickup');
-                },
-                (err) => {
-                    console.error("Geolocation failed", err);
-                    alert("Could not fetch location. Please enable location services.");
-                }
-            );
+    const addStop = () => {
+        setStops([...stops, null]);
+    };
+
+    const removeStop = (index: number) => {
+        setStops(stops.filter((_, i) => i !== index));
+    };
+
+    const handleFindDrivers = () => {
+        if (!dropoff) {
+            alert('Please select a drop-off location');
+            return;
         }
-    };
 
-    const handleDriverSelect = (driverType: typeof DRIVER_TYPES[0]) => {
-        setSelectedDriverType(driverType);
-        const mockDriver: Driver = {
-            id: 1,
-            name: 'Ramesh Kumar',
-            rating: 4.8,
-            trips: 1205,
-            exp: '4 years',
-            price: driverType.price,
-            eta: driverType.eta,
-            vehicleModel: `Driver • ${driverType.name}`,
-            vehicleNumber: 'TS09 EA 1234'
+        const bookingData = {
+            type: rideType,
+            pickup,
+            dropoff,
+            stops,
+            driverType,
+            vehicleType,
+            vehicle: selectedVehicle,
+            schedule: rideType === 'schedule' ? { date: scheduleDate, time: scheduleTime } : null,
+            outstation: rideType === 'outstation' ? { tripType } : null,
         };
-        onDriverSelect(mockDriver);
-        setPanelState('fare_estimate');
-    };
 
-    // CONFIRM BOOKING - CALL BACKEND
-    const handleConfirmBooking = async () => {
-        try {
-            // Call Backend to Create Trip
-            const res = await fetch('http://127.0.0.1:4000/api/trips', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    riderId: "1", // Hardcoded for now
-                    pickup,
-                    dropoff,
-                    vehicleType: selectedDriverType.name,
-                    fare: selectedDriverType.price,
-                    distance: 5.5, // Mock distance
-                    duration: 15,   // Mock duration
-                    paymentMethod: 'Cash'
-                })
-            });
-
-            if (res.ok) {
-                const trip = await res.json();
-                console.log("Trip Created:", trip);
-                setCurrentTripId(trip.id);
-
-                // Join Socket Room
-                if (socket) {
-                    socket.emit('join-trip', trip.id);
+        if (onFindDrivers) {
+            onFindDrivers(bookingData);
+        } else {
+            router.push({
+                pathname: '/rider/finding-driver',
+                query: {
+                    pickup: pickup.id || 'current',
+                    dropoff: dropoff.id,
+                    type: rideType,
+                    driverType,
+                    vehicleType,
                 }
-
-                setPanelState('searching');
-                // onConfirmBooking(); // Legacy prop call
-            } else {
-                alert("Failed to book trip. Please try again.");
-            }
-        } catch (error) {
-            console.error("Booking error:", error);
-            alert("Booking failed due to network error.");
-        }
-    };
-
-    const handleAcceptDriver = async () => {
-        if (!currentTripId) return;
-        try {
-            const res = await fetch(`http://127.0.0.1:4000/api/trips/${currentTripId}/accept`, {
-                method: 'POST'
             });
-            if (res.ok) {
-                setPanelState('assigned'); // Wait for socket 'arriving'
-            }
-        } catch (err) {
-            console.error(err);
         }
     };
 
-    const handleNext = () => {
-        if (pickup && dropoff) {
-            onLocationSelect(pickup, dropoff);
-            setPanelState('ride_select');
-        }
-    };
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-0 h-[480px] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800">
+            {/* LEFT COLUMN - Booking Controls */}
+            <div className="bg-white dark:bg-slate-900 overflow-y-auto">
+                <div className="p-3 space-y-3">
 
-    // --- Renderers ---
-
-    const renderHeader = (title: string, onBack?: () => void) => (
-        <div className="flex items-center gap-4 mb-6">
-            {onBack && (
-                <button
-                    onClick={onBack}
-                    className="p-2 -ml-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300 rounded-full"
-                >
-                    <ChevronLeft size={24} />
-                </button>
-            )}
-            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">{title}</h2>
-        </div>
-    );
-
-    // 1. INITIAL BOOKING PANEL
-    if (panelState === 'initial') {
-        return (
-            <div className="h-full w-full bg-slate-50 dark:bg-slate-950 overflow-y-auto font-sans transition-colors duration-300">
-                <div className="max-w-5xl mx-auto px-4 pb-6 pt-4 sm:px-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="flex items-center gap-4 mb-4">
-                        {!onClose && onMenuClick && (
-                            <button onClick={onMenuClick} className="lg:hidden p-2 -ml-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
-                                <Navigation size={24} />
-                            </button>
-                        )}
-                        <h2 className="flex-1 text-xl font-bold text-slate-900 dark:text-white tracking-tight">Where to?</h2>
-                        {onClose && (
-                            <button
-                                onClick={onClose}
-                                className="p-2 -mr-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
-                            >
-                                <X size={24} />
-                            </button>
-                        )}
+                    {/* Ride Type Selector */}
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setRideType('ride')}
+                            className={`flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${rideType === 'ride'
+                                ? 'bg-blue-600 text-white shadow-sm'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                }`}
+                        >
+                            <FaCar className="text-xs" />
+                            <span>Ride</span>
+                        </button>
+                        <button
+                            onClick={() => setRideType('multi-stop')}
+                            className={`flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${rideType === 'multi-stop'
+                                ? 'bg-blue-600 text-white shadow-sm'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                }`}
+                        >
+                            <FaPlus className="text-xs" />
+                            <span>Multi-Stop</span>
+                        </button>
+                        <button
+                            onClick={() => setRideType('schedule')}
+                            className={`flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${rideType === 'schedule'
+                                ? 'bg-blue-600 text-white shadow-sm'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                }`}
+                        >
+                            <FaClock className="text-xs" />
+                            <span>Schedule</span>
+                        </button>
+                        <button
+                            onClick={() => setRideType('outstation')}
+                            className={`flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${rideType === 'outstation'
+                                ? 'bg-blue-600 text-white shadow-sm'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                }`}
+                        >
+                            <FaMapMarkedAlt className="text-xs" />
+                            <span>Outstation</span>
+                        </button>
                     </div>
 
-                    {/* Ride Type Tabs - Scrollable */}
-                    <div className="flex p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 overflow-x-auto scrollbar-hide shadow-sm max-w-full rounded-lg">
-                        {(['normal', 'reserve', 'multistop', 'outstation', 'tourist', 'hourly'] as RideType[]).map((t) => (
-                            <button
-                                key={t}
-                                onClick={() => setRideType(t)}
-                                className={`
-                                flex-1 py-1.5 px-3 text-xs font-bold transition-all capitalize whitespace-nowrap outline-none rounded-md
-                                ${rideType === t
-                                        ? 'bg-[#2D4A53] dark:bg-blue-600 text-white shadow-sm'
-                                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}
-                            `}
-                            >
-                                {t === 'normal' ? 'Daily' : t}
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Main Input Grid - Stacked for better mobile/sidebar fit */}
-                    <div className="flex flex-col gap-3 mb-4">
+                    {/* Location Inputs */}
+                    <div className="space-y-2">
                         {/* Pickup */}
-                        <div className="bg-white dark:bg-slate-900 p-3 shadow-sm border border-slate-200 dark:border-slate-800 relative group hover:border-[#2D4A53] dark:hover:border-blue-500 transition-all cursor-pointer rounded-lg" onClick={() => setPanelState('pickup_select')}>
-                            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5 block">Pickup</label>
-                            <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 bg-[#F0F4F5] dark:bg-slate-800 flex items-center justify-center text-[#2D4A53] dark:text-blue-400 rounded-full shrink-0">
-                                    <Navigation size={12} className="fill-current" />
-                                </div>
-                                <div className="flex-1 overflow-hidden">
-                                    <h3 className={`text-sm font-bold truncate ${pickup ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
-                                        {pickup?.name || 'Current Location'}
-                                    </h3>
-                                </div>
-                            </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Pickup</label>
+                            <button
+                                onClick={() => {
+                                    setSearchFocus('pickup');
+                                    setSearchQuery('');
+                                }}
+                                className="w-full p-2.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center gap-2"
+                            >
+                                <MdMyLocation className="text-blue-600 dark:text-blue-400 text-base flex-shrink-0" />
+                                <span className="text-sm text-slate-900 dark:text-white truncate flex-1">
+                                    {pickup?.name || 'Current Location'}
+                                </span>
+                            </button>
                         </div>
 
                         {/* Dropoff */}
-                        <div className="bg-white dark:bg-slate-900 p-3 shadow-sm border border-slate-200 dark:border-slate-800 relative group hover:border-[#5AB4A7] dark:hover:border-teal-500 transition-all cursor-pointer rounded-lg" onClick={() => setPanelState('dropoff_select')}>
-                            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5 block">Dropoff</label>
-                            <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 bg-[#F0F4F5] dark:bg-slate-800 flex items-center justify-center text-[#5AB4A7] dark:text-teal-400 rounded-full shrink-0">
-                                    <MapPin size={12} className="fill-current" />
-                                </div>
-                                <div className="flex-1 overflow-hidden">
-                                    <h3 className={`text-sm font-bold truncate ${dropoff ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
-                                        {dropoff?.name || 'Enter Destination'}
-                                    </h3>
-                                </div>
-                            </div>
-
-                            {/* Action Buttons (Add Stop / Schedule) */}
-                            <div className="absolute top-3 right-3 flex gap-1" onClick={(e) => e.stopPropagation()}>
-                                <button className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-300 dark:text-slate-600 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full">
-                                    <CircleDot size={14} />
-                                </button>
-                                <button className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-300 dark:text-slate-600 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full">
-                                    <Clock size={14} />
-                                </button>
-                            </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Drop-off</label>
+                            <button
+                                onClick={() => {
+                                    setSearchFocus('dropoff');
+                                    setSearchQuery('');
+                                }}
+                                className="w-full p-2.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center gap-2"
+                            >
+                                <FaMapMarkerAlt className="text-red-600 dark:text-red-400 text-base flex-shrink-0" />
+                                <span className={`text-sm truncate flex-1 ${dropoff ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                                    {dropoff?.name || 'Where to?'}
+                                </span>
+                            </button>
                         </div>
+
+                        {/* Multi-Stop Additional Stops */}
+                        {rideType === 'multi-stop' && stops.map((stop, index) => (
+                            <div key={index} className="flex gap-2">
+                                <button
+                                    onClick={() => {
+                                        setSearchFocus(index);
+                                        setSearchQuery('');
+                                    }}
+                                    className="flex-1 p-2.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center gap-2"
+                                >
+                                    <FaMapMarkerAlt className="text-orange-600 dark:text-orange-400 text-base flex-shrink-0" />
+                                    <span className={`text-sm truncate flex-1 ${stop ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                                        {stop?.name || `Stop ${index + 1}`}
+                                    </span>
+                                </button>
+                                <button
+                                    onClick={() => removeStop(index)}
+                                    className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-red-400 dark:hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+                                >
+                                    <FaTimes className="text-red-600 dark:text-red-400 text-sm" />
+                                </button>
+                            </div>
+                        ))}
+
+                        {/* Add Stop Button */}
+                        {rideType === 'multi-stop' && (
+                            <button
+                                onClick={addStop}
+                                className="w-full p-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-600 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                            >
+                                <FaPlus className="text-xs" />
+                                Add Stop
+                            </button>
+                        )}
+
+                        {/* Schedule Date & Time */}
+                        {rideType === 'schedule' && (
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Date</label>
+                                    <input
+                                        type="date"
+                                        value={scheduleDate}
+                                        onChange={(e) => setScheduleDate(e.target.value)}
+                                        className="w-full p-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Time</label>
+                                    <input
+                                        type="time"
+                                        value={scheduleTime}
+                                        onChange={(e) => setScheduleTime(e.target.value)}
+                                        className="w-full p-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Outstation Trip Type */}
+                        {rideType === 'outstation' && (
+                            <div>
+                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Trip Type</label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        onClick={() => setTripType('one-way')}
+                                        className={`p-2.5 text-sm font-medium rounded-lg border transition-all ${tripType === 'one-way'
+                                            ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
+                                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
+                                            }`}
+                                    >
+                                        One-Way
+                                    </button>
+                                    <button
+                                        onClick={() => setTripType('round-trip')}
+                                        className={`p-2.5 text-sm font-medium rounded-lg border transition-all ${tripType === 'round-trip'
+                                            ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
+                                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
+                                            }`}
+                                    >
+                                        Round-Trip
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
-                    {/* Specific Inputs for Hourly/Weekly */}
-                    {['hourly', 'weekly', 'monthly'].includes(rideType) && (
-                        <div className="bg-white p-4 shadow-sm border border-slate-200 mb-4 animate-in fade-in slide-in-from-top-4 rounded-lg">
-                            <h3 className="text-xs font-bold text-slate-900 mb-2 flex items-center gap-2">
-                                <Clock size={14} className="text-[#2D4A53]" />
-                                Duration & Timing
-                            </h3>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase">
-                                        {rideType === 'hourly' ? 'Hours' : 'Duration'}
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        value={duration}
-                                        onChange={(e) => setDuration(parseInt(e.target.value) || 1)}
-                                        className="w-full p-2 bg-slate-50 text-sm font-bold text-slate-900 outline-none focus:ring-1 focus:ring-[#2D4A53]/20 rounded"
-                                    />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase">Start Time</label>
-                                    <input
-                                        type="datetime-local"
-                                        value={startDate}
-                                        onChange={(e) => setStartDate(e.target.value)}
-                                        className="w-full p-2 bg-slate-50 text-xs font-bold text-slate-900 outline-none focus:ring-1 focus:ring-[#2D4A53]/20 rounded"
-                                    />
-                                </div>
+                    {/* Search Suggestions */}
+                    {searchFocus !== null && (
+                        <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                            <div className="flex items-center gap-2 mb-2">
+                                <FaSearch className="text-slate-400 text-sm" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search locations..."
+                                    autoFocus
+                                    className="flex-1 px-2 py-1 text-sm rounded border-none bg-transparent text-slate-900 dark:text-white focus:outline-none"
+                                />
+                                <button
+                                    onClick={() => setSearchFocus(null)}
+                                    className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded"
+                                >
+                                    <FaTimes className="text-slate-400 text-xs" />
+                                </button>
                             </div>
-                        </div>
-                    )}
-
-                    {/* Recent Locations Grid - Minimal List */}
-                    {rideType === 'normal' && (
-                        <div className="mb-4">
-                            <h3 className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 flex items-center gap-1.5 pl-1">
-                                <History size={12} className="text-slate-400 dark:text-slate-500" />
-                                Recent Destinations
-                            </h3>
-                            <div className="space-y-1.5">
-                                {suggestions.slice(0, 3).map((loc, idx) => (
+                            <div className="max-h-40 overflow-y-auto space-y-1">
+                                {filteredLocations.map((location) => (
                                     <button
-                                        key={idx}
-                                        onClick={() => handleLocationSelect(loc, 'dropoff')}
-                                        className="w-full flex items-center gap-3 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-left group rounded-lg"
+                                        key={location.id}
+                                        onClick={() => handleLocationSelect(location)}
+                                        className="w-full p-2 rounded hover:bg-white dark:hover:bg-slate-700 transition-colors text-left flex items-start gap-2"
                                     >
-                                        <div className="w-6 h-6 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 group-hover:bg-[#5AB4A7] dark:group-hover:bg-teal-600 group-hover:text-white transition-colors shrink-0 rounded-full">
-                                            <MapPin size={12} />
-                                        </div>
-                                        <div className="overflow-hidden">
-                                            <p className="font-bold text-slate-900 dark:text-white text-xs truncate">{loc.name}</p>
-                                            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{loc.address}</p>
+                                        <FaMapMarkerAlt className="text-slate-400 text-xs mt-0.5 flex-shrink-0" />
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-xs font-medium text-slate-900 dark:text-white truncate">
+                                                {location.name}
+                                            </p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                {location.address}
+                                            </p>
                                         </div>
                                     </button>
                                 ))}
@@ -543,405 +347,186 @@ export const BookingPanel: React.FC<BookingPanelProps> = ({
                         </div>
                     )}
 
-                    {/* Footer Actions */}
-                    <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
-                        <div className="flex items-center justify-between mb-3">
-                            <label className="flex items-center gap-2 cursor-pointer select-none group">
-                                <div className={`relative w-8 h-4 rounded-full transition-colors ${isGuestBooking ? 'bg-[#2D4A53]' : 'bg-slate-200'}`}>
-                                    <div className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-transform ${isGuestBooking ? 'translate-x-4' : 'translate-x-0'}`}></div>
-                                </div>
-                                <span className="text-xs font-bold text-slate-500 group-hover:text-slate-700">Book for someone else</span>
-                                <input
-                                    type="checkbox"
-                                    checked={isGuestBooking}
-                                    onChange={(e) => setIsGuestBooking(e.target.checked)}
-                                    className="hidden"
-                                />
-                            </label>
+                    {/* Driver & Vehicle Selection - 2 Column Grid */}
+                    <div className="grid grid-cols-2 gap-3">
+                        {/* Driver Type */}
+                        <div>
+                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Driver Type</label>
+                            <div className="space-y-2">
+                                {DRIVER_TYPES.map((type) => {
+                                    const Icon = type.icon;
+                                    return (
+                                        <button
+                                            key={type.id}
+                                            onClick={() => setDriverType(type.id)}
+                                            className={`w-full p-2 rounded-lg border transition-all text-left ${driverType === type.id
+                                                ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20'
+                                                : 'border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                                                }`}
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <Icon className={`text-sm ${driverType === type.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-400'}`} />
+                                                <div className="flex-1">
+                                                    <p className={`text-xs font-medium ${driverType === type.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
+                                                        {type.label}
+                                                    </p>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">{type.price}</p>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
 
-                        <ShineButton
-                            text="Find Driver"
-                            onClick={handleNext}
-                            disabled={!pickup || !dropoff}
-                            className={`w-full py-3 text-base font-bold shadow-lg shadow-[#5AB4A7]/20 rounded-xl ${!pickup || !dropoff ? 'opacity-50 cursor-not-allowed' : ''}`}
-                        />
+                        {/* Vehicle Type */}
+                        <div>
+                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Vehicle Type</label>
+                            <div className="space-y-2">
+                                {VEHICLE_TYPES.map((type) => {
+                                    const Icon = type.icon;
+                                    return (
+                                        <button
+                                            key={type.id}
+                                            onClick={() => setVehicleType(type.id)}
+                                            className={`w-full p-2 rounded-lg border transition-all text-left ${vehicleType === type.id
+                                                ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20'
+                                                : 'border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                                                }`}
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <Icon className={`text-sm ${vehicleType === type.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-400'}`} />
+                                                <p className={`text-xs font-medium ${vehicleType === type.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
+                                                    {type.label}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-        );
-    }
 
-    // 2 & 3. PICKUP / DROPOFF SELECTION
-    if (panelState === 'pickup_select' || panelState === 'dropoff_select') {
-        const isPickup = panelState === 'pickup_select';
-        return (
-            <div className="h-full flex flex-col bg-white dark:bg-slate-950 px-4 pb-4 pt-16 sm:px-6 sm:pb-6 sm:pt-16 animate-in slide-in-from-right-8 duration-300">
-                {renderHeader(isPickup ? 'Pickup Location' : 'Drop Location', () => setPanelState('initial'))}
-                <div className="relative mb-6">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={20} />
-                    <input
-                        autoFocus
-                        type="text"
-                        placeholder={isPickup ? "Search pickup location" : "Search destination"}
-                        className="w-full h-14 pl-12 pr-12 bg-slate-50 dark:bg-slate-900 text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-[#2D4A53]/10 dark:focus:ring-blue-500/20 transition-all rounded-xl border-none"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                    {searchQuery && (
-                        <button
-                            onClick={() => setSearchQuery('')}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition-all animate-in fade-in zoom-in duration-200"
+                    {/* Your Vehicle Selection */}
+                    <div>
+                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Your Vehicle (Optional)</label>
+                        <select
+                            value={selectedVehicle?.id || ''}
+                            onChange={(e) => {
+                                const vehicle = SAVED_VEHICLES.find(v => v.id === e.target.value);
+                                setSelectedVehicle(vehicle || null);
+                            }}
+                            className="w-full p-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
-                            <X size={16} />
-                        </button>
-                    )}
-                </div>
-                {isPickup && (
+                            <option value="">Select Vehicle</option>
+                            {SAVED_VEHICLES.map((vehicle) => (
+                                <option key={vehicle.id} value={vehicle.id}>
+                                    {vehicle.name} ({vehicle.number})
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Find Drivers Button */}
                     <button
-                        onClick={handleUseCurrentLocation}
-                        className="flex items-center gap-4 p-4 mb-4 bg-[#F0F4F5] dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-[#2D4A53] dark:text-blue-400 transition-all rounded-xl"
+                        onClick={handleFindDrivers}
+                        disabled={!dropoff}
+                        className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white font-semibold text-sm transition-all shadow-sm hover:shadow disabled:shadow-none flex items-center justify-center gap-2"
                     >
-                        <Navigation size={20} className="fill-current" />
-                        <span className="font-semibold">Use Current Location</span>
+                        <FaSearch className="text-sm" />
+                        {dropoff ? 'Find Drivers' : 'Select Destination'}
                     </button>
+                </div>
+            </div>
+
+            {/* RIGHT COLUMN - Google Maps Static API */}
+            <div className="relative bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                {/* Google Maps Static Image */}
+                {pickup && dropoff && pickup.coords && dropoff.coords ? (
+                    <img
+                        src={`https://maps.googleapis.com/maps/api/staticmap?size=600x480&maptype=roadmap&markers=color:blue%7Clabel:A%7C${pickup.coords.lat},${pickup.coords.lng}&markers=color:red%7Clabel:B%7C${dropoff.coords.lat},${dropoff.coords.lng}&path=color:0x3b82f6%7Cweight:4%7C${pickup.coords.lat},${pickup.coords.lng}%7C${dropoff.coords.lat},${dropoff.coords.lng}&key=YOUR_GOOGLE_MAPS_API_KEY`}
+                        alt="Route Map"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                            // Fallback: Show placeholder on error
+                            e.currentTarget.style.display = 'none';
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) {
+                                parent.innerHTML = `
+                                    <div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
+                                        <div class="h-full w-full opacity-10" style="background-image: linear-gradient(#1e3a8a 1px, transparent 1px), linear-gradient(90deg, #1e3a8a 1px, transparent 1px); background-size: 20px 20px;"></div>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <div class="text-center">
+                                                <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Map Preview</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">Route visualization</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        }}
+                    />
+                ) : pickup && pickup.coords ? (
+                    <img
+                        src={`https://maps.googleapis.com/maps/api/staticmap?center=${pickup.coords.lat},${pickup.coords.lng}&zoom=13&size=600x480&maptype=roadmap&markers=color:blue%7Clabel:A%7C${pickup.coords.lat},${pickup.coords.lng}&key=YOUR_GOOGLE_MAPS_API_KEY`}
+                        alt="Current Location Map"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                            // Fallback: Show placeholder on error
+                            e.currentTarget.style.display = 'none';
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) {
+                                parent.innerHTML = `
+                                    <div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
+                                        <div class="h-full w-full opacity-10" style="background-image: linear-gradient(#1e3a8a 1px, transparent 1px), linear-gradient(90deg, #1e3a8a 1px, transparent 1px); background-size: 20px 20px;"></div>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <div class="text-center">
+                                                <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Map Preview</p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">Select destination to view route</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        }}
+                    />
+                ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
+                        <div className="h-full w-full opacity-10" style={{
+                            backgroundImage: 'linear-gradient(#1e3a8a 1px, transparent 1px), linear-gradient(90deg, #1e3a8a 1px, transparent 1px)',
+                            backgroundSize: '20px 20px'
+                        }}></div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="text-center">
+                                <MdMyLocation className="text-4xl text-slate-400 mx-auto mb-2" />
+                                <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">Map Preview</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">Select destination to view route</p>
+                            </div>
+                        </div>
+                    </div>
                 )}
-                <div className="flex-1 overflow-y-auto -mx-2 px-2 scrollbar-hide">
-                    <div className="grid grid-cols-1 gap-2">
-                        {suggestions.map((loc, idx) => (
-                            <button
-                                key={idx}
-                                onClick={() => handleLocationSelect(loc, isPickup ? 'pickup' : 'dropoff')}
-                                className="flex flex-col gap-2 p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-500 hover:bg-blue-50/30 dark:hover:bg-slate-800 transition-all text-left shadow-sm rounded-xl"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 rounded-full shrink-0">
-                                        <MapPin size={16} />
-                                    </div>
-                                    <div className="flex-1 overflow-hidden">
-                                        <p className="font-semibold text-slate-900 dark:text-white text-sm truncate">{loc.name}</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{loc.address}</p>
-                                    </div>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        );
-    }
 
-    // 4. RIDE TYPE SELECTION
-    if (panelState === 'ride_select') {
-        return (
-            <div className="h-full flex flex-col bg-white dark:bg-slate-950 px-4 pb-4 pt-16 sm:px-6 sm:pb-6 sm:pt-16 animate-in slide-in-from-right-8 duration-300">
-                {renderHeader('Choose a Ride', () => setPanelState('initial'))}
-                <div className="flex-1 overflow-y-auto space-y-3 -mx-2 px-2 pb-4 scrollbar-hide">
-                    {DRIVER_TYPES.map((driver) => (
-                        <button
-                            key={driver.id}
-                            onClick={() => handleDriverSelect(driver)}
-                            className={`
-                                w-full flex items-center gap-4 p-4 border-2 transition-all text-left group rounded-xl
-                                ${selectedDriverType.id === driver.id
-                                    ? 'border-[#2D4A53] dark:border-blue-500 bg-[#F0F4F5] dark:bg-slate-800 shadow-sm'
-                                    : 'border-transparent bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800'}
-                            `}
-                        >
-                            <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
-                                {/* @ts-ignore */}
-                                {driver.image ? (
-                                    // @ts-ignore
-                                    <img src={driver.image} alt={driver.name} className="w-full h-full object-cover" />
-                                ) : (
-                                    <driver.icon size={24} className="text-slate-700 dark:text-slate-300" />
-                                )}
-                            </div>
+                {/* Map Overlay Info */}
+                {dropoff && pickup && pickup.coords && dropoff.coords && (
+                    <div className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm px-3 py-2 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 z-10">
+                        <div className="flex items-center justify-between">
                             <div className="flex-1">
-                                <div className="flex justify-between items-center mb-1">
-                                    <h3 className="font-bold text-slate-900 dark:text-white text-lg">{driver.name}</h3>
-                                    <span className="font-bold text-slate-900 dark:text-white text-lg">₹{driver.price}</span>
-                                </div>
-                                <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
-                                    <span>{driver.desc}</span>
-                                    <span>{driver.eta} away</span>
-                                </div>
+                                <p className="text-xs font-semibold text-slate-900 dark:text-white">Route Preview</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">{pickup.name} → {dropoff.name}</p>
                             </div>
-                        </button>
-                    ))}
-                </div>
-            </div>
-        );
-    }
-
-    // 5. FARE ESTIMATE
-    if (panelState === 'fare_estimate') {
-        return (
-            <div className="h-full flex flex-col bg-white dark:bg-slate-950 px-4 pb-4 pt-16 sm:px-6 sm:pb-6 sm:pt-16 animate-in slide-in-from-right-8 duration-300">
-                {renderHeader('Fare Estimate', () => setPanelState('ride_select'))}
-                <div className="flex-1 space-y-6">
-                    <div className="bg-slate-50 dark:bg-slate-900 p-5 space-y-4 rounded-xl">
-                        <div className="flex items-start gap-3">
-                            <div className="mt-1.5 w-2 h-2 bg-[#2D4A53] dark:bg-blue-500 rounded-full"></div>
-                            <div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase">Pickup</p>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{pickup?.name || 'Current Location'}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                            <div className="mt-1.5 w-2 h-2 bg-[#5AB4A7] dark:bg-teal-400 rounded-full"></div>
-                            <div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase">Dropoff</p>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{dropoff?.name}</p>
+                            <div className="text-right">
+                                <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                                    ~{Math.round(Math.sqrt(
+                                        Math.pow(dropoff.coords.lat - pickup.coords.lat, 2) +
+                                        Math.pow(dropoff.coords.lng - pickup.coords.lng, 2)
+                                    ) * 100)} km
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Estimated</p>
                             </div>
                         </div>
                     </div>
-                    <div className="space-y-3 px-1">
-                        <div className="flex justify-between text-sm text-slate-600 dark:text-slate-400">
-                            <span>Base Fare</span>
-                            <span>₹50.00</span>
-                        </div>
-                        <div className="flex justify-between text-sm text-slate-600 dark:text-slate-400">
-                            <span>Distance Charges</span>
-                            <span>₹{selectedDriverType.price - 70}</span>
-                        </div>
-                        <div className="flex justify-between text-sm text-slate-600 dark:text-slate-400">
-                            <span>Taxes & Fees</span>
-                            <span>₹20.00</span>
-                        </div>
-                        <div className="h-px bg-slate-100 dark:bg-slate-800 my-2"></div>
-                        <div className="flex justify-between text-lg font-bold text-slate-900 dark:text-white">
-                            <span>Total</span>
-                            <span>₹{selectedDriverType.price}</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="mt-auto pt-4">
-                    <ShineButton
-                        text="Continue"
-                        onClick={() => setPanelState('confirm')}
-                        className="w-full rounded-xl"
-                    />
-                </div>
+                )}
             </div>
-        );
-    }
-
-
-
-    // 7. CONFIRM BOOKING
-    if (panelState === 'confirm') {
-        return (
-            <div className="h-full flex flex-col bg-white dark:bg-slate-950 px-4 pb-4 pt-16 sm:px-6 sm:pb-6 sm:pt-16 animate-in slide-in-from-right-8 duration-300">
-                {renderHeader('Confirm Booking', () => setPanelState('fare_estimate'))}
-                <div className="flex-1 space-y-6">
-                    <div className="space-y-4">
-                        <div className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                            <div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Vehicle</p>
-                                <p className="font-bold text-slate-900 dark:text-white">{selectedDriverType.name}</p>
-                            </div>
-                            <selectedDriverType.icon size={32} className="text-slate-700 dark:text-slate-300" />
-                        </div>
-                        <div className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                            <div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Payment</p>
-                                <p className="font-bold text-slate-900 dark:text-white">Pay after ride</p>
-                            </div>
-                            <div className="font-bold text-xl text-slate-900 dark:text-white">₹{selectedDriverType.price}</div>
-                        </div>
-
-                        {isGuestBooking && guestDetails.name && (
-                            <div className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                                <div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Passenger</p>
-                                    <p className="font-bold text-slate-900 dark:text-white">{guestDetails.name}</p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">{guestDetails.phone}</p>
-                                </div>
-                                <User size={32} className="text-slate-700 dark:text-slate-300" />
-                            </div>
-                        )}
-                    </div>
-                </div>
-                <div className="mt-auto pt-4">
-                    <ShineButton
-                        text="Confirm Ride"
-                        onClick={handleConfirmBooking}
-                        bgColor="bg-[#5AB4A7] dark:bg-teal-600"
-                        className="w-full shadow-emerald-900/10 rounded-xl"
-                    />
-                </div>
-            </div>
-        );
-    }
-
-    // 8. SEARCHING FOR DRIVER (and Timeout)
-    if (panelState === 'searching' || panelState === 'searching_timeout') {
-        return (
-            <SearchingScreen
-                isTimeout={panelState === 'searching_timeout'}
-                onCancel={onCancelTrip || (() => { setPanelState('initial'); })}
-                onRetry={() => { setPanelState('searching'); onConfirmBooking(); }}
-            />
-        );
-    }
-
-    // FALLBACK DRIVER DATA (Helper)
-    const driverToShow = assignedDriver || {
-        id: 99,
-        name: 'Ramesh Kumar',
-        rating: 4.8,
-        trips: 1402,
-        exp: '5 years',
-        price: selectedDriverType.price,
-        eta: tripEta || '3 min',
-        vehicleModel: selectedDriverType.name,
-        vehicleNumber: 'TS09 EA 5543',
-        image: selectedDriverType.image
-    };
-
-    // 9. DRIVER FOUND (Waiting for Confirmation)
-    if (panelState === 'driver_found') {
-        return (
-            <>
-                <DriverFoundScreen
-                    driver={driverToShow}
-                    eta={tripEta || '3 min'}
-                    onConfirm={handleAcceptDriver} // UPDATED: Calls API
-                    onChangeDriver={onCancelTrip || (() => { })}
-                    onChat={() => setIsChatOpen(true)}
-                    onCall={() => setIsCallOpen(true)}
-                />
-                <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
-                <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
-            </>
-        );
-    }
-
-    // 10. DRIVER ARRIVING / ARRIVED (OTP)
-    if (panelState === 'arriving' || panelState === 'arrived' || panelState === 'assigned') {
-        return (
-            <>
-                <ArrivalScreen
-                    status={panelState === 'arrived' ? 'arrived' : 'arriving'}
-                    driver={driverToShow}
-                    eta={tripEta || '3 min'}
-                    otp={tripOtp}
-                    onCancel={onCancelTrip || (() => { })}
-                    onCall={() => setIsCallOpen(true)}
-                    onChat={() => setIsChatOpen(true)}
-                    onShare={() => setIsShareOpen(true)}
-                    onSafety={() => setIsSafetyOpen(true)}
-                />
-                <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
-                <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
-                <ShareModule isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
-                <SafetyModule isOpen={isSafetyOpen} onClose={() => setIsSafetyOpen(false)} />
-            </>
-        );
-    }
-
-    // 11. TRIP IN PROGRESS
-    if (panelState === 'in_progress') {
-        return (
-            <>
-                <TripScreen
-                    driver={driverToShow}
-                    pickup={pickup!}
-                    dropoff={dropoff!}
-                    eta={tripEta || '12:45 PM'}
-                    onEndSession={onEndRide || (() => { })}
-                    onChat={() => setIsChatOpen(true)}
-                    onCall={() => setIsCallOpen(true)}
-                    onShare={() => setIsShareOpen(true)}
-                    onSafety={() => setIsSafetyOpen(true)}
-                />
-                <ChatModule isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} driver={driverToShow} />
-                <CallModule isOpen={isCallOpen} onClose={() => setIsCallOpen(false)} driver={driverToShow} />
-                <ShareModule isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />
-                <SafetyModule isOpen={isSafetyOpen} onClose={() => setIsSafetyOpen(false)} />
-            </>
-        );
-    }
-
-    // 12. COMPLETED (Summary)
-    if (panelState === 'completed') {
-        return (
-            <TripCompletedScreen
-                driver={driverToShow}
-                price={selectedDriverType.price}
-                onProceedToPay={() => setPanelState('payment')}
-            />
-        );
-    }
-
-    // 13. PAYMENT (and Failure)
-    if (panelState === 'payment' || panelState === 'payment_failure') {
-        return (
-            <PaymentScreen
-                amount={selectedDriverType.price}
-                isFailed={panelState === 'payment_failure'}
-                onPay={() => {
-                    setPanelState('payment_processing');
-                }}
-                onRetry={() => setPanelState('payment')}
-            />
-        );
-    }
-
-    // 14. PAYMENT PROCESSING
-    useEffect(() => {
-        if (panelState === 'payment_processing') {
-            const timer = setTimeout(() => {
-                setPanelState('payment_success');
-            }, 3000);
-            return () => clearTimeout(timer);
-        }
-    }, [panelState]);
-
-    if (panelState === 'payment_processing') {
-        return (
-            <PaymentProcessingScreen />
-        );
-    }
-
-    // 15. PAYMENT SUCCESS
-    if (panelState === 'payment_success') {
-        return (
-            <PaymentSuccessScreen
-                amount={selectedDriverType.price}
-                onContinue={() => setPanelState('rating')}
-            />
-        );
-    }
-
-    // 16. RATING
-    if (panelState === 'rating') {
-        return (
-            <RatingScreen
-                driver={driverToShow}
-                onSubmit={(rating) => {
-                    console.log('Rated:', rating);
-                    setPanelState('rating_submitted');
-                }}
-            />
-        );
-    }
-
-    // 17. FEEDBACK SUBMITTED
-    if (panelState === 'rating_submitted') {
-        return (
-            <FeedbackSubmittedScreen
-                onClose={() => {
-                    setPanelState('initial');
-                    onReset?.(); // Reset everything
-                    onClose?.();
-                }}
-            />
-        );
-    }
-
-    return null;
-};
-
-export default BookingPanel;
+        </div>
+    );
+}

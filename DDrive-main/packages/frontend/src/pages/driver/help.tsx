@@ -1,139 +1,684 @@
 import React, { useState } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { MessageSquare, FileText, Send, ChevronDown, CheckCircle, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { ShineButton } from '@/components/ui/ShineButton';
+import {
+    HelpCircle, Phone, Mail, MessageCircle, FileText, ChevronDown, ChevronUp,
+    Search, Clock, AlertCircle, CheckCircle, Book, Video, Headphones, X, Send,
+    ExternalLink, Play, Download, ArrowRight
+} from 'lucide-react';
 
-// Dummy Tickets
-const TICKETS_DATA = [
-    { id: "TCK-9021", issue: "Payout Issue", status: "Open", date: "Today", description: "My payout from yesterday is still pending." },
-    { id: "TCK-8901", issue: "Fare Dispute", status: "Resolved", date: "Dec 10", description: "Fare was calculated incorrectly for Trip #TR-8810." },
-];
+interface FAQ {
+    id: string;
+    question: string;
+    answer: string;
+    category: string;
+}
 
-export default function DriverHelp() {
-    const [issueType, setIssueType] = useState('Payment Issue');
-    const [description, setDescription] = useState('');
-    const [submitted, setSubmitted] = useState(false);
+interface ChatMessage {
+    id: string;
+    sender: 'user' | 'support';
+    message: string;
+    time: string;
+}
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        setSubmitted(true);
-        // Reset after 3 seconds for demo
+export default function HelpSupport() {
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState<string>('all');
+    const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null);
+
+    // Modal states
+    const [showCallModal, setShowCallModal] = useState(false);
+    const [showEmailModal, setShowEmailModal] = useState(false);
+    const [showChatModal, setShowChatModal] = useState(false);
+    const [showVideoModal, setShowVideoModal] = useState(false);
+    const [showGuideModal, setShowGuideModal] = useState(false);
+    const [showTrainingModal, setShowTrainingModal] = useState(false);
+
+    // Email form state
+    const [emailSubject, setEmailSubject] = useState('');
+    const [emailMessage, setEmailMessage] = useState('');
+    const [emailSent, setEmailSent] = useState(false);
+
+    // Chat state
+    const [chatMessage, setChatMessage] = useState('');
+    const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+        { id: '1', sender: 'support', message: 'Hello! How can I help you today?', time: '10:30 AM' }
+    ]);
+
+    const faqs: FAQ[] = [
+        {
+            id: '1',
+            category: 'earnings',
+            question: 'How do I request a payout?',
+            answer: 'Go to the Earnings page and click on "Request Payout" button. Enter the amount you want to withdraw (minimum ₹500) and confirm. The payout will be processed within 1-2 business days to your registered bank account.'
+        },
+        {
+            id: '2',
+            category: 'earnings',
+            question: 'When will I receive my earnings?',
+            answer: 'Earnings are credited to your wallet immediately after trip completion. You can request a payout anytime, and it will be transferred to your bank account within 1-2 business days.'
+        },
+        {
+            id: '3',
+            category: 'trips',
+            question: 'How do I accept a ride request?',
+            answer: 'When you receive a ride request notification, tap "Accept" within 30 seconds. You will see the pickup location and passenger details. Navigate to the pickup point using the in-app navigation.'
+        },
+        {
+            id: '4',
+            category: 'trips',
+            question: 'Can I cancel a trip after accepting?',
+            answer: 'Yes, but frequent cancellations may affect your acceptance rate and eligibility for bonuses. Only cancel if absolutely necessary. Your cancellation rate should stay below 10%.'
+        },
+        {
+            id: '5',
+            category: 'account',
+            question: 'How do I update my bank details?',
+            answer: 'Go to Profile → Bank Details → Add/Update Bank Details. Enter your account information and verify with OTP. Changes will be reflected within 24 hours after verification.'
+        },
+        {
+            id: '6',
+            category: 'account',
+            question: 'How do I upload or renew documents?',
+            answer: 'Navigate to Documents page, select the document type you want to upload/renew, click "Upload" or "Replace", choose the file, and submit. Our team will verify within 24-48 hours.'
+        },
+        {
+            id: '7',
+            category: 'membership',
+            question: 'What are the benefits of Gold membership?',
+            answer: 'Gold membership offers 12% commission (vs 18% standard), priority support, exclusive bonuses, and advanced analytics. Upgrade from your Profile page for ₹999/month.'
+        },
+        {
+            id: '8',
+            category: 'membership',
+            question: 'How do I upgrade my membership?',
+            answer: 'Go to Profile page, find the Membership section, click "Upgrade to Gold" or "Upgrade to Premium", choose your payment method, and complete the payment. Benefits activate immediately.'
+        },
+        {
+            id: '9',
+            category: 'technical',
+            question: 'The app is not working properly. What should I do?',
+            answer: 'Try these steps: 1) Close and restart the app, 2) Check your internet connection, 3) Update to the latest version, 4) Clear app cache, 5) If issue persists, contact support with details.'
+        },
+        {
+            id: '10',
+            category: 'technical',
+            question: 'How do I enable location services?',
+            answer: 'Go to your phone Settings → Apps → D-Drive → Permissions → Location → Allow all the time. This is required for accepting rides and navigation.'
+        }
+    ];
+
+    const categories = [
+        { id: 'all', label: 'All Topics', icon: Book },
+        { id: 'earnings', label: 'Earnings & Payouts', icon: FileText },
+        { id: 'trips', label: 'Trips & Rides', icon: HelpCircle },
+        { id: 'account', label: 'Account & Profile', icon: AlertCircle },
+        { id: 'membership', label: 'Membership', icon: CheckCircle },
+        { id: 'technical', label: 'Technical Issues', icon: AlertCircle }
+    ];
+
+    const videoTutorials = [
+        { id: '1', title: 'Getting Started with D-Drive', duration: '5:30' },
+        { id: '2', title: 'How to Accept Rides', duration: '3:45' },
+        { id: '3', title: 'Managing Your Earnings', duration: '4:20' },
+        { id: '4', title: 'Document Upload Guide', duration: '6:15' }
+    ];
+
+    const guideTopics = [
+        { id: '1', title: 'Driver Onboarding Process', icon: CheckCircle },
+        { id: '2', title: 'Earning & Commission Structure', icon: FileText },
+        { id: '3', title: 'Safety Guidelines', icon: AlertCircle },
+        { id: '4', title: 'App Features & Navigation', icon: Book }
+    ];
+
+    const trainingModules = [
+        { id: '1', title: 'Customer Service Excellence', progress: 75 },
+        { id: '2', title: 'Safe Driving Practices', progress: 100 },
+        { id: '3', title: 'Route Optimization', progress: 45 },
+        { id: '4', title: 'Conflict Resolution', progress: 0 }
+    ];
+
+    const filteredFAQs = faqs.filter(faq => {
+        const matchesCategory = selectedCategory === 'all' || faq.category === selectedCategory;
+        const matchesSearch = searchQuery === '' ||
+            faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            faq.answer.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCategory && matchesSearch;
+    });
+
+    const toggleFAQ = (id: string) => {
+        setExpandedFAQ(expandedFAQ === id ? null : id);
+    };
+
+    const handleSendEmail = () => {
+        setEmailSent(true);
         setTimeout(() => {
-            setSubmitted(false);
-            setDescription('');
-        }, 3000);
+            setEmailSent(false);
+            setEmailSubject('');
+            setEmailMessage('');
+            setShowEmailModal(false);
+        }, 2000);
+    };
+
+    const handleSendChatMessage = () => {
+        if (!chatMessage.trim()) return;
+
+        const newMessage: ChatMessage = {
+            id: Date.now().toString(),
+            sender: 'user',
+            message: chatMessage,
+            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+        };
+
+        setChatMessages([...chatMessages, newMessage]);
+        setChatMessage('');
+
+        // Simulate support response
+        setTimeout(() => {
+            const supportMessage: ChatMessage = {
+                id: (Date.now() + 1).toString(),
+                sender: 'support',
+                message: 'Thank you for your message. Our team is reviewing your query and will respond shortly.',
+                time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            };
+            setChatMessages(prev => [...prev, supportMessage]);
+        }, 1500);
     };
 
     return (
         <DriverLayout>
-            <div className="max-w-3xl mx-auto p-4 lg:p-8 space-y-8">
-
+            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
-                <div>
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Help & Support</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-2">
-                        Raise a ticket or chat with our support team.
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Help & Support</h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Get help with your account, trips, and earnings
                     </p>
                 </div>
 
-                {/* Create Ticket Form */}
-                <div className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 dark:bg-indigo-900/20 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                <div className="max-w-7xl mx-auto p-5">
+                    {/* Single Encompassing Card */}
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
 
-                    <h3 className="text-lg font-black text-slate-900 dark:text-white mb-6 relative z-10">Raise a New Ticket</h3>
-
-                    {submitted ? (
-                        <div className="bg-emerald-50 dark:bg-emerald-900/20 p-8 rounded-2xl flex flex-col items-center text-center animate-in zoom-in duration-300 border border-emerald-100 dark:border-emerald-900/50">
-                            <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-800 rounded-full flex items-center justify-center mb-4 shadow-sm">
-                                <CheckCircle size={40} className="text-emerald-600 dark:text-emerald-400" />
+                        {/* Quick Contact Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Quick Contact</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <button
+                                    onClick={() => setShowCallModal(true)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                                                <Phone size={18} className="text-emerald-600 dark:text-emerald-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Call Us</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">+91 1800-123-4567</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={16} className="text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" />
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => setShowEmailModal(true)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                                                <Mail size={18} className="text-blue-600 dark:text-blue-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Email Us</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">support@ddrive.com</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={16} className="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => setShowChatModal(true)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                                                <MessageCircle size={18} className="text-purple-600 dark:text-purple-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Live Chat</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Chat with support</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={16} className="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors" />
+                                    </div>
+                                </button>
                             </div>
-                            <h4 className="text-2xl font-black text-emerald-700 dark:text-emerald-400">Ticket Submitted!</h4>
-                            <p className="text-sm text-emerald-600/80 dark:text-emerald-500 max-w-xs mt-2 font-medium">
-                                We've received your request (ID: TCK-NEW). Our team will respond within 24 hours.
-                            </p>
                         </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Issue Type</label>
+
+                        {/* Support Hours */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                            <div className="flex items-center gap-2 text-sm">
+                                <Clock size={16} className="text-slate-500 dark:text-slate-400" />
+                                <span className="text-slate-600 dark:text-slate-400">Support Hours:</span>
+                                <span className="font-semibold text-slate-900 dark:text-white">24/7 Available</span>
+                                <span className="text-slate-500 dark:text-slate-400">•</span>
+                                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Online Now</span>
+                            </div>
+                        </div>
+
+                        {/* Resources Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Resources</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <button
+                                    onClick={() => setShowVideoModal(true)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-start gap-3">
+                                            <Video size={18} className="text-slate-600 dark:text-slate-400 mt-0.5" />
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Video Tutorials</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Learn how to use the app</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={14} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors flex-shrink-0" />
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => setShowGuideModal(true)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-start gap-3">
+                                            <Book size={18} className="text-slate-600 dark:text-slate-400 mt-0.5" />
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Driver Guide</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Complete documentation</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={14} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors flex-shrink-0" />
+                                    </div>
+                                </button>
+                                <button
+                                    onClick={() => setShowTrainingModal(true)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-start gap-3">
+                                            <Headphones size={18} className="text-slate-600 dark:text-slate-400 mt-0.5" />
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">Training Center</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Improve your skills</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={14} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors flex-shrink-0" />
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* FAQ Section */}
+                        <div className="p-6">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Frequently Asked Questions</h2>
+
+                            {/* Search */}
+                            <div className="mb-4">
                                 <div className="relative">
-                                    <select
-                                        value={issueType}
-                                        onChange={(e) => setIssueType(e.target.value)}
-                                        className="w-full appearance-none bg-slate-50 dark:bg-slate-950 border-0 text-slate-900 dark:text-white rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm"
-                                    >
-                                        <option>Payment Issue</option>
-                                        <option>App Bug</option>
-                                        <option>Ride Dispute</option>
-                                        <option>Document Verification</option>
-                                        <option>Other</option>
-                                    </select>
-                                    <ChevronDown size={18} className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <input
+                                        type="text"
+                                        placeholder="Search for help..."
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        className="w-full pl-10 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                    />
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Description</label>
-                                <textarea
-                                    value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                    placeholder="Describe your issue in detail..."
-                                    className="w-full bg-slate-50 dark:bg-slate-950 border-0 text-slate-900 dark:text-white rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm h-40 resize-none leading-relaxed"
-                                    required
-                                />
+                            {/* Category Filter */}
+                            <div className="mb-4 flex gap-2 flex-wrap">
+                                {categories.map((cat) => {
+                                    const Icon = cat.icon;
+                                    return (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => setSelectedCategory(cat.id)}
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${selectedCategory === cat.id
+                                                    ? 'bg-emerald-800 dark:bg-emerald-700 text-white'
+                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                                }`}
+                                        >
+                                            <Icon size={12} />
+                                            {cat.label}
+                                        </button>
+                                    );
+                                })}
                             </div>
 
-                            <div className="pt-2">
-                                <ShineButton
-                                    text="SUBMIT TICKET"
-                                    type="submit"
-                                    className="w-full h-14 rounded-xl font-bold tracking-widest text-base"
-                                    bgColor="bg-slate-900 dark:bg-white dark:text-slate-900"
-                                />
-                            </div>
-                        </form>
-                    )}
-                </div>
+                            {/* FAQ List */}
+                            {filteredFAQs.length === 0 ? (
+                                <div className="text-center py-12">
+                                    <HelpCircle size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
+                                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">No results found</h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        Try adjusting your search or category filter
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {filteredFAQs.map((faq) => (
+                                        <div
+                                            key={faq.id}
+                                            className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden"
+                                        >
+                                            <button
+                                                onClick={() => toggleFAQ(faq.id)}
+                                                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                            >
+                                                <span className="text-sm font-semibold text-slate-900 dark:text-white pr-4">
+                                                    {faq.question}
+                                                </span>
+                                                {expandedFAQ === faq.id ? (
+                                                    <ChevronUp size={18} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                                                ) : (
+                                                    <ChevronDown size={18} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                                                )}
+                                            </button>
+                                            {expandedFAQ === faq.id && (
+                                                <div className="px-4 pb-4 pt-0">
+                                                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                        {faq.answer}
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
 
-                {/* Ticket History */}
-                <div>
-                    <div className="flex items-center justify-between mb-4 px-2">
-                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">Recent Tickets</h3>
-                        <span className="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">{TICKETS_DATA.length} Total</span>
+                        {/* Still Need Help */}
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                            <div className="text-center">
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-2">Still need help?</h3>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                                    Our support team is available 24/7 to assist you
+                                </p>
+                                <button
+                                    onClick={() => setShowChatModal(true)}
+                                    className="px-4 py-2 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium transition-colors"
+                                >
+                                    Contact Support
+                                </button>
+                            </div>
+                        </div>
                     </div>
+                </div>
+            </div>
 
-                    <div className="space-y-4">
-                        {TICKETS_DATA.map((ticket) => (
-                            <div key={ticket.id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-start justify-between hover:border-slate-200 dark:hover:border-slate-700 transition-colors group cursor-default">
-                                <div className="flex gap-4">
-                                    <div className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-900/20 group-hover:text-indigo-600 transition-colors">
-                                        <FileText size={20} className="text-slate-400 group-hover:text-indigo-600" />
+            {/* Call Modal */}
+            {showCallModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Call Support</h3>
+                            <button onClick={() => setShowCallModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <div className="text-center mb-6">
+                                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
+                                    <Phone size={32} className="text-emerald-600 dark:text-emerald-400" />
+                                </div>
+                                <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">24/7 Support Hotline</p>
+                                <p className="text-2xl font-bold text-slate-900 dark:text-white">+91 1800-123-4567</p>
+                            </div>
+                            <div className="space-y-3">
+                                <a
+                                    href="tel:+911800123456"
+                                    className="block w-full px-4 py-3 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium text-center transition-colors"
+                                >
+                                    Call Now
+                                </a>
+                                <button
+                                    onClick={() => setShowCallModal(false)}
+                                    className="w-full px-4 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Email Modal */}
+            {showEmailModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Email Support</h3>
+                            <button onClick={() => setShowEmailModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            {emailSent ? (
+                                <div className="text-center py-8">
+                                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
+                                        <CheckCircle size={32} className="text-emerald-600 dark:text-emerald-400" />
+                                    </div>
+                                    <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Email Sent!</h4>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                                        We'll respond within 24 hours
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Subject</label>
+                                        <input
+                                            type="text"
+                                            value={emailSubject}
+                                            onChange={(e) => setEmailSubject(e.target.value)}
+                                            placeholder="Enter subject..."
+                                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        />
                                     </div>
                                     <div>
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <span className="text-sm font-bold text-slate-900 dark:text-white">{ticket.issue}</span>
-                                            <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-mono font-bold tracking-tight">{ticket.id}</span>
-                                        </div>
-                                        <p className="text-xs text-slate-500 line-clamp-1 font-medium">{ticket.description}</p>
+                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Message</label>
+                                        <textarea
+                                            value={emailMessage}
+                                            onChange={(e) => setEmailMessage(e.target.value)}
+                                            placeholder="Describe your issue..."
+                                            rows={6}
+                                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
+                                        />
+                                    </div>
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={handleSendEmail}
+                                            disabled={!emailSubject || !emailMessage}
+                                            className="flex-1 px-4 py-3 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                        >
+                                            <Send size={16} />
+                                            Send Email
+                                        </button>
+                                        <button
+                                            onClick={() => setShowEmailModal(false)}
+                                            className="px-4 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                        >
+                                            Cancel
+                                        </button>
                                     </div>
                                 </div>
-                                <div className="text-right shrink-0">
-                                    <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide mb-1 ${ticket.status === 'Open'
-                                        ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400'
-                                        : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400'
-                                        }`}>
-                                        {ticket.status === 'Open' ? <Clock size={10} strokeWidth={3} /> : <CheckCircle size={10} strokeWidth={3} />}
-                                        {ticket.status}
-                                    </div>
-                                    <p className="text-[10px] text-slate-400 font-bold">{ticket.date}</p>
-                                </div>
-                            </div>
-                        ))}
+                            )}
+                        </div>
                     </div>
                 </div>
+            )}
 
-            </div>
+            {/* Chat Modal */}
+            {showChatModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-2xl h-[600px] flex flex-col">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Live Chat</h3>
+                                <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+                                    Support is online
+                                </p>
+                            </div>
+                            <button onClick={() => setShowChatModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                            {chatMessages.map((msg) => (
+                                <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                    <div className={`max-w-[70%] ${msg.sender === 'user' ? 'bg-emerald-800 dark:bg-emerald-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'} rounded-lg p-3`}>
+                                        <p className="text-sm">{msg.message}</p>
+                                        <p className={`text-xs mt-1 ${msg.sender === 'user' ? 'text-emerald-200 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}`}>
+                                            {msg.time}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800">
+                            <div className="flex gap-3">
+                                <input
+                                    type="text"
+                                    value={chatMessage}
+                                    onChange={(e) => setChatMessage(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && handleSendChatMessage()}
+                                    placeholder="Type your message..."
+                                    className="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                />
+                                <button
+                                    onClick={handleSendChatMessage}
+                                    disabled={!chatMessage.trim()}
+                                    className="px-4 py-2 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                >
+                                    <Send size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Video Tutorials Modal */}
+            {showVideoModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Video Tutorials</h3>
+                            <button onClick={() => setShowVideoModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <div className="space-y-3">
+                                {videoTutorials.map((video) => (
+                                    <div key={video.id} className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer group">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                                                    <Play size={18} className="text-red-600 dark:text-red-400" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{video.title}</p>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">{video.duration}</p>
+                                                </div>
+                                            </div>
+                                            <ExternalLink size={16} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Driver Guide Modal */}
+            {showGuideModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Driver Guide</h3>
+                            <button onClick={() => setShowGuideModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <div className="space-y-3">
+                                {guideTopics.map((topic) => {
+                                    const Icon = topic.icon;
+                                    return (
+                                        <div key={topic.id} className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer group">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <Icon size={18} className="text-slate-600 dark:text-slate-400" />
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{topic.title}</p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <Download size={14} className="text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400" />
+                                                    <ExternalLink size={14} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Training Center Modal */}
+            {showTrainingModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Training Center</h3>
+                            <button onClick={() => setShowTrainingModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <div className="space-y-4">
+                                {trainingModules.map((module) => (
+                                    <div key={module.id} className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{module.title}</p>
+                                            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{module.progress}%</span>
+                                        </div>
+                                        <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+                                            <div
+                                                className="bg-emerald-600 dark:bg-emerald-500 h-2 rounded-full transition-all"
+                                                style={{ width: `${module.progress}%` }}
+                                            ></div>
+                                        </div>
+                                        {module.progress === 100 && (
+                                            <div className="flex items-center gap-1 mt-2 text-xs text-emerald-600 dark:text-emerald-400">
+                                                <CheckCircle size={12} />
+                                                Completed
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </DriverLayout>
     );
 }

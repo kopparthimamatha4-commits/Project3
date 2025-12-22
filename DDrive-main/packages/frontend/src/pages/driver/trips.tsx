@@ -1,180 +1,395 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { Calendar, MapPin, Navigation, Clock, CreditCard, ChevronRight, Search, Filter } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import {
+    MapPin, Calendar, Clock, Star, User, Search, Eye, Download, Filter, MapPinned
+} from 'lucide-react';
 
-// Dummy Data
-const TRIPS_DATA = [
-    {
-        id: "TR-8832",
-        date: "Today, 10:23 AM",
-        rider: "Rahul Sharma",
-        pickup: "Hitech City, Hyderabad",
-        drop: "Jubilee Hills, Hyderabad",
-        fare: 285,
-        status: "Completed",
-        duration: "18 mins",
-        distance: "5.2 km",
-        rating: 5
-    },
-    {
-        id: "TR-8831",
-        date: "Today, 09:15 AM",
-        rider: "Priya Singh",
-        pickup: "Gachibowli, Hyderabad",
-        drop: "Kondapur, Hyderabad",
-        fare: 150,
-        status: "Completed",
-        duration: "12 mins",
-        distance: "3.1 km",
-        rating: 4
-    },
-    {
-        id: "TR-8830",
-        date: "Yesterday, 06:45 PM",
-        rider: "Amit Kumar",
-        pickup: "Madhapur, Hyderabad",
-        drop: "Banjara Hills, Hyderabad",
-        fare: 320,
-        status: "Cancelled",
-        duration: "0 mins",
-        distance: "0 km",
-        rating: 0
-    },
-    {
-        id: "TR-8829",
-        date: "Yesterday, 05:30 PM",
-        rider: "Sneha Reddy",
-        pickup: "Kukatpally, Hyderabad",
-        drop: "Miyapur, Hyderabad",
-        fare: 210,
-        status: "Completed",
-        duration: "22 mins",
-        distance: "6.5 km",
-        rating: 5
-    }
-];
-
-export default function DriverTrips() {
-    const [filter, setFilter] = useState('All');
-
-    const StatusBadge = ({ status }: { status: string }) => {
-        const styles = {
-            Completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-500",
-            Cancelled: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-500",
-            Ongoing: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-500"
-        };
-        return (
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${styles[status as keyof typeof styles] || styles.Completed}`}>
-                {status}
-            </span>
-        );
+interface Trip {
+    id: string;
+    date: string;
+    time: string;
+    pickup: string;
+    dropoff: string;
+    distance: string;
+    duration: string;
+    fare: number;
+    status: 'completed' | 'cancelled';
+    rating?: number;
+    passenger: {
+        name: string;
+        phone: string;
     };
+    paymentMethod: string;
+}
+
+export default function TripHistory() {
+    const [trips, setTrips] = useState<Trip[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [filter, setFilter] = useState<'all' | 'completed' | 'cancelled'>('all');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    useEffect(() => {
+        fetchTripHistory();
+    }, []);
+
+    const fetchTripHistory = async () => {
+        try {
+            const response = await fetch('http://127.0.0.1:4000/api/driver/trips/DRV-001/history');
+            const data = await response.json();
+            if (data.success) {
+                setTrips(data.data);
+            }
+        } catch (error) {
+            console.error('Failed to fetch trip history:', error);
+            setTrips(getDummyTrips());
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getDummyTrips = (): Trip[] => [
+        {
+            id: 'TRP-1234',
+            date: new Date().toISOString(),
+            time: '09:30 AM',
+            pickup: 'Hitech City, Hyderabad',
+            dropoff: 'Jubilee Hills, Hyderabad',
+            distance: '8.5 km',
+            duration: '22 min',
+            fare: 285,
+            status: 'completed',
+            rating: 5,
+            passenger: { name: 'Rajesh Kumar', phone: '+91 98765 43210' },
+            paymentMethod: 'Cash'
+        },
+        {
+            id: 'TRP-1233',
+            date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '02:15 PM',
+            pickup: 'Banjara Hills, Hyderabad',
+            dropoff: 'Gachibowli, Hyderabad',
+            distance: '12.3 km',
+            duration: '35 min',
+            fare: 420,
+            status: 'completed',
+            rating: 4,
+            passenger: { name: 'Priya Sharma', phone: '+91 98765 43211' },
+            paymentMethod: 'UPI'
+        },
+        {
+            id: 'TRP-1232',
+            date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '06:45 PM',
+            pickup: 'Secunderabad Railway Station',
+            dropoff: 'Kondapur, Hyderabad',
+            distance: '15.7 km',
+            duration: '42 min',
+            fare: 550,
+            status: 'completed',
+            rating: 5,
+            passenger: { name: 'Amit Patel', phone: '+91 98765 43212' },
+            paymentMethod: 'Card'
+        },
+        {
+            id: 'TRP-1231',
+            date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '11:20 AM',
+            pickup: 'Madhapur, Hyderabad',
+            dropoff: 'Kukatpally, Hyderabad',
+            distance: '10.2 km',
+            duration: '28 min',
+            fare: 350,
+            status: 'cancelled',
+            passenger: { name: 'Sneha Reddy', phone: '+91 98765 43213' },
+            paymentMethod: 'Cash'
+        },
+        {
+            id: 'TRP-1230',
+            date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '08:00 AM',
+            pickup: 'Begumpet, Hyderabad',
+            dropoff: 'Shamshabad Airport, Hyderabad',
+            distance: '28.5 km',
+            duration: '55 min',
+            fare: 850,
+            status: 'completed',
+            rating: 5,
+            passenger: { name: 'Vikram Singh', phone: '+91 98765 43214' },
+            paymentMethod: 'UPI'
+        },
+        {
+            id: 'TRP-1229',
+            date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '03:30 PM',
+            pickup: 'Ameerpet, Hyderabad',
+            dropoff: 'LB Nagar, Hyderabad',
+            distance: '18.4 km',
+            duration: '48 min',
+            fare: 620,
+            status: 'completed',
+            rating: 4,
+            passenger: { name: 'Deepak Verma', phone: '+91 98765 43215' },
+            paymentMethod: 'Cash'
+        },
+        {
+            id: 'TRP-1228',
+            date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '07:15 PM',
+            pickup: 'Dilsukhnagar, Hyderabad',
+            dropoff: 'Miyapur, Hyderabad',
+            distance: '22.1 km',
+            duration: '52 min',
+            fare: 720,
+            status: 'completed',
+            rating: 5,
+            passenger: { name: 'Anita Desai', phone: '+91 98765 43216' },
+            paymentMethod: 'Card'
+        },
+        {
+            id: 'TRP-1227',
+            date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+            time: '10:45 AM',
+            pickup: 'Uppal, Hyderabad',
+            dropoff: 'Financial District, Hyderabad',
+            distance: '16.8 km',
+            duration: '40 min',
+            fare: 580,
+            status: 'completed',
+            rating: 4,
+            passenger: { name: 'Rahul Mehta', phone: '+91 98765 43217' },
+            paymentMethod: 'UPI'
+        }
+    ];
+
+    const handleViewDetails = (tripId: string) => {
+        window.location.href = `/driver/trips/${tripId}`;
+    };
+
+    const handleDownloadInvoice = (tripId: string) => {
+        alert(`Downloading invoice for trip ${tripId}`);
+    };
+
+    const filteredTrips = trips.filter(trip => {
+        if (filter === 'completed' && trip.status !== 'completed') return false;
+        if (filter === 'cancelled' && trip.status !== 'cancelled') return false;
+        if (searchQuery && !trip.id.toLowerCase().includes(searchQuery.toLowerCase()) &&
+            !trip.pickup.toLowerCase().includes(searchQuery.toLowerCase()) &&
+            !trip.dropoff.toLowerCase().includes(searchQuery.toLowerCase())) {
+            return false;
+        }
+        return true;
+    });
+
+    const totalEarnings = filteredTrips.filter(t => t.status === 'completed').reduce((sum, trip) => sum + trip.fare, 0);
+    const completedTrips = filteredTrips.filter(t => t.status === 'completed').length;
+    const cancelledTrips = filteredTrips.filter(t => t.status === 'cancelled').length;
+    const avgRating = filteredTrips.filter(t => t.rating).reduce((sum, t) => sum + (t.rating || 0), 0) / filteredTrips.filter(t => t.rating).length || 0;
+
+    if (loading) {
+        return (
+            <DriverLayout>
+                <div className="h-full flex items-center justify-center">
+                    <div className="text-center">
+                        <div className="w-12 h-12 border-3 border-emerald-200 dark:border-emerald-700 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
+                        <p className="text-slate-600 dark:text-slate-400 text-sm">Loading trip history...</p>
+                    </div>
+                </div>
+            </DriverLayout>
+        );
+    }
 
     return (
         <DriverLayout>
-            <div className="max-w-4xl mx-auto p-4 lg:p-8 space-y-6">
-
+            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Trip History</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
-                            View details of all your past rides.
-                        </p>
-                    </div>
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Trip History</h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        View and manage all your completed trips
+                    </p>
                 </div>
 
-                {/* Filters & Search */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                        <input
-                            type="text"
-                            placeholder="Search by Rider or Trip ID"
-                            className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                        />
-                    </div>
-                    <div className="flex gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                        {['All', 'Completed', 'Cancelled'].map((f) => (
-                            <button
-                                key={f}
-                                onClick={() => setFilter(f)}
-                                className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${filter === f
-                                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-                                    }`}
-                            >
-                                {f}
-                            </button>
-                        ))}
-                    </div>
-                </div>
+                <div className="max-w-7xl mx-auto p-5">
+                    {/* Single Encompassing Card */}
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
 
-                {/* Trip List */}
-                <div className="space-y-4">
-                    {TRIPS_DATA.map((trip) => (
-                        <div key={trip.id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group cursor-pointer">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-50 dark:border-slate-800/50 pb-4 mb-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-500">
-                                        {trip.rider.charAt(0)}
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">{trip.rider}</p>
-                                        <p className="text-[10px] text-slate-400 font-mono">{trip.date} • {trip.id}</p>
-                                    </div>
+                        {/* Stats Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Overview</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Total Earnings</p>
+                                    <p className="text-2xl font-bold text-emerald-800 dark:text-emerald-700">₹{totalEarnings}</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <StatusBadge status={trip.status} />
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white">₹{trip.fare}</h3>
+                                <div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Completed Trips</p>
+                                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-500">{completedTrips}</p>
                                 </div>
-                            </div>
-
-                            <div className="flex flex-col md:flex-row gap-6">
-                                {/* Route */}
-                                <div className="flex-1 space-y-4">
-                                    <div className="flex gap-3 relative">
-                                        {/* Line connector */}
-                                        <div className="absolute left-1.5 top-2 bottom-2 w-0.5 bg-slate-200 dark:bg-slate-800"></div>
-
-                                        <div className="relative z-10 w-3 h-3 rounded-full bg-slate-900 dark:bg-slate-400 mt-1.5 shrink-0"></div>
-                                        <div className="flex-1">
-                                            <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-0.5">Pickup</p>
-                                            <p className="text-sm font-medium text-slate-900 dark:text-white">{trip.pickup}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex gap-3 relative">
-                                        <div className="relative z-10 w-3 h-3 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
-                                        <div className="flex-1">
-                                            <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-0.5">Dropoff</p>
-                                            <p className="text-sm font-medium text-slate-900 dark:text-white">{trip.drop}</p>
-                                        </div>
-                                    </div>
+                                <div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Cancelled Trips</p>
+                                    <p className="text-2xl font-bold text-red-600 dark:text-red-500">{cancelledTrips}</p>
                                 </div>
-
-                                {/* Stats */}
-                                <div className="flex items-center gap-6 md:justify-end md:pl-6 md:border-l border-slate-100 dark:border-slate-800">
-                                    <div>
-                                        <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                                            <Clock size={14} />
-                                            <span className="text-[10px] font-bold uppercase">Duration</span>
-                                        </div>
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">{trip.duration}</p>
-                                    </div>
-                                    <div>
-                                        <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                                            <Navigation size={14} />
-                                            <span className="text-[10px] font-bold uppercase">Distance</span>
-                                        </div>
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">{trip.distance}</p>
-                                    </div>
+                                <div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Average Rating</p>
+                                    <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-500">{avgRating.toFixed(1)}</p>
                                 </div>
                             </div>
                         </div>
-                    ))}
-                </div>
 
+                        {/* Filters Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Filters</h2>
+                            <div className="flex flex-col md:flex-row gap-3">
+                                {/* Search */}
+                                <div className="flex-1">
+                                    <div className="relative">
+                                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            type="text"
+                                            placeholder="Search by trip ID or location..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="w-full pl-9 pr-3 py-2 text-sm rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-800"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Status Filter */}
+                                <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded p-1">
+                                    {['all', 'completed', 'cancelled'].map((f) => (
+                                        <button
+                                            key={f}
+                                            onClick={() => setFilter(f as any)}
+                                            className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${filter === f
+                                                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white'
+                                                : 'text-slate-600 dark:text-slate-400'
+                                                }`}
+                                        >
+                                            {f.charAt(0).toUpperCase() + f.slice(1)}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Trips List Section */}
+                        <div className="p-6">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">All Trips</h2>
+                            {filteredTrips.length === 0 ? (
+                                <div className="text-center py-12">
+                                    <MapPin size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
+                                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">No trips found</h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        {searchQuery || filter !== 'all'
+                                            ? 'Try adjusting your filters'
+                                            : 'Your trip history will appear here'}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {filteredTrips.map((trip) => (
+                                        <div
+                                            key={trip.id}
+                                            className="p-4 rounded border border-slate-100 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer"
+                                        >
+                                            <div className="flex items-start justify-between mb-3">
+                                                <div>
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{trip.id}</p>
+                                                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${trip.status === 'completed'
+                                                            ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+                                                            : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                                                            }`}>
+                                                            {trip.status}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                                        <span className="flex items-center gap-1">
+                                                            <Calendar size={10} />
+                                                            {new Date(trip.date).toLocaleDateString()}
+                                                        </span>
+                                                        <span>•</span>
+                                                        <span className="flex items-center gap-1">
+                                                            <Clock size={10} />
+                                                            {trip.time}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-lg font-bold text-emerald-800 dark:text-emerald-700">₹{trip.fare}</p>
+                                                    {trip.rating && (
+                                                        <div className="flex items-center gap-1 text-yellow-600 dark:text-yellow-500 text-xs mt-1">
+                                                            <Star size={10} fill="currentColor" />
+                                                            <span>{trip.rating}.0</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-0 mb-3">
+                                                <div className="flex items-start gap-3">
+                                                    <div className="flex flex-col items-center pt-0.5">
+                                                        <MapPin size={16} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                                                        <div className="w-0.5 flex-1 bg-slate-300 dark:bg-slate-700 min-h-[24px]"></div>
+                                                    </div>
+                                                    <div className="flex-1 pb-2">
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">Pickup</p>
+                                                        <p className="text-sm text-slate-900 dark:text-white">{trip.pickup}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-start gap-3">
+                                                    <MapPinned size={16} className="text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                                                    <div className="flex-1">
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">Drop-off</p>
+                                                        <p className="text-sm text-slate-900 dark:text-white">{trip.dropoff}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-4 gap-3 mb-3 p-3 bg-slate-50 dark:bg-slate-800 rounded">
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">Distance</p>
+                                                    <p className="text-xs font-medium text-slate-900 dark:text-white">{trip.distance}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">Duration</p>
+                                                    <p className="text-xs font-medium text-slate-900 dark:text-white">{trip.duration}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">Payment</p>
+                                                    <p className="text-xs font-medium text-slate-900 dark:text-white">{trip.paymentMethod}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">Passenger</p>
+                                                    <p className="text-xs font-medium text-slate-900 dark:text-white truncate">{trip.passenger.name}</p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex gap-2">
+                                                {trip.status === 'completed' && (
+                                                    <button
+                                                        onClick={() => handleDownloadInvoice(trip.id)}
+                                                        className="px-3 py-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center gap-1 transition-colors"
+                                                    >
+                                                        <Download size={12} />
+                                                        Invoice
+                                                    </button>
+                                                )}
+                                                <button
+                                                    onClick={() => handleViewDetails(trip.id)}
+                                                    className="px-3 py-1.5 rounded bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
+                                                >
+                                                    <Eye size={12} />
+                                                    Details
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
         </DriverLayout>
     );

@@ -1,5 +1,6 @@
-import React from 'react';
-import { IndianRupee, MapPin, Clock, TrendingUp, Star, Users, Zap, Target, Power } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { IndianRupee, MapPin, Clock, TrendingUp, Star, Target, Zap, Navigation, Award, Crown } from 'lucide-react';
 
 interface DriverHomeStatsProps {
     earnings: { today: number; week: number; month: number };
@@ -13,138 +14,328 @@ interface DriverHomeStatsProps {
 export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
     earnings, trips, rating, onlineHours, isOnline, onToggleOnline
 }) => {
+    const router = useRouter();
+    const [topPlaces, setTopPlaces] = useState<any[]>([]);
+    const [membershipType, setMembershipType] = useState<'standard' | 'gold' | 'premium'>('standard');
+
+    // Fetch top places
+    useEffect(() => {
+        fetch('http://127.0.0.1:4000/api/driver/dashboard/DRV-001/top-places')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setTopPlaces(data.data);
+                }
+            })
+            .catch(err => console.error('Failed to fetch top places:', err));
+
+        // Fetch driver profile to get membership type
+        fetch('http://127.0.0.1:4000/api/driver/profile/DRV-001')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setMembershipType(data.data.membershipType);
+                }
+            })
+            .catch(err => console.error('Failed to fetch profile:', err));
+    }, []);
+
+    const handleViewEarningsDetails = () => {
+        router.push('/driver/earnings');
+    };
+
+    const handleViewAllPlaces = () => {
+        // Could navigate to a dedicated places page or show modal
+        alert('View all top places feature - Coming soon!');
+    };
+
+    const handleUpgradeClick = () => {
+        router.push('/driver/profile');
+    };
+
+    const getDemandColor = (demand: string) => {
+        switch (demand) {
+            case 'High': return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
+            case 'Medium': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
+            default: return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400';
+        }
+    };
+
     return (
-        <div className="h-full overflow-y-auto bg-gradient-to-br from-slate-50 via-slate-50 to-emerald-50/20 dark:from-slate-950 dark:via-slate-950 dark:to-emerald-950/20 p-6">
-            <div className="max-w-7xl mx-auto space-y-6">
-                {/* Header with Iconic Online/Offline Toggle */}
-                <div className="flex items-center justify-between mb-6">
+        <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
+            {/* Header */}
+            <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-4xl font-black text-slate-900 dark:text-white mb-1 tracking-tight">
-                            Welcome Back! 👋
-                        </h1>
-                        <p className="text-slate-600 dark:text-slate-400 font-medium text-sm">
-                            {isOnline ? "You're online now" : "You're offline"}
+                        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            {isOnline ? "You're online and ready for rides" : "You're offline"}
                         </p>
                     </div>
 
-
-                    {/* Online/Offline Slide Toggle */}
+                    {/* Online/Offline Toggle */}
                     <label className="relative inline-block cursor-pointer">
                         <input
                             type="checkbox"
                             checked={isOnline}
                             onChange={onToggleOnline}
-                            className="appearance-none h-8 w-14 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-full relative cursor-pointer transition-all duration-300
-                            before:content-[''] before:block before:h-6 before:w-6 before:absolute before:top-1/2 before:-translate-y-1/2 before:rounded-full
-                            before:bg-red-600 before:transition-all before:duration-300 before:ease-in-out
+                            className="appearance-none h-7 w-12 bg-slate-200 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-full relative cursor-pointer transition-all duration-300
+                            before:content-[''] before:block before:h-5 before:w-5 before:absolute before:top-1/2 before:-translate-y-1/2 before:rounded-full
+                            before:bg-slate-500 before:transition-all before:duration-300 before:ease-in-out
                             before:left-[0.15rem]
-                            checked:before:bg-emerald-700 checked:before:left-[calc(100%-1.5rem-0.15rem)]"
+                            checked:bg-emerald-100 dark:checked:bg-emerald-900/30 checked:border-emerald-700
+                            checked:before:bg-emerald-800 dark:checked:before:bg-emerald-700 checked:before:left-[calc(100%-1.25rem-0.15rem)]"
                             title={isOnline ? 'Go Offline' : 'Go Online'}
                         />
                     </label>
                 </div>
+            </div>
 
-                {/* Today's Earnings - Thin Colored Border Instead of Shadow */}
-                <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 to-emerald-800 dark:from-emerald-800 dark:to-emerald-900 p-8 text-white border-2 border-emerald-600 dark:border-emerald-700">
-                    <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
-                    <div className="relative z-10">
-                        <div className="flex items-start justify-between mb-6">
-                            <div>
-                                <p className="text-emerald-100 text-xs font-bold uppercase tracking-widest mb-3">Today's Earnings</p>
-                                <h2 className="text-6xl font-black tracking-tight text-white">₹{earnings.today}</h2>
+            <div className="max-w-7xl mx-auto p-5">
+                {/* Membership Section - Outside main card */}
+                <div className="mb-5 relative overflow-hidden bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5">
+                    {/* Glassmorphism Circular Background */}
+                    <div className={`absolute -right-20 -top-20 w-64 h-64 rounded-full blur-3xl opacity-20 bg-gradient-to-br ${membershipType === 'gold' ? 'from-yellow-400 to-yellow-600' :
+                            membershipType === 'premium' ? 'from-purple-500 to-purple-700' :
+                                'from-slate-400 to-slate-600'
+                        }`}></div>
+
+                    <div className="relative z-10 flex items-center justify-between">
+                        <div>
+                            <div className="flex items-center gap-2 mb-1">
+                                <Crown size={16} className="text-slate-600 dark:text-slate-400" />
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Membership Plan</h3>
+                                <span className={`px-2 py-0.5 rounded text-xs font-semibold ${membershipType === 'gold' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                                        membershipType === 'premium' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
+                                            'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                    }`}>
+                                    {membershipType.toUpperCase()}
+                                </span>
                             </div>
-                            <div className="w-14 h-14 bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                                <IndianRupee size={28} className="text-white" strokeWidth={2.5} />
-                            </div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {membershipType === 'premium' ? '10% commission' : membershipType === 'gold' ? '12% commission' : '18% commission'} •
+                                {membershipType === 'premium' ? ' Premium benefits' : membershipType === 'gold' ? ' Gold benefits' : ' Basic features'}
+                            </p>
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
-                            <div className="bg-white/10 backdrop-blur-md p-4 border border-white/20">
-                                <p className="text-emerald-100 text-[10px] font-bold uppercase tracking-wider mb-1.5">Week</p>
-                                <p className="text-2xl font-black text-white">₹{earnings.week}</p>
-                            </div>
-                            <div className="bg-white/10 backdrop-blur-md p-4 border border-white/20">
-                                <p className="text-emerald-100 text-[10px] font-bold uppercase tracking-wider mb-1.5">Month</p>
-                                <p className="text-2xl font-black text-white">₹{earnings.month}</p>
-                            </div>
-                        </div>
+                        {membershipType !== 'premium' && (
+                            <button
+                                onClick={handleUpgradeClick}
+                                className={`px-4 py-2 rounded-lg text-white font-semibold text-sm transition-all shadow-sm ${membershipType === 'gold'
+                                        ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700'
+                                        : 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700'
+                                    }`}
+                            >
+                                Upgrade to {membershipType === 'gold' ? 'Premium' : 'Gold'}
+                            </button>
+                        )}
                     </div>
                 </div>
 
-                {/* Stats Grid - White Glassmorphism with Emerald Borders */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {[
-                        { icon: MapPin, label: 'Today', value: trips.today, sub: `${trips.week} this week`, badge: <TrendingUp size={14} className="text-green-500" /> },
-                        { icon: Star, label: 'Rating', value: rating, sub: `${trips.total} trips`, badge: <span className="text-[10px] font-black text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-2 py-1">TOP</span> },
-                        { icon: Clock, label: 'Online', value: `${onlineHours}h`, sub: 'Today', badge: <Zap size={14} className="text-emerald-500" /> },
-                        { icon: Target, label: 'Total', value: trips.total, sub: 'All time', badge: <Users size={14} className="text-emerald-500" /> }
-                    ].map((stat, i) => (
-                        <div key={i} className="group relative overflow-hidden bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-2 border-emerald-700 dark:border-emerald-700 p-6 hover:bg-white/90 dark:hover:bg-slate-900/90 transition-all">
-                            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            <div className="relative z-10">
-                                <div className="flex items-center justify-between mb-4">
-                                    <div className="w-11 h-11 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center group-hover:scale-110 transition-transform border border-emerald-700 dark:border-emerald-700">
-                                        <stat.icon size={20} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
+                {/* Single Encompassing Card */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+
+                    {/* Today's Earnings Section */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Today's Earnings</h2>
+                            <button
+                                onClick={handleViewEarningsDetails}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
+                            >
+                                <IndianRupee size={14} />
+                                View Details
+                            </button>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                                <IndianRupee size={24} strokeWidth={2} />
+                            </div>
+                            <div className="flex-1">
+                                <p className="text-3xl font-bold text-slate-900 dark:text-white">₹{earnings.today}</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{trips.today} trips completed</p>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 mt-4">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Week</p>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.week}</p>
+                            </div>
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Month</p>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.month}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Performance Stats Section */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Performance Stats</h2>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <StatCard
+                                icon={MapPin}
+                                label="Trips Today"
+                                value={trips.today}
+                                color="emerald"
+                            />
+                            <StatCard
+                                icon={Star}
+                                label="Rating"
+                                value={rating}
+                                color="yellow"
+                            />
+                            <StatCard
+                                icon={Clock}
+                                label="Online Hours"
+                                value={`${onlineHours}h`}
+                                color="blue"
+                            />
+                            <StatCard
+                                icon={Target}
+                                label="Total Trips"
+                                value={trips.total}
+                                color="purple"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Top Places Section */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Top Places (This Week)</h2>
+                            <button
+                                onClick={handleViewAllPlaces}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
+                            >
+                                <MapPin size={14} />
+                                View All
+                            </button>
+                        </div>
+                        <div className="space-y-3">
+                            {topPlaces.map((place, index) => (
+                                <div key={index} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                    <div className="flex items-center gap-3 flex-1">
+                                        <div className="w-8 h-8 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                                            <Navigation size={14} />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{place.name}</p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">{place.trips} trips • ₹{place.earnings}</p>
+                                        </div>
                                     </div>
-                                    {stat.badge}
+                                    <span className={`px-2 py-1 rounded text-xs font-medium ${getDemandColor(place.demand)}`}>
+                                        {place.demand}
+                                    </span>
                                 </div>
-                                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">{stat.label}</p>
-                                <p className="text-3xl font-black text-slate-900 dark:text-white mb-1">{stat.value}</p>
-                                <p className="text-xs text-slate-400 font-medium">{stat.sub}</p>
-                            </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-
-                {/* Performance & Tips - Thin Borders */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div className="relative overflow-hidden bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-2 border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-sm font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                            <TrendingUp size={16} className="text-emerald-600" />Weekly Performance
-                        </h3>
-                        {[{ label: 'Acceptance', value: 94, color: 'emerald' }, { label: 'Completion', value: 98, color: 'blue' }].map((metric, i) => (
-                            <div key={i} className="mb-3 last:mb-0">
-                                <div className="flex justify-between mb-1">
-                                    <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{metric.label} Rate</span>
-                                    <span className="text-sm font-black text-slate-900 dark:text-white">{metric.value}%</span>
-                                </div>
-                                <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 overflow-hidden border border-slate-300 dark:border-slate-700">
-                                    <div className={`h-full bg-gradient-to-r from-${metric.color}-500 to-${metric.color}-600`} style={{ width: `${metric.value}%` }}></div>
-                                </div>
-                            </div>
-                        ))}
                     </div>
 
-                    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-900/10 dark:to-emerald-900/5 backdrop-blur-xl border-2 border-emerald-200 dark:border-emerald-900/30 p-6">
-                        <h3 className="text-sm font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                            <Zap size={16} className="text-emerald-600" />Maximize Earnings
-                        </h3>
-                        {['Peak: 8-10 AM, 6-9 PM', 'Hotspots: Hitech City, Gachibowli', 'Keep 4.8+ rating'].map((tip, i) => (
-                            <div key={i} className="flex items-start gap-3 mb-3 last:mb-0">
-                                <div className="w-6 h-6 bg-emerald-700 text-white flex items-center justify-center shrink-0 font-black text-xs border border-emerald-600">{i + 1}</div>
-                                <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">{tip}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Status Message - Thin Border */}
-                <div className={`relative overflow-hidden bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-2 p-8 text-center ${isOnline ? 'border-emerald-200 dark:border-emerald-900/30' : 'border-slate-200 dark:border-slate-800'
-                    }`}>
-                    <div className={`absolute inset-0 bg-gradient-to-br ${isOnline ? 'from-emerald-500/5' : 'from-slate-500/5'} to-transparent`}></div>
-                    <div className="relative z-10">
-                        <div className={`w-16 h-16 flex items-center justify-center mx-auto mb-4 border-2 ${isOnline ? 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-900/50 animate-pulse' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                            }`}>
-                            {isOnline ? <MapPin size={32} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} /> : <Power size={32} className="text-slate-400" strokeWidth={2.5} />}
+                    {/* Weekly Performance Section */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Weekly Performance</h2>
+                        <div className="space-y-3">
+                            <PerformanceBar label="Acceptance Rate" value={94} color="emerald" />
+                            <PerformanceBar label="Completion Rate" value={98} color="blue" />
+                            <PerformanceBar label="Customer Rating" value={96} color="yellow" />
                         </div>
-                        <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">
-                            {isOnline ? 'Ready for Rides' : "You're Offline"}
-                        </h3>
-                        <p className="text-sm text-slate-600 dark:text-slate-400 font-medium max-w-md mx-auto">
-                            {isOnline ? "You're online and visible to nearby riders. New ride requests will appear here." : 'Go online to start receiving ride requests and earning'}
-                        </p>
                     </div>
+
+                    {/* Tips & Insights Section */}
+                    <div>
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Maximize Your Earnings</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <TipCard
+                                icon={Clock}
+                                title="Peak Hours"
+                                description="8-10 AM, 6-9 PM"
+                            />
+                            <TipCard
+                                icon={MapPin}
+                                title="Hot Zones"
+                                description="Hitech City, Gachibowli"
+                            />
+                            <TipCard
+                                icon={Award}
+                                title="Rating Goal"
+                                description="Maintain 4.8+ rating"
+                            />
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
     );
 };
+
+// Stat Card Component
+const StatCard: React.FC<{
+    icon: any;
+    label: string;
+    value: string | number;
+    color: 'emerald' | 'blue' | 'purple' | 'yellow';
+}> = ({ icon: Icon, label, value, color }) => {
+    const colorClasses = {
+        emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400',
+        blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
+        purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400',
+        yellow: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400',
+    };
+
+    return (
+        <div className="flex items-center gap-3">
+            <div className={`w-10 h-10 rounded-lg ${colorClasses[color]} flex items-center justify-center`}>
+                <Icon size={18} />
+            </div>
+            <div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-white">{value}</p>
+            </div>
+        </div>
+    );
+};
+
+// Performance Bar Component
+const PerformanceBar: React.FC<{
+    label: string;
+    value: number;
+    color: 'emerald' | 'blue' | 'yellow';
+}> = ({ label, value, color }) => {
+    const colorClasses = {
+        emerald: 'bg-emerald-600',
+        blue: 'bg-blue-600',
+        yellow: 'bg-yellow-600',
+    };
+
+    return (
+        <div>
+            <div className="flex justify-between mb-1.5">
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{label}</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{value}%</span>
+            </div>
+            <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div
+                    className={`h-full ${colorClasses[color]} rounded-full transition-all duration-500`}
+                    style={{ width: `${value}%` }}
+                ></div>
+            </div>
+        </div>
+    );
+};
+
+// Tip Card Component
+const TipCard: React.FC<{
+    icon: any;
+    title: string;
+    description: string;
+}> = ({ icon: Icon, title, description }) => (
+    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <div className="flex items-start gap-2 mb-2">
+            <div className="w-6 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <Icon size={12} />
+            </div>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white">{title}</p>
+        </div>
+        <p className="text-xs text-slate-600 dark:text-slate-400 ml-8">{description}</p>
+    </div>
+);

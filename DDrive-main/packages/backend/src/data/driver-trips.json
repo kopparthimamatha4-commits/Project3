@@ -1,0 +1,57 @@
+{
+  "trips": [
+    {
+      "id": "TRIP-001",
+      "driverId": "DRV-001",
+      "date": "2025-12-22",
+      "time": "5:30 PM",
+      "pickup": "Hitech City",
+      "dropoff": "Jubilee Hills",
+      "distance": "8.5 km",
+      "duration": "25 min",
+      "fare": 245,
+      "status": "completed",
+      "rating": 5,
+      "passenger": {
+        "name": "John Doe",
+        "phone": "+91 98765 43210"
+      },
+      "paymentMethod": "Wallet"
+    },
+    {
+      "id": "TRIP-002",
+      "driverId": "DRV-001",
+      "date": "2025-12-21",
+      "time": "2:30 PM",
+      "pickup": "Gachibowli",
+      "dropoff": "Kukatpally",
+      "distance": "12.3 km",
+      "duration": "35 min",
+      "fare": 320,
+      "status": "completed",
+      "rating": 4,
+      "passenger": {
+        "name": "Jane Smith",
+        "phone": "+91 98765 43211"
+      },
+      "paymentMethod": "Cash"
+    },
+    {
+      "id": "TRIP-003",
+      "driverId": "DRV-001",
+      "date": "2025-12-20",
+      "time": "6:45 PM",
+      "pickup": "Madhapur",
+      "dropoff": "Secunderabad",
+      "distance": "15.2 km",
+      "duration": "40 min",
+      "fare": 380,
+      "status": "cancelled",
+      "passenger": {
+        "name": "Mike Johnson",
+        "phone": "+91 98765 43212"
+      },
+      "paymentMethod": "UPI"
+    }
+  ]
+}

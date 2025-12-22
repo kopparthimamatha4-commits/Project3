@@ -1,221 +1,676 @@
 import React, { useState } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { User, Bell, Shield, FileText, LogOut, ChevronRight, Smartphone, Trash2, Globe, Lock, CreditCard, HelpCircle } from 'lucide-react';
-import { useRouter } from 'next/router';
+import {
+    Settings as SettingsIcon, User, Bell, Lock, Globe, Moon, Sun, Volume2,
+    MapPin, CreditCard, Shield, HelpCircle, LogOut, ChevronRight, Check,
+    X, Eye, EyeOff, Smartphone, Mail, Phone, Save, AlertCircle
+} from 'lucide-react';
+
+interface NotificationSettings {
+    tripRequests: boolean;
+    earnings: boolean;
+    promotions: boolean;
+    updates: boolean;
+    sound: boolean;
+    vibration: boolean;
+}
+
+interface PrivacySettings {
+    shareLocation: boolean;
+    shareProfile: boolean;
+    analytics: boolean;
+}
 
 export default function DriverSettings() {
-    const router = useRouter();
-    const [notifications, setNotifications] = useState({
-        rides: true,
+    // Theme state
+    const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
+
+    // Notification settings
+    const [notifications, setNotifications] = useState<NotificationSettings>({
+        tripRequests: true,
         earnings: true,
-        safety: true,
-        updates: false
+        promotions: false,
+        updates: true,
+        sound: true,
+        vibration: true
     });
 
-    const toggleNotification = (key: keyof typeof notifications) => {
-        setNotifications(prev => ({ ...prev, [key]: !prev[key] }));
+    // Privacy settings
+    const [privacy, setPrivacy] = useState<PrivacySettings>({
+        shareLocation: true,
+        shareProfile: false,
+        analytics: true
+    });
+
+    // Language
+    const [language, setLanguage] = useState('en');
+
+    // Modal states
+    const [showNotificationModal, setShowNotificationModal] = useState(false);
+    const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+    const [showLanguageModal, setShowLanguageModal] = useState(false);
+    const [showThemeModal, setShowThemeModal] = useState(false);
+    const [showPasswordModal, setShowPasswordModal] = useState(false);
+    const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+    const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+    // Password change state
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [passwordChanged, setPasswordChanged] = useState(false);
+
+    const languages = [
+        { code: 'en', name: 'English', native: 'English' },
+        { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
+        { code: 'te', name: 'Telugu', native: 'తెలుగు' },
+        { code: 'ta', name: 'Tamil', native: 'தமிழ்' },
+        { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ' }
+    ];
+
+    const handleNotificationToggle = (key: keyof NotificationSettings) => {
+        setNotifications({ ...notifications, [key]: !notifications[key] });
+    };
+
+    const handlePrivacyToggle = (key: keyof PrivacySettings) => {
+        setPrivacy({ ...privacy, [key]: !privacy[key] });
+    };
+
+    const handlePasswordChange = () => {
+        if (newPassword !== confirmPassword) {
+            alert('Passwords do not match!');
+            return;
+        }
+        setPasswordChanged(true);
+        setTimeout(() => {
+            setPasswordChanged(false);
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setShowPasswordModal(false);
+        }, 2000);
+    };
+
+    const handleLogout = () => {
+        // Implement logout logic
+        window.location.href = '/';
+    };
+
+    const handleDeleteAccount = () => {
+        // Implement account deletion logic
+        alert('Account deletion requested. You will receive a confirmation email.');
+        setShowDeleteAccountModal(false);
     };
 
     return (
         <DriverLayout>
-            {/* Full Width Container - No side padding */}
-            <div className="h-full overflow-y-auto bg-gradient-to-br from-slate-50 to-emerald-50/20 dark:from-slate-950 dark:to-emerald-950/20">
-                <div className="w-full">
-                    {/* Header */}
-                    <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b-2 border-emerald-200 dark:border-emerald-900/30 p-8">
-                        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Settings</h1>
-                        <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">Manage your account and preferences</p>
-                    </div>
+            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
+                {/* Header */}
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Settings</h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Manage your account and app preferences
+                    </p>
+                </div>
 
-                    {/* Account Section */}
-                    <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b-2 border-emerald-200 dark:border-emerald-900/30 p-8">
-                        <h2 className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-6">Account</h2>
-                        <div className="space-y-3">
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <User size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
-                                    </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">Profile Information</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Update your personal details</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
+                <div className="max-w-7xl mx-auto p-5">
+                    {/* Single Encompassing Card */}
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
 
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <FileText size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
-                                    </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">Documents</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Manage your verification documents</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
-
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <CreditCard size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
-                                    </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">Payment Methods</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Manage bank accounts & UPI</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Notifications Section */}
-                    <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b-2 border-emerald-200 dark:border-emerald-900/30 p-8">
-                        <h2 className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-6">Notifications</h2>
-                        <div className="space-y-3">
-                            {[
-                                { key: 'rides' as const, label: 'Ride Requests', desc: 'Get notified about new ride requests' },
-                                { key: 'earnings' as const, label: 'Earnings Updates', desc: 'Daily and weekly earnings summary' },
-                                { key: 'safety' as const, label: 'Safety Alerts', desc: 'Important safety notifications' },
-                                { key: 'updates' as const, label: 'App Updates', desc: 'New features and improvements' }
-                            ].map(item => (
-                                <div key={item.key} className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                            <Bell size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
+                        {/* Account Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Account</h2>
+                            <div className="space-y-2">
+                                <button
+                                    onClick={() => window.location.href = '/driver/profile'}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                                                <User size={18} className="text-blue-600 dark:text-blue-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Profile Settings</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Update your personal information</p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-slate-900 dark:text-white">{item.label}</p>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">{item.desc}</p>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
+                                    </div>
+                                </button>
+
+                                <button
+                                    onClick={() => setShowPasswordModal(true)}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                                                <Lock size={18} className="text-purple-600 dark:text-purple-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Change Password</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Update your account password</p>
+                                            </div>
                                         </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
                                     </div>
-                                    <ToggleSwitch checked={notifications[item.key]} onChange={() => toggleNotification(item.key)} />
-                                </div>
-                            ))}
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    {/* Privacy & Security */}
-                    <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b-2 border-emerald-200 dark:border-emerald-900/30 p-8">
-                        <h2 className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-6">Privacy & Security</h2>
-                        <div className="space-y-3">
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <Lock size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
+                        {/* Preferences Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Preferences</h2>
+                            <div className="space-y-2">
+                                <button
+                                    onClick={() => setShowNotificationModal(true)}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                                                <Bell size={18} className="text-emerald-600 dark:text-emerald-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Notifications</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Manage notification preferences</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
                                     </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">Change Password</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Update your account password</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
+                                </button>
 
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <Shield size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
+                                <button
+                                    onClick={() => setShowThemeModal(true)}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center">
+                                                {theme === 'dark' ? (
+                                                    <Moon size={18} className="text-yellow-600 dark:text-yellow-400" />
+                                                ) : (
+                                                    <Sun size={18} className="text-yellow-600 dark:text-yellow-400" />
+                                                )}
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Appearance</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Choose your theme preference</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
                                     </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">Privacy Settings</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Control your data sharing</p>
+                                </button>
+
+                                <button
+                                    onClick={() => setShowLanguageModal(true)}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                                                <Globe size={18} className="text-indigo-600 dark:text-indigo-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Language</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                    {languages.find(l => l.code === language)?.native}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
                                     </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    {/* Support */}
-                    <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b-2 border-emerald-200 dark:border-emerald-900/30 p-8">
-                        <h2 className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-6">Support</h2>
-                        <div className="space-y-3">
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <HelpCircle size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
+                        {/* Privacy & Security Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Privacy & Security</h2>
+                            <div className="space-y-2">
+                                <button
+                                    onClick={() => setShowPrivacyModal(true)}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                                                <Shield size={18} className="text-red-600 dark:text-red-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Privacy Settings</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Control your data and privacy</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
                                     </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">Help Center</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">FAQs and support articles</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
-
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-900/50 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border border-emerald-200 dark:border-emerald-900/50">
-                                        <Globe size={18} className="text-emerald-700 dark:text-emerald-400" strokeWidth={2.5} />
-                                    </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">About</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">App version & legal info</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-                            </button>
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    {/* Danger Zone */}
-                    <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-8">
-                        <h2 className="text-xs font-black text-red-600 dark:text-red-400 uppercase tracking-widest mb-6">Danger Zone</h2>
-                        <div className="space-y-3">
-                            <button
-                                onClick={() => router.push('/')}
-                                className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all group"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 flex items-center justify-center border border-red-200 dark:border-red-900/50">
-                                        <LogOut size={18} className="text-red-600 dark:text-red-400" strokeWidth={2.5} />
+                        {/* Support Section */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Support</h2>
+                            <div className="space-y-2">
+                                <button
+                                    onClick={() => window.location.href = '/driver/help'}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
+                                                <HelpCircle size={18} className="text-cyan-600 dark:text-cyan-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Help & Support</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Get help and contact support</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
                                     </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-red-600 dark:text-red-400">Logout</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Sign out of your account</p>
-                                    </div>
-                                </div>
-                                <ChevronRight size={18} className="text-red-400" />
-                            </button>
+                                </button>
+                            </div>
+                        </div>
 
-                            <button className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-2 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 flex items-center justify-center border border-red-200 dark:border-red-900/50">
-                                        <Trash2 size={18} className="text-red-600 dark:text-red-400" strokeWidth={2.5} />
+                        {/* Danger Zone Section */}
+                        <div className="p-6">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Danger Zone</h2>
+                            <div className="space-y-2">
+                                <button
+                                    onClick={() => setShowLogoutModal(true)}
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/10 hover:border-red-200 dark:hover:border-red-800 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                                                <LogOut size={18} className="text-orange-600 dark:text-orange-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Logout</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Sign out of your account</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-slate-400 group-hover:text-orange-600 dark:group-hover:text-orange-400" />
                                     </div>
-                                    <div className="text-left">
-                                        <p className="text-sm font-bold text-red-600 dark:text-red-400">Delete Account</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Permanently delete your account</p>
+                                </button>
+
+                                <button
+                                    onClick={() => setShowDeleteAccountModal(true)}
+                                    className="w-full p-4 rounded-lg border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors text-left group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                                                <AlertCircle size={18} className="text-red-600 dark:text-red-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-red-600 dark:text-red-400">Delete Account</p>
+                                                <p className="text-xs text-red-500 dark:text-red-400">Permanently delete your account</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight size={18} className="text-red-400 group-hover:text-red-600 dark:group-hover:text-red-300" />
                                     </div>
-                                </div>
-                                <ChevronRight size={18} className="text-red-400" />
-                            </button>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* App Version */}
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                            <div className="text-center text-xs text-slate-500 dark:text-slate-400">
+                                D-Drive Driver App v2.1.0
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {/* Notification Settings Modal */}
+            {showNotificationModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Notification Settings</h3>
+                            <button onClick={() => setShowNotificationModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            {Object.entries(notifications).map(([key, value]) => (
+                                <div key={key} className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-sm font-semibold text-slate-900 dark:text-white capitalize">
+                                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {key === 'tripRequests' && 'Get notified about new ride requests'}
+                                            {key === 'earnings' && 'Updates about your earnings and payouts'}
+                                            {key === 'promotions' && 'Special offers and promotions'}
+                                            {key === 'updates' && 'App updates and new features'}
+                                            {key === 'sound' && 'Play sound for notifications'}
+                                            {key === 'vibration' && 'Vibrate for notifications'}
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={() => handleNotificationToggle(key as keyof NotificationSettings)}
+                                        className={`w-12 h-6 rounded-full transition-colors ${value ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                                            }`}
+                                    >
+                                        <div className={`w-5 h-5 rounded-full bg-white transition-transform ${value ? 'translate-x-6' : 'translate-x-0.5'
+                                            }`}></div>
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800">
+                            <button
+                                onClick={() => setShowNotificationModal(false)}
+                                className="w-full px-4 py-2 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium transition-colors"
+                            >
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Privacy Settings Modal */}
+            {showPrivacyModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Privacy Settings</h3>
+                            <button onClick={() => setShowPrivacyModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            {Object.entries(privacy).map(([key, value]) => (
+                                <div key={key} className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-sm font-semibold text-slate-900 dark:text-white capitalize">
+                                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {key === 'shareLocation' && 'Share your location with riders'}
+                                            {key === 'shareProfile' && 'Make your profile visible to others'}
+                                            {key === 'analytics' && 'Help improve app with usage data'}
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={() => handlePrivacyToggle(key as keyof PrivacySettings)}
+                                        className={`w-12 h-6 rounded-full transition-colors ${value ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                                            }`}
+                                    >
+                                        <div className={`w-5 h-5 rounded-full bg-white transition-transform ${value ? 'translate-x-6' : 'translate-x-0.5'
+                                            }`}></div>
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800">
+                            <button
+                                onClick={() => setShowPrivacyModal(false)}
+                                className="w-full px-4 py-2 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium transition-colors"
+                            >
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Language Modal */}
+            {showLanguageModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Select Language</h3>
+                            <button onClick={() => setShowLanguageModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-2">
+                            {languages.map((lang) => (
+                                <button
+                                    key={lang.code}
+                                    onClick={() => {
+                                        setLanguage(lang.code);
+                                        setShowLanguageModal(false);
+                                    }}
+                                    className={`w-full p-4 rounded-lg border transition-colors text-left ${language === lang.code
+                                            ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10'
+                                            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                        }`}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{lang.native}</p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">{lang.name}</p>
+                                        </div>
+                                        {language === lang.code && (
+                                            <Check size={18} className="text-emerald-600 dark:text-emerald-400" />
+                                        )}
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Theme Modal */}
+            {showThemeModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Appearance</h3>
+                            <button onClick={() => setShowThemeModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-2">
+                            {[
+                                { value: 'light', label: 'Light', icon: Sun },
+                                { value: 'dark', label: 'Dark', icon: Moon },
+                                { value: 'system', label: 'System', icon: Smartphone }
+                            ].map((option) => {
+                                const Icon = option.icon;
+                                return (
+                                    <button
+                                        key={option.value}
+                                        onClick={() => {
+                                            setTheme(option.value as any);
+                                            setShowThemeModal(false);
+                                        }}
+                                        className={`w-full p-4 rounded-lg border transition-colors text-left ${theme === option.value
+                                                ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10'
+                                                : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                            }`}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <Icon size={18} className="text-slate-600 dark:text-slate-400" />
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{option.label}</p>
+                                            </div>
+                                            {theme === option.value && (
+                                                <Check size={18} className="text-emerald-600 dark:text-emerald-400" />
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Change Password Modal */}
+            {showPasswordModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Change Password</h3>
+                            <button onClick={() => setShowPasswordModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            {passwordChanged ? (
+                                <div className="text-center py-8">
+                                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
+                                        <Check size={32} className="text-emerald-600 dark:text-emerald-400" />
+                                    </div>
+                                    <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Password Changed!</h4>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                                        Your password has been updated successfully
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Current Password</label>
+                                        <div className="relative">
+                                            <input
+                                                type={showCurrentPassword ? 'text' : 'password'}
+                                                value={currentPassword}
+                                                onChange={(e) => setCurrentPassword(e.target.value)}
+                                                className="w-full px-3 py-2 pr-10 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                            >
+                                                {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">New Password</label>
+                                        <div className="relative">
+                                            <input
+                                                type={showNewPassword ? 'text' : 'password'}
+                                                value={newPassword}
+                                                onChange={(e) => setNewPassword(e.target.value)}
+                                                className="w-full px-3 py-2 pr-10 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowNewPassword(!showNewPassword)}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                            >
+                                                {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Confirm New Password</label>
+                                        <div className="relative">
+                                            <input
+                                                type={showConfirmPassword ? 'text' : 'password'}
+                                                value={confirmPassword}
+                                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                                className="w-full px-3 py-2 pr-10 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                            >
+                                                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-3 pt-2">
+                                        <button
+                                            onClick={handlePasswordChange}
+                                            disabled={!currentPassword || !newPassword || !confirmPassword}
+                                            className="flex-1 px-4 py-2 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            Change Password
+                                        </button>
+                                        <button
+                                            onClick={() => setShowPasswordModal(false)}
+                                            className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Logout Confirmation Modal */}
+            {showLogoutModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Confirm Logout</h3>
+                        </div>
+                        <div className="p-6">
+                            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                                Are you sure you want to logout? You'll need to sign in again to access your account.
+                            </p>
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={handleLogout}
+                                    className="flex-1 px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium transition-colors"
+                                >
+                                    Logout
+                                </button>
+                                <button
+                                    onClick={() => setShowLogoutModal(false)}
+                                    className="flex-1 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Delete Account Confirmation Modal */}
+            {showDeleteAccountModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-red-200 dark:border-red-800 w-full max-w-md">
+                        <div className="p-6 border-b border-red-100 dark:border-red-900">
+                            <h3 className="text-lg font-bold text-red-600 dark:text-red-400">Delete Account</h3>
+                        </div>
+                        <div className="p-6">
+                            <div className="mb-6">
+                                <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
+                                    <AlertCircle size={32} className="text-red-600 dark:text-red-400" />
+                                </div>
+                                <p className="text-sm text-slate-600 dark:text-slate-400 text-center">
+                                    This action cannot be undone. All your data, including trip history, earnings, and documents will be permanently deleted.
+                                </p>
+                            </div>
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={handleDeleteAccount}
+                                    className="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition-colors"
+                                >
+                                    Delete Account
+                                </button>
+                                <button
+                                    onClick={() => setShowDeleteAccountModal(false)}
+                                    className="flex-1 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </DriverLayout>
     );
 }
-
-// Slide Toggle Switch Component (minimal & professional)
-const ToggleSwitch: React.FC<{ checked: boolean; onChange: () => void }> = ({ checked, onChange }) => {
-    return (
-        <label className="relative inline-block cursor-pointer">
-            <input
-                type="checkbox"
-                checked={checked}
-                onChange={onChange}
-                className="appearance-none h-6 w-11 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-full relative cursor-pointer transition-all duration-300
-                before:content-[''] before:block before:h-4 before:w-4 before:absolute before:top-1/2 before:-translate-y-1/2 before:rounded-full
-                before:bg-red-600 before:transition-all before:duration-300 before:ease-in-out
-                before:left-[0.15rem]
-                checked:before:bg-emerald-700 checked:before:left-[calc(100%-1rem-0.15rem)]"
-            />
-        </label>
-    );
-};
