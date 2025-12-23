@@ -11,9 +11,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     const isRiderPage = router.pathname.startsWith('/rider');
     const isDriverPage = router.pathname.startsWith('/driver');
 
+    const isAdminPage = router.pathname.startsWith('/admin');
+
     return (
         <div className="min-h-screen flex flex-col">
-            {!isRiderPage && !isDriverPage && <Header />}
+            {!isRiderPage && !isDriverPage && !isAdminPage && <Header />}
             <main className="flex-1">
                 {children}
             </main>

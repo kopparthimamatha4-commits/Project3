@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     RotateCcw,
     Search,
@@ -126,134 +127,137 @@ export default function AdminBookingsPage() {
         );
     };
 
+
+
     // Detailed View Component
     if (selectedBooking) {
         return (
-            <div className="min-h-screen bg-slate-50/50 p-6 font-sans flex items-center justify-center">
-                <div className="max-w-2xl w-full bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200 animate-fade-in">
-
-                    {/* Header */}
-                    <div className="bg-slate-50 p-6 border-b border-slate-100 flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <button
-                                onClick={() => setSelectedBooking(null)}
-                                className="p-2 hover:bg-white rounded-full border border-transparent hover:border-slate-200 transition-all text-slate-500 hover:text-slate-700"
-                            >
-                                <ArrowLeft className="w-5 h-5" />
-                            </button>
-                            <div>
-                                <h2 className="text-xl font-bold text-slate-900">Booking Details</h2>
-                                <p className="text-sm text-slate-500">ID: {selectedBooking.id}</p>
-                            </div>
-                        </div>
-                        {getStatusBadge(selectedBooking.status)}
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-6 flex flex-col gap-6">
-
-                        {/* Route Info */}
-                        <div className="flex flex-col gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
-                            <div className="flex items-start gap-3">
-                                <div className="mt-1">
-                                    <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-slate-100"></div>
-                                    <div className="w-0.5 h-10 bg-slate-200 mx-auto my-1"></div>
-                                    <div className="w-3 h-3 rounded-full bg-blue-600 ring-4 ring-blue-100"></div>
-                                </div>
-                                <div className="flex-1 flex flex-col gap-6">
-                                    <div>
-                                        <p className="text-xs text-slate-500 font-medium uppercase">Pickup Location</p>
-                                        <p className="text-sm font-semibold text-slate-900">{selectedBooking.pickup}</p>
-                                        <p className="text-xs text-slate-400 mt-0.5">{selectedBooking.date.split('•')[0]}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-slate-500 font-medium uppercase">Drop Location</p>
-                                        <p className="text-sm font-semibold text-slate-900">{selectedBooking.drop}</p>
-                                    </div>
+            <AdminLayout>
+                <div className="flex items-center justify-center h-full">
+                    <div className="max-w-2xl w-full bg-white rounded-2xl shadow-lg obscure-hidden border border-slate-200 animate-fade-in my-auto">
+                        {/* Header */}
+                        <div className="bg-slate-50 p-6 border-b border-slate-100 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <button
+                                    onClick={() => setSelectedBooking(null)}
+                                    className="p-2 hover:bg-white rounded-full border border-transparent hover:border-slate-200 transition-all text-slate-500 hover:text-slate-700"
+                                >
+                                    <ArrowLeft className="w-5 h-5" />
+                                </button>
+                                <div>
+                                    <h2 className="text-xl font-bold text-slate-900">Booking Details</h2>
+                                    <p className="text-sm text-slate-500">ID: {selectedBooking.id}</p>
                                 </div>
                             </div>
+                            {getStatusBadge(selectedBooking.status)}
                         </div>
 
-                        {/* Participants Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Content - same as before */}
+                        <div className="p-6 flex flex-col gap-6">
 
-                            {/* User Card */}
-                            <div className="p-4 border border-slate-100 rounded-xl hover:shadow-sm transition-shadow">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                                        <User className="w-5 h-5" />
+                            {/* Route Info */}
+                            <div className="flex flex-col gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-1">
+                                        <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-slate-100"></div>
+                                        <div className="w-0.5 h-10 bg-slate-200 mx-auto my-1"></div>
+                                        <div className="w-3 h-3 rounded-full bg-blue-600 ring-4 ring-blue-100"></div>
                                     </div>
-                                    <div>
-                                        <p className="text-sm font-bold text-slate-900">{selectedBooking.user}</p>
-                                        <p className="text-xs text-slate-500">Rider</p>
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                                        <Phone className="w-4 h-4 text-slate-400" />
-                                        <span>{selectedBooking.userPhone || 'N/A'}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                                        <Mail className="w-4 h-4 text-slate-400" />
-                                        <span>user@example.com</span>
+                                    <div className="flex-1 flex flex-col gap-6">
+                                        <div>
+                                            <p className="text-xs text-slate-500 font-medium uppercase">Pickup Location</p>
+                                            <p className="text-sm font-semibold text-slate-900">{selectedBooking.pickup}</p>
+                                            <p className="text-xs text-slate-400 mt-0.5">{selectedBooking.date.split('•')[0]}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-slate-500 font-medium uppercase">Drop Location</p>
+                                            <p className="text-sm font-semibold text-slate-900">{selectedBooking.drop}</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Driver Card */}
-                            <div className="p-4 border border-slate-100 rounded-xl hover:shadow-sm transition-shadow">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
-                                        <Car className="w-5 h-5" />
+                            {/* Participants Grid */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                                {/* User Card */}
+                                <div className="p-4 border border-slate-100 rounded-xl hover:shadow-sm transition-shadow">
+                                    <div className="flex items-center gap-3 mb-3">
+                                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                            <User className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold text-slate-900">{selectedBooking.user}</p>
+                                            <p className="text-xs text-slate-500">Rider</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-sm font-bold text-slate-900">{selectedBooking.driver}</p>
-                                        <p className="text-xs text-slate-500">Driver</p>
+                                    <div className="space-y-2">
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Phone className="w-4 h-4 text-slate-400" />
+                                            <span>{selectedBooking.userPhone || 'N/A'}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Mail className="w-4 h-4 text-slate-400" />
+                                            <span>user@example.com</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                                        <Phone className="w-4 h-4 text-slate-400" />
-                                        <span>{selectedBooking.driverPhone || 'N/A'}</span>
+
+                                {/* Driver Card */}
+                                <div className="p-4 border border-slate-100 rounded-xl hover:shadow-sm transition-shadow">
+                                    <div className="flex items-center gap-3 mb-3">
+                                        <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                                            <Car className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold text-slate-900">{selectedBooking.driver}</p>
+                                            <p className="text-xs text-slate-500">Driver</p>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                                        <Car className="w-4 h-4 text-slate-400" />
-                                        <span>Toyota Prius (White)</span>
+                                    <div className="space-y-2">
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Phone className="w-4 h-4 text-slate-400" />
+                                            <span>{selectedBooking.driverPhone || 'N/A'}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Car className="w-4 h-4 text-slate-400" />
+                                            <span>Toyota Prius (White)</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Payment Info */}
+                            <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-6">
+                                <div>
+                                    <p className="text-xs text-slate-500 uppercase font-medium mb-1">Total Amount</p>
+                                    <p className="text-lg font-bold text-slate-900">{selectedBooking.amount}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-slate-500 uppercase font-medium mb-1">Payment Method</p>
+                                    <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                        <CreditCard className="w-4 h-4 text-slate-400" />
+                                        {selectedBooking.paymentMethod || 'Cash'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-slate-500 uppercase font-medium mb-1">Trip Duration</p>
+                                    <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                        <Clock className="w-4 h-4 text-slate-400" />
+                                        {selectedBooking.duration || 'N/A'}
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-
-                        {/* Payment Info */}
-                        <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-6">
-                            <div>
-                                <p className="text-xs text-slate-500 uppercase font-medium mb-1">Total Amount</p>
-                                <p className="text-lg font-bold text-slate-900">{selectedBooking.amount}</p>
-                            </div>
-                            <div>
-                                <p className="text-xs text-slate-500 uppercase font-medium mb-1">Payment Method</p>
-                                <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                                    <CreditCard className="w-4 h-4 text-slate-400" />
-                                    {selectedBooking.paymentMethod || 'Cash'}
-                                </div>
-                            </div>
-                            <div>
-                                <p className="text-xs text-slate-500 uppercase font-medium mb-1">Trip Duration</p>
-                                <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                                    <Clock className="w-4 h-4 text-slate-400" />
-                                    {selectedBooking.duration || 'N/A'}
-                                </div>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
-            </div>
+            </AdminLayout>
         );
     }
 
     return (
-        <div className="min-h-screen bg-slate-50/50 p-6 font-sans">
+        <AdminLayout>
             <div className="max-w-7xl mx-auto flex flex-col gap-6">
 
                 {/* Header & Stats */}
@@ -449,6 +453,7 @@ export default function AdminBookingsPage() {
 
                 </div>
             </div>
-        </div>
+        </AdminLayout>
     );
 }
+

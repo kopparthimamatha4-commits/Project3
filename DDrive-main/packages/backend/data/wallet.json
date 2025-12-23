@@ -242,5 +242,53 @@
     "balance": 0,
     "cards": [],
     "transactions": []
+  },
+  {
+    "userId": "ec3a5b67-ef3a-4f35-900f-084b3e690762",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "e77dd6d0-5054-4970-a6ed-9b88c610e95e",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "f71088f5-e4ff-4c21-8b29-1d937927145c",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "4fd9cd5c-be95-4eb9-a723-d6b90191deec",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "b155d96c-70af-4511-ad83-aaec12cc76a9",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "402100ab-959a-4c88-9254-f7076513cbc6",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "bd8a30de-d3a3-4836-8950-7664441f2f41",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "dfe486b1-4ca7-4cd9-9dda-9b9b756bf231",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
   }
 ]

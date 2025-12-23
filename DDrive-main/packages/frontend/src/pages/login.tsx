@@ -70,8 +70,8 @@ export default function LoginPage() {
         try {
             // Verify credentials with backend
             const response = await authService.login({
-                email: values.email,
-                password: values.password
+                email: values.email.trim(),
+                password: values.password.trim()
             });
 
             // Store credentials

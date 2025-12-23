@@ -111,10 +111,10 @@ export default function SignupPage() {
         try {
             // Register user via API
             const response = await authService.signup({
-                name: values.fullName,
-                email: values.email,
-                phone: values.phone,
-                password: values.password,
+                name: values.fullName.trim(),
+                email: values.email.trim(),
+                phone: values.phone.trim(),
+                password: values.password.trim(),
                 role: selectedRole
             });
 
@@ -158,11 +158,11 @@ export default function SignupPage() {
                     errorMessage = parsed.error;
                 }
             } catch (e) {
-                // Not JSON, use original string
+                // Not JSON, check if it's the raw string we know
             }
 
             // Handle duplicate user error specifically
-            if (errorMessage.includes('User already exists')) {
+            if (errorMessage.includes('User already exists') || JSON.stringify(errorMessage).includes('User already exists')) {
                 // Don't log as error to console, it's a handled business case
                 console.log('Signup: User already exists, redirecting to login...');
 

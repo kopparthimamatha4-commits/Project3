@@ -1,6 +1,9 @@
 import React from 'react';
-import { Car, Award, Users, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { FaCar } from "react-icons/fa";
+import { MdWorkspacePremium } from "react-icons/md";
+import { RiUserShared2Line } from "react-icons/ri";
 
 export const ServicesSection: React.FC = () => {
     const services = [
@@ -9,7 +12,7 @@ export const ServicesSection: React.FC = () => {
             title: 'Standard Rides',
             description: 'Reliable and comfortable rides for your everyday commute. Perfect for getting to work or meeting friends.',
             price: 'Starting at ₹49',
-            icon: Car,
+            icon: FaCar,
             color: 'blue',
             features: ['AC Vehicles', '4 Seater', 'Instant Booking']
         },
@@ -18,7 +21,7 @@ export const ServicesSection: React.FC = () => {
             title: 'Premium Rides',
             description: 'Experience luxury with top-rated drivers and high-end vehicles. Elevate your travel experience.',
             price: 'Starting at ₹99',
-            icon: Award,
+            icon: MdWorkspacePremium,
             color: 'purple',
             popular: true,
             features: ['Luxury Sedans/SUVs', 'Top-rated Drivers', 'Priority Support']
@@ -28,7 +31,7 @@ export const ServicesSection: React.FC = () => {
             title: 'Shared Rides',
             description: 'Save money and the environment by sharing your ride with verified passengers traveling your way.',
             price: 'Starting at ₹29',
-            icon: Users,
+            icon: RiUserShared2Line,
             color: 'emerald',
             features: ['Split Fare', 'Verified Co-riders', 'Eco-friendly']
         }
@@ -41,7 +44,7 @@ export const ServicesSection: React.FC = () => {
                     bg: 'bg-purple-50 group-hover:bg-purple-100',
                     text: 'text-purple-700',
                     border: 'border-purple-200 group-hover:border-purple-300',
-                    iconBg: 'bg-purple-100',
+                    iconBg: 'bg-transparent',
                     button: 'bg-purple-600 hover:bg-purple-700'
                 };
             case 'emerald':
@@ -49,7 +52,7 @@ export const ServicesSection: React.FC = () => {
                     bg: 'bg-emerald-50 group-hover:bg-emerald-100',
                     text: 'text-emerald-700',
                     border: 'border-emerald-200 group-hover:border-emerald-300',
-                    iconBg: 'bg-emerald-100',
+                    iconBg: 'bg-transparent',
                     button: 'bg-emerald-600 hover:bg-emerald-700'
                 };
             default: // blue
@@ -57,7 +60,7 @@ export const ServicesSection: React.FC = () => {
                     bg: 'bg-blue-50 group-hover:bg-blue-100',
                     text: 'text-blue-700',
                     border: 'border-blue-200 group-hover:border-blue-300',
-                    iconBg: 'bg-blue-100',
+                    iconBg: 'bg-transparent',
                     button: 'bg-blue-600 hover:bg-blue-700'
                 };
         }
@@ -103,8 +106,8 @@ export const ServicesSection: React.FC = () => {
                                     </div>
                                 )}
 
-                                <div className={`w-12 h-12 rounded-xl ${colors.iconBg} flex items-center justify-center mb-4 transition-colors duration-300`}>
-                                    <Icon className={`w-6 h-6 ${colors.text}`} />
+                                <div className={`mb-4 transition-colors duration-300`}>
+                                    <Icon className={`w-12 h-12 ${colors.text}`} style={{ fontSize: '45px' }} />
                                 </div>
 
                                 <h3 className="text-xl font-bold text-slate-900 mb-2">{service.title}</h3>

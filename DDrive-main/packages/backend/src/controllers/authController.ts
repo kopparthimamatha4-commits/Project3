@@ -50,6 +50,7 @@ export const signup = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
+        console.log('Login attempt:', { email, passwordProvided: !!password });
 
         if (!email || !password) {
             return res.status(400).json({ error: 'Email and password required' });
@@ -57,11 +58,15 @@ export const login = async (req: Request, res: Response) => {
 
         const user = await userService.findUserByEmail(email);
         if (!user) {
+            console.log(`Login failed: User not found for email '${email}'`);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
         const isMatch = await bcrypt.compare(password, user.passwordHash);
         if (!isMatch) {
+            console.log(`Login failed: Password mismatch for user '${email}'`);
+            console.log(`Debug: Hash in DB: ${user.passwordHash.substring(0, 10)}...`);
+            console.log(`Debug: Provided Password Length: ${password.length}`);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 

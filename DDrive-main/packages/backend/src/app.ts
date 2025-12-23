@@ -35,9 +35,7 @@ app.use('/api/drivers', driverRoutes);
 app.use('/api/driver', driverProfileRoutes);
 app.use('/api/driver', driverDocumentsRoutes);
 
-app.get('/', (req, res) => {
-    res.send('D-Drive API is running');
-});
+
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });

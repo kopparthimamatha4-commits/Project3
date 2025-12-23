@@ -52,7 +52,7 @@ class UserService {
 
     async findUserByEmail(email: string): Promise<User | undefined> {
         const users = await this.readUsers();
-        return users.find(u => u.email === email);
+        return users.find(u => u.email.toLowerCase() === email.toLowerCase());
     }
 
     async findUserById(id: string): Promise<User | undefined> {
