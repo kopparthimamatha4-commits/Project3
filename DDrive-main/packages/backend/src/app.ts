@@ -7,10 +7,11 @@ import dataRoutes from './routes/dataRoutes';
 import vehicleRoutes from './routes/vehicleRoutes';
 import walletRoutes from './routes/walletRoutes';
 import settingsRoutes from './routes/settingsRoutes';
-import riderRoutes from './routes/riderRoutes';
+import riderRoutes from './routes/rider.routes';
 import driverRoutes from './routes/driver.routes';
 import driverProfileRoutes from './routes/driverProfile';
 import driverDocumentsRoutes from './routes/driverDocuments';
+import notificationsRoutes from './routes/notifications';
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/rider', riderRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/driver', driverProfileRoutes);
 app.use('/api/driver', driverDocumentsRoutes);
+app.use('/api/driver', notificationsRoutes);
 
 
 

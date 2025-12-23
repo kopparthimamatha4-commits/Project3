@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
     FileText, Upload, CheckCircle, XCircle, Clock, AlertTriangle,
-    ChevronRight, Eye, X, Calendar, Shield, Car, CreditCard, User,
+    Eye, X, Calendar, Shield, Car, CreditCard, User,
     AlertCircle, Check, Info
 } from 'lucide-react';
 
@@ -129,55 +129,47 @@ export default function DriverDocuments() {
         switch (status) {
             case 'verified':
                 return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-xs font-bold">
-                        <CheckCircle size={14} />
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded text-xs font-medium">
+                        <CheckCircle size={12} />
                         Verified
                     </div>
                 );
             case 'pending':
                 return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-lg text-xs font-bold">
-                        <Clock size={14} />
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded text-xs font-medium">
+                        <Clock size={12} />
                         Pending
                     </div>
                 );
             case 'rejected':
                 return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg text-xs font-bold">
-                        <XCircle size={14} />
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-500 rounded text-xs font-medium">
+                        <XCircle size={12} />
                         Rejected
                     </div>
                 );
             case 'expiring_soon':
                 return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 rounded-lg text-xs font-bold">
-                        <AlertTriangle size={14} />
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded text-xs font-medium">
+                        <AlertTriangle size={12} />
                         Expiring Soon
                     </div>
                 );
             case 'expired':
                 return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg text-xs font-bold">
-                        <XCircle size={14} />
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-500 rounded text-xs font-medium">
+                        <XCircle size={12} />
                         Expired
                     </div>
                 );
             default:
                 return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-bold">
-                        <AlertCircle size={14} />
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded text-xs font-medium">
+                        <AlertCircle size={12} />
                         Not Uploaded
                     </div>
                 );
         }
-    };
-
-    const isDocumentExpiringSoon = (expiryDate?: string) => {
-        if (!expiryDate) return false;
-        const expiry = new Date(expiryDate);
-        const today = new Date();
-        const daysUntilExpiry = Math.floor((expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-        return daysUntilExpiry <= 30 && daysUntilExpiry > 0;
     };
 
     if (loading || !documents) {
@@ -185,8 +177,8 @@ export default function DriverDocuments() {
             <DriverLayout>
                 <div className="h-full flex items-center justify-center">
                     <div className="text-center">
-                        <div className="w-16 h-16 border-4 border-emerald-700 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                        <p className="text-slate-600 dark:text-slate-400">Loading documents...</p>
+                        <div className="w-12 h-12 border-3 border-slate-200 dark:border-slate-700 border-t-slate-600 rounded-full animate-spin mx-auto mb-4"></div>
+                        <p className="text-slate-600 dark:text-slate-400 text-sm">Loading documents...</p>
                     </div>
                 </div>
             </DriverLayout>
@@ -195,131 +187,85 @@ export default function DriverDocuments() {
 
     return (
         <DriverLayout>
-            <div className="h-full overflow-y-auto bg-gradient-to-br from-slate-50 to-emerald-50/20 dark:from-slate-950 dark:to-emerald-950/20">
+            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
-                <div className="bg-white dark:bg-slate-900 shadow-sm p-6">
-                    <div className="max-w-7xl mx-auto">
-                        {/* Breadcrumb */}
-                        <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 mb-4">
-                            <span>Profile</span>
-                            <ChevronRight size={16} />
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">Documents</span>
-                        </div>
-
-                        {/* Title */}
-                        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">
-                            Driver Documents & Verification
-                        </h1>
-                        <p className="text-sm text-slate-600 dark:text-slate-400">
-                            Upload and manage your verification documents
-                        </p>
-                    </div>
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Documents & Verification</h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Upload and manage your verification documents
+                    </p>
                 </div>
 
-                <div className="max-w-7xl mx-auto p-6 space-y-6">
-                    {/* Verification Status Banner */}
-                    {!documents.canAcceptRides && (
-                        <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-4 rounded-lg">
-                            <div className="flex items-start gap-3">
-                                <AlertTriangle size={20} className="text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
-                                <div>
-                                    <h3 className="text-sm font-bold text-yellow-800 dark:text-yellow-300 mb-1">
-                                        Verification Incomplete
-                                    </h3>
-                                    <p className="text-xs text-yellow-700 dark:text-yellow-400 mb-2">
-                                        Complete document verification to start accepting rides.
-                                    </p>
-                                    {documents.pendingDocuments.length > 0 && (
-                                        <p className="text-xs text-yellow-700 dark:text-yellow-400">
-                                            <strong>Pending:</strong> {documents.pendingDocuments.join(', ')}
-                                        </p>
-                                    )}
+                <div className="max-w-7xl mx-auto p-5">
+                    {/* Single Encompassing Card */}
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+
+                        {/* Verification Status Section */}
+                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Verification Status</h2>
+
+                            {!documents.canAcceptRides ? (
+                                <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                    <div className="flex items-start gap-3">
+                                        <AlertTriangle size={18} className="text-slate-600 dark:text-slate-400 flex-shrink-0 mt-0.5" />
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
+                                                Verification Incomplete
+                                            </h3>
+                                            <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
+                                                Complete document verification to start accepting rides.
+                                            </p>
+                                            {documents.pendingDocuments.length > 0 && (
+                                                <p className="text-xs text-slate-600 dark:text-slate-400">
+                                                    <strong>Pending:</strong> {documents.pendingDocuments.join(', ')}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {documents.canAcceptRides && (
-                        <div className="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 p-4 rounded-lg">
-                            <div className="flex items-start gap-3">
-                                <CheckCircle size={20} className="text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                                <div>
-                                    <h3 className="text-sm font-bold text-green-800 dark:text-green-300 mb-1">
-                                        Verification Complete
-                                    </h3>
-                                    <p className="text-xs text-green-700 dark:text-green-400">
-                                        All documents verified. You can now accept ride requests.
-                                    </p>
+                            ) : (
+                                <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                    <div className="flex items-start gap-3">
+                                        <CheckCircle size={18} className="text-slate-700 dark:text-slate-300 flex-shrink-0 mt-0.5" />
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
+                                                Verification Complete
+                                            </h3>
+                                            <p className="text-xs text-slate-600 dark:text-slate-400">
+                                                All documents verified. You can now accept ride requests.
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    )}
+                            )}
 
-                    {/* Expiring Documents Warning */}
-                    {documents.expiringDocuments.length > 0 && (
-                        <div className="bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-500 p-4 rounded-lg">
-                            <div className="flex items-start gap-3">
-                                <AlertTriangle size={20} className="text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
-                                <div>
-                                    <h3 className="text-sm font-bold text-orange-800 dark:text-orange-300 mb-1">
-                                        Documents Expiring Soon
-                                    </h3>
-                                    <p className="text-xs text-orange-700 dark:text-orange-400">
-                                        {documents.expiringDocuments.join(', ')} will expire within 30 days. Please renew.
-                                    </p>
+                            {/* Expiring Documents Warning */}
+                            {documents.expiringDocuments.length > 0 && (
+                                <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                    <div className="flex items-start gap-3">
+                                        <AlertTriangle size={18} className="text-slate-600 dark:text-slate-400 flex-shrink-0 mt-0.5" />
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
+                                                Documents Expiring Soon
+                                            </h3>
+                                            <p className="text-xs text-slate-600 dark:text-slate-400">
+                                                {documents.expiringDocuments.join(', ')} will expire within 30 days. Please renew.
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
-                    )}
 
-                    {/* Identity Documents */}
-                    <div>
-                        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                            <User size={20} className="text-emerald-700" />
-                            Identity Documents
-                        </h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {/* Aadhaar Card */}
-                            <DocumentCard
-                                icon={CreditCard}
-                                title="Aadhaar Card"
-                                required={true}
-                                status={documents.documents.aadhaar.overallStatus}
-                                front={documents.documents.aadhaar.front}
-                                back={documents.documents.aadhaar.back}
-                                onUpload={(side) => openUploadModal('aadhaar', side, 'Aadhaar Card')}
-                            />
-
-                            {/* PAN Card */}
-                            <DocumentCard
-                                icon={CreditCard}
-                                title="PAN Card"
-                                required={true}
-                                status={documents.documents.pan.overallStatus}
-                                front={documents.documents.pan.front}
-                                onUpload={(side) => openUploadModal('pan', side, 'PAN Card')}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Driving License */}
-                    <div>
-                        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                            <Shield size={20} className="text-emerald-700" />
-                            Driving License
-                        </h2>
-
-                        {/* Driver Type Info */}
-                        <div className="bg-white dark:bg-slate-900 shadow-lg rounded-2xl p-6 mb-4">
-                            <h3 className="text-sm font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-3">
-                                Driver Type
-                            </h3>
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
-                                    <Car size={24} className="text-emerald-700 dark:text-emerald-400" />
+                        {/* Driver Type Section */}
+                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Driver Type</h2>
+                            <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 rounded-lg flex items-center justify-center">
+                                    <Car size={20} className="text-slate-600 dark:text-slate-400" />
                                 </div>
                                 <div>
-                                    <p className="text-lg font-black text-slate-900 dark:text-white">{documents.driverType} Driver</p>
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{documents.driverType} Driver</p>
                                     {documents.documents.drivingLicense.authorizedVehicles && (
                                         <p className="text-xs text-slate-600 dark:text-slate-400">
                                             Authorized: {documents.documents.drivingLicense.authorizedVehicles}
@@ -329,46 +275,76 @@ export default function DriverDocuments() {
                             </div>
                         </div>
 
-                        <DocumentCard
-                            icon={Shield}
-                            title="Driving License"
-                            required={true}
-                            status={documents.documents.drivingLicense.overallStatus}
-                            front={documents.documents.drivingLicense.front}
-                            back={documents.documents.drivingLicense.back}
-                            expiryDate={documents.documents.drivingLicense.expiryDate}
-                            licenseNumber={documents.documents.drivingLicense.licenseNumber}
-                            vehicleClass={documents.documents.drivingLicense.vehicleClass}
-                            onUpload={(side) => openUploadModal('drivingLicense', side, 'Driving License')}
-                        />
-                    </div>
+                        {/* Identity Documents Section */}
+                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Identity Documents</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {/* Aadhaar Card */}
+                                <DocumentCard
+                                    icon={CreditCard}
+                                    title="Aadhaar Card"
+                                    required={true}
+                                    status={documents.documents.aadhaar.overallStatus}
+                                    front={documents.documents.aadhaar.front}
+                                    back={documents.documents.aadhaar.back}
+                                    onUpload={(side) => openUploadModal('aadhaar', side, 'Aadhaar Card')}
+                                    getStatusBadge={getStatusBadge}
+                                />
 
-                    {/* Upload Instructions */}
-                    <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-4 rounded-lg">
-                        <div className="flex items-start gap-3">
-                            <Info size={20} className="text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                            <div>
-                                <h3 className="text-sm font-bold text-blue-800 dark:text-blue-300 mb-2">
-                                    Upload Guidelines
-                                </h3>
-                                <ul className="text-xs text-blue-700 dark:text-blue-400 space-y-1">
+                                {/* PAN Card */}
+                                <DocumentCard
+                                    icon={CreditCard}
+                                    title="PAN Card"
+                                    required={true}
+                                    status={documents.documents.pan.overallStatus}
+                                    front={documents.documents.pan.front}
+                                    onUpload={(side) => openUploadModal('pan', side, 'PAN Card')}
+                                    getStatusBadge={getStatusBadge}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Driving License Section */}
+                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Driving License</h2>
+                            <DocumentCard
+                                icon={Shield}
+                                title="Driving License"
+                                required={true}
+                                status={documents.documents.drivingLicense.overallStatus}
+                                front={documents.documents.drivingLicense.front}
+                                back={documents.documents.drivingLicense.back}
+                                expiryDate={documents.documents.drivingLicense.expiryDate}
+                                licenseNumber={documents.documents.drivingLicense.licenseNumber}
+                                vehicleClass={documents.documents.drivingLicense.vehicleClass}
+                                onUpload={(side) => openUploadModal('drivingLicense', side, 'Driving License')}
+                                getStatusBadge={getStatusBadge}
+                            />
+                        </div>
+
+                        {/* Upload Instructions */}
+                        <div>
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Upload Guidelines</h2>
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
                                     {documents.uploadInstructions.requirements.map((req, index) => (
                                         <li key={index} className="flex items-start gap-2">
-                                            <Check size={14} className="flex-shrink-0 mt-0.5" />
+                                            <Check size={12} className="flex-shrink-0 mt-0.5" />
                                             <span>{req}</span>
                                         </li>
                                     ))}
                                     <li className="flex items-start gap-2">
-                                        <Check size={14} className="flex-shrink-0 mt-0.5" />
+                                        <Check size={12} className="flex-shrink-0 mt-0.5" />
                                         <span>Accepted formats: {documents.uploadInstructions.acceptedFormats.join(', ')}</span>
                                     </li>
                                     <li className="flex items-start gap-2">
-                                        <Check size={14} className="flex-shrink-0 mt-0.5" />
+                                        <Check size={12} className="flex-shrink-0 mt-0.5" />
                                         <span>Maximum file size: {documents.uploadInstructions.maxFileSize}</span>
                                     </li>
                                 </ul>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </div>
@@ -376,9 +352,9 @@ export default function DriverDocuments() {
             {/* Upload Modal */}
             {showUploadModal && selectedDocument && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg max-w-lg w-full p-6 shadow-2xl">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                                 Upload {selectedDocument.name}
                             </h2>
                             <button
@@ -400,13 +376,13 @@ export default function DriverDocuments() {
                             </div>
 
                             {uploadPreview ? (
-                                <div className="border-2 border-dashed border-emerald-700 rounded-lg p-4">
+                                <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-4">
                                     <img src={uploadPreview} alt="Preview" className="w-full h-64 object-contain rounded-lg" />
                                 </div>
                             ) : (
-                                <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-8 flex flex-col items-center justify-center cursor-pointer hover:border-emerald-700 transition-colors">
-                                    <Upload size={48} className="text-slate-400 mb-4" />
-                                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-8 flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 dark:hover:border-slate-600 transition-colors">
+                                    <Upload size={40} className="text-slate-400 mb-4" />
+                                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                         Click to upload
                                     </p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -428,23 +404,23 @@ export default function DriverDocuments() {
                                         setUploadFile(null);
                                         setUploadPreview('');
                                     }}
-                                    className="flex-1 py-3 rounded-lg border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="flex-1 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={handleUpload}
                                     disabled={!uploadFile || uploading}
-                                    className="flex-1 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="flex-1 py-2.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                                 >
                                     {uploading ? (
                                         <>
-                                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                                             Uploading...
                                         </>
                                     ) : (
                                         <>
-                                            <Upload size={18} />
+                                            <Upload size={16} />
                                             Upload
                                         </>
                                     )}
@@ -468,60 +444,20 @@ const DocumentCard: React.FC<{
     back?: DocumentSide;
     expiryDate?: string;
     licenseNumber?: string;
-    policyNumber?: string;
     vehicleClass?: string;
     onUpload: (side: string) => void;
-}> = ({ icon: Icon, title, required, status, front, back, expiryDate, licenseNumber, policyNumber, vehicleClass, onUpload }) => {
-    const getStatusBadge = (status: string) => {
-        switch (status) {
-            case 'verified':
-                return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-xs font-bold">
-                        <CheckCircle size={14} />
-                        Verified
-                    </div>
-                );
-            case 'pending':
-                return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-lg text-xs font-bold">
-                        <Clock size={14} />
-                        Pending
-                    </div>
-                );
-            case 'rejected':
-                return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg text-xs font-bold">
-                        <XCircle size={14} />
-                        Rejected
-                    </div>
-                );
-            case 'expiring_soon':
-                return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 rounded-lg text-xs font-bold">
-                        <AlertTriangle size={14} />
-                        Expiring Soon
-                    </div>
-                );
-            default:
-                return (
-                    <div className="flex items-center gap-1 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-bold">
-                        <AlertCircle size={14} />
-                        Not Uploaded
-                    </div>
-                );
-        }
-    };
-
+    getStatusBadge: (status: string) => JSX.Element;
+}> = ({ icon: Icon, title, required, status, front, back, expiryDate, licenseNumber, vehicleClass, onUpload, getStatusBadge }) => {
     return (
-        <div className="bg-white dark:bg-slate-900 shadow-lg rounded-2xl p-6">
-            <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
-                        <Icon size={20} className="text-emerald-700 dark:text-emerald-400" />
+        <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+            <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-slate-100 dark:bg-slate-700 rounded-lg flex items-center justify-center">
+                        <Icon size={16} className="text-slate-600 dark:text-slate-400" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h3>
-                        {required && <p className="text-xs text-red-600 dark:text-red-400">Required</p>}
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+                        {required && <p className="text-xs text-slate-500 dark:text-slate-400">Required</p>}
                     </div>
                 </div>
                 {getStatusBadge(status)}
@@ -529,34 +465,28 @@ const DocumentCard: React.FC<{
 
             {/* Document Details */}
             {expiryDate && (
-                <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                    <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <Calendar size={14} />
+                <div className="mb-3 p-2 bg-white dark:bg-slate-900 rounded text-xs text-slate-600 dark:text-slate-400">
+                    <div className="flex items-center gap-2">
+                        <Calendar size={12} />
                         <span>Expires: {new Date(expiryDate).toLocaleDateString()}</span>
                     </div>
                 </div>
             )}
 
             {licenseNumber && (
-                <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                    <p className="text-xs text-slate-600 dark:text-slate-400">License No: <strong>{licenseNumber}</strong></p>
+                <div className="mb-3 p-2 bg-white dark:bg-slate-900 rounded text-xs text-slate-600 dark:text-slate-400">
+                    License No: <strong>{licenseNumber}</strong>
                 </div>
             )}
 
             {vehicleClass && (
-                <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Vehicle Class: <strong>{vehicleClass}</strong></p>
-                </div>
-            )}
-
-            {policyNumber && (
-                <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Policy No: <strong>{policyNumber}</strong></p>
+                <div className="mb-3 p-2 bg-white dark:bg-slate-900 rounded text-xs text-slate-600 dark:text-slate-400">
+                    Vehicle Class: <strong>{vehicleClass}</strong>
                 </div>
             )}
 
             {/* Upload Sections */}
-            <div className="space-y-3">
+            <div className="space-y-2">
                 <DocumentSideUpload
                     label="Front"
                     side={front}
@@ -583,22 +513,22 @@ const DocumentSideUpload: React.FC<{
     const getStatusIcon = () => {
         switch (side.status) {
             case 'verified':
-                return <CheckCircle size={16} className="text-green-600" />;
+                return <CheckCircle size={14} className="text-slate-600 dark:text-slate-400" />;
             case 'pending':
-                return <Clock size={16} className="text-yellow-600" />;
+                return <Clock size={14} className="text-slate-500 dark:text-slate-500" />;
             case 'rejected':
-                return <XCircle size={16} className="text-red-600" />;
+                return <XCircle size={14} className="text-slate-500 dark:text-slate-500" />;
             default:
-                return <Upload size={16} className="text-slate-400" />;
+                return <Upload size={14} className="text-slate-400" />;
         }
     };
 
     return (
-        <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <div className="flex items-center justify-between p-2 bg-white dark:bg-slate-900 rounded">
             <div className="flex items-center gap-2">
                 {getStatusIcon()}
                 <div>
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">{label}</p>
+                    <p className="text-xs font-medium text-slate-900 dark:text-white">{label}</p>
                     {side.uploaded && (
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                             {side.status === 'verified' ? 'Verified' : side.status === 'pending' ? 'Under Review' : 'Rejected'}
@@ -608,7 +538,7 @@ const DocumentSideUpload: React.FC<{
             </div>
             <button
                 onClick={onUpload}
-                className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors"
+                className="px-3 py-1 rounded bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium transition-colors"
             >
                 {side.uploaded ? 'Replace' : 'Upload'}
             </button>

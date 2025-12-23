@@ -1,0 +1,46 @@
+{
+  "notifications": [
+    {
+      "id": "1",
+      "driverId": "DRV-001",
+      "type": "earnings",
+      "title": "Payout Processed",
+      "message": "Your payout of ₹5,000 has been successfully processed to your bank account.",
+      "timestamp": "2025-12-19T10:00:00.000Z",
+      "read": true,
+      "fullContent": "Dear Driver,\n\nWe're pleased to inform you that your payout request has been successfully processed.\n\n**Payout Details:**\n- Amount: ₹5,000\n- Processing Date: 19/12/2025\n- Bank Account: ****1234\n- Transaction ID: TXN123456\n\nThe amount should reflect in your bank account within 1-2 business days.",
+      "metadata": {
+        "amount": "₹5,000"
+      }
+    },
+    {
+      "id": "2",
+      "driverId": "DRV-001",
+      "type": "trip",
+      "title": "Trip Completed",
+      "message": "You completed a trip to Jubilee Hills. Earnings: ₹285",
+      "timestamp": "2025-12-19T07:00:00.000Z",
+      "read": false,
+      "fullContent": "Trip Completed Successfully!\n\n**Trip Summary:**\n- Trip ID: #TRP1234\n- Pickup: Hitech City, Hyderabad\n- Drop-off: Jubilee Hills, Hyderabad\n- Distance: 8.5 km\n- Duration: 22 minutes\n- Fare: ₹285",
+      "metadata": {
+        "amount": "₹285",
+        "location": "Jubilee Hills",
+        "tripId": "TRP1234"
+      }
+    },
+    {
+      "id": "3",
+      "driverId": "DRV-001",
+      "type": "success",
+      "title": "Rating Received",
+      "message": "You received a 5-star rating from your last passenger!",
+      "timestamp": "2025-12-18T12:00:00.000Z",
+      "read": false,
+      "actionUrl": "/driver/profile",
+      "fullContent": "Congratulations! 🌟\n\nYou've received an excellent 5-star rating from your recent passenger!",
+      "metadata": {
+        "rating": 5
+      }
+    }
+  ]
+}

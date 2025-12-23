@@ -64,91 +64,6 @@
       "onlineHours": 1250,
       "averageRating": 4.8
     },
-    "membership": {
-      "membershipType": "premium",
-      "commission": 10,
-      "benefits": [
-        "Highest priority requests",
-        "Lowest commission (10%)",
-        "Dedicated account manager",
-        "Premium insurance coverage",
-        "Exclusive airport pickups"
-      ],
-      "type": "premium"
-    },
-    "bankDetails": {
-      "accountHolderName": "Rajesh Kumar",
-      "accountNumber": "1234567890",
-      "ifscCode": "HDFC0001234",
-      "bankName": "HDFC Bank",
-      "branch": "Hitech City, Hyderabad"
-    },
-    "preferences": {
-      "language": "English",
-      "notifications": {
-        "rides": true,
-        "earnings": true,
-        "promotions": false,
-        "updates": true
-      },
-      "workingHours": {
-        "preferredStart": "08:00",
-        "preferredEnd": "20:00"
-      }
-    }
-  },
-  "membershipPlans": {
-    "standard": {
-      "name": "Standard",
-      "price": 0,
-      "commission": 18,
-      "color": "slate",
-      "benefits": [
-        "Standard ride requests",
-        "Basic support",
-        "Weekly earnings report"
-      ]
-    },
-    "gold": {
-      "name": "Gold",
-      "price": 999,
-      "commission": 12,
-      "color": "yellow",
-      "benefits": [
-        "Priority ride requests",
-        "Lower commission (12% vs 18%)",
-        "24/7 premium support",
-        "Exclusive bonuses",
-        "Free vehicle maintenance"
-      ],
-      "savings": "Save ₹6,000/month on commission"
-    },
-    "premium": {
-      "name": "Premium",
-      "price": 1999,
-      "commission": 10,
-      "color": "purple",
-      "benefits": [
-        "Highest priority requests",
-        "Lowest commission (10%)",
-        "Dedicated account manager",
-        "Premium insurance coverage",
-        "Exclusive airport pickups",
-        "VIP customer support"
-      ],
-      "savings": "Save ₹8,000/month on commission"
-    }
-  },
-  "standardDriver": {
-    "membershipType": "standard",
-    "commission": 18,
-    "benefits": [
-      "Standard ride requests",
-      "Basic support",
-      "Weekly earnings report"
-    ]
-  },
-  "premiumDriver": {
     "membershipType": "premium",
     "commission": 10,
     "benefits": [
@@ -157,6 +72,90 @@
       "Dedicated account manager",
       "Premium insurance coverage",
       "Exclusive airport pickups"
-    ]
+    ],
+    "validUntil": "2026-01-18T11:13:47.373Z"
+  },
+  "bankDetails": {
+    "accountHolderName": "Rajesh Kumar",
+    "accountNumber": "1234567890",
+    "ifscCode": "HDFC0001234",
+    "bankName": "HDFC Bank",
+    "branch": "Hitech City, Hyderabad"
+  },
+  "preferences": {
+    "language": "English",
+    "notifications": {
+      "rides": true,
+      "earnings": true,
+      "promotions": false,
+      "updates": true
+    },
+    "workingHours": {
+      "preferredStart": "08:00",
+      "preferredEnd": "20:00"
+    }
   }
+},
+"membershipPlans": {
+  "standard": {
+    "name": "Standard",
+    "price": 0,
+    "commission": 18,
+    "color": "slate",
+    "benefits": [
+      "Standard ride requests",
+      "Basic support",
+      "Weekly earnings report"
+    ]
+  },
+  "gold": {
+    "name": "Gold",
+    "price": 999,
+    "commission": 12,
+    "color": "yellow",
+    "benefits": [
+      "Priority ride requests",
+      "Lower commission (12% vs 18%)",
+      "24/7 premium support",
+      "Exclusive bonuses",
+      "Free vehicle maintenance"
+    ],
+    "savings": "Save ₹6,000/month on commission"
+  },
+  "premium": {
+    "name": "Premium",
+    "price": 1999,
+    "commission": 10,
+    "color": "purple",
+    "benefits": [
+      "Highest priority requests",
+      "Lowest commission (10%)",
+      "Dedicated account manager",
+      "Premium insurance coverage",
+      "Exclusive airport pickups",
+      "VIP customer support"
+    ],
+    "savings": "Save ₹8,000/month on commission"
+  }
+},
+"standardDriver": {
+  "membershipType": "standard",
+  "commission": 18,
+  "benefits": [
+    "Standard ride requests",
+    "Basic support",
+    "Weekly earnings report"
+  ]
+},
+"premiumDriver": {
+  "membershipType": "premium",
+  "commission": 10,
+  "benefits": [
+    "Highest priority requests",
+    "Lowest commission (10%)",
+    "Dedicated account manager",
+    "Premium insurance coverage",
+    "Exclusive airport pickups"
+  ]
+}
 }
