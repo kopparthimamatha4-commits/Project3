@@ -36,6 +36,8 @@ io.on('connection', (socket) => {
         console.log('Client disconnected:', socket.id);
     });
 });
+const tripService_1 = require("./services/tripService");
+tripService_1.tripService.setSocket(io);
 const PORT = process.env.PORT || 4000;
 server.listen(PORT, () => {
     console.log(`🚀 D-Drive Backend running on port ${PORT}`);

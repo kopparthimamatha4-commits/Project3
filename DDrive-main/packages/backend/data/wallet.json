@@ -290,5 +290,11 @@
     "balance": 0,
     "cards": [],
     "transactions": []
+  },
+  {
+    "userId": "8473cec0-47fe-45da-bb66-517be1876521",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
   }
 ]

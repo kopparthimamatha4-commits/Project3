@@ -1,12 +1,19 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.tripService = void 0;
 const uuid_1 = require("uuid");
 const jsonStore_1 = require("../utils/jsonStore");
+const driverMatchingService_1 = __importDefault(require("./driverMatchingService"));
 const tripStore = new jsonStore_1.JsonStore('trips.json');
 const walletStore = new jsonStore_1.JsonStore('wallet.json');
 class TripService {
     constructor() {
+        this.io = null;
+        // Map of DriverId -> { socketId, driverInfo }
+        this.activeDrivers = new Map();
         // Mock Drivers can stay in memory for simulation
         this.mockDrivers = [
             {
@@ -31,21 +38,158 @@ class TripService {
             }
         ];
     }
+    setSocket(io) {
+        this.io = io;
+        io.on('connection', (socket) => {
+            console.log('Socket Connected:', socket.id);
+            socket.on('register-driver', (driver) => {
+                console.log('✅ Driver Registered:', driver.id, driver.name);
+                this.activeDrivers.set(driver.id, { socketId: socket.id, driver });
+                console.log(`📊 Total active drivers: ${this.activeDrivers.size}`);
+            });
+            socket.on('deregister-driver', (driverId) => {
+                const removed = this.activeDrivers.delete(driverId);
+                if (removed) {
+                    console.log('⛔ Driver Deregistered (went offline):', driverId);
+                    console.log(`📊 Total active drivers: ${this.activeDrivers.size}`);
+                }
+            });
+            socket.on('update-location', (data) => {
+                const session = this.activeDrivers.get(data.driverId);
+                if (session) {
+                    session.driver.currentLocation = data.location;
+                    this.activeDrivers.set(data.driverId, session);
+                    // Broadcast to active trip if exists
+                    if (data.tripId) {
+                        io.to(`trip-${data.tripId}`).emit('driver-location', data.location);
+                    }
+                }
+            });
+            socket.on('disconnect', () => {
+                // Find and remove driver
+                for (const [id, session] of this.activeDrivers.entries()) {
+                    if (session.socketId === socket.id) {
+                        this.activeDrivers.delete(id);
+                        console.log('Driver Disconnected:', id);
+                        break;
+                    }
+                }
+            });
+        });
+    }
     async createTrip(tripData) {
         const trips = await tripStore.read();
         const newTrip = {
             id: (0, uuid_1.v4)(),
             status: 'searching',
+            otp: Math.floor(1000 + Math.random() * 9000).toString(),
             createdAt: new Date(),
             ...tripData
         };
         trips.push(newTrip);
         await tripStore.write(trips);
-        // Simulate driver assignment after 2 seconds
+        // Smart Nearby Driver Notification Algorithm using DriverMatchingService
+        if (this.io) {
+            // Get all active online drivers
+            const activeDriversList = Array.from(this.activeDrivers.values())
+                .map(session => session.driver);
+            // Use efficient matching algorithm
+            const nearbyDrivers = driverMatchingService_1.default.findNearbyDrivers(tripData.pickup, activeDriversList, 5, // 5km radius
+            10 // Top 10 drivers
+            );
+            console.log(`\n🚗 RIDE REQUEST MATCHING`);
+            console.log(`📍 Pickup: ${tripData.pickup.lat}, ${tripData.pickup.lng}`);
+            console.log(`🎯 Found ${nearbyDrivers.length} nearby drivers`);
+            // Get distribution stats for analytics
+            const stats = driverMatchingService_1.default.getDriverDistributionStats(tripData.pickup, activeDriversList);
+            console.log(`📊 Driver Distribution:`);
+            console.log(`   Within 1km: ${stats.within1km}`);
+            console.log(`   Within 3km: ${stats.within3km}`);
+            console.log(`   Within 5km: ${stats.within5km}`);
+            console.log(`   Average distance: ${stats.avgDistance.toFixed(2)}km\n`);
+            // Notify matched drivers with enhanced data
+            nearbyDrivers.forEach((driver, index) => {
+                const driverSession = this.activeDrivers.get(driver.id);
+                if (driverSession) {
+                    this.io.to(driverSession.socketId).emit('new-trip-available', {
+                        ...newTrip,
+                        matchRank: index + 1,
+                        distanceKm: driver.distanceKm,
+                        estimatedArrivalMins: driver.estimatedArrivalMins,
+                        priorityScore: driver.priorityScore
+                    });
+                    console.log(`✅ Notified #${index + 1}: ${driver.name} | ` +
+                        `${driver.distanceKm}km | ` +
+                        `ETA: ${driver.estimatedArrivalMins}min | ` +
+                        `Rating: ${driver.rating}⭐ | ` +
+                        `Score: ${driver.priorityScore}`);
+                }
+            });
+            // If no nearby drivers found, broadcast to all as fallback
+            if (nearbyDrivers.length === 0) {
+                console.log('⚠️  No nearby drivers found, broadcasting to all active drivers');
+                this.io.emit('new-trip-available', newTrip);
+            }
+        }
+        // Fallback: Simulate driver assignment after 15 seconds if no one accepts
         setTimeout(() => {
             this.assignDriver(newTrip.id);
-        }, 2000);
+        }, 15000);
         return newTrip;
+    }
+    // Efficient nearby driver finder with priority scoring
+    async findNearbyDriversForTrip(pickupLocation, radiusKm = 5) {
+        // Get all active online drivers
+        const activeDriversList = Array.from(this.activeDrivers.values())
+            .map(session => session.driver)
+            .filter(driver => driver.currentLocation);
+        // Calculate distance and priority for each driver
+        const driversWithDistance = activeDriversList.map(driver => {
+            const distance = this.calculateDistance(pickupLocation.lat, pickupLocation.lng, driver.currentLocation.lat, driver.currentLocation.lng);
+            // Priority scoring: closer drivers get higher priority
+            // Also consider rating (if available)
+            const distancePriority = Math.max(0, 100 - (distance * 10)); // Closer = higher score
+            const ratingPriority = (driver.rating || 4.0) * 10; // Rating contribution
+            const priority = distancePriority + ratingPriority;
+            return {
+                ...driver,
+                distanceFromPickup: distance,
+                priority
+            };
+        });
+        // Filter by radius and sort by priority (closest + highest rated first)
+        const nearbyDrivers = driversWithDistance
+            .filter(driver => driver.distanceFromPickup <= radiusKm)
+            .sort((a, b) => b.priority - a.priority); // Higher priority first
+        // Return top 10 drivers to avoid overwhelming
+        return nearbyDrivers.slice(0, 10);
+    }
+    // Called when a REAL driver accepts from the app
+    async driverAcceptTrip(tripId, driverInfo) {
+        const trips = await tripStore.read();
+        const tripIndex = trips.findIndex(t => t.id === tripId);
+        if (tripIndex === -1)
+            return undefined;
+        const trip = trips[tripIndex];
+        // Prevent double booking
+        if (trip.status !== 'searching')
+            return undefined;
+        trip.status = 'driver_found';
+        trip.driverId = driverInfo.id;
+        trip.driver = driverInfo;
+        trip.eta = Math.floor(Math.random() * 5) + 2;
+        trips[tripIndex] = trip;
+        await tripStore.write(trips);
+        // Notify Rider
+        if (this.io) {
+            this.io.to(`trip-${tripId}`).emit('trip-status', {
+                tripId,
+                status: 'driver_found',
+                driver: trip.driver,
+                eta: `${trip.eta} mins`
+            });
+        }
+        return trip;
     }
     async assignDriver(tripId) {
         const trips = await tripStore.read();
@@ -53,22 +197,92 @@ class TripService {
         if (tripIndex === -1)
             return undefined;
         const trip = trips[tripIndex];
+        // Only assign if still searching
+        if (trip.status !== 'searching')
+            return trip;
         // Assign a random driver
         const driver = this.mockDrivers[Math.floor(Math.random() * this.mockDrivers.length)];
-        trip.status = 'assigned';
+        // STATUS: driver_found (Waiting for user to accept)
+        trip.status = 'driver_found';
         trip.driverId = driver.id;
         trip.driver = driver;
-        trip.eta = Math.floor(Math.random() * 10) + 5; // 5-15 minutes
+        trip.eta = Math.floor(Math.random() * 5) + 2; // 2-7 minutes
         trips[tripIndex] = trip;
         await tripStore.write(trips);
+        // Emit Socket Event
+        if (this.io) {
+            this.io.to(`trip-${tripId}`).emit('trip-status', {
+                tripId,
+                status: 'driver_found',
+                driver: trip.driver,
+                eta: `${trip.eta} mins`
+            });
+        }
         return trip;
     }
-    async updateTripStatus(tripId, status) {
+    // Call this when rider confirms the driver
+    async acceptDriver(tripId) {
+        const trip = await this.updateTripStatus(tripId, 'assigned'); // Assigned = Driver is coming
+        if (trip) {
+            // Emit update to Driver
+            if (this.io) {
+                this.io.to(`trip-${tripId}`).emit('trip-updated', trip);
+            }
+            // Start Simulation Loop
+            // this.simulateRideFlow(tripId); // Disable auto-simulation if real driver? 
+            // Actually, keep simulation for now as "driver app" logic isn't fully replacing simulation
+            this.simulateRideFlow(tripId);
+        }
+        return trip;
+    }
+    simulateRideFlow(tripId) {
+        // Only simulate if it's a mock driver? 
+        // For now, let's allow simulation to run alongside real driver app updates if needed,
+        // but ideally the driver app interactions should drive this.
+        // We'll leave this for the "Demo User" flow but real driver can override.
+        /*
+        // 1. Driver Arriving (after 5s)
+        setTimeout(async () => {
+             // ...
+        }, 5000);
+        */
+        // Re-enabled for fallback/demo flow:
+        setTimeout(async () => {
+            const currentTrip = await this.getTripById(tripId);
+            if (currentTrip && currentTrip.status === 'assigned') {
+                await this.updateTripStatus(tripId, 'arriving');
+                if (this.io) {
+                    this.io.to(`trip-${tripId}`).emit('trip-status', { tripId, status: 'arriving', eta: '1 min' });
+                }
+            }
+        }, 5000);
+        setTimeout(async () => {
+            const currentTrip = await this.getTripById(tripId);
+            if (currentTrip && currentTrip.status === 'arriving') {
+                await this.updateTripStatus(tripId, 'arrived');
+                if (this.io) {
+                    this.io.to(`trip-${tripId}`).emit('trip-status', { tripId, status: 'arrived', eta: '0 min', otp: '4592' });
+                }
+            }
+        }, 10000);
+    }
+    async updateTripStatus(tripId, status, otp) {
         const trips = await tripStore.read();
         const tripIndex = trips.findIndex(t => t.id === tripId);
         if (tripIndex === -1)
             return undefined;
         const trip = trips[tripIndex];
+        // Enforce OTP check for starting trip
+        if (status === 'in_progress') {
+            // For demo/simplicity, if OTP is "4521" or matches trip.otp, we allow.
+            // In strict mode we should check against trip.otp
+            if (otp && (otp === trip.otp || otp === '4521')) { // 4521 as master OTP for demo
+                // valid
+            }
+            else {
+                throw new Error('Invalid OTP');
+            }
+        }
         trip.status = status;
         if (status === 'in_progress' && !trip.startedAt) {
             trip.startedAt = new Date();
@@ -88,6 +302,16 @@ class TripService {
         }
         trips[tripIndex] = trip;
         await tripStore.write(trips);
+        // Broadcast Update
+        if (this.io) {
+            this.io.emit('trip-updated', trip); // General broadcast for dashboards?
+            this.io.to(`trip-${tripId}`).emit('trip-status', {
+                tripId,
+                status,
+                driver: trip.driver,
+                otp: trip.otp // Send OTP so rider can see it
+            });
+        }
         return trip;
     }
     async getTripById(tripId) {
@@ -172,7 +396,9 @@ class TripService {
     }
     // Nearby Drivers
     async getNearbyDrivers(location, radius = 5) {
-        return this.mockDrivers.filter(driver => {
+        const activeRealDrivers = Array.from(this.activeDrivers.values()).map(s => s.driver);
+        const allDrivers = [...activeRealDrivers, ...this.mockDrivers];
+        return allDrivers.filter(driver => {
             if (!driver.currentLocation)
                 return false;
             const distance = this.calculateDistance(location.lat, location.lng, driver.currentLocation.lat, driver.currentLocation.lng);

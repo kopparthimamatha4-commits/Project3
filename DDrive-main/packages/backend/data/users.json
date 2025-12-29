@@ -28,20 +28,7 @@
     "vehicles": [],
     "createdAt": "2025-12-18T06:56:02.348Z"
   },
-  {
-    "id": "1169713e-f86d-484e-83e4-6820cf4c54c2",
-    "name": "vivek",
-    "email": "vivek26@gmail.com",
-    "phone": "9390997955",
-    "passwordHash": "$2b$10$Huabu8oON3w7VMSqjBuc5eK/SL2wnNLfkKz4L/H.Xxo.e1dZ0e5We",
-    "role": "driver",
-    "rating": 5,
-    "walletBalance": 0,
-    "savedPlaces": [],
-    "paymentMethods": [],
-    "vehicles": [],
-    "createdAt": "2025-12-19T05:41:03.995Z"
-  },
+
   {
     "id": "ec3a5b67-ef3a-4f35-900f-084b3e690762",
     "name": "vivek",
@@ -153,5 +140,19 @@
     "paymentMethods": [],
     "vehicles": [],
     "createdAt": "2025-12-23T05:24:44.993Z"
+  },
+  {
+    "id": "8473cec0-47fe-45da-bb66-517be1876521",
+    "name": "vivek",
+    "email": "vivek@gmail.com",
+    "phone": "9390997955",
+    "passwordHash": "$2b$10$.NPmXn65WLZImUdtYDmb/e8n8mg51q77lM2xQlt6nq7yZ8KYkBuja",
+    "role": "admin",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2025-12-23T11:46:49.168Z"
   }
 ]

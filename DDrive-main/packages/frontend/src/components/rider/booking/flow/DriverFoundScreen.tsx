@@ -1,7 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { User, Star, MessageSquare, Phone, Info, Shield, Clock, MapPin, ChevronUp } from 'lucide-react';
-import { Driver } from '../BookingPanel';
+
+interface Driver {
+    id: string;
+    name: string;
+    rating: number;
+    trips: number;
+    image?: string;
+    vehicle: {
+        model: string;
+        number: string;
+        color: string;
+    };
+    phone: string;
+    price?: number; // Add price
+    vehicleModel?: string; // Add vehicleModel
+    vehicleNumber?: string; // Add vehicleNumber
+}
 
 interface DriverFoundScreenProps {
     driver: Driver;

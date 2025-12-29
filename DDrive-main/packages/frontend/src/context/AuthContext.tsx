@@ -5,11 +5,16 @@ const AuthContext = createContext<any>(null);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState(null);
 
+    const logout = () => {
+        setUser(null);
+    };
+
     return (
-        <AuthContext.Provider value={{ user, setUser }}>
+        <AuthContext.Provider value={{ user, setUser, logout }}>
             {children}
         </AuthContext.Provider>
     );
 };
 
-export const useAuthContext = () => useContext(AuthContext);
+// Alias for compatibility
+export const useAuth = () => useContext(AuthContext);

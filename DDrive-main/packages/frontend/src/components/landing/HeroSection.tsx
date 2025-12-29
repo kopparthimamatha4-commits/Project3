@@ -1,11 +1,11 @@
 import React from 'react';
 import { useRouter } from 'next/router';
 import { Navigation, ArrowRight } from 'lucide-react';
-import { useAuthContext } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 export const HeroSection: React.FC = () => {
     const router = useRouter();
-    const { user } = useAuthContext() || {}; // Fallback if context is missing
+    const { user } = useAuth() || {}; // Fallback if context is missing
 
     const handleBookDriver = () => {
         if (user) {

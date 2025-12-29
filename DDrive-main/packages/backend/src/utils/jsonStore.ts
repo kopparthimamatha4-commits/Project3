@@ -13,7 +13,13 @@ export class JsonStore<T> {
     async read(): Promise<T> {
         try {
             const data = await fs.readFile(this.filePath, 'utf-8');
-            return JSON.parse(data);
+            try {
+                return JSON.parse(data);
+            } catch (parseError) {
+                console.error(`❌ Error parsing JSON file ${this.filePath}:`, parseError);
+                // Return default/empty structure if file is corrupt
+                return [] as any;
+            }
         } catch (error: any) {
             if (error.code === 'ENOENT') {
                 // Return default empty structure if file doesn't exist

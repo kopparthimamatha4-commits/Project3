@@ -280,7 +280,7 @@ export default function NotificationDetail() {
                                             </ul>
                                         ) : (
                                             <span className="text-sm font-semibold text-slate-900 dark:text-white text-right">
-                                                {value}
+                                                {String(value)}
                                             </span>
                                         )}
                                     </div>
@@ -298,8 +298,8 @@ export default function NotificationDetail() {
                                             key={idx}
                                             onClick={() => router.push(action.href)}
                                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${action.primary
-                                                    ? 'bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white'
-                                                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                                                ? 'bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white'
+                                                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                                                 }`}
                                         >
                                             {action.label}

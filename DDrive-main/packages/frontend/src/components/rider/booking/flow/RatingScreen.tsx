@@ -1,7 +1,20 @@
 import React, { useState } from 'react';
 import { ShineButton } from '@/components/ui/ShineButton';
 import { Star, ThumbsUp } from 'lucide-react';
-import { Driver } from '../BookingPanel';
+
+interface Driver {
+    id: string;
+    name: string;
+    rating: number;
+    trips: number;
+    image?: string;
+    vehicle: {
+        model: string;
+        number: string;
+        color: string;
+    };
+    phone: string;
+}
 
 interface RatingScreenProps {
     driver: Driver;

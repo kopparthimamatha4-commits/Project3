@@ -44,7 +44,7 @@ class UserService {
     }
     async findUserByEmail(email) {
         const users = await this.readUsers();
-        return users.find(u => u.email === email);
+        return users.find(u => u.email.toLowerCase() === email.toLowerCase());
     }
     async findUserById(id) {
         const users = await this.readUsers();

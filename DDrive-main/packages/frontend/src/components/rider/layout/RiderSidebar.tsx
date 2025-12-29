@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Home, Clock, CreditCard, Settings, HelpCircle, LogOut, User, Bell } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 
 interface RiderSidebarProps {
     onClose?: () => void;
@@ -10,7 +10,7 @@ interface RiderSidebarProps {
 
 export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose }) => {
     const router = useRouter();
-    const { logout } = useAuthContext();
+    const { logout } = useAuth();
 
     const menuItems = [
         { icon: Home, label: 'Home', href: '/rider/dashboard' },

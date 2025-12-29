@@ -8,7 +8,12 @@ const getDataPath = (filename: string) => path.join(__dirname, '../data', filena
 const readData = (filename: string) => {
     const dataPath = getDataPath(filename);
     if (fs.existsSync(dataPath)) {
-        return JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+        try {
+            return JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+        } catch (e) {
+            console.error(`Error parsing ${filename}:`, e);
+            return null;
+        }
     }
     return null;
 };

@@ -14,7 +14,14 @@ class JsonStore {
     async read() {
         try {
             const data = await promises_1.default.readFile(this.filePath, 'utf-8');
-            return JSON.parse(data);
+            try {
+                return JSON.parse(data);
+            }
+            catch (parseError) {
+                console.error(`❌ Error parsing JSON file ${this.filePath}:`, parseError);
+                // Return default/empty structure if file is corrupt
+                return [];
+            }
         }
         catch (error) {
             if (error.code === 'ENOENT') {

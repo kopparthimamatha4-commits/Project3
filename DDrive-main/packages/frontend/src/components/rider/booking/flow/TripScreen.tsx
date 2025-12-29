@@ -1,6 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Phone, MessageSquare, Share2, MapPin } from 'lucide-react';
-import type { Driver, Location } from '../BookingPanel';
+// Re-defining interfaces locally to avoid circular dependencies or import errors
+interface Location {
+    name: string;
+    lat: number;
+    lng: number;
+    address: string;
+}
+
+interface Driver {
+    id: string;
+    name: string;
+    rating: number;
+    trips: number;
+    image?: string;
+    vehicle: {
+        model: string;
+        number: string;
+        color: string;
+    };
+    phone: string;
+}
 
 interface TripScreenProps {
     driver: Driver;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { QuickActionCards } from './QuickActions';
+import { QuickActions } from './QuickActions';
 import { LocationBanner } from './LocationBanner';
 import { BookingOptions } from './BookingOptions';
 import { PromoCarousel } from './PromoCarousel';
@@ -34,7 +34,13 @@ export const RiderHome: React.FC<RiderHomeProps> = ({
 
                 <BookingOptions onSelect={(opt) => console.log('Selected booking option:', opt)} />
 
-                <QuickActionCards onActionClick={onActionClick} />
+                <QuickActions
+                    savedPlaces={[
+                        { id: 1, label: 'Home', address: 'Hitech City', lat: 0, lng: 0 },
+                        { id: 2, label: 'Work', address: 'Gachibowli', lat: 0, lng: 0 }
+                    ]}
+                    onQuickBook={(place) => console.log(place)}
+                />
 
                 <TopPlaces onPlaceSelect={onPlaceSelect} />
 

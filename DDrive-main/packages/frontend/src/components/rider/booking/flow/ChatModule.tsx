@@ -1,6 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, X, Phone, User } from 'lucide-react';
-import { Driver } from '../BookingPanel';
+
+interface Driver {
+    id: string;
+    name: string;
+    rating: number;
+    trips: number;
+    image?: string;
+    vehicle: {
+        model: string;
+        number: string;
+        color: string;
+    };
+    phone: string;
+}
 
 interface ChatModuleProps {
     isOpen: boolean;

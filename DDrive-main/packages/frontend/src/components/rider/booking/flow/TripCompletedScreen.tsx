@@ -1,7 +1,21 @@
 import React from 'react';
-import { Driver } from '../BookingPanel';
 import { ShineButton } from '@/components/ui/ShineButton';
 import { Check, MapPin, Clock } from 'lucide-react';
+
+interface Driver {
+    id: string;
+    name: string;
+    rating: number;
+    trips: number;
+    image?: string;
+    vehicle: {
+        model: string;
+        number: string;
+        color: string;
+    };
+    phone: string;
+    vehicleModel?: string; // Add this too as it is used in the component
+}
 
 interface TripCompletedScreenProps {
     driver: Driver;

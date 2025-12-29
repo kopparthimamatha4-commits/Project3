@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { LayoutDashboard, Wallet, User, Car, FileText, Settings, HelpCircle, LogOut, Bell, Clock } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 
 interface DriverSidebarProps {
     onClose?: () => void;
@@ -10,7 +10,7 @@ interface DriverSidebarProps {
 
 export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose }) => {
     const router = useRouter();
-    const { logout } = useAuthContext();
+    const { logout } = useAuth();
 
     const menuItems = [
         { icon: LayoutDashboard, label: 'Home', href: '/driver/dashboard' },

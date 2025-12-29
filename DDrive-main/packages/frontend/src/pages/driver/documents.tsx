@@ -446,7 +446,7 @@ const DocumentCard: React.FC<{
     licenseNumber?: string;
     vehicleClass?: string;
     onUpload: (side: string) => void;
-    getStatusBadge: (status: string) => JSX.Element;
+    getStatusBadge: (status: string) => React.ReactNode;
 }> = ({ icon: Icon, title, required, status, front, back, expiryDate, licenseNumber, vehicleClass, onUpload, getStatusBadge }) => {
     return (
         <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">

@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Phone, MessageSquare, Shield, Share2, Navigation, Clock } from 'lucide-react';
-import { Driver } from '../BookingPanel';
+interface Driver {
+    id: string;
+    name: string;
+    image?: string;
+    vehicleModel: string;
+    vehicleNumber: string;
+    phone?: string;
+    rating?: number;
+}
 
 interface ArrivalScreenProps {
     status: 'assigned' | 'arriving' | 'arrived';

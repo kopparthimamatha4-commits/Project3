@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check } from 'lucide-react';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/services/api';
 
@@ -12,7 +12,7 @@ interface HomeHeaderProps {
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick, onProfileClick, sidebarOpen }) => {
-    const { user } = useAuthContext() || {};
+    const { user } = useAuth() || {};
     const { theme, setTheme } = useTheme();
 
     // Notification State

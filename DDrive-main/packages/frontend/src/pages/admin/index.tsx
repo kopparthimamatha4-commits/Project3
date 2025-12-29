@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     TrendingUp,
@@ -8,14 +9,12 @@ import {
     X,
     ChevronRight,
     Clock,
-    Check
+    Check,
+    Wallet,
+    Car,
+    Users,
+    FileClock
 } from 'lucide-react';
-import {
-    FaWallet,
-    FaCar,
-    FaUserFriends
-} from 'react-icons/fa';
-import { MdPendingActions } from 'react-icons/md';
 import {
     AreaChart,
     Area,
@@ -52,8 +51,8 @@ const activityData = [
 ];
 
 const userStatsData = [
-    { type: 'Riders', count: '42,500', growth: '+12%', color: 'bg-purple-50 text-purple-600', icon: FaUserFriends },
-    { type: 'Drivers', count: '2,700', growth: '+5%', color: 'bg-indigo-50 text-indigo-600', icon: FaCar },
+    { type: 'Riders', count: '42,500', growth: '+12%', color: 'bg-purple-50 text-purple-600', icon: Users },
+    { type: 'Drivers', count: '2,700', growth: '+5%', color: 'bg-indigo-50 text-indigo-600', icon: Car },
 ];
 
 const pendingApprovalsData = [
@@ -187,6 +186,7 @@ const EnhancedChart = () => {
 
 // Modal for card details
 const DetailModal = ({ isOpen, onClose, title, type }: any) => {
+    const router = useRouter();
     const [showAllApprovals, setShowAllApprovals] = useState(false);
     const [approvalStatuses, setApprovalStatuses] = useState<Record<number, string>>({});
 
@@ -282,7 +282,14 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
             content = (
                 <div className="grid grid-cols-2 gap-4">
                     {userStatsData.map((stat, index) => (
-                        <div key={index} className="p-4 rounded-xl border border-slate-100 hover:border-purple-100 hover:bg-purple-50/30 transition-colors">
+                        <div
+                            key={index}
+                            onClick={() => {
+                                if (stat.type === 'Drivers') router.push('/admin/drivers');
+                                if (stat.type === 'Riders') router.push('/admin/users');
+                            }}
+                            className="p-4 rounded-xl border border-slate-100 hover:border-purple-100 hover:bg-purple-50/30 transition-colors cursor-pointer"
+                        >
                             <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}>
                                 <stat.icon className="w-5 h-5" />
                             </div>
@@ -453,7 +460,7 @@ export default function AdminDashboard() {
                         value="₹8,45,230"
                         trend="up"
                         trendValue="+12.5%"
-                        icon={FaWallet}
+                        icon={Wallet}
                         colorClass="text-blue-600"
                         onClick={() => handleCardClick('revenue', 'Total Revenue')}
                         isSelected={selectedCard === 'revenue'}
@@ -463,7 +470,7 @@ export default function AdminDashboard() {
                         value="1,245"
                         trend="up"
                         trendValue="+4.3%"
-                        icon={FaCar}
+                        icon={Car}
                         colorClass="text-emerald-500"
                         onClick={() => handleCardClick('trips', 'Active Trips')}
                         isSelected={selectedCard === 'trips'}
@@ -473,7 +480,7 @@ export default function AdminDashboard() {
                         value="45.2k"
                         trend="up"
                         trendValue="+8.1%"
-                        icon={FaUserFriends}
+                        icon={Users}
                         colorClass="text-purple-600"
                         onClick={() => handleCardClick('users', 'Total Users')}
                         isSelected={selectedCard === 'users'}
@@ -483,7 +490,7 @@ export default function AdminDashboard() {
                         value="28"
                         trend="down"
                         trendValue="-2.5%"
-                        icon={MdPendingActions}
+                        icon={FileClock}
                         colorClass="text-amber-500"
                         onClick={() => handleCardClick('approvals', 'Pending Approvals')}
                         isSelected={selectedCard === 'approvals'}

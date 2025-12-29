@@ -12,12 +12,19 @@ import driverRoutes from './routes/driver.routes';
 import driverProfileRoutes from './routes/driverProfile';
 import driverDocumentsRoutes from './routes/driverDocuments';
 import notificationsRoutes from './routes/notifications';
+import adminRoutes from './routes/admin.routes';
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static('uploads'));
+
+// Request logging middleware
+app.use((req, res, next) => {
+    console.log(`${req.method} ${req.url}`);
+    next();
+});
 
 app.get('/', (req, res) => {
     res.send('D-Drive API is running');
@@ -36,11 +43,18 @@ app.use('/api/drivers', driverRoutes);
 app.use('/api/driver', driverProfileRoutes);
 app.use('/api/driver', driverDocumentsRoutes);
 app.use('/api/driver', notificationsRoutes);
+app.use('/api/admin', adminRoutes);
 
 
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Global Error Handler
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    console.error('❌ Global Error Handler:', err);
+    res.status(500).json({ error: 'Internal Server Error', details: err.message });
 });
 
 export default app;

@@ -50,6 +50,8 @@ export default function LoginPage() {
         return nextErrors;
     };
 
+    const [loginResponse, setLoginResponse] = useState<any>(null);
+
     const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const validationErrors = validate();
@@ -60,52 +62,77 @@ export default function LoginPage() {
             return;
         }
 
-        // For now, use dummy credentials - backend integration later
-        setStep('otp');
+        setLoading(true);
+        setStatus({ type: 'idle' });
+
+        try {
+            // Verify credentials with backend IMMEDIATELY
+            const response = await authService.login({
+                email: values.email.trim(),
+                password: values.password.trim()
+            });
+
+            // If successful, store response and move to OTP
+            setLoginResponse(response);
+            setStep('otp');
+        } catch (error: any) {
+            console.error('Login Error:', error);
+            const errorMsg = error?.message || 'Invalid credentials';
+            setStatus({
+                type: 'error',
+                message: errorMsg.includes('Invalid credentials')
+                    ? 'Invalid email or password. Please try again.'
+                    : errorMsg
+            });
+            // Do NOT move to OTP step if login failed
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleOTPVerify = async (otp: string) => {
         setLoading(true);
 
         try {
-            // Verify credentials with backend
-            const response = await authService.login({
-                email: values.email.trim(),
-                password: values.password.trim()
-            });
+            // Simulate OTP verification (since backend doesn't require it)
+            // In a real app, you'd call an endpoint like /api/auth/verify-otp
+            await new Promise(resolve => setTimeout(resolve, 1000));
 
-            // Store credentials
+            if (!loginResponse) {
+                throw new Error('Session expired. Please login again.');
+            }
+
+            // Finalize Login
             try {
                 if (typeof window !== 'undefined') {
-                    localStorage.setItem('token', response.token);
-                    localStorage.setItem('user', JSON.stringify(response.user));
+                    localStorage.setItem('token', loginResponse.token);
+                    localStorage.setItem('user', JSON.stringify(loginResponse.user));
                 }
             } catch (storageError) {
                 console.warn('Failed to save to localStorage:', storageError);
             }
 
-            console.log('Login Successful', response);
+            console.log('Login Successful', loginResponse);
 
             setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
 
-            const roleToRedirect = selectedRole || response.user.role || 'rider';
+            const roleToRedirect = selectedRole || loginResponse.user.role || 'rider';
 
-            const dashboardRoutes = {
+            const dashboardRoutes: Record<string, string> = {
                 rider: '/rider/dashboard',
                 driver: '/driver/dashboard',
                 admin: '/admin'
             };
 
             setTimeout(() => {
-                // @ts-ignore
                 router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
             }, 1000);
 
         } catch (error: any) {
-            console.error('Login Error:', error);
+            console.error('OTP Error:', error);
             setStatus({
                 type: 'error',
-                message: error?.message || 'Login failed. Please check your credentials.'
+                message: error?.message || 'OTP verification failed.'
             });
         } finally {
             setLoading(false);

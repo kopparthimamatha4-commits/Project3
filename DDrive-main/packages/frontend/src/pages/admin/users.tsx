@@ -199,7 +199,10 @@ const RiderDetailModal = ({ user, onClose }: any) => {
                                 >
                                     View History
                                 </button>
-                                <button className="flex-1 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors">
+                                <button
+                                    onClick={() => window.location.href = `mailto:${user.email}`}
+                                    className="flex-1 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors"
+                                >
                                     Message
                                 </button>
                             </div>
@@ -235,17 +238,156 @@ const RiderDetailModal = ({ user, onClose }: any) => {
     );
 };
 
+const AddUserModal = ({ onClose, onAdd }: { onClose: () => void, onAdd: (user: any) => void }) => {
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        location: '',
+        status: 'active'
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onAdd({
+            id: `USR-${Math.floor(Math.random() * 10000)}`,
+            ...formData,
+            rides: 0,
+            spent: '₹0',
+            lastActive: 'Just now',
+            joined: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.name)}&background=random&color=fff`,
+            history: []
+        });
+        onClose();
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md m-4 overflow-hidden animate-in zoom-in-95 duration-200">
+                <div className="flex items-center justify-between p-6 border-b border-slate-100">
+                    <h3 className="text-lg font-bold text-slate-900">Add New Rider</h3>
+                    <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full text-slate-500 transition-colors">
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+                <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    <div className="space-y-2">
+                        <label className="text-xs font-semibold text-slate-500 uppercase">Full Name</label>
+                        <input
+                            required
+                            type="text"
+                            className="w-full px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 text-sm"
+                            placeholder="e.g. John Doe"
+                            value={formData.name}
+                            onChange={e => setFormData({ ...formData, name: e.target.value })}
+                        />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-xs font-semibold text-slate-500 uppercase">Email Address</label>
+                            <input
+                                required
+                                type="email"
+                                className="w-full px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 text-sm"
+                                placeholder="john@example.com"
+                                value={formData.email}
+                                onChange={e => setFormData({ ...formData, email: e.target.value })}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-semibold text-slate-500 uppercase">Phone Number</label>
+                            <input
+                                required
+                                type="tel"
+                                className="w-full px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 text-sm"
+                                placeholder="+91 98765 00000"
+                                value={formData.phone}
+                                onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-xs font-semibold text-slate-500 uppercase">Location</label>
+                        <div className="relative">
+                            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <input
+                                required
+                                type="text"
+                                className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 text-sm"
+                                placeholder="e.g. Bangalore, Indiranagar"
+                                value={formData.location}
+                                onChange={e => setFormData({ ...formData, location: e.target.value })}
+                            />
+                        </div>
+                    </div>
+                    <div className="pt-4 flex gap-3">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="flex-1 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-sm font-medium transition-colors"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            className="flex-1 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-medium shadow-sm transition-colors"
+                        >
+                            Create User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
 export default function AdminUsersPage() {
+    const [users, setUsers] = useState(mockUsers);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [selectedUser, setSelectedUser] = useState<any>(null);
+    const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
 
-    const filteredUsers = mockUsers.filter(user => {
+    const filteredUsers = users.filter(user => {
         const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             user.email.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
         return matchesSearch && matchesStatus;
     });
+
+    const handleExport = () => {
+        const headers = ['ID', 'Name', 'Email', 'Phone', 'Status', 'Rides', 'Spent', 'Joined'];
+        const csvContent = [
+            headers.join(','),
+            ...filteredUsers.map(user => [
+                user.id,
+                `"${user.name}"`,
+                user.email,
+                user.phone,
+                user.status,
+                user.rides,
+                `"${user.spent}"`,
+                user.joined
+            ].join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        if (link.download !== undefined) {
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `riders_export_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
+    const handleAddUser = (newUser: any) => {
+        setUsers([newUser, ...users]);
+    };
 
     const getStatusBadge = (status: string) => {
         const styles: any = {
@@ -270,6 +412,7 @@ export default function AdminUsersPage() {
     return (
         <AdminLayout>
             {selectedUser && <RiderDetailModal user={selectedUser} onClose={() => setSelectedUser(null)} />}
+            {isAddUserModalOpen && <AddUserModal onClose={() => setIsAddUserModalOpen(false)} onAdd={handleAddUser} />}
 
             <div className="space-y-6">
                 {/* Header */}
@@ -279,11 +422,17 @@ export default function AdminUsersPage() {
                         <p className="text-slate-500 text-sm mt-1">Monitor user activity and manage rider accounts.</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors flex items-center gap-2">
+                        <button
+                            onClick={handleExport}
+                            className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors flex items-center gap-2"
+                        >
                             <Download className="w-4 h-4" />
                             Export
                         </button>
-                        <button className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm shadow-violet-600/20 transition-all flex items-center gap-2">
+                        <button
+                            onClick={() => setIsAddUserModalOpen(true)}
+                            className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm shadow-violet-600/20 transition-all flex items-center gap-2"
+                        >
                             <UserPlus className="w-4 h-4" />
                             Add User
                         </button>

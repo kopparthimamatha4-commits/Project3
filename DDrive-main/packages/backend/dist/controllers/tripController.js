@@ -1,7 +1,36 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.exportTrips = exports.generateInvoice = exports.getTransactionById = exports.getUserTransactions = exports.getNearbyDrivers = exports.rateTrip = exports.cancelTrip = exports.updateTripStatus = exports.getRiderTrips = exports.getTripById = exports.createTrip = void 0;
+exports.exportTrips = exports.generateInvoice = exports.getTransactionById = exports.getUserTransactions = exports.getNearbyDrivers = exports.rateTrip = exports.cancelTrip = exports.updateTripStatus = exports.getRiderTrips = exports.getTripById = exports.createTrip = exports.driverAcceptTrip = exports.acceptDriver = void 0;
 const tripService_1 = require("../services/tripService");
+const acceptDriver = async (req, res) => {
+    try {
+        const tripId = req.params.tripId;
+        const trip = await tripService_1.tripService.acceptDriver(tripId);
+        if (!trip) {
+            return res.status(404).json({ error: 'Trip not found' });
+        }
+        res.json(trip);
+    }
+    catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+exports.acceptDriver = acceptDriver;
+const driverAcceptTrip = async (req, res) => {
+    try {
+        const tripId = req.params.tripId;
+        const driverInfo = req.body; // Expect driver object in body
+        const trip = await tripService_1.tripService.driverAcceptTrip(tripId, driverInfo);
+        if (!trip) {
+            return res.status(404).json({ error: 'Trip not found or already assigned' });
+        }
+        res.json(trip);
+    }
+    catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+exports.driverAcceptTrip = driverAcceptTrip;
 const createTrip = async (req, res) => {
     try {
         const { riderId, pickup, dropoff, vehicleType, fare, distance, duration, paymentMethod } = req.body;
@@ -50,8 +79,8 @@ exports.getRiderTrips = getRiderTrips;
 const updateTripStatus = async (req, res) => {
     try {
         const tripId = req.params.tripId;
-        const { status } = req.body;
-        const trip = await tripService_1.tripService.updateTripStatus(tripId, status);
+        const { status, otp } = req.body;
+        const trip = await tripService_1.tripService.updateTripStatus(tripId, status, otp);
         if (!trip) {
             return res.status(404).json({ error: 'Trip not found' });
         }
@@ -164,9 +193,9 @@ const generateInvoice = async (req, res) => {
         const startY = 160;
         doc.fontSize(12).font('Helvetica-Bold').text('Trip Details', 50, startY);
         doc.fontSize(10).font('Helvetica');
-        doc.text('Pickup:', 50, startY + 20).font('Helvetica-Bold').text(trip.pickup.address, 120, startY + 20);
-        doc.font('Helvetica').text('Dropoff:', 50, startY + 35).font('Helvetica-Bold').text(trip.dropoff.address, 120, startY + 35);
-        doc.font('Helvetica').text('Vehicle:', 350, startY + 20).font('Helvetica-Bold').text(trip.vehicleType, 400, startY + 20);
+        doc.text('Pickup:', 50, startY + 20).font('Helvetica-Bold').text(trip.pickup?.address || 'N/A', 120, startY + 20);
+        doc.font('Helvetica').text('Dropoff:', 50, startY + 35).font('Helvetica-Bold').text(trip.dropoff?.address || 'N/A', 120, startY + 35);
+        doc.font('Helvetica').text('Vehicle:', 350, startY + 20).font('Helvetica-Bold').text(trip.vehicleType || 'N/A', 400, startY + 20);
         // Financials Box
         const tableTop = 250;
         doc.rect(50, tableTop, 500, 20).fill('#f3f4f6');
@@ -174,9 +203,10 @@ const generateInvoice = async (req, res) => {
         doc.text('Amount', 450, tableTop + 5, { align: 'right', width: 90 });
         doc.font('Helvetica').fontSize(10);
         let y = tableTop + 30;
-        const baseFare = trip.fare * 0.8;
-        const tax = trip.fare * 0.2;
-        doc.text(`Ride Fare (${trip.distance} km)`, 60, y);
+        const fare = trip.fare || 0;
+        const baseFare = fare * 0.8;
+        const tax = fare * 0.2;
+        doc.text(`Ride Fare (${trip.distance || 0} km)`, 60, y);
         doc.text(`₹${baseFare.toFixed(2)}`, 450, y, { align: 'right', width: 90 });
         y += 20;
         doc.text('Taxes & Fees', 60, y);
@@ -185,14 +215,20 @@ const generateInvoice = async (req, res) => {
         doc.strokeColor('#aaaaaa').lineWidth(0.5).moveTo(50, y + 10).lineTo(550, y + 10).stroke();
         y += 20;
         doc.fontSize(12).font('Helvetica-Bold').text('Total', 350, y);
-        doc.text(`₹${trip.fare.toFixed(2)}`, 450, y, { align: 'right', width: 90 });
+        doc.text(`₹${fare.toFixed(2)}`, 450, y, { align: 'right', width: 90 });
         doc.fontSize(10).font('Helvetica').fillColor('#666666');
         doc.text('Thank you for riding with D-Drive.', 50, 700, { align: 'center', width: 500 });
         doc.end();
     }
     catch (error) {
         console.error('Invoice error:', error);
-        res.status(500).json({ error: 'Could not generate invoice' });
+        // If headers/partial response sent, we can't really recover with a clean JSON 
+        if (!res.headersSent) {
+            res.status(500).json({ error: 'Could not generate invoice' });
+        }
+        else {
+            res.end();
+        }
     }
 };
 exports.generateInvoice = generateInvoice;
@@ -207,16 +243,18 @@ const exportTrips = async (req, res) => {
                 ['Trip ID', 'Date', 'Time', 'Pickup Location', 'Dropoff Location', 'Vehicle', 'Driver', 'Status', 'Fare (INR)'].join(','),
                 ...trips.map(trip => {
                     const dateObj = new Date(trip.createdAt);
+                    const pickupAddr = trip.pickup?.address || 'N/A';
+                    const dropoffAddr = trip.dropoff?.address || 'N/A';
                     return [
                         trip.id,
                         dateObj.toLocaleDateString(),
                         dateObj.toLocaleTimeString(),
-                        `"${trip.pickup.address.replace(/"/g, '""')}"`,
-                        `"${trip.dropoff.address.replace(/"/g, '""')}"`,
+                        `"${pickupAddr.replace(/"/g, '""')}"`,
+                        `"${dropoffAddr.replace(/"/g, '""')}"`,
                         trip.vehicleType,
                         trip.driver ? `"${trip.driver.name}"` : '"N/A"',
                         trip.status,
-                        trip.fare.toFixed(2)
+                        (trip.fare || 0).toFixed(2)
                     ].join(',');
                 })
             ];
@@ -238,7 +276,7 @@ const exportTrips = async (req, res) => {
             doc.moveDown(2);
             // Summary
             const totalTrips = trips.length;
-            const totalSpent = trips.reduce((sum, t) => sum + t.fare, 0);
+            const totalSpent = trips.reduce((sum, t) => sum + (t.fare || 0), 0);
             doc.fontSize(12).font('Helvetica-Bold').text('Summary');
             doc.fontSize(10).font('Helvetica');
             doc.text(`Total Trips: ${totalTrips}`);
@@ -271,13 +309,13 @@ const exportTrips = async (req, res) => {
                 const dateStr = new Date(trip.createdAt).toLocaleDateString();
                 doc.text(dateStr, currentX, currentY, { width: colWidths[0] });
                 currentX += colWidths[0];
-                doc.text(trip.pickup.address, currentX, currentY, { width: colWidths[1] - 10, lineBreak: false, ellipsis: true });
+                doc.text(trip.pickup?.address || 'N/A', currentX, currentY, { width: colWidths[1] - 10, lineBreak: false, ellipsis: true });
                 currentX += colWidths[1];
-                doc.text(trip.dropoff.address, currentX, currentY, { width: colWidths[2] - 10, lineBreak: false, ellipsis: true });
+                doc.text(trip.dropoff?.address || 'N/A', currentX, currentY, { width: colWidths[2] - 10, lineBreak: false, ellipsis: true });
                 currentX += colWidths[2];
                 doc.text(trip.status, currentX, currentY, { width: colWidths[3] });
                 currentX += colWidths[3];
-                doc.text(`₹${trip.fare}`, currentX, currentY, { width: colWidths[4], align: 'right' });
+                doc.text(`₹${trip.fare || 0}`, currentX, currentY, { width: colWidths[4], align: 'right' });
                 currentY += 20; // Row height
             });
             doc.end();
@@ -285,7 +323,7 @@ const exportTrips = async (req, res) => {
         else if (format === 'doc') {
             // PROFESSIONAL DOC (HTML-based for Word compatibility)
             // This technique creates a file Word opens as a native document with tables
-            const totalSpent = trips.reduce((sum, t) => sum + t.fare, 0);
+            const totalSpent = trips.reduce((sum, t) => sum + (t.fare || 0), 0);
             const htmlContent = `
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
                 <head><meta charset='utf-8'><title>Trip History</title>
@@ -325,11 +363,11 @@ const exportTrips = async (req, res) => {
                             ${trips.map(t => `
                                 <tr>
                                     <td>${new Date(t.createdAt).toLocaleDateString()}</td>
-                                    <td>${t.pickup.address}</td>
-                                    <td>${t.dropoff.address}</td>
+                                    <td>${t.pickup?.address || 'N/A'}</td>
+                                    <td>${t.dropoff?.address || 'N/A'}</td>
                                     <td>${t.vehicleType}</td>
                                     <td>${t.status}</td>
-                                    <td>₹${t.fare.toFixed(2)}</td>
+                                    <td>₹${(t.fare || 0).toFixed(2)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
