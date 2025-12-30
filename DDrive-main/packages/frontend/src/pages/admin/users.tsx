@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     Search,
@@ -16,7 +16,10 @@ import {
     Shield,
     Clock,
     UserPlus,
-    ArrowUpRight
+    ArrowUpRight,
+    MessageSquare,
+    Mail,
+    Send
 } from 'lucide-react';
 
 // Mock Data (Enhanced)
@@ -106,132 +109,237 @@ const mockUsers = [
     },
 ];
 
-const RiderDetailModal = ({ user, onClose }: any) => {
+const RiderDetailModal = ({ user, onClose, onMessage }: any) => {
     const [showHistory, setShowHistory] = useState(false);
+
+
+    useEffect(() => {
+        if (user) {
+            document.body.style.overflow = 'hidden';
+            return () => {
+                document.body.style.overflow = 'unset';
+            };
+        }
+    }, [user]);
 
     if (!user) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[380px] m-4 overflow-hidden transform transition-all scale-100 flex flex-col max-h-[90vh]">
-                <div className="relative h-24 bg-gradient-to-r from-violet-600 to-purple-600 shrink-0">
-                    <button onClick={onClose} className="absolute top-3 right-3 p-1.5 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors z-10">
-                        <X className="w-4 h-4" />
-                    </button>
-                    {showHistory && (
-                        <button onClick={() => setShowHistory(false)} className="absolute top-3 left-3 px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-white text-xs font-medium transition-colors flex items-center gap-1 z-10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300 p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[450px] animate-in slide-in-from-top-12 fade-in duration-500 flex flex-col max-h-[90vh]">
+
+                {/* Header (Close Button & optional Back button) */}
+                <div className="flex items-center justify-between p-4 pb-0 shrink-0">
+                    {showHistory ? (
+                        <button onClick={() => setShowHistory(false)} className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 rounded-lg text-slate-600 text-xs font-medium transition-colors flex items-center gap-1">
                             <ChevronDown className="w-3 h-3 rotate-90" /> Back
                         </button>
-                    )}
-                    {/* Centered Avatar Overlapping Bottom Edge */}
-                    <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2 z-20">
-                        <div className="relative">
+                    ) : <div></div>}
+
+                    <button onClick={onClose} className="p-2 bg-slate-50 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="px-8 pb-4 pt-0 flex-1 overflow-y-auto">
+                    {/* Profile Header */}
+                    <div className="flex flex-col items-center text-center mb-8 mt-2">
+                        <div className="relative mb-4">
                             <img
                                 src={user.avatar}
                                 alt={user.name}
-                                className="w-24 h-24 rounded-full border-4 border-white shadow-md bg-white object-cover"
+                                className="w-24 h-24 rounded-full object-cover shadow-lg ring-4 ring-slate-50"
                             />
-                            <div className={`absolute bottom-0 right-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border shadow-sm ${user.status === 'active' ? 'bg-emerald-500 text-white border-white' : 'bg-slate-500 text-white border-white'}`}>
+                            <div className={`absolute bottom-0 right-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border shadow-sm ${user.status === 'active' ? 'bg-emerald-50 text-emerald-600 border-white' : 'bg-slate-50 text-slate-500 border-white'}`}>
                                 {user.status}
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <div className="px-5 pb-5 pt-16 overflow-y-auto">
-                    <div className="flex flex-col items-center mb-4">
-                        <div className="text-center">
-                            <h2 className="text-xl font-bold text-slate-900">{user.name}</h2>
-                            <div className="flex items-center justify-center gap-1.5 text-slate-500 text-xs mt-0.5">
-                                <MapPin className="w-3.5 h-3.5" />
-                                {user.location}
-                            </div>
+                        <h2 className="text-2xl font-bold text-slate-900">{user.name}</h2>
+                        <div className="flex items-center gap-1.5 text-slate-500 text-sm mt-1">
+                            <MapPin className="w-3.5 h-3.5" />
+                            {user.location}
                         </div>
                     </div>
 
                     {!showHistory ? (
                         <>
-                            <div className="grid grid-cols-2 gap-3 mt-2">
-                                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
-                                    <p className="text-slate-500 text-[10px] font-bold uppercase">Total Spent</p>
-                                    <p className="text-lg font-bold text-slate-900 mt-0.5">{user.spent}</p>
+                            {/* Stats Grid */}
+                            <div className="grid grid-cols-2 gap-3 mb-8">
+                                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100/60 text-center transition-colors">
+                                    <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wide">Total Spent</p>
+                                    <p className="text-xl font-bold text-slate-900 mt-1">{user.spent}</p>
                                 </div>
-                                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
-                                    <p className="text-slate-500 text-[10px] font-bold uppercase">Total Rides</p>
-                                    <p className="text-lg font-bold text-slate-900 mt-0.5">{user.rides}</p>
+                                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100/60 text-center transition-colors">
+                                    <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wide">Total Rides</p>
+                                    <p className="text-xl font-bold text-slate-900 mt-1">{user.rides}</p>
                                 </div>
                             </div>
 
-                            <div className="space-y-3 mt-5 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-white text-violet-600 rounded-lg shadow-sm">
+                            {/* Info Section */}
+                            <div className="space-y-4 pt-4 border-t border-slate-100">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-2 bg-slate-50 text-slate-600 rounded-xl border border-slate-100">
                                         <Phone className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-medium text-slate-500">Contact Number</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Contact Number</p>
                                         <p className="text-sm font-semibold text-slate-900">{user.phone}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-white text-violet-600 rounded-lg shadow-sm">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-2 bg-slate-50 text-slate-600 rounded-xl border border-slate-100">
                                         <Clock className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-medium text-slate-500">Last Active</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Last Active</p>
                                         <p className="text-sm font-semibold text-slate-900">{user.lastActive}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-white text-violet-600 rounded-lg shadow-sm">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-2 bg-slate-50 text-slate-600 rounded-xl border border-slate-100">
                                         <Calendar className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-medium text-slate-500">Joined Date</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Joined Date</p>
                                         <p className="text-sm font-semibold text-slate-900">{user.joined}</p>
                                     </div>
                                 </div>
                             </div>
-
-                            <div className="mt-6 flex gap-3">
-                                <button
-                                    onClick={() => setShowHistory(true)}
-                                    className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-medium transition-colors"
-                                >
-                                    View History
-                                </button>
-                                <button
-                                    onClick={() => window.location.href = `mailto:${user.email}`}
-                                    className="flex-1 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors"
-                                >
-                                    Message
-                                </button>
-                            </div>
                         </>
                     ) : (
-                        <div className="mt-5 space-y-4">
-                            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Ride History</h3>
-                            <div className="space-y-3">
+                        <div className="mt-2 space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">Ride History</h3>
+                            <div className="space-y-3 pb-2">
                                 {user.history && user.history.length > 0 ? (
                                     user.history.map((ride: any) => (
-                                        <div key={ride.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                        <div key={ride.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
                                             <div>
-                                                <div className="flex items-center gap-2 mb-1">
+                                                <div className="flex items-center gap-2 mb-1.5">
                                                     <span className="text-xs font-bold text-slate-800">{ride.date}</span>
-                                                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${ride.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{ride.status}</span>
+                                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${ride.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{ride.status}</span>
                                                 </div>
-                                                <p className="text-xs text-slate-500 flex items-center gap-1">
-                                                    {ride.from} <ArrowUpRight className="w-3 h-3" /> {ride.to}
+                                                <p className="text-xs text-slate-500 flex items-center gap-1.5 font-medium">
+                                                    {ride.from} <ArrowUpRight className="w-3 h-3 text-slate-400" /> {ride.to}
                                                 </p>
                                             </div>
                                             <p className="text-sm font-bold text-slate-900">{ride.amount}</p>
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="text-center py-8 text-slate-400 text-xs">No ride history available</div>
+                                    <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-xl border border-slate-100 border-dashed">
+                                        <p className="text-xs">No ride history available</p>
+                                    </div>
                                 )}
                             </div>
                         </div>
                     )}
+                </div>
+
+                {/* Footer Actions - Pinned to bottom (Only visible when NOT viewing history) */}
+                {!showHistory && (
+                    <div className="p-6 border-t border-slate-100 bg-white shrink-0 z-10">
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setShowHistory(true)}
+                                className="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg"
+                            >
+                                View History
+                            </button>
+                            <button
+                                onClick={onMessage}
+                                className="flex-1 py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-bold transition-all hover:border-slate-300 flex items-center justify-center gap-2"
+                            >
+                                <MessageSquare className="w-4 h-4" />
+                                Message
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+const ChatModal = ({ user, onClose }: any) => {
+    const [message, setMessage] = useState('');
+    const [messages, setMessages] = useState([
+        { id: 1, text: 'Hi, I need help with my last ride.', sender: 'user', time: '10:30 AM' },
+        { id: 2, text: 'Hello! Sure, please tell me what went wrong.', sender: 'admin', time: '10:32 AM' },
+    ]);
+
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = 'unset';
+        }
+    }, []);
+
+    const handleSend = () => {
+        if (!message.trim()) return;
+        setMessages([...messages, { id: Date.now(), text: message, sender: 'admin', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]);
+        setMessage('');
+    };
+
+    return (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm animate-fade-in p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col h-[600px] max-h-[90vh]">
+                {/* Chat Header */}
+                <div className="p-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-3">
+                        <div className="relative">
+                            <img src={user.avatar} alt={user.name} className="w-10 h-10 rounded-full object-cover" />
+                            <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></div>
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-slate-900">{user.name}</h3>
+                            <p className="text-xs text-slate-500">Online</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <a href={`mailto:${user.email}`} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-blue-600 transition-colors" title="Send Email">
+                            <Mail className="w-5 h-5" />
+                        </a>
+                        <button onClick={onClose} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Chat Messages */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
+                    {messages.map((msg) => (
+                        <div key={msg.id} className={`flex ${msg.sender === 'admin' ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${msg.sender === 'admin'
+                                ? 'bg-violet-600 text-white rounded-br-none'
+                                : 'bg-white border border-slate-200 text-slate-700 rounded-bl-none shadow-sm'
+                                }`}>
+                                <p>{msg.text}</p>
+                                <p className={`text-[10px] mt-1 text-right ${msg.sender === 'admin' ? 'text-violet-200' : 'text-slate-400'}`}>{msg.time}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Chat Input */}
+                <div className="p-4 bg-white border-t border-slate-100 shrink-0">
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="text"
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                            placeholder="Type your message..."
+                            className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 text-sm"
+                        />
+                        <button
+                            onClick={handleSend}
+                            disabled={!message.trim()}
+                            className="p-2.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-colors shadow-sm"
+                        >
+                            <Send className="w-5 h-5" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -347,6 +455,7 @@ export default function AdminUsersPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [selectedUser, setSelectedUser] = useState<any>(null);
+    const [chatUser, setChatUser] = useState<any>(null);
     const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
 
     const filteredUsers = users.filter(user => {
@@ -411,7 +520,8 @@ export default function AdminUsersPage() {
 
     return (
         <AdminLayout>
-            {selectedUser && <RiderDetailModal user={selectedUser} onClose={() => setSelectedUser(null)} />}
+            {selectedUser && <RiderDetailModal user={selectedUser} onClose={() => setSelectedUser(null)} onMessage={() => setChatUser(selectedUser)} />}
+            {chatUser && <ChatModal user={chatUser} onClose={() => setChatUser(null)} />}
             {isAddUserModalOpen && <AddUserModal onClose={() => setIsAddUserModalOpen(false)} onAdd={handleAddUser} />}
 
             <div className="space-y-6">

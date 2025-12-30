@@ -22,7 +22,10 @@ import {
     Eye,
     IndianRupee,
     Activity,
-    TrendingUp
+    TrendingUp,
+    MessageSquare,
+    Mail,
+    Send
 } from 'lucide-react';
 import { useRouter } from 'next/router';
 
@@ -161,8 +164,18 @@ const mockDrivers = [
     }
 ];
 
-const DriverDetailModal = ({ driver, onClose }: any) => {
+const DriverDetailModal = ({ driver, onClose, onMessage }: any) => {
     const router = useRouter();
+
+    useEffect(() => {
+        if (driver) {
+            document.body.style.overflow = 'hidden';
+            return () => {
+                document.body.style.overflow = 'unset';
+            };
+        }
+    }, [driver]);
+
     if (!driver) return null;
 
     const handleViewProfile = () => {
@@ -176,26 +189,29 @@ const DriverDetailModal = ({ driver, onClose }: any) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[380px] m-4 overflow-hidden transform transition-all scale-100">
-                <div className="relative h-20 bg-gradient-to-r from-blue-600 to-indigo-600">
-                    <button onClick={onClose} className="absolute top-3 right-3 p-1.5 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors">
-                        <X className="w-4 h-4" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300 p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[450px] animate-in slide-in-from-top-12 fade-in duration-500 flex flex-col max-h-[90vh]">
+
+                {/* Close Button Header */}
+                <div className="flex justify-end p-4 pb-0 shrink-0">
+                    <button onClick={onClose} className="p-2 bg-slate-50 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
-                <div className="px-5 pb-5">
-                    <div className="relative -mt-10 mb-4 flex justify-between items-end">
-                        <img
-                            src={driver.avatar}
-                            alt={driver.name}
-                            className="w-20 h-20 rounded-2xl border-4 border-white shadow-md bg-white object-cover"
-                        />
-                        <div className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${driver.status === 'online' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-500 border-slate-100'}`}>
-                            {driver.status}
-                        </div>
-                    </div>
 
-                    <div className="mb-6">
+                {/* Scrollable Content */}
+                <div className="px-8 pb-4 pt-0 flex-1 overflow-y-auto">
+                    <div className="flex flex-col items-center text-center mb-6 mt-1">
+                        <div className="relative mb-3">
+                            <img
+                                src={driver.avatar}
+                                alt={driver.name}
+                                className="w-20 h-20 rounded-full object-cover shadow-lg ring-4 ring-slate-50"
+                            />
+                            <div className={`absolute bottom-0 right-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border shadow-sm ${driver.status === 'online' ? 'bg-emerald-50 text-emerald-600 border-white' : 'bg-slate-50 text-slate-500 border-white'}`}>
+                                {driver.status}
+                            </div>
+                        </div>
                         <h2 className="text-xl font-bold text-slate-900">{driver.name}</h2>
                         <div className="flex items-center gap-1.5 text-slate-500 text-xs mt-1">
                             <MapPin className="w-3.5 h-3.5" />
@@ -205,37 +221,36 @@ const DriverDetailModal = ({ driver, onClose }: any) => {
 
                     {/* Performance Section */}
                     <div className="mb-6">
-                        <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Performance</h3>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-3 gap-2">
                             {/* Rating Card */}
-                            <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 border border-slate-100/60 hover:bg-amber-50/50 transition-colors">
-                                <div className="p-2 bg-amber-100 text-amber-600 rounded-lg shadow-sm mb-2">
-                                    <Star className="w-4 h-4 fill-current" />
+                            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-100/60 transition-colors">
+                                <div className="p-1.5 bg-amber-100 text-amber-600 rounded-lg shadow-sm mb-1.5">
+                                    <Star className="w-3.5 h-3.5 fill-current" />
                                 </div>
                                 <div className="text-center">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Rating</p>
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">Rating</p>
                                     <p className="text-base font-bold text-slate-900 leading-tight mt-0.5">{driver.rating}</p>
                                 </div>
                             </div>
 
                             {/* Earnings Card */}
-                            <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 border border-slate-100/60 hover:bg-emerald-50/50 transition-colors">
-                                <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg shadow-sm mb-2">
-                                    <IndianRupee className="w-4 h-4" />
+                            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-100/60 transition-colors">
+                                <div className="p-1.5 bg-emerald-100 text-emerald-600 rounded-lg shadow-sm mb-1.5">
+                                    <IndianRupee className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="text-center">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Earnings</p>
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">Earnings</p>
                                     <p className="text-base font-bold text-slate-900 leading-tight mt-0.5">{driver.earnings}</p>
                                 </div>
                             </div>
 
                             {/* Trips Card */}
-                            <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 border border-slate-100/60 hover:bg-blue-50/50 transition-colors">
-                                <div className="p-2 bg-blue-100 text-blue-600 rounded-lg shadow-sm mb-2">
-                                    <TrendingUp className="w-4 h-4" />
+                            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-100/60 transition-colors">
+                                <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg shadow-sm mb-1.5">
+                                    <TrendingUp className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="text-center">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Trips</p>
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">Trips</p>
                                     <p className="text-base font-bold text-slate-900 leading-tight mt-0.5">{driver.trips}</p>
                                 </div>
                             </div>
@@ -245,46 +260,135 @@ const DriverDetailModal = ({ driver, onClose }: any) => {
                     {/* Additional Info Section */}
                     <div className="space-y-3 pt-3 border-t border-slate-100">
                         <div className="flex items-center gap-3">
-                            <div className="p-1.5 bg-slate-100 text-slate-600 rounded-lg">
+                            <div className="p-1.5 bg-slate-50 text-slate-600 rounded-lg border border-slate-100">
                                 <Phone className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Contact</p>
-                                <p className="text-xs font-medium text-slate-900">{driver.phone}</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Contact Number</p>
+                                <p className="text-xs font-semibold text-slate-900">{driver.phone}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
-                            <div className="p-1.5 bg-slate-100 text-slate-600 rounded-lg">
+                            <div className="p-1.5 bg-slate-50 text-slate-600 rounded-lg border border-slate-100">
                                 <Car className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Vehicle</p>
-                                <p className="text-xs font-medium text-slate-900">{driver.vehicle} • {driver.plate}</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Vehicle Details</p>
+                                <p className="text-xs font-semibold text-slate-900">{driver.vehicle} • {driver.plate}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
-                            <div className="p-1.5 bg-slate-100 text-slate-600 rounded-lg">
+                            <div className="p-1.5 bg-slate-50 text-slate-600 rounded-lg border border-slate-100">
                                 <Calendar className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Joined</p>
-                                <p className="text-xs font-medium text-slate-900">{driver.joined}</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Joined Date</p>
+                                <p className="text-xs font-semibold text-slate-900">{driver.joined}</p>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div className="mt-6 flex gap-3">
+                {/* Footer Actions - Pinned to bottom */}
+                <div className="p-5 border-t border-slate-100 bg-white shrink-0 z-10">
+                    <div className="flex gap-3">
                         <button
                             onClick={handleViewProfile}
-                            className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-50"
+                            className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg hover:shadow-blue-600/20 disabled:opacity-50"
                         >
                             View Profile
                         </button>
                         <button
-                            onClick={handleContact}
-                            className="flex-1 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-medium transition-all hover:border-slate-300"
+                            onClick={onMessage}
+                            className="flex-1 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-bold transition-all hover:border-slate-300 flex items-center justify-center gap-2"
                         >
-                            Contact
+                            <MessageSquare className="w-4 h-4" />
+                            Message
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const ChatModal = ({ driver, onClose }: any) => {
+    const [message, setMessage] = useState('');
+    const [messages, setMessages] = useState([
+        { id: 1, text: 'Hi, are you available for a long trip tomorrow?', sender: 'admin', time: '10:30 AM' },
+        { id: 2, text: 'Yes, I am available. Where is the pickup?', sender: 'driver', time: '10:32 AM' },
+    ]);
+
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = 'unset';
+        }
+    }, []);
+
+    const handleSend = () => {
+        if (!message.trim()) return;
+        setMessages([...messages, { id: Date.now(), text: message, sender: 'admin', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]);
+        setMessage('');
+    };
+
+    return (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm animate-fade-in p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col h-[600px] max-h-[90vh]">
+                {/* Chat Header */}
+                <div className="p-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-3">
+                        <div className="relative">
+                            <img src={driver.avatar} alt={driver.name} className="w-10 h-10 rounded-full object-cover" />
+                            <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></div>
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-slate-900">{driver.name}</h3>
+                            <p className="text-xs text-slate-500">Online</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <a href={`mailto:${driver.email}`} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-blue-600 transition-colors" title="Send Email">
+                            <Mail className="w-5 h-5" />
+                        </a>
+                        <button onClick={onClose} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Chat Messages */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
+                    {messages.map((msg) => (
+                        <div key={msg.id} className={`flex ${msg.sender === 'admin' ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${msg.sender === 'admin'
+                                ? 'bg-blue-600 text-white rounded-br-none'
+                                : 'bg-white border border-slate-200 text-slate-700 rounded-bl-none shadow-sm'
+                                }`}>
+                                <p>{msg.text}</p>
+                                <p className={`text-[10px] mt-1 text-right ${msg.sender === 'admin' ? 'text-blue-200' : 'text-slate-400'}`}>{msg.time}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Chat Input */}
+                <div className="p-4 bg-white border-t border-slate-100 shrink-0">
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="text"
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                            placeholder="Type your message..."
+                            className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm"
+                        />
+                        <button
+                            onClick={handleSend}
+                            disabled={!message.trim()}
+                            className="p-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-colors shadow-sm"
+                        >
+                            <Send className="w-5 h-5" />
                         </button>
                     </div>
                 </div>
@@ -300,6 +404,7 @@ export default function AdminDriversPage() {
     const [verificationFilter, setVerificationFilter] = useState('all');
     const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
     const [selectedDriver, setSelectedDriver] = useState<any>(null);
+    const [chatDriver, setChatDriver] = useState<any>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [activeActionMenu, setActiveActionMenu] = useState<string | null>(null);
 
@@ -399,7 +504,8 @@ export default function AdminDriversPage() {
 
     return (
         <AdminLayout>
-            {selectedDriver && <DriverDetailModal driver={selectedDriver} onClose={() => setSelectedDriver(null)} />}
+            {selectedDriver && <DriverDetailModal driver={selectedDriver} onClose={() => setSelectedDriver(null)} onMessage={() => setChatDriver(selectedDriver)} />}
+            {chatDriver && <ChatModal driver={chatDriver} onClose={() => setChatDriver(null)} />}
 
             <div className="space-y-6">
                 {/* Header */}

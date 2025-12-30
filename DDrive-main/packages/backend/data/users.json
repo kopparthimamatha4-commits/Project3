@@ -28,7 +28,6 @@
     "vehicles": [],
     "createdAt": "2025-12-18T06:56:02.348Z"
   },
-
   {
     "id": "ec3a5b67-ef3a-4f35-900f-084b3e690762",
     "name": "vivek",
@@ -154,5 +153,33 @@
     "paymentMethods": [],
     "vehicles": [],
     "createdAt": "2025-12-23T11:46:49.168Z"
+  },
+  {
+    "id": "fd0d2697-e988-4426-a351-4502d29d6d6f",
+    "name": "vivek",
+    "email": "vivek26@gmail.com",
+    "phone": "9390997955",
+    "passwordHash": "$2b$10$QBV7ImqREO0ftbA9pZq8Lu2wXMKBvks3PW9gD1fMq6fBJwlzty/lK",
+    "role": "rider",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2025-12-30T06:23:10.294Z"
+  },
+  {
+    "id": "6b5a3fff-8fb1-4a57-94b3-c60a33deea5b",
+    "name": "hari",
+    "email": "hari26@gmail.com",
+    "phone": "8907345678",
+    "passwordHash": "$2b$10$3v7Dt.h6hr70o1Ud5pRzDua25moY0BaBz/aUjGbsww59xCx0Og5Yy",
+    "role": "driver",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2025-12-30T06:26:51.422Z"
   }
 ]

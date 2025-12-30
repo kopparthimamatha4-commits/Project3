@@ -15,9 +15,11 @@ import {
     TrendingUp,
     X,
     ChevronRight,
-    MoreVertical
+    MoreVertical,
+    FileText
 } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // --- Mock Data ---
 const revenueDataWeekly = [
@@ -62,6 +64,7 @@ const mockTransactions = [
 
 export default function AdminFinancialsPage() {
     const [chartPeriod, setChartPeriod] = useState('weekly');
+    const [chartType, setChartType] = useState<'area' | 'pie'>('area');
     const [selectedStat, setSelectedStat] = useState<string | null>(null);
     const [showAllTransactions, setShowAllTransactions] = useState(false);
     const [transactionFilter, setTransactionFilter] = useState('all');
@@ -79,6 +82,17 @@ export default function AdminFinancialsPage() {
             case 'monthly': return revenueDataMonthly;
             default: return revenueDataWeekly;
         }
+    };
+
+    const getPieData = () => {
+        const data = getChartData();
+        const totalRevenue = data.reduce((acc, curr) => acc + (curr.revenue || 0), 0);
+        const totalPayouts = data.reduce((acc, curr) => acc + (curr.payouts || 0), 0);
+        return [
+            { name: 'Revenue', value: totalRevenue, color: '#3b82f6' },
+            { name: 'Payouts', value: totalPayouts, color: '#6366f1' },
+            { name: 'Net Profit', value: totalRevenue - totalPayouts, color: '#10b981' } // Added Net Profit for better pie visualization
+        ];
     };
 
     const getFilteredTransactions = () => {
@@ -355,66 +369,63 @@ export default function AdminFinancialsPage() {
                     </div>
                 </div>
 
-                {/* Stats Grid - Clickable */}
+                {/* Stats Grid - Minimal & Cool */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div
                         onClick={() => setSelectedStat('revenue')}
-                        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group cursor-pointer hover:shadow-md hover:border-blue-200 transition-all"
+                        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm cursor-pointer transition-colors hover:border-slate-300"
                     >
-                        <div className="relative z-10 flex justify-between items-start">
+                        <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-slate-500 text-sm font-medium mb-1">Total Revenue</p>
                                 <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{totalRevenue}</h3>
-                                <div className="flex items-center gap-1 text-emerald-600 text-xs font-bold mt-2 bg-emerald-50 px-2 py-0.5 rounded-full w-fit group-hover:bg-emerald-100 transition-colors">
+                                <div className="inline-flex items-center gap-1.5 mt-3 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100 shadow-lg shadow-emerald-100/50">
                                     <TrendingUp className="w-3 h-3" />
-                                    +12.5% this week
+                                    <span>+12.5% this week</span>
                                 </div>
                             </div>
-                            <div className="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:bg-blue-100 transition-colors">
+                            <div className="p-3 bg-blue-50 text-blue-600 rounded-xl border border-blue-100">
                                 <Wallet className="w-6 h-6" />
                             </div>
                         </div>
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/5 to-transparent rounded-bl-full pointer-events-none group-hover:from-blue-500/10 transition-all" />
-                        <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                     </div>
 
                     <div
                         onClick={() => setSelectedStat('profit')}
-                        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group cursor-pointer hover:shadow-md hover:border-emerald-200 transition-all"
+                        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm cursor-pointer transition-colors hover:border-slate-300"
                     >
-                        <div className="relative z-10 flex justify-between items-start">
+                        <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-slate-500 text-sm font-medium mb-1">Net Profit</p>
                                 <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{netProfit}</h3>
-                                <div className="flex items-center gap-1 text-emerald-600 text-xs font-bold mt-2 bg-emerald-50 px-2 py-0.5 rounded-full w-fit group-hover:bg-emerald-100 transition-colors">
+                                <div className="inline-flex items-center gap-1.5 mt-3 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100 shadow-lg shadow-emerald-100/50">
                                     <TrendingUp className="w-3 h-3" />
-                                    +8.2% this week
+                                    <span>+8.2% this week</span>
                                 </div>
                             </div>
-                            <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:bg-emerald-100 transition-colors">
+                            <div className="p-3 bg-teal-50 text-teal-600 rounded-xl border border-teal-100">
                                 <IndianRupee className="w-6 h-6" />
                             </div>
                         </div>
-                        <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                     </div>
 
                     <div
                         onClick={() => setSelectedStat('payouts')}
-                        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group cursor-pointer hover:shadow-md hover:border-amber-200 transition-all"
+                        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm cursor-pointer transition-colors hover:border-slate-300"
                     >
-                        <div className="relative z-10 flex justify-between items-start">
+                        <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-slate-500 text-sm font-medium mb-1">Pending Payouts</p>
                                 <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{pendingPayouts}</h3>
-                                <div className="flex items-center gap-1 text-amber-600 text-xs font-medium mt-2 bg-amber-50 px-2 py-0.5 rounded-full w-fit group-hover:bg-amber-100 transition-colors">
-                                    42 requests pending
+                                <div className="inline-flex items-center gap-1.5 mt-3 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-100 shadow-lg shadow-indigo-100/50">
+                                    <Clock className="w-3 h-3" />
+                                    <span>42 requests pending</span>
                                 </div>
                             </div>
-                            <div className="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:bg-amber-100 transition-colors">
-                                <Clock className="w-6 h-6" />
+                            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
+                                <FileText className="w-6 h-6" />
                             </div>
                         </div>
-                        <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
                     </div>
                 </div>
 
@@ -422,76 +433,189 @@ export default function AdminFinancialsPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                     {/* Left Chart Section */}
-                    <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                        <div className="flex items-center justify-between mb-6">
+                    <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-6 overflow-hidden">
+                        <div className="flex items-center justify-between mb-8">
                             <h3 className="font-bold text-slate-900 text-lg">Income Analytics</h3>
-                            <div className="flex p-1 bg-slate-100 rounded-lg">
+                            <div className="flex p-1 bg-slate-100/80 backdrop-blur-sm rounded-xl">
                                 {['today', 'weekly', 'monthly'].map((period) => (
                                     <button
                                         key={period}
                                         onClick={() => setChartPeriod(period)}
-                                        className={`px-4 py-1.5 text-xs font-semibold rounded-md capitalize transition-all ${chartPeriod === period
-                                            ? 'bg-white text-blue-600 shadow-sm'
+                                        className={`relative px-4 py-1.5 text-xs font-bold rounded-lg capitalize transition-all z-10 ${chartPeriod === period
+                                            ? 'text-blue-600'
                                             : 'text-slate-500 hover:text-slate-700'
                                             }`}
                                     >
+                                        {chartPeriod === period && (
+                                            <motion.div
+                                                layoutId="periodTab"
+                                                className="absolute inset-0 bg-white shadow-sm rounded-lg -z-10"
+                                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                            />
+                                        )}
                                         {period}
                                     </button>
                                 ))}
+                                <div className="w-px bg-slate-200 mx-1 my-1.5"></div>
+                                <button
+                                    onClick={() => setChartType(chartType === 'area' ? 'pie' : 'area')}
+                                    className={`relative px-4 py-1.5 text-xs font-bold rounded-lg capitalize transition-all z-10 ${chartType === 'pie'
+                                        ? 'text-blue-600'
+                                        : 'text-slate-500 hover:text-slate-700'
+                                        }`}
+                                >
+                                    {chartType === 'pie' && (
+                                        <motion.div
+                                            layoutId="periodTab" // Sharing layoutId might be fun, or use a separate one if we want distinct highlights
+                                            className="absolute inset-0 bg-white shadow-sm rounded-lg -z-10"
+                                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                        />
+                                    )}
+                                    Chart
+                                </button>
                             </div>
                         </div>
-                        <div className="h-[300px] w-full">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart data={getChartData()} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                                    <defs>
-                                        <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#2563eb" stopOpacity={0.1} />
-                                            <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
-                                        </linearGradient>
-                                        <linearGradient id="colorPayouts" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.1} />
-                                            <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                                    <XAxis
-                                        dataKey="name"
-                                        axisLine={false}
-                                        tickLine={false}
-                                        tick={{ fill: '#64748b', fontSize: 12 }}
-                                        dy={10}
-                                    />
-                                    <YAxis
-                                        axisLine={false}
-                                        tickLine={false}
-                                        tick={{ fill: '#64748b', fontSize: 12 }}
-                                        tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000) + 'k' : value}`}
-                                    />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                                        itemStyle={{ fontSize: '12px', fontWeight: 600 }}
-                                        formatter={(value: number) => [`₹${value}`, '']}
-                                    />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="revenue"
-                                        stroke="#2563eb"
-                                        strokeWidth={2}
-                                        fillOpacity={1}
-                                        fill="url(#colorRevenue)"
-                                        name="Total Revenue"
-                                    />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="payouts"
-                                        stroke="#4f46e5"
-                                        strokeWidth={2}
-                                        fillOpacity={1}
-                                        fill="url(#colorPayouts)"
-                                        name="Driver Payouts"
-                                    />
-                                </AreaChart>
-                            </ResponsiveContainer>
+                        <div className="h-[320px] w-full relative">
+                            <AnimatePresence mode='wait'>
+                                {chartType === 'area' ? (
+                                    <motion.div
+                                        key="area"
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -10 }}
+                                        transition={{ duration: 0.3 }}
+                                        className="h-full w-full absolute inset-0"
+                                    >
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart data={getChartData()} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                                                <defs>
+                                                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1} />
+                                                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                                    </linearGradient>
+                                                    <linearGradient id="colorPayouts" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.1} />
+                                                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                                    </linearGradient>
+                                                </defs>
+                                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                                <XAxis
+                                                    dataKey="name"
+                                                    axisLine={false}
+                                                    tickLine={false}
+                                                    tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 500 }}
+                                                    dy={10}
+                                                />
+                                                <YAxis
+                                                    axisLine={false}
+                                                    tickLine={false}
+                                                    tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 500 }}
+                                                    tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000) + 'k' : value}`}
+                                                />
+                                                <Tooltip
+                                                    content={({ active, payload, label }) => {
+                                                        if (active && payload && payload.length) {
+                                                            return (
+                                                                <div className="bg-white p-3 rounded-lg shadow-xl border border-slate-100 min-w-[120px]">
+                                                                    <p className="text-slate-900 font-bold mb-2 text-sm">{label}</p>
+                                                                    <div className="space-y-1.5">
+                                                                        {payload.map((entry: any, index: number) => (
+                                                                            <div key={index} className="flex items-center gap-2">
+                                                                                <div
+                                                                                    className="w-1.5 h-1.5 rounded-full"
+                                                                                    style={{ backgroundColor: entry.color }}
+                                                                                />
+                                                                                <span className={`text-xs font-bold ${index === 0 ? 'text-blue-600' : 'text-indigo-600'}`}>
+                                                                                    : ₹{entry.value}
+                                                                                </span>
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        }
+                                                        return null;
+                                                    }}
+                                                />
+                                                <Area
+                                                    type="monotone"
+                                                    dataKey="revenue"
+                                                    stroke="#3b82f6"
+                                                    strokeWidth={2}
+                                                    fillOpacity={1}
+                                                    fill="url(#colorRevenue)"
+                                                    name="Total Revenue"
+                                                    activeDot={{ r: 4, strokeWidth: 0, fill: '#3b82f6' }}
+                                                />
+                                                <Area
+                                                    type="monotone"
+                                                    dataKey="payouts"
+                                                    stroke="#6366f1"
+                                                    strokeWidth={2}
+                                                    fillOpacity={1}
+                                                    fill="url(#colorPayouts)"
+                                                    name="Driver Payouts"
+                                                    activeDot={{ r: 4, strokeWidth: 0, fill: '#6366f1' }}
+                                                />
+                                            </AreaChart>
+                                        </ResponsiveContainer>
+                                    </motion.div>
+                                ) : (
+                                    <motion.div
+                                        key="pie"
+                                        initial={{ opacity: 0, scale: 0.9 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.9 }}
+                                        transition={{ duration: 0.3 }}
+                                        className="h-full w-full absolute inset-0 flex items-center justify-center"
+                                    >
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <PieChart>
+                                                <Pie
+                                                    data={getPieData()}
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    innerRadius={80}
+                                                    outerRadius={110}
+                                                    paddingAngle={5}
+                                                    dataKey="value"
+                                                >
+                                                    {getPieData().map((entry, index) => (
+                                                        <Cell key={`cell-${index}`} fill={entry.color} />
+                                                    ))}
+                                                </Pie>
+                                                <Tooltip
+                                                    content={({ active, payload }) => {
+                                                        if (active && payload && payload.length) {
+                                                            const data = payload[0].payload;
+                                                            return (
+                                                                <div className="bg-white p-3 rounded-lg shadow-xl border border-slate-100">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <div
+                                                                            className="w-2 h-2 rounded-full"
+                                                                            style={{ backgroundColor: data.color }}
+                                                                        />
+                                                                        <span className="text-sm font-bold text-slate-800">{data.name}:</span>
+                                                                        <span className="text-sm font-bold text-slate-600">₹{data.value.toLocaleString()}</span>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        }
+                                                        return null;
+                                                    }}
+                                                />
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                        {/* Center Stats */}
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                            <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">Total</p>
+                                            <p className="text-2xl font-bold text-slate-900 mt-1">
+                                                ₹{(getPieData()[0].value).toLocaleString()}
+                                            </p>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
                     </div>
 

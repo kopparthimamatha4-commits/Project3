@@ -24,6 +24,7 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from 'recharts';
+import { motion } from 'framer-motion';
 
 // --- Mock Data ---
 
@@ -35,6 +36,22 @@ const revenueData = [
     { name: 'Fri', value: 1890, trips: 60 },
     { name: 'Sat', value: 2390, trips: 90 },
     { name: 'Sun', value: 3490, trips: 110 },
+];
+
+const weeklyData = [
+    { name: 'Week 1', value: 15400, trips: 450 },
+    { name: 'Week 2', value: 18200, trips: 520 },
+    { name: 'Week 3', value: 16800, trips: 480 },
+    { name: 'Week 4', value: 21500, trips: 620 },
+];
+
+const monthlyData = [
+    { name: 'Jan', value: 65000, trips: 1800 },
+    { name: 'Feb', value: 58000, trips: 1600 },
+    { name: 'Mar', value: 72000, trips: 2100 },
+    { name: 'Apr', value: 68000, trips: 1950 },
+    { name: 'May', value: 85000, trips: 2400 },
+    { name: 'Jun', value: 92000, trips: 2800 },
 ];
 
 const activityData = [
@@ -74,16 +91,10 @@ const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, onC
             onClick={onClick}
             className={`
                 relative overflow-hidden cursor-pointer transition-all duration-300
-                bg-white p-6 rounded-2xl border shadow-sm group
-                ${isSelected ? 'ring-2 ring-blue-500 border-transparent shadow-md' : 'border-slate-100 hover:shadow-lg hover:-translate-y-1'}
+                bg-white p-6 rounded-2xl border shadow-sm
+                ${isSelected ? 'ring-2 ring-blue-500 border-transparent shadow-md' : 'border-slate-100'}
             `}
         >
-            {/* Background Hover Effect Line */}
-            <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 transform translate-y-1 group-hover:translate-y-0" />
-
-            {/* Subtle sparkle graphic on hover */}
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
             <div className="flex justify-between items-start mb-4 relative z-10">
                 {/* Icon without background container, using React icons explicitly */}
                 <div className={`transition-colors duration-300 ${isSelected ? 'text-blue-600' : colorClass}`}>
@@ -97,13 +108,8 @@ const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, onC
                 )}
             </div>
             <div className="relative z-10">
-                <p className="text-slate-500 text-sm font-medium mb-1 group-hover:text-blue-600 transition-colors">{title}</p>
+                <p className="text-slate-500 text-sm font-medium mb-1 transition-colors">{title}</p>
                 <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{value}</h3>
-            </div>
-
-            {/* "View Details" hint on hover */}
-            <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-                <ChevronRight className="w-5 h-5 text-slate-300" />
             </div>
         </div>
     );
@@ -111,11 +117,11 @@ const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, onC
 
 // ... Chart component ...
 
-const EnhancedChart = () => {
+const EnhancedChart = ({ data }: { data: any[] }) => {
     return (
         <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={revenueData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <defs>
                         <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
@@ -389,6 +395,15 @@ export default function AdminDashboard() {
     const [selectedCard, setSelectedCard] = useState<string | null>(null);
     const [chartMenuOpen, setChartMenuOpen] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [timeRange, setTimeRange] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+
+    const getCurrentData = () => {
+        switch (timeRange) {
+            case 'weekly': return weeklyData;
+            case 'monthly': return monthlyData;
+            default: return revenueData;
+        }
+    };
 
     const handleDownloadReport = () => {
         setChartMenuOpen(false);
@@ -503,44 +518,65 @@ export default function AdminDashboard() {
                     {/* Left Column: Revenue Chart */}
                     <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative">
                         <div className="flex items-center justify-between mb-6">
-                            <div>
-                                <h3 className="text-lg font-bold text-slate-900">Revenue Analytics</h3>
-                                <p className="text-xs text-slate-500">Income over the last 7 days</p>
-                            </div>
-                            <div className="relative">
-                                <button
-                                    onClick={() => setChartMenuOpen(!chartMenuOpen)}
-                                    className="p-2 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
-                                >
-                                    <MoreHorizontal className="w-5 h-5" />
-                                </button>
-                                {chartMenuOpen && (
-                                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-20 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                            <h3 className="text-lg font-bold text-slate-900">Revenue Analytics</h3>
+
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-1 bg-slate-50/80 p-1.5 rounded-xl border border-slate-100">
+                                    {['daily', 'weekly', 'monthly'].map((range) => (
                                         <button
-                                            onClick={handleDownloadReport}
-                                            className="w-full text-left px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                                            key={range}
+                                            onClick={() => setTimeRange(range as any)}
+                                            className={`relative px-4 py-1.5 text-sm font-semibold capitalize transition-colors z-10 ${timeRange === range ? 'text-blue-700' : 'text-slate-500 hover:text-slate-700'
+                                                }`}
                                         >
-                                            Download Report
+                                            {timeRange === range && (
+                                                <motion.div
+                                                    layoutId="activeTab"
+                                                    className="absolute inset-0 bg-blue-100 rounded-lg -z-10"
+                                                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                                />
+                                            )}
+                                            {range}
                                         </button>
-                                        <button
-                                            onClick={handleExportCSV}
-                                            className="w-full text-left px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors border-t border-slate-100"
-                                        >
-                                            Export Data (CSV)
-                                        </button>
-                                        <button
-                                            onClick={handleRefreshData}
-                                            className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-slate-100"
-                                        >
-                                            Refresh Data
-                                        </button>
-                                    </div>
-                                )}
+                                    ))}
+                                </div>
+
+                                <div className="relative">
+                                    <button
+                                        onClick={() => setChartMenuOpen(!chartMenuOpen)}
+                                        className="p-2 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
+                                    >
+                                        <MoreHorizontal className="w-5 h-5" />
+                                    </button>
+                                    {chartMenuOpen && (
+                                        <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-20 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                            <button
+                                                onClick={handleDownloadReport}
+                                                className="w-full text-left px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                                            >
+                                                Download Report
+                                            </button>
+                                            <button
+                                                onClick={handleExportCSV}
+                                                className="w-full text-left px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors border-t border-slate-100"
+                                            >
+                                                Export Data (CSV)
+                                            </button>
+                                            <button
+                                                onClick={handleRefreshData}
+                                                className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-slate-100"
+                                            >
+                                                Refresh Data
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
+
                         <div className={`transition-opacity duration-300 ${isRefreshing ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
-                            <EnhancedChart />
+                            <EnhancedChart data={getCurrentData()} />
                         </div>
                         {isRefreshing && (
                             <div className="absolute inset-0 flex items-center justify-center bg-white/50 rounded-2xl z-10">
@@ -583,7 +619,7 @@ export default function AdminDashboard() {
                     </div>
 
                 </div>
-            </div>
-        </AdminLayout>
+            </div >
+        </AdminLayout >
     );
 }

@@ -142,8 +142,8 @@ export default function AdminBookingsPage() {
     if (selectedBooking) {
         return (
             <AdminLayout>
-                <div className="flex items-center justify-center h-full">
-                    <div className="max-w-2xl w-full bg-white rounded-2xl shadow-lg obscure-hidden border border-slate-200 animate-fade-in my-auto">
+                <div className="flex items-center justify-center min-h-full py-10">
+                    <div className="max-w-2xl w-full bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200 animate-in slide-in-from-bottom-4 fade-in duration-500">
                         {/* Header */}
                         <div className="bg-slate-50 p-6 border-b border-slate-100 flex items-center justify-between">
                             <div className="flex items-center gap-4">

@@ -77,8 +77,8 @@ const ActivityModal = ({ trips, onClose }: { trips: any[], onClose: () => void }
                                         <div className="flex flex-wrap items-center gap-2">
                                             <p className="font-bold text-slate-900 text-sm">{trip.from} → {trip.to}</p>
                                             <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${trip.status === 'Completed' ? 'bg-green-100 text-green-700' :
-                                                    trip.status === 'Cancelled' ? 'bg-red-100 text-red-700' :
-                                                        'bg-blue-100 text-blue-700'
+                                                trip.status === 'Cancelled' ? 'bg-red-100 text-red-700' :
+                                                    'bg-blue-100 text-blue-700'
                                                 }`}>{trip.status}</span>
                                         </div>
                                         <p className="text-xs text-slate-500 mt-1">{trip.date}</p>
@@ -170,41 +170,40 @@ const DriverProfile = () => {
                 </button>
 
                 {/* Main Profile Header Card */}
-                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-blue-600 to-indigo-600"></div>
-
-                    <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6 pt-12">
+                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col items-center text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="relative mb-4">
                         <img
                             src={driver.avatar}
                             alt={driver.name}
-                            className="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white object-cover"
+                            className="w-32 h-32 rounded-full object-cover shadow-xl ring-4 ring-slate-50"
                         />
-                        <div className="flex-1 text-center md:text-left mb-2">
-                            <h1 className="text-3xl font-bold text-slate-900">{driver.name}</h1>
-                            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-2 text-sm text-slate-500">
-                                <span className="flex items-center gap-1">
-                                    <MapPin className="w-4 h-4" />
-                                    {driver.location}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                    <Calendar className="w-4 h-4" />
-                                    Joined {driver.joined}
-                                </span>
-                                <div className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border ${driver.status === 'online' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-500 border-slate-100'}`}>
-                                    {driver.status}
-                                </div>
-                            </div>
+                        <div className={`absolute bottom-1 right-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border shadow-sm ${driver.status === 'online' ? 'bg-emerald-50 text-emerald-600 border-white' : 'bg-slate-50 text-slate-500 border-white'}`}>
+                            {driver.status}
                         </div>
-                        <div className="flex gap-3 mb-2">
-                            <button onClick={() => window.location.href = `tel:${driver.phone}`} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium shadow-sm transition-colors">
-                                <Phone className="w-4 h-4" />
-                                Call
-                            </button>
-                            <button onClick={() => window.location.href = `mailto:${driver.email}`} className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg font-medium shadow-sm transition-colors">
-                                <Mail className="w-4 h-4" />
-                                Email
-                            </button>
-                        </div>
+                    </div>
+
+                    <h1 className="text-3xl font-bold text-slate-900 mb-2">{driver.name}</h1>
+
+                    <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-500 mb-6">
+                        <span className="flex items-center gap-1.5 px-3 py-1 bg-slate-50 rounded-full border border-slate-100">
+                            <MapPin className="w-4 h-4" />
+                            {driver.location}
+                        </span>
+                        <span className="flex items-center gap-1.5 px-3 py-1 bg-slate-50 rounded-full border border-slate-100">
+                            <Calendar className="w-4 h-4" />
+                            Joined {driver.joined}
+                        </span>
+                    </div>
+
+                    <div className="flex gap-4 w-full sm:w-auto">
+                        <button onClick={() => window.location.href = `tel:${driver.phone}`} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-medium shadow-md transition-all hover:-translate-y-0.5">
+                            <Phone className="w-4 h-4" />
+                            Call Driver
+                        </button>
+                        <button onClick={() => window.location.href = `mailto:${driver.email}`} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-medium shadow-sm transition-all hover:border-slate-300">
+                            <Mail className="w-4 h-4" />
+                            Send Email
+                        </button>
                     </div>
                 </div>
 
@@ -212,59 +211,53 @@ const DriverProfile = () => {
                     {/* Left Column: Stats & Info */}
                     <div className="space-y-6">
                         {/* Key Metrics */}
-                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-                            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Performance</h3>
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 bg-yellow-100 text-yellow-700 rounded-lg">
-                                            <Star className="w-4 h-4 fill-current" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-slate-500 font-medium">Rating</p>
-                                            <p className="text-lg font-bold text-slate-900">{driver.rating}</p>
-                                        </div>
+                        {/* Key Metrics - Transformed to Cards */}
+                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 border-b border-slate-100 pb-3">Performance</h3>
+
+                            <div className="grid grid-cols-2 gap-3 mb-4">
+                                <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-center hover:bg-slate-100 transition-colors">
+                                    <div className="mx-auto w-8 h-8 flex items-center justify-center bg-yellow-100 text-yellow-700 rounded-lg mb-2">
+                                        <Star className="w-4 h-4 fill-current" />
                                     </div>
+                                    <p className="text-[10px] text-slate-500 font-bold uppercase">Rating</p>
+                                    <p className="text-lg font-bold text-slate-900">{driver.rating}</p>
                                 </div>
-                                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
-                                            <DollarSign className="w-4 h-4" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-slate-500 font-medium">Earnings</p>
-                                            <p className="text-lg font-bold text-slate-900">{driver.earnings}</p>
-                                        </div>
+                                <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-center hover:bg-slate-100 transition-colors">
+                                    <div className="mx-auto w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-700 rounded-lg mb-2">
+                                        <Activity className="w-4 h-4" />
                                     </div>
+                                    <p className="text-[10px] text-slate-500 font-bold uppercase">Trips</p>
+                                    <p className="text-lg font-bold text-slate-900">{driver.trips}</p>
                                 </div>
-                                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 bg-blue-100 text-blue-700 rounded-lg">
-                                            <Activity className="w-4 h-4" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-slate-500 font-medium">Trips</p>
-                                            <p className="text-lg font-bold text-slate-900">{driver.trips}</p>
-                                        </div>
-                                    </div>
+                            </div>
+
+                            <div className="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl flex items-center justify-between">
+                                <div>
+                                    <p className="text-xs text-emerald-600 font-bold uppercase tracking-wide">Total Earnings</p>
+                                    <p className="text-2xl font-bold text-slate-900 mt-1">{driver.earnings}</p>
+                                </div>
+                                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm text-emerald-600">
+                                    <DollarSign className="w-5 h-5" />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Vehicle Info */}
-                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-                            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Vehicle</h3>
+                        {/* Vehicle Info - Card Style */}
+                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 border-b border-slate-100 pb-3">Vehicle Details</h3>
                             <div className="flex items-center gap-4 mb-4">
-                                <div className="p-3 bg-slate-100 rounded-full">
+                                <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center shrink-0">
                                     <Car className="w-6 h-6 text-slate-600" />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-slate-900">{driver.vehicle}</p>
-                                    <p className="text-sm text-slate-500">{driver.plate}</p>
+                                    <p className="font-bold text-slate-900 text-lg">{driver.vehicle}</p>
+                                    <p className="text-sm text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded inline-block mt-1">{driver.plate}</p>
                                 </div>
                             </div>
-                            <div className="text-xs text-slate-500 bg-slate-50 p-2 rounded border border-slate-100">
-                                Verified sedan class vehicle with all safety checks passed.
+                            <div className="flex items-start gap-2 text-xs text-emerald-700 bg-emerald-50 p-3 rounded-lg border border-emerald-100">
+                                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                                <span className="font-medium">Verified vehicle. All safety checks passed.</span>
                             </div>
                         </div>
                     </div>
