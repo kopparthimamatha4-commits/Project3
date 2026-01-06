@@ -181,5 +181,19 @@
     "paymentMethods": [],
     "vehicles": [],
     "createdAt": "2025-12-30T06:26:51.422Z"
+  },
+  {
+    "id": "42f01958-1371-4882-a909-e04d4e5f73c4",
+    "name": "driver",
+    "email": "driver@gmail.com",
+    "phone": "9218439758",
+    "passwordHash": "$2b$10$YPDinwixMXIn9zkSOkK3CuJbiWglukEg3YctdTLLIUNoMqyCluffO",
+    "role": "admin",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2026-01-05T05:16:48.105Z"
   }
 ]

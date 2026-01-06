@@ -159,7 +159,7 @@ export default function RiderWallet() {
     };
 
     return (
-        <RiderLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -263,8 +263,8 @@ export default function RiderWallet() {
                                             key={f}
                                             onClick={() => setFilter(f)}
                                             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${filter === f
-                                                    ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                                ? 'bg-blue-900 dark:bg-blue-800 text-white'
+                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                                 }`}
                                         >
                                             {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -282,8 +282,8 @@ export default function RiderWallet() {
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-start gap-3">
                                                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${txn.type === 'credit'
-                                                        ? 'bg-emerald-100 dark:bg-emerald-900/30'
-                                                        : 'bg-red-100 dark:bg-red-900/30'
+                                                    ? 'bg-emerald-100 dark:bg-emerald-900/30'
+                                                    : 'bg-red-100 dark:bg-red-900/30'
                                                     }`}>
                                                     {txn.type === 'credit' ? (
                                                         <ArrowDownLeft size={18} className="text-emerald-600 dark:text-emerald-400" />
@@ -312,16 +312,16 @@ export default function RiderWallet() {
                                             </div>
                                             <div className="text-right">
                                                 <p className={`text-lg font-bold ${txn.type === 'credit'
-                                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                                        : 'text-red-600 dark:text-red-400'
+                                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                                    : 'text-red-600 dark:text-red-400'
                                                     }`}>
                                                     {txn.type === 'credit' ? '+' : '-'}{txn.amount}
                                                 </p>
                                                 <span className={`text-xs font-medium px-2 py-0.5 rounded ${txn.status === 'success'
-                                                        ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
-                                                        : txn.status === 'pending'
-                                                            ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
-                                                            : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                                                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
+                                                    : txn.status === 'pending'
+                                                        ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
+                                                        : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
                                                     }`}>
                                                     {txn.status.charAt(0).toUpperCase() + txn.status.slice(1)}
                                                 </span>
@@ -404,8 +404,8 @@ export default function RiderWallet() {
                                                         key={method.id}
                                                         onClick={() => setSelectedMethod(method.id)}
                                                         className={`w-full p-3 rounded-lg border transition-colors flex items-center gap-3 ${selectedMethod === method.id
-                                                                ? 'border-blue-900 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10'
-                                                                : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                                            ? 'border-blue-900 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10'
+                                                            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                                                             }`}
                                                     >
                                                         <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -497,6 +497,10 @@ export default function RiderWallet() {
                     </div>
                 </div>
             )}
-        </RiderLayout>
+        </>
     );
 }
+
+RiderWallet.getLayout = function getLayout(page: React.ReactElement) {
+    return <RiderLayout>{page}</RiderLayout>;
+};

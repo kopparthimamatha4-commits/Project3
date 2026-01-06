@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check } from 'lucide-react';
+import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check, Search } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/services/api';
@@ -70,10 +70,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick, onProfileCl
     const unreadCount = notifications.filter(n => !n.read).length;
 
     return (
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
-            <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
+            <div className="h-16 px-8 flex items-center justify-between">
                 {/* Left: Menu & Logo */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 lg:hidden">
                     <button
                         onClick={onMenuClick}
                         className="w-10 h-10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
@@ -90,8 +90,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick, onProfileCl
                     </div>
                 </div>
 
+                {/* Center: Spacer (Search Removed) */}
+                <div className="flex-1 hidden md:block" />
+
                 {/* Right: Actions & Greeting */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 ml-6">
                     {/* Theme Toggle */}
                     <button
                         onClick={toggleTheme}

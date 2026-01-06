@@ -106,7 +106,7 @@ export default function DriverSettings() {
     };
 
     return (
-        <DriverLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -442,8 +442,8 @@ export default function DriverSettings() {
                                         setShowLanguageModal(false);
                                     }}
                                     className={`w-full p-4 rounded-lg border transition-colors text-left ${language === lang.code
-                                            ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10'
-                                            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                        ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10'
+                                        : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -487,8 +487,8 @@ export default function DriverSettings() {
                                             setShowThemeModal(false);
                                         }}
                                         className={`w-full p-4 rounded-lg border transition-colors text-left ${theme === option.value
-                                                ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10'
-                                                : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                            ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10'
+                                            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                                             }`}
                                     >
                                         <div className="flex items-center justify-between">
@@ -671,6 +671,10 @@ export default function DriverSettings() {
                     </div>
                 </div>
             )}
-        </DriverLayout>
+        </>
     );
 }
+
+DriverSettings.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};

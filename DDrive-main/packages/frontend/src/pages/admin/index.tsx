@@ -83,7 +83,7 @@ const pendingApprovalsData = [
 
 // --- Enhanced Components ---
 
-const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, onClick, isSelected }: any) => {
+const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, bgClass, onClick, isSelected }: any) => {
     const isPositive = trend === 'up';
 
     return (
@@ -91,25 +91,28 @@ const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, onC
             onClick={onClick}
             className={`
                 relative overflow-hidden cursor-pointer transition-all duration-300
-                bg-white p-6 rounded-2xl border shadow-sm
-                ${isSelected ? 'ring-2 ring-blue-500 border-transparent shadow-md' : 'border-slate-100'}
+                p-6 rounded-2xl border shadow-sm group
+                ${bgClass || 'bg-white dark:bg-slate-900'}
+                ${isSelected ? 'ring-2 ring-blue-500 border-transparent shadow-md transform scale-[1.02]' : 'border-slate-100 dark:border-slate-800 hover:shadow-md'}
             `}
         >
+
+
             <div className="flex justify-between items-start mb-4 relative z-10">
                 {/* Icon without background container, using React icons explicitly */}
                 <div className={`transition-colors duration-300 ${isSelected ? 'text-blue-600' : colorClass}`}>
                     <Icon className="w-8 h-8" />
                 </div>
                 {trend && (
-                    <div className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${isPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                    <div className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full shadow-sm border border-white/50 ${isPositive ? 'bg-white/60 text-emerald-700 backdrop-blur-sm' : 'bg-white/60 text-red-700 backdrop-blur-sm'}`}>
                         {isPositive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                         {trendValue}
                     </div>
                 )}
             </div>
             <div className="relative z-10">
-                <p className="text-slate-500 text-sm font-medium mb-1 transition-colors">{title}</p>
-                <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{value}</h3>
+                <p className="text-slate-600 dark:text-slate-400 text-sm font-medium mb-1 transition-colors">{title}</p>
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</h3>
             </div>
         </div>
     );
@@ -151,19 +154,19 @@ const EnhancedChart = ({ data }: { data: any[] }) => {
                         content={({ active, payload, label }) => {
                             if (active && payload && payload.length) {
                                 return (
-                                    <div className="bg-white p-4 rounded-xl shadow-xl border border-slate-100">
+                                    <div className="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800">
                                         <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">{label}</p>
                                         <div className="flex flex-col gap-2">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-2 h-2 rounded-full bg-blue-500" />
-                                                <p className="text-sm font-bold text-slate-800">
+                                                <p className="text-sm font-bold text-slate-800 dark:text-white">
                                                     Revenue: <span className="text-blue-600">₹{payload[0].value}</span>
                                                 </p>
                                             </div>
                                             {payload[1] && (
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                                                    <p className="text-sm font-bold text-slate-800">
+                                                    <p className="text-sm font-bold text-slate-800 dark:text-white">
                                                         Active Trips: <span className="text-emerald-600">{payload[1].value}</span>
                                                     </p>
                                                 </div>
@@ -211,22 +214,22 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
         case 'revenue':
             content = (
                 <div className="space-y-4">
-                    <div className="p-4 bg-blue-50 rounded-xl flex justify-between items-center">
+                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl flex justify-between items-center">
                         <div>
-                            <p className="text-sm text-blue-600 font-medium">Net Income</p>
-                            <p className="text-2xl font-bold text-blue-900">₹6,24,100</p>
+                            <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">Net Income</p>
+                            <p className="text-2xl font-bold text-blue-900 dark:text-blue-100">₹6,24,100</p>
                         </div>
-                        <div className="h-8 w-px bg-blue-200"></div>
+                        <div className="h-8 w-px bg-blue-200 dark:bg-blue-700"></div>
                         <div>
-                            <p className="text-sm text-blue-600 font-medium">Payouts</p>
-                            <p className="text-2xl font-bold text-blue-900">₹2,21,130</p>
+                            <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">Payouts</p>
+                            <p className="text-2xl font-bold text-blue-900 dark:text-blue-100">₹2,21,130</p>
                         </div>
                     </div>
-                    <div className="text-sm text-slate-500">
+                    <div className="text-sm text-slate-500 dark:text-slate-400">
                         <p>Detailed breakdown of daily revenue streams and driver payouts.</p>
                         <ul className="mt-2 space-y-2">
-                            <li className="flex justify-between"><span>Ride Commission</span> <span className="font-bold text-slate-700">₹12,400</span></li>
-                            <li className="flex justify-between"><span>Surge Pricing</span> <span className="font-bold text-slate-700">₹3,200</span></li>
+                            <li className="flex justify-between"><span>Ride Commission</span> <span className="font-bold text-slate-700 dark:text-slate-200">₹12,400</span></li>
+                            <li className="flex justify-between"><span>Surge Pricing</span> <span className="font-bold text-slate-700 dark:text-slate-200">₹3,200</span></li>
                         </ul>
                     </div>
                 </div>
@@ -235,23 +238,23 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
         case 'active_trips':
             content = (
                 <div className="space-y-3">
-                    <div className="flex items-center gap-3 p-3 border border-slate-100 rounded-lg hover:bg-slate-50 transition-colors">
+                    <div className="flex items-center gap-3 p-3 border border-slate-100 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
                         <div className="flex-1">
-                            <p className="text-sm font-bold text-slate-900">Trip #TR-8821</p>
-                            <p className="text-xs text-slate-500">Downtown → Airport</p>
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">Trip #TR-8821</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Downtown → Airport</p>
                         </div>
-                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded">On Route</span>
+                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded border border-emerald-100 dark:border-emerald-800">On Route</span>
                     </div>
-                    <div className="flex items-center gap-3 p-3 border border-slate-100 rounded-lg hover:bg-slate-50 transition-colors">
+                    <div className="flex items-center gap-3 p-3 border border-slate-100 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                         <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
                         <div className="flex-1">
-                            <p className="text-sm font-bold text-slate-900">Trip #TR-8822</p>
-                            <p className="text-xs text-slate-500">Tech Park → Mall</p>
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">Trip #TR-8822</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Tech Park → Mall</p>
                         </div>
-                        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">Picking Up</span>
+                        <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded border border-blue-100 dark:border-blue-800">Picking Up</span>
                     </div>
-                    <button className="w-full text-center text-sm text-blue-600 font-medium hover:underline pt-2">View Live Map</button>
+                    <button className="w-full text-center text-sm text-blue-600 dark:text-blue-400 font-medium hover:underline pt-2">View Live Map</button>
                 </div>
             );
             break;
@@ -259,22 +262,22 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
             content = (
                 <div className="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
                     {activityData.map((item, index) => (
-                        <div key={index} className="flex gap-4 items-start group hover:bg-slate-50 p-2 rounded-lg transition-colors -mx-2">
+                        <div key={index} className="flex gap-4 items-start group hover:bg-slate-50 dark:hover:bg-slate-800/50 p-2 rounded-lg transition-colors -mx-2">
                             <div className="mt-1 relative">
-                                <div className="w-2 h-2 rounded-full bg-slate-300 ring-4 ring-white relative z-10 group-hover:bg-blue-400 transition-colors"></div>
+                                <div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-white dark:ring-slate-900 relative z-10 group-hover:bg-blue-400 transition-colors"></div>
                                 {index !== activityData.length - 1 && (
-                                    <div className="absolute top-2 left-1 w-px h-12 bg-slate-100 -ml-[0.5px]"></div>
+                                    <div className="absolute top-2 left-1 w-px h-12 bg-slate-100 dark:bg-slate-800 -ml-[0.5px]"></div>
                                 )}
                             </div>
                             <div className="flex-1">
-                                <p className="text-sm font-medium text-slate-900 group-hover:text-blue-700 transition-colors">{item.action}</p>
-                                <p className="text-xs text-slate-500 mt-0.5">by <span className="font-medium text-slate-700">{item.user}</span> • {item.time}</p>
+                                <p className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">{item.action}</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">by <span className="font-medium text-slate-700 dark:text-slate-300">{item.user}</span> • {item.time}</p>
                             </div>
-                            <div className={`mobile-hide px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide
-                                ${item.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : ''}
-                                ${item.status === 'success' ? 'bg-blue-50 text-blue-600' : ''}
-                                ${item.status === 'cancelled' ? 'bg-red-50 text-red-600' : ''}
-                                ${item.status === 'pending' ? 'bg-amber-50 text-amber-600' : ''}
+                            <div className={`w-24 h-6 flex items-center justify-center rounded-full text-[10px] font-bold uppercase tracking-wide border
+                                ${item.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800' : ''}
+                                ${item.status === 'success' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800' : ''}
+                                ${item.status === 'cancelled' ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800' : ''}
+                                ${item.status === 'pending' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800' : ''}
                             `}>
                                 {item.status}
                             </div>
@@ -294,14 +297,14 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
                                 if (stat.type === 'Drivers') router.push('/admin/drivers');
                                 if (stat.type === 'Riders') router.push('/admin/users');
                             }}
-                            className="p-4 rounded-xl border border-slate-100 hover:border-purple-100 hover:bg-purple-50/30 transition-colors cursor-pointer"
+                            className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-purple-100 dark:hover:border-purple-900/50 hover:bg-purple-50/30 dark:hover:bg-purple-900/10 transition-colors cursor-pointer bg-white dark:bg-slate-900"
                         >
-                            <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}>
+                            <div className={`w-10 h-10 rounded-lg ${stat.color} dark:bg-opacity-20 flex items-center justify-center mb-3`}>
                                 <stat.icon className="w-5 h-5" />
                             </div>
-                            <p className="text-2xl font-bold text-slate-900">{stat.count}</p>
-                            <p className="text-sm text-slate-500 font-medium">{stat.type}</p>
-                            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full mt-2 inline-block">
+                            <p className="text-2xl font-bold text-slate-900 dark:text-white">{stat.count}</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">{stat.type}</p>
+                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-0.5 rounded-full mt-2 inline-block border border-emerald-100 dark:border-emerald-800">
                                 {stat.growth}
                             </span>
                         </div>
@@ -314,35 +317,35 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
             content = (
                 <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
                     {displayData.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl hover:shadow-sm transition-all">
+                        <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-xl hover:shadow-sm transition-all">
                             <div className="flex items-center gap-3">
-                                <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-full border border-white shadow-sm" />
+                                <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-full border border-white dark:border-slate-600 shadow-sm" />
                                 <div>
-                                    <p className="text-sm font-bold text-slate-900">{item.name}</p>
-                                    <p className="text-xs text-slate-500">{item.type} • {item.date}</p>
+                                    <p className="text-sm font-bold text-slate-900 dark:text-white">{item.name}</p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">{item.type} • {item.date}</p>
                                 </div>
                             </div>
                             <div className="flex gap-2 items-center">
                                 {approvalStatuses[item.id] === 'approved' ? (
-                                    <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
+                                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded-md border border-emerald-100 dark:border-emerald-800">
                                         Approval Success
                                     </span>
                                 ) : approvalStatuses[item.id] === 'rejected' ? (
-                                    <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-md">
+                                    <span className="text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded-md border border-red-100 dark:border-red-800">
                                         Not Approved
                                     </span>
                                 ) : (
                                     <>
                                         <button
                                             onClick={() => handleApprove(item.id)}
-                                            className="p-1.5 hover:bg-emerald-100 text-emerald-600 rounded-lg transition-colors"
+                                            className="p-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-lg transition-colors"
                                             title="Approve"
                                         >
                                             <Check className="w-4 h-4" />
                                         </button>
                                         <button
                                             onClick={() => handleReject(item.id)}
-                                            className="p-1.5 hover:bg-red-100 text-red-600 rounded-lg transition-colors"
+                                            className="p-1.5 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg transition-colors"
                                             title="Reject"
                                         >
                                             <X className="w-4 h-4" />
@@ -355,7 +358,7 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
                     {!showAllApprovals && pendingApprovalsData.length > 3 && (
                         <button
                             onClick={() => setShowAllApprovals(true)}
-                            className="w-full py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-bold text-slate-600 transition-colors"
+                            className="w-full py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 transition-colors"
                         >
                             View All Approvals
                         </button>
@@ -373,9 +376,9 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 backdrop-blur-sm animate-fade-in">
-            <div className={`bg-white rounded-2xl shadow-2xl w-full m-4 overflow-hidden transform transition-all scale-100 ${type === 'activity_log' ? 'max-w-2xl' : 'max-w-md'}`}>
-                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+            <div className={`bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full m-4 overflow-hidden transform transition-all scale-100 ${type === 'activity_log' ? 'max-w-2xl' : 'max-w-md'}`}>
+                <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
                     <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
@@ -383,7 +386,7 @@ const DetailModal = ({ isOpen, onClose, title, type }: any) => {
                 <div className="p-6">
                     {content}
                 </div>
-                <div className="p-4 bg-slate-50 border-t border-slate-100 text-center">
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 text-center">
                     <button onClick={onClose} className="text-sm font-bold text-blue-600 hover:text-blue-700">Close</button>
                 </div>
             </div>
@@ -464,8 +467,8 @@ export default function AdminDashboard() {
 
                 {/* 1. Header Section */}
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Dashboard Overview</h1>
-                    <p className="text-slate-500 mt-1">Welcome back, Admin. Here's what's happening with your platform today.</p>
+                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard Overview</h1>
+                    <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome back, Admin. Here's what's happening with your platform today.</p>
                 </div>
 
                 {/* 2. Stats Grid */}
@@ -477,6 +480,7 @@ export default function AdminDashboard() {
                         trendValue="+12.5%"
                         icon={Wallet}
                         colorClass="text-blue-600"
+                        bgClass="bg-blue-50/50 dark:bg-blue-900/20"
                         onClick={() => handleCardClick('revenue', 'Total Revenue')}
                         isSelected={selectedCard === 'revenue'}
                     />
@@ -487,6 +491,7 @@ export default function AdminDashboard() {
                         trendValue="+4.3%"
                         icon={Car}
                         colorClass="text-emerald-500"
+                        bgClass="bg-emerald-50/50 dark:bg-emerald-900/20"
                         onClick={() => handleCardClick('trips', 'Active Trips')}
                         isSelected={selectedCard === 'trips'}
                     />
@@ -497,6 +502,7 @@ export default function AdminDashboard() {
                         trendValue="+8.1%"
                         icon={Users}
                         colorClass="text-purple-600"
+                        bgClass="bg-purple-50/50 dark:bg-purple-900/20"
                         onClick={() => handleCardClick('users', 'Total Users')}
                         isSelected={selectedCard === 'users'}
                     />
@@ -507,6 +513,7 @@ export default function AdminDashboard() {
                         trendValue="-2.5%"
                         icon={FileClock}
                         colorClass="text-amber-500"
+                        bgClass="bg-amber-50/50 dark:bg-amber-900/20"
                         onClick={() => handleCardClick('approvals', 'Pending Approvals')}
                         isSelected={selectedCard === 'approvals'}
                     />
@@ -516,23 +523,23 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
                     {/* Left Column: Revenue Chart */}
-                    <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative">
+                    <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-slate-900">Revenue Analytics</h3>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Revenue Analytics</h3>
 
                             <div className="flex items-center gap-4">
-                                <div className="flex items-center gap-1 bg-slate-50/80 p-1.5 rounded-xl border border-slate-100">
+                                <div className="flex items-center gap-1 bg-slate-50/80 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
                                     {['daily', 'weekly', 'monthly'].map((range) => (
                                         <button
                                             key={range}
                                             onClick={() => setTimeRange(range as any)}
-                                            className={`relative px-4 py-1.5 text-sm font-semibold capitalize transition-colors z-10 ${timeRange === range ? 'text-blue-700' : 'text-slate-500 hover:text-slate-700'
+                                            className={`relative px-4 py-1.5 text-sm font-semibold capitalize transition-colors z-10 ${timeRange === range ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                                                 }`}
                                         >
                                             {timeRange === range && (
                                                 <motion.div
                                                     layoutId="activeTab"
-                                                    className="absolute inset-0 bg-blue-100 rounded-lg -z-10"
+                                                    className="absolute inset-0 bg-blue-100 dark:bg-blue-900/40 rounded-lg -z-10"
                                                     transition={{ type: "spring", stiffness: 500, damping: 30 }}
                                                 />
                                             )}
@@ -544,27 +551,27 @@ export default function AdminDashboard() {
                                 <div className="relative">
                                     <button
                                         onClick={() => setChartMenuOpen(!chartMenuOpen)}
-                                        className="p-2 hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
+                                        className="p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                                     >
                                         <MoreHorizontal className="w-5 h-5" />
                                     </button>
                                     {chartMenuOpen && (
-                                        <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-20 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                        <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 z-20 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                                             <button
                                                 onClick={handleDownloadReport}
-                                                className="w-full text-left px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                                                className="w-full text-left px-4 py-3 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                                             >
                                                 Download Report
                                             </button>
                                             <button
                                                 onClick={handleExportCSV}
-                                                className="w-full text-left px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors border-t border-slate-100"
+                                                className="w-full text-left px-4 py-3 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors border-t border-slate-100 dark:border-slate-800"
                                             >
                                                 Export Data (CSV)
                                             </button>
                                             <button
                                                 onClick={handleRefreshData}
-                                                className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-slate-100"
+                                                className="w-full text-left px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors border-t border-slate-100 dark:border-slate-800"
                                             >
                                                 Refresh Data
                                             </button>
@@ -579,37 +586,37 @@ export default function AdminDashboard() {
                             <EnhancedChart data={getCurrentData()} />
                         </div>
                         {isRefreshing && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-white/50 rounded-2xl z-10">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                            <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-slate-900/50 rounded-2xl z-10">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div>
                             </div>
                         )}
 
                     </div>
 
                     {/* Right Column: Recent Activity */}
-                    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-slate-900">Recent Activity</h3>
-                            <button onClick={() => handleCardClick('activity', 'All Recent Activity')} className="text-sm text-blue-600 font-medium hover:underline">View All</button>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Recent Activity</h3>
+                            <button onClick={() => handleCardClick('activity', 'All Recent Activity')} className="text-sm text-blue-600 dark:text-blue-400 font-medium hover:underline">View All</button>
                         </div>
                         <div className="space-y-6">
                             {activityData.slice(0, 4).map((item, index) => (
-                                <div key={index} className="flex gap-4 items-start group hover:bg-slate-50 p-2 rounded-lg transition-colors -mx-2">
+                                <div key={index} className="flex gap-4 items-start group hover:bg-slate-50 dark:hover:bg-slate-800/50 p-2 rounded-lg transition-colors -mx-2">
                                     <div className="mt-1 relative">
-                                        <div className="w-2 h-2 rounded-full bg-slate-300 ring-4 ring-white relative z-10 group-hover:bg-blue-400 transition-colors"></div>
+                                        <div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-white dark:ring-slate-800 relative z-10 group-hover:bg-blue-400 transition-colors"></div>
                                         {index !== activityData.length - 1 && (
-                                            <div className="absolute top-2 left-1 w-px h-12 bg-slate-100 -ml-[0.5px]"></div>
+                                            <div className="absolute top-2 left-1 w-px h-12 bg-slate-100 dark:bg-slate-800 -ml-[0.5px]"></div>
                                         )}
                                     </div>
                                     <div className="flex-1">
-                                        <p className="text-sm font-medium text-slate-900 group-hover:text-blue-700 transition-colors">{item.action}</p>
-                                        <p className="text-xs text-slate-500 mt-0.5">by <span className="font-medium text-slate-700">{item.user}</span> • {item.time}</p>
+                                        <p className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">{item.action}</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">by <span className="font-medium text-slate-700 dark:text-slate-300">{item.user}</span> • {item.time}</p>
                                     </div>
-                                    <div className={`mobile-hide px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide
-                                        ${item.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : ''}
-                                        ${item.status === 'success' ? 'bg-blue-50 text-blue-600' : ''}
-                                        ${item.status === 'cancelled' ? 'bg-red-50 text-red-600' : ''}
-                                        ${item.status === 'pending' ? 'bg-amber-50 text-amber-600' : ''}
+                                    <div className={`w-24 h-6 flex items-center justify-center rounded-full text-[10px] font-bold uppercase tracking-wide border
+                                        ${item.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800' : ''}
+                                        ${item.status === 'success' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800' : ''}
+                                        ${item.status === 'cancelled' ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800' : ''}
+                                        ${item.status === 'pending' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800' : ''}
                                     `}>
                                         {item.status}
                                     </div>

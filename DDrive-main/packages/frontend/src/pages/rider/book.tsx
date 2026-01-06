@@ -91,7 +91,7 @@ export default function BookRide() {
     };
 
     return (
-        <RiderLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-3">
@@ -205,8 +205,8 @@ export default function BookRide() {
                                         key={type.id}
                                         onClick={() => setSelectedRideType(type.id)}
                                         className={`p-3 rounded-lg border-2 transition-all ${selectedRideType === type.id
-                                                ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                                                : 'border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700'
+                                            ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                                            : 'border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700'
                                             }`}
                                     >
                                         <div className="text-2xl mb-1">{type.icon}</div>
@@ -229,8 +229,8 @@ export default function BookRide() {
                                         key={method.id}
                                         onClick={() => setSelectedPayment(method.id)}
                                         className={`w-full p-3 rounded-lg border transition-all flex items-center gap-3 ${selectedPayment === method.id
-                                                ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                                                : 'border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700'
+                                            ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                                            : 'border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700'
                                             }`}
                                     >
                                         <method.icon size={20} className="text-blue-600 dark:text-blue-400" />
@@ -269,6 +269,10 @@ export default function BookRide() {
                     </div>
                 </div>
             </div>
-        </RiderLayout>
+        </>
     );
 }
+
+BookRide.getLayout = function getLayout(page: React.ReactElement) {
+    return <RiderLayout>{page}</RiderLayout>;
+};

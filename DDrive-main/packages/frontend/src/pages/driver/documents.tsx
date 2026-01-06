@@ -174,19 +174,17 @@ export default function DriverDocuments() {
 
     if (loading || !documents) {
         return (
-            <DriverLayout>
-                <div className="h-full flex items-center justify-center">
-                    <div className="text-center">
-                        <div className="w-12 h-12 border-3 border-slate-200 dark:border-slate-700 border-t-slate-600 rounded-full animate-spin mx-auto mb-4"></div>
-                        <p className="text-slate-600 dark:text-slate-400 text-sm">Loading documents...</p>
-                    </div>
+            <div className="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                <div className="text-center">
+                    <div className="w-12 h-12 border-3 border-slate-200 dark:border-slate-700 border-t-slate-600 rounded-full animate-spin mx-auto mb-4"></div>
+                    <p className="text-slate-600 dark:text-slate-400 text-sm">Loading documents...</p>
                 </div>
-            </DriverLayout>
+            </div>
         );
     }
 
     return (
-        <DriverLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -430,7 +428,7 @@ export default function DriverDocuments() {
                     </div>
                 </div>
             )}
-        </DriverLayout>
+        </>
     );
 }
 
@@ -544,4 +542,8 @@ const DocumentSideUpload: React.FC<{
             </button>
         </div>
     );
+};
+
+DriverDocuments.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
 };

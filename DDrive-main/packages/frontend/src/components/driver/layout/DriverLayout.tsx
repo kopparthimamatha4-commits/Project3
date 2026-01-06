@@ -5,12 +5,10 @@ import { DriverHeader } from './DriverHeader';
 
 interface DriverLayoutProps {
     children: React.ReactNode;
-    disableScroll?: boolean;
 }
 
 export const DriverLayout: React.FC<DriverLayoutProps> = ({
-    children,
-    disableScroll = false
+    children
 }) => {
     const router = useRouter();
     const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -18,7 +16,7 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
 
     useEffect(() => {
         setIsClient(true);
-        // Responsive sidebar logic could go here
+        // Responsive sidebar logic
         if (window.innerWidth < 1024) {
             setSidebarOpen(false);
         }
@@ -36,12 +34,18 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
             <div
                 className={`
                     fixed inset-y-0 left-0 z-50 bg-white dark:bg-slate-900 shadow-xl transform transition-all duration-300 ease-in-out
-                    ${sidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-0'}
                     lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800
-                    ${sidebarOpen ? 'lg:w-64 lg:translate-x-0' : 'lg:w-0 lg:-translate-x-full lg:overflow-hidden'}
+                    ${sidebarOpen
+                        ? 'translate-x-0 w-64'
+                        : '-translate-x-full w-0 lg:w-20 lg:translate-x-0 lg:overflow-visible'
+                    }
                 `}
             >
-                <DriverSidebar onClose={() => setSidebarOpen(false)} />
+                <DriverSidebar
+                    isOpen={sidebarOpen}
+                    onClose={() => setSidebarOpen(false)}
+                    onToggle={handleToggleSidebar}
+                />
             </div>
 
             {/* Main Content Area */}
@@ -53,7 +57,7 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
                     onProfileClick={() => router.push('/driver/profile')}
                 />
 
-                <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto bg-slate-50 dark:bg-slate-950'}`}>
+                <main className="flex-1 relative w-full h-full overflow-hidden">
                     {children}
                 </main>
             </div>

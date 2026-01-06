@@ -61,7 +61,7 @@ export default function RiderSettings() {
     };
 
     return (
-        <RiderLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -417,6 +417,10 @@ export default function RiderSettings() {
                     </div>
                 </div>
             )}
-        </RiderLayout>
+        </>
     );
 }
+
+RiderSettings.getLayout = function getLayout(page: React.ReactElement) {
+    return <RiderLayout>{page}</RiderLayout>;
+};

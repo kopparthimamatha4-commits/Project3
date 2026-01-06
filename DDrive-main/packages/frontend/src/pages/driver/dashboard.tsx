@@ -314,8 +314,8 @@ export default function DriverDashboard() {
     const isMapVisible = ride && (status === 'pickup_nav' || status === 'arrived_pickup' || status === 'otp_verification' || status === 'in_progress');
 
     return (
-        <DriverLayout disableScroll={isMapVisible}>
-            <div className="relative h-full w-full flex flex-col">
+        <>
+            <div className={`relative h-full w-full flex flex-col bg-slate-50 dark:bg-slate-950 ${isMapVisible ? 'overflow-hidden' : 'overflow-y-auto'}`}>
 
                 {/* --- Map Layer (INTERACTIVE) - Only show during active ride --- */}
                 <div className={`absolute inset-0 z-0 transition-opacity duration-500 ${isMapVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -447,9 +447,13 @@ export default function DriverDashboard() {
                 )}
 
             </div>
-        </DriverLayout>
+        </>
     );
 }
+
+DriverDashboard.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};
 
 // Helper icon
 const HelpCircle = (props: any) => (

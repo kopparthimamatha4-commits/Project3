@@ -134,7 +134,7 @@ export default function RiderHelp() {
     };
 
     return (
-        <RiderLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -212,10 +212,10 @@ export default function RiderHelp() {
                                                             {ticket.id}
                                                         </span>
                                                         <span className={`text-xs font-medium px-2 py-0.5 rounded ${ticket.status === 'resolved'
-                                                                ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
-                                                                : ticket.status === 'open'
-                                                                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                                                                    : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
+                                                            ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
+                                                            : ticket.status === 'open'
+                                                                ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                                                : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
                                                             }`}>
                                                             {ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}
                                                         </span>
@@ -259,8 +259,8 @@ export default function RiderHelp() {
                                             key={cat.id}
                                             onClick={() => setSelectedCategory(cat.id)}
                                             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${selectedCategory === cat.id
-                                                    ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                                ? 'bg-blue-900 dark:bg-blue-800 text-white'
+                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                                 }`}
                                         >
                                             <Icon size={14} />
@@ -417,6 +417,10 @@ export default function RiderHelp() {
                     </div>
                 </div>
             )}
-        </RiderLayout>
+        </>
     );
 }
+
+RiderHelp.getLayout = function getLayout(page: React.ReactElement) {
+    return <RiderLayout>{page}</RiderLayout>;
+};

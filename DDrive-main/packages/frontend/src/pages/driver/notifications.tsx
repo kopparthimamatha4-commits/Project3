@@ -250,19 +250,17 @@ export default function DriverNotifications() {
 
     if (loading) {
         return (
-            <DriverLayout>
-                <div className="h-full flex items-center justify-center">
-                    <div className="text-center">
-                        <div className="w-12 h-12 border-3 border-emerald-200 dark:border-emerald-700 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
-                        <p className="text-slate-600 dark:text-slate-400 text-sm">Loading notifications...</p>
-                    </div>
+            <div className="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                <div className="text-center">
+                    <div className="w-12 h-12 border-3 border-emerald-200 dark:border-emerald-700 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
+                    <p className="text-slate-600 dark:text-slate-400 text-sm">Loading notifications...</p>
                 </div>
-            </DriverLayout>
+            </div>
         );
     }
 
     return (
-        <DriverLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -366,7 +364,7 @@ export default function DriverNotifications() {
                     )}
                 </div>
             </div>
-        </DriverLayout>
+        </>
     );
 }
 
@@ -435,4 +433,8 @@ const NotificationCard: React.FC<{
             </div>
         </div>
     );
+};
+
+DriverNotifications.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
 };

@@ -66,11 +66,15 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
                 className={`
                     fixed inset-y-0 left-0 z-50 bg-white dark:bg-slate-900 shadow-xl transform transition-all duration-300 ease-in-out
                     ${isSidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-0'}
-                    lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800
-                    ${isSidebarOpen ? 'lg:w-64 lg:translate-x-0' : 'lg:w-0 lg:-translate-x-full lg:overflow-hidden'}
+                    lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800 lg:translate-x-0
+                    ${isSidebarOpen ? 'lg:w-64' : 'lg:w-20'}
                 `}
             >
-                <RiderSidebar onClose={handleToggleSidebar} />
+                <RiderSidebar
+                    isOpen={isSidebarOpen}
+                    onClose={handleToggleSidebar}
+                    onToggle={handleToggleSidebar}
+                />
             </div>
 
             {/* Main Content Area */}
