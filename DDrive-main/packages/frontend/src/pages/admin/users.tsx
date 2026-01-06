@@ -600,7 +600,7 @@ export default function AdminUsersPage() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white/50 dark:bg-slate-800/50 rounded-xl border border-slate-200/60 dark:border-slate-700/60 overflow-hidden">
+                <div className="bg-white/50 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full border-separate border-spacing-0 md:border-spacing-y-3">
                             <thead className="bg-slate-50/50 dark:bg-slate-800/50">
@@ -617,10 +617,10 @@ export default function AdminUsersPage() {
                                 {filteredUsers.map((user) => (
                                     <tr
                                         key={user.id}
-                                        className="group bg-white dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-750 hover:-translate-y-1 hover:shadow-md transition-all duration-200 cursor-pointer rounded-lg"
+                                        className="group bg-white dark:bg-slate-900 hover:bg-white dark:hover:bg-slate-900 hover:-translate-y-1 hover:shadow-md transition-all duration-200 cursor-pointer rounded-lg relative"
                                         onClick={() => setSelectedUser(user)}
                                     >
-                                        <td className="px-6 py-4 whitespace-nowrap rounded-l-lg border-y border-l border-slate-100 dark:border-slate-700 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
+                                        <td className="px-6 py-4 whitespace-nowrap rounded-l-lg border-y border-l border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
                                             <div className="flex items-center gap-4">
                                                 <img
                                                     src={user.avatar}
@@ -633,12 +633,12 @@ export default function AdminUsersPage() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-700 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
+                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
                                             {getStatusBadge(user.status)}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-700 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
+                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
                                             <div className="flex items-center gap-2">
-                                                <div className="p-1.5 bg-slate-100 dark:bg-slate-700/50 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-violet-50 dark:group-hover:bg-violet-900/20 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                                                <div className="p-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-violet-50 dark:group-hover:bg-violet-900/20 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
                                                     <CreditCard className="w-4 h-4" />
                                                 </div>
                                                 <div className="flex flex-col">
@@ -647,17 +647,17 @@ export default function AdminUsersPage() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-700 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
+                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
                                             <div className="text-sm font-bold text-slate-900 dark:text-white">{user.spent}</div>
                                             <div className="text-xs text-slate-500 dark:text-slate-400">Total Spent</div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right border-y border-slate-100 dark:border-slate-700 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
+                                        <td className="px-6 py-4 whitespace-nowrap text-right border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
                                             <div className="flex items-center justify-end gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                                                 <Clock className="w-3.5 h-3.5" />
                                                 {user.lastActive}
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right rounded-r-lg border-y border-r border-slate-100 dark:border-slate-700 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
+                                        <td className="px-6 py-4 whitespace-nowrap text-right rounded-r-lg border-y border-r border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30 relative">
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); alert(`More settings for ${user.name}`) }}
                                                 className="p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-all"
