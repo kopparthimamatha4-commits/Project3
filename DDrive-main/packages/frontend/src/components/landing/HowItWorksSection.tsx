@@ -56,7 +56,7 @@ export const HowItWorksSection: React.FC = () => {
                                     <img
                                         src={step.image}
                                         alt={step.title}
-                                        className="w-auto h-auto max-h-full max-w-full object-contain drop-shadow-lg"
+                                        className={`w-auto h-auto max-h-full max-w-full object-contain drop-shadow-lg ${index === 1 ? 'translate-x-4' : ''}`}
                                     />
                                 </div>
 

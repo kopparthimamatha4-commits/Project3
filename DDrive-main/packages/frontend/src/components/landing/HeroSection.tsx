@@ -43,7 +43,7 @@ export const HeroSection: React.FC = () => {
             <div className="absolute top-20 right-20 w-72 h-72 bg-gray-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
 
             {/* Hero Text Content */}
-            <div className="relative z-20 container mx-auto px-4 text-center mb-8">
+            <div className="relative z-20 container mx-auto px-4 text-center mb-8 -translate-y-8">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-slate-600 text-xs font-medium mb-6 animate-fade-in backdrop-blur-sm shadow-sm">
                     <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
@@ -132,7 +132,6 @@ export const HeroSection: React.FC = () => {
                         stroke="#ffffff"
                         strokeWidth="4"
                         strokeDasharray="60 90"
-                        className="animate-dash-flow"
                     />
                 </svg>
 
@@ -143,10 +142,8 @@ export const HeroSection: React.FC = () => {
                         <img
                             src="/car (1).png"
                             alt="Smart Car"
-                            className="w-28 h-auto object-contain drop-shadow-xl"
+                            className="w-28 h-auto object-contain"
                         />
-                        {/* Shadow */}
-                        <div className="w-20 h-3 bg-black/40 rounded-[100%] blur-md -mt-2 ml-2"></div>
                     </div>
                 </div>
             </div>
