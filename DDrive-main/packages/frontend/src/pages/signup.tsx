@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
-import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
+import { RoleSelection, UserRole } from '@/components/shared/RoleSelection';
 import { OTPVerification } from '@/components/ui/OTPVerification';
 import Link from 'next/link';
 import { authService } from '@/services/auth.service';

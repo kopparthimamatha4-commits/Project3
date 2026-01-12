@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { StatusTag } from '@/components/ui/status';
 import { Select } from '@/components/ui/Select';
-import { Modal } from '@/components/ui/modal/Modal'; // Using reusable modal
+import { Modal } from '@/components/ui/Modal'; // Using reusable modal
 import { Search, User, ArrowRight, ArrowLeft, Check, AlertCircle, Bell } from 'lucide-react';
 
 export default function AccessibilityTestPage() {
