@@ -77,7 +77,9 @@ const RoutingMachine = ({ pickup, dropoff }: RouteMapProps) => {
                 L.latLng(dropoff.lat, dropoff.lng)
             ],
             lineOptions: {
-                styles: [{ color: '#0f172a', opacity: 0.8, weight: 5 }]
+                styles: [{ color: '#0f172a', opacity: 0.8, weight: 5 }],
+                extendToWaypoints: false,
+                missingRouteTolerance: 0
             },
             router: L.Routing.osrmv1({
                 serviceUrl: 'https://router.project-osrm.org/route/v1'
@@ -87,7 +89,7 @@ const RoutingMachine = ({ pickup, dropoff }: RouteMapProps) => {
             draggableWaypoints: false,
             fitSelectedRoutes: true,
             createMarker: function () { return null; }
-        }).addTo(map);
+        } as any).addTo(map);
 
         setTimeout(() => {
             console.warn = originalWarn;
