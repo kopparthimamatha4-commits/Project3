@@ -32,16 +32,16 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
 
     return (
         <div className="h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex transition-colors duration-300">
-            {/* Sidebar Container */}
+            {/* Sidebar Container - Desktop Only */}
             <div
                 className={`
-                    fixed inset-y-0 left-0 z-50 bg-white dark:bg-slate-900 shadow-xl transform transition-all duration-300 ease-in-out
-                    ${sidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-0'}
-                    lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800
-                    ${sidebarOpen ? 'lg:w-64 lg:translate-x-0' : 'lg:w-0 lg:-translate-x-full lg:overflow-hidden'}
+                    hidden lg:block
+                    relative z-40 bg-white dark:bg-slate-900 
+                    transition-all duration-300 ease-in-out border-r border-slate-200 dark:border-slate-800
+                    ${sidebarOpen ? 'w-64' : 'w-20'}
                 `}
             >
-                <DriverSidebar onClose={() => setSidebarOpen(false)} />
+                <DriverSidebar onClose={() => setSidebarOpen(!sidebarOpen)} collapsed={!sidebarOpen} />
             </div>
 
             {/* Main Content Area */}

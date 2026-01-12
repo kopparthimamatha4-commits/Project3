@@ -196,30 +196,30 @@ export default function RiderNotifications() {
 
                         {/* Filter Section */}
                         <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
                                 <button
                                     onClick={() => setFilter('all')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === 'all'
-                                            ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === 'all'
+                                        ? 'bg-blue-900 dark:bg-blue-800 text-white'
+                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                         }`}
                                 >
                                     All ({notifications.length})
                                 </button>
                                 <button
                                     onClick={() => setFilter('unread')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === 'unread'
-                                            ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === 'unread'
+                                        ? 'bg-blue-900 dark:bg-blue-800 text-white'
+                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                         }`}
                                 >
                                     Unread ({unreadCount})
                                 </button>
                                 <button
                                     onClick={() => setFilter('read')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === 'read'
-                                            ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === 'read'
+                                        ? 'bg-blue-900 dark:bg-blue-800 text-white'
+                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                         }`}
                                 >
                                     Read ({notifications.length - unreadCount})
@@ -250,8 +250,8 @@ export default function RiderNotifications() {
                                                 key={notif.id}
                                                 onClick={() => handleNotificationClick(notif.id)}
                                                 className={`p-4 rounded-lg border transition-all cursor-pointer group ${notif.read
-                                                        ? 'border-slate-200 dark:border-slate-700 hover:bg-blue-50/30 dark:hover:bg-blue-900/5 hover:border-blue-200 dark:hover:border-blue-800'
-                                                        : 'border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/5 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 hover:border-blue-300 dark:hover:border-blue-700'
+                                                    ? 'border-slate-200 dark:border-slate-700 hover:bg-blue-50/30 dark:hover:bg-blue-900/5 hover:border-blue-200 dark:hover:border-blue-800'
+                                                    : 'border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/5 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 hover:border-blue-300 dark:hover:border-blue-700'
                                                     }`}
                                             >
                                                 <div className="flex items-start gap-4">

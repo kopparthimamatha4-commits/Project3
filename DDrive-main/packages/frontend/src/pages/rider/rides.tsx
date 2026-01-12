@@ -191,14 +191,14 @@ export default function RiderRides() {
                                 </div>
 
                                 {/* Filter Tabs */}
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
                                     {(['all', 'completed', 'cancelled', 'scheduled'] as const).map((f) => (
                                         <button
                                             key={f}
                                             onClick={() => setFilter(f)}
                                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === f
-                                                    ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                                ? 'bg-blue-900 dark:bg-blue-800 text-white'
+                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                                 }`}
                                         >
                                             {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -234,10 +234,10 @@ export default function RiderRides() {
                                                         {ride.id}
                                                     </span>
                                                     <span className={`text-xs font-medium px-2 py-0.5 rounded ${ride.status === 'completed'
-                                                            ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
-                                                            : ride.status === 'cancelled'
-                                                                ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
-                                                                : 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                                        ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
+                                                        : ride.status === 'cancelled'
+                                                            ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                                                            : 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                                                         }`}>
                                                         {ride.status.charAt(0).toUpperCase() + ride.status.slice(1)}
                                                     </span>

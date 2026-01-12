@@ -10,14 +10,21 @@ interface RiderLayoutProps {
     onToggleSidebar?: () => void;
     disableScroll?: boolean;
     showMenuButton?: boolean;
+    showBottomNav?: boolean;
+    headerVariant?: 'default' | 'floating';
+    showHeader?: boolean;
 }
+
 
 export const RiderLayout: React.FC<RiderLayoutProps> = ({
     children,
     sidebarOpen: externalSidebarOpen,
     onToggleSidebar: externalOnToggleSidebar,
     disableScroll = false,
-    showMenuButton = true
+    showMenuButton = true,
+    showBottomNav = true,
+    headerVariant = 'default',
+    showHeader = true
 }) => {
     const router = useRouter();
     // Internal state for persistence if no external state is provided
@@ -61,36 +68,41 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
 
     return (
         <div className="h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex transition-colors duration-300">
-            {/* Sidebar Container */}
+            {/* Sidebar Container - Desktop Only */}
             <div
                 className={`
-                    fixed inset-y-0 left-0 z-50 bg-white dark:bg-slate-900 shadow-xl transform transition-all duration-300 ease-in-out
-                    ${isSidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-0'}
-                    lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800
-                    ${isSidebarOpen ? 'lg:w-64 lg:translate-x-0' : 'lg:w-0 lg:-translate-x-full lg:overflow-hidden'}
+                    hidden lg:block
+                    relative z-40 bg-white dark:bg-slate-900 
+                    transition-all duration-300 ease-in-out border-r border-slate-200 dark:border-slate-800
+                    ${isSidebarOpen ? 'w-64' : 'w-20'}
                 `}
             >
-                <RiderSidebar onClose={handleToggleSidebar} />
+                <RiderSidebar onClose={handleToggleSidebar} collapsed={!isSidebarOpen} />
             </div>
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col h-full relative overflow-hidden transition-all duration-300">
-                {/* Fixed Top Header */}
-                <HomeHeader
-                    onMenuClick={handleToggleSidebar}
-                    sidebarOpen={isSidebarOpen}
-                    onProfileClick={() => router.push('/rider/profile')}
-                />
+                {/* Fixed Top Header (Hidden on Mobile) */}
+                {showHeader && (
+                    <div className="hidden md:block w-full">
+                        <HomeHeader
+                            onMenuClick={handleToggleSidebar}
+                            sidebarOpen={isSidebarOpen}
+                            onProfileClick={() => router.push('/rider/profile')}
+                            variant={headerVariant}
+                        />
+                    </div>
+                )}
 
                 <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto bg-slate-50 dark:bg-slate-950'}`}>
                     {/* Add top padding if menu button is visible to prevent overlap on mobile */}
-                    <div className="h-full pb-24 sm:pb-0">
+                    <div className={`h-full ${showBottomNav ? 'pb-16 sm:pb-0' : ''}`}>
                         {children}
                     </div>
                 </main>
 
                 {/* Mobile Bottom Nav */}
-                <BottomNav />
+                {showBottomNav && <BottomNav />}
             </div>
         </div>
     );

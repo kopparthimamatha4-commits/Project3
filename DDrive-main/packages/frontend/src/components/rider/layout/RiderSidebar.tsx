@@ -1,25 +1,25 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Clock, CreditCard, Settings, HelpCircle, LogOut, User, Bell } from 'lucide-react';
+import { Menu, PanelLeftClose } from 'lucide-react'; // Keeping UI controls
+import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout } from '@/components/common/IconlyIcons';
 import { useAuth } from '@/context/AuthContext';
 
 interface RiderSidebarProps {
     onClose?: () => void;
+    collapsed?: boolean;
 }
 
-export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose }) => {
+export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed = false }) => {
     const router = useRouter();
     const { logout } = useAuth();
 
     const menuItems = [
-        { icon: Home, label: 'Home', href: '/rider/dashboard' },
-        { icon: Bell, label: 'Notifications', href: '/rider/notifications' },
-        { icon: Clock, label: 'My Rides', href: '/rider/rides' },
-        { icon: User, label: 'Profile', href: '/rider/profile' },
-        { icon: CreditCard, label: 'Wallet', href: '/rider/wallet' },
-        { icon: HelpCircle, label: 'Help & Support', href: '/rider/help' },
-        { icon: Settings, label: 'Settings', href: '/rider/settings' },
+        { icon: IconlyHome, label: 'Home', href: '/rider/dashboard' },
+        { icon: IconlyActivity, label: 'My Rides', href: '/rider/rides' },
+        { icon: IconlyWallet, label: 'Wallet', href: '/rider/wallet' },
+        { icon: IconlySupport, label: 'Help & Support', href: '/rider/support' },
+        { icon: IconlySetting, label: 'Settings', href: '/rider/settings' },
     ];
 
     const handleLogout = () => {
@@ -28,7 +28,32 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose }) => {
     };
 
     return (
-        <div className="h-full flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
+        <div className="h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden">
+            {/* Sidebar Header: Logo & Toggle */}
+            <div className={`flex items-center h-16 px-4 border-b border-slate-200 dark:border-slate-800 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+                {!collapsed ? (
+                    <>
+                        <div className="flex items-center gap-2">
+                            <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-8 w-auto dark:brightness-0 dark:invert" />
+                        </div>
+                        <button
+                            onClick={onClose}
+                            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            title="Collapse Sidebar"
+                        >
+                            <PanelLeftClose size={20} />
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        onClick={onClose}
+                        className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        title="Expand Sidebar"
+                    >
+                        <Menu size={20} />
+                    </button>
+                )}
+            </div>
             {/* Menu */}
             <div className="flex-1 overflow-y-auto py-4">
                 <nav className="px-3 space-y-1">
@@ -39,19 +64,21 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose }) => {
                                 key={item.href}
                                 href={item.href}
                                 onClick={onClose}
+                                title={collapsed ? item.label : undefined}
                                 className={`
                                     flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent
                                     ${isActive
-                                        ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 hover:text-slate-900 dark:hover:text-white'}
+                                        ? 'bg-slate-900 text-white dark:bg-slate-800' // Updated active style to match mobile dark theme often used, or keep blue. User said "premium/minimal". Slate-900 is very clean/premium.
+                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}
+                                    ${collapsed ? 'justify-center px-0' : ''}
                                 `}
                             >
                                 <item.icon
-                                    size={18}
-                                    strokeWidth={2}
-                                    className={isActive ? '' : 'text-slate-500 dark:text-slate-400'}
+                                    size={20}
+                                    color={isActive ? '#ffffff' : 'currentColor'} // Iconly uses color prop
+                                    className={`shrink-0 ${isActive ? '' : 'text-slate-500 dark:text-slate-400'}`}
                                 />
-                                <span>{item.label}</span>
+                                {!collapsed && <span>{item.label}</span>}
                             </Link>
                         );
                     })}
@@ -59,10 +86,16 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose }) => {
                     {/* Logout Button */}
                     <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-red-50/50 dark:hover:bg-red-900/10 hover:border-red-200 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent"
+                        title={collapsed ? "Log Out" : undefined}
+                        className={`
+                            w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 
+                            hover:bg-red-50 dark:hover:bg-red-900/10 
+                            hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4
+                            ${collapsed ? 'justify-center px-0' : ''}
+                        `}
                     >
-                        <LogOut size={18} strokeWidth={2} />
-                        <span>Log Out</span>
+                        <IconlyLogout size={20} color="currentColor" className="shrink-0 text-slate-500 hover:text-red-600" />
+                        {!collapsed && <span>Log Out</span>}
                     </button>
                 </nav>
             </div>
@@ -70,7 +103,8 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose }) => {
             {/* Footer */}
             <div className="p-3 border-t border-slate-200 dark:border-slate-800">
                 <div className="text-center">
-                    <p className="text-xs text-slate-400 dark:text-slate-500">v1.0.0</p>
+                    {!collapsed && <p className="text-xs text-slate-400 dark:text-slate-500">v1.0.0</p>}
+                    {collapsed && <p className="text-[10px] text-slate-400">v1</p>}
                 </div>
             </div>
         </div>

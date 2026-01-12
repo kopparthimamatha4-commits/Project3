@@ -1,0 +1,160 @@
+import React, { useEffect, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
+import 'leaflet-routing-machine';
+
+import { renderToStaticMarkup } from 'react-dom/server';
+import { FaMapMarkerAlt, FaCircle } from 'react-icons/fa';
+import { BiCurrentLocation } from 'react-icons/bi';
+import { IoCarSport } from 'react-icons/io5';
+
+// Custom Icons
+const driverIcon = new L.DivIcon({
+    html: renderToStaticMarkup(
+        <div className="flex items-center justify-center w-full h-full text-slate-900 filter drop-shadow-md">
+            <div className="bg-white p-1.5 rounded-full shadow-lg border border-slate-900">
+                <IoCarSport size={20} />
+            </div>
+        </div>
+    ),
+    className: 'bg-transparent',
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    popupAnchor: [0, -20]
+});
+
+const pickupIcon = new L.DivIcon({
+    html: renderToStaticMarkup(
+        <div className="flex items-center justify-center w-full h-full text-green-600 filter drop-shadow-md">
+            <BiCurrentLocation size={24} />
+        </div>
+    ),
+    className: 'bg-transparent',
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+    popupAnchor: [0, -12]
+});
+
+const dropoffIcon = new L.DivIcon({
+    html: renderToStaticMarkup(
+        <div className="flex items-center justify-center w-full h-full text-red-600 filter drop-shadow-md -mt-4">
+            <FaMapMarkerAlt size={32} />
+        </div>
+    ),
+    className: 'bg-transparent',
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32]
+});
+
+interface RouteMapProps {
+    pickup: { lat: number; lng: number; name?: string };
+    dropoff: { lat: number; lng: number; name?: string };
+    driverLocation?: { lat: number; lng: number; heading?: number };
+}
+
+const RoutingMachine = ({ pickup, dropoff }: RouteMapProps) => {
+    // ... existing routing logic (unchanged)
+    const map = useMap();
+
+    useEffect(() => {
+        // ... same as before
+        if (!map || !pickup || !dropoff) return;
+
+        // Suppress OSRM demo warning
+        const originalWarn = console.warn;
+        console.warn = function (...args) {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('OSRM\'s demo server')) return;
+            originalWarn.apply(console, args);
+        };
+
+        // @ts-ignore
+        const routingControl = L.Routing.control({
+            waypoints: [
+                L.latLng(pickup.lat, pickup.lng),
+                L.latLng(dropoff.lat, dropoff.lng)
+            ],
+            lineOptions: {
+                styles: [{ color: '#0f172a', opacity: 0.8, weight: 5 }]
+            },
+            router: L.Routing.osrmv1({
+                serviceUrl: 'https://router.project-osrm.org/route/v1'
+            }),
+            show: false,
+            addWaypoints: false,
+            draggableWaypoints: false,
+            fitSelectedRoutes: true,
+            createMarker: function () { return null; }
+        }).addTo(map);
+
+        setTimeout(() => {
+            console.warn = originalWarn;
+        }, 1000);
+
+        // @ts-ignore
+        if (routingControl.getContainer()) {
+            // @ts-ignore
+            routingControl.getContainer().style.display = 'none';
+        }
+
+        return () => {
+            // Cleanup
+            try {
+                if (map && routingControl) {
+                    // Disable the router to prevent further events
+                    // @ts-ignore
+                    if (routingControl.getRouter()) {
+                        // @ts-ignore
+                        routingControl.getRouter().route = () => { };
+                    }
+                    map.removeControl(routingControl);
+                }
+            } catch (e) {
+                console.warn("Routing control cleanup warning", e);
+            }
+        };
+    }, [map, pickup, dropoff]);
+
+    return null;
+}
+
+
+const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, driverLocation }) => {
+    return (
+        <MapContainer
+            center={[pickup.lat, pickup.lng]}
+            zoom={13}
+            style={{ width: '100%', height: '100%', background: '#f1f5f9' }}
+            zoomControl={false}
+            dragging={true}
+            touchZoom={true}
+            doubleClickZoom={false}
+            scrollWheelZoom={false}
+        >
+            <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+            />
+
+            <Marker position={[pickup.lat, pickup.lng]} icon={pickupIcon}>
+                <Popup className="font-sans font-bold text-xs">{pickup.name || "Pickup"}</Popup>
+            </Marker>
+
+            <Marker position={[dropoff.lat, dropoff.lng]} icon={dropoffIcon}>
+                <Popup className="font-sans font-bold text-xs">{dropoff.name || "Dropoff"}</Popup>
+            </Marker>
+
+            {driverLocation && (
+                <Marker position={[driverLocation.lat, driverLocation.lng]} icon={driverIcon} zIndexOffset={100}>
+                    <Popup className="font-sans font-bold text-xs">Driver</Popup>
+                </Marker>
+            )}
+
+            <RoutingMachine pickup={pickup} dropoff={dropoff} />
+        </MapContainer>
+    );
+};
+
+export default RouteMap;
