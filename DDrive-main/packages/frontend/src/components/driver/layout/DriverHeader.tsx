@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Shield, ChevronRight } from 'lucide-react';
+
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'next/router';

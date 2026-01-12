@@ -6,6 +6,7 @@ import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting,
 import { useAuth } from '@/context/AuthContext';
 
 interface RiderSidebarProps {
+    isOpen?: boolean; // Kept for compatibility if needed, but unused by HEAD logic
     onClose?: () => void;
     collapsed?: boolean;
 }
@@ -54,9 +55,10 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                     </button>
                 )}
             </div>
+
             {/* Menu */}
-            <div className="flex-1 overflow-y-auto py-4">
-                <nav className="px-3 space-y-1">
+            <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <nav className="space-y-1">
                     {menuItems.map((item) => {
                         const isActive = router.pathname === item.href;
                         return (
@@ -66,9 +68,9 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                                 onClick={onClose}
                                 title={collapsed ? item.label : undefined}
                                 className={`
-                                    flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent
+                                    flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent whitespace-nowrap
                                     ${isActive
-                                        ? 'bg-slate-900 text-white dark:bg-slate-800' // Updated active style to match mobile dark theme often used, or keep blue. User said "premium/minimal". Slate-900 is very clean/premium.
+                                        ? 'bg-slate-900 text-white dark:bg-slate-800' // Updated active style
                                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}
                                     ${collapsed ? 'justify-center px-0' : ''}
                                 `}

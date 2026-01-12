@@ -5,12 +5,10 @@ import { DriverHeader } from './DriverHeader';
 
 interface DriverLayoutProps {
     children: React.ReactNode;
-    disableScroll?: boolean;
 }
 
 export const DriverLayout: React.FC<DriverLayoutProps> = ({
-    children,
-    disableScroll = false
+    children
 }) => {
     const router = useRouter();
     const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -18,7 +16,7 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
 
     useEffect(() => {
         setIsClient(true);
-        // Responsive sidebar logic could go here
+        // Responsive sidebar logic
         if (window.innerWidth < 1024) {
             setSidebarOpen(false);
         }
@@ -53,7 +51,7 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
                     onProfileClick={() => router.push('/driver/profile')}
                 />
 
-                <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto bg-slate-50 dark:bg-slate-950'}`}>
+                <main className="flex-1 relative w-full h-full overflow-hidden">
                     {children}
                 </main>
             </div>

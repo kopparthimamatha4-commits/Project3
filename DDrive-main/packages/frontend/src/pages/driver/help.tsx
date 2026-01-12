@@ -185,7 +185,7 @@ export default function HelpSupport() {
     };
 
     return (
-        <DriverLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -347,8 +347,8 @@ export default function HelpSupport() {
                                             key={cat.id}
                                             onClick={() => setSelectedCategory(cat.id)}
                                             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 ${selectedCategory === cat.id
-                                                    ? 'bg-emerald-800 dark:bg-emerald-700 text-white'
-                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                                ? 'bg-emerald-800 dark:bg-emerald-700 text-white'
+                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                                 }`}
                                         >
                                             <Icon size={12} />
@@ -679,6 +679,10 @@ export default function HelpSupport() {
                     </div>
                 </div>
             )}
-        </DriverLayout>
+        </>
     );
 }
+
+HelpSupport.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};

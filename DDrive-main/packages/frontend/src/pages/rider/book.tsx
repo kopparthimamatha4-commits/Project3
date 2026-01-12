@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -6,7 +5,6 @@ import {
     ArrowLeft, Search, Star, CreditCard, ChevronRight, Car, Bike, Phone
 } from 'lucide-react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
-import { bookingService } from '@/services/bookingService';
 
 // --- Types ---
 type WorkflowStep = 'location-select' | 'vehicle-select' | 'searching' | 'driver-found' | 'trip-active' | 'payment' | 'rating';
@@ -168,7 +166,7 @@ export default function RiderBookPage() {
     );
 
     return (
-        <RiderLayout disableScroll={true} showBottomNav={false} showHeader={false}>
+        <>
             <Head>
                 <title>Book a Ride | D-Drive</title>
                 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
@@ -377,6 +375,10 @@ export default function RiderBookPage() {
                     )}
                 </div>
             </div>
-        </RiderLayout>
+        </>
     );
 }
+
+RiderBookPage.getLayout = function getLayout(page: React.ReactElement) {
+    return <RiderLayout disableScroll={true} showBottomNav={false} showHeader={false}>{page}</RiderLayout>;
+};

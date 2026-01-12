@@ -5,6 +5,7 @@ import { LayoutDashboard, Wallet, User, Car, FileText, Settings, HelpCircle, Log
 import { useAuth } from '@/context/AuthContext';
 
 interface DriverSidebarProps {
+    isOpen?: boolean;
     onClose?: () => void;
     collapsed?: boolean;
 }
@@ -57,8 +58,8 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
             </div>
 
             {/* Menu */}
-            <div className="flex-1 overflow-y-auto py-4">
-                <nav className="px-3 space-y-1">
+            <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <nav className="space-y-1">
                     {menuItems.map((item) => {
                         const isActive = router.pathname === item.href;
                         return (

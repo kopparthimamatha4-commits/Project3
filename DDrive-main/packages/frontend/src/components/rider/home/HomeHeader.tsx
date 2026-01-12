@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check, MapPin, MapPinOff, RotateCw, ChevronRight } from 'lucide-react';
+
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocation } from '@/context/LocationContext';
@@ -105,7 +106,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                             <RotateCw size={16} />
                         </button>
                     </div>
-
                     {/* Theme Toggle */}
                     <button
                         onClick={toggleTheme}

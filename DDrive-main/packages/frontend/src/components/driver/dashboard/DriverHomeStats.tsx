@@ -96,8 +96,8 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                 <div className="mb-5 relative overflow-hidden bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5">
                     {/* Glassmorphism Circular Background */}
                     <div className={`absolute -right-20 -top-20 w-64 h-64 rounded-full blur-3xl opacity-20 bg-gradient-to-br ${membershipType === 'gold' ? 'from-yellow-400 to-yellow-600' :
-                            membershipType === 'premium' ? 'from-purple-500 to-purple-700' :
-                                'from-slate-400 to-slate-600'
+                        membershipType === 'premium' ? 'from-purple-500 to-purple-700' :
+                            'from-slate-400 to-slate-600'
                         }`}></div>
 
                     <div className="relative z-10 flex items-center justify-between">
@@ -106,8 +106,8 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                                 <Crown size={16} className="text-slate-600 dark:text-slate-400" />
                                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Membership Plan</h3>
                                 <span className={`px-2 py-0.5 rounded text-xs font-semibold ${membershipType === 'gold' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                                        membershipType === 'premium' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
-                                            'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                    membershipType === 'premium' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
+                                        'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                                     }`}>
                                     {membershipType.toUpperCase()}
                                 </span>
@@ -121,8 +121,8 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                             <button
                                 onClick={handleUpgradeClick}
                                 className={`px-4 py-2 rounded-lg text-white font-semibold text-sm transition-all shadow-sm ${membershipType === 'gold'
-                                        ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700'
-                                        : 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700'
+                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700'
+                                    : 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700'
                                     }`}
                             >
                                 Upgrade to {membershipType === 'gold' ? 'Premium' : 'Gold'}

@@ -1,4 +1,6 @@
 import React from 'react';
+import { useRouter } from 'next/router';
+import { useAuth } from '@/context/AuthContext';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { FaCar } from "react-icons/fa";
@@ -6,6 +8,17 @@ import { MdWorkspacePremium } from "react-icons/md";
 import { RiUserShared2Line } from "react-icons/ri";
 
 export const ServicesSection: React.FC = () => {
+    const router = useRouter();
+    const { user } = useAuth() || {};
+
+    const handleCardClick = () => {
+        if (user) {
+            router.push('/rider/dashboard');
+        } else {
+            router.push('/signup?role=rider');
+        }
+    };
+
     const services = [
         {
             id: 'standard',
@@ -84,7 +97,7 @@ export const ServicesSection: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
                     {services.map((service, index) => {
                         const colors = getColorClasses(service.color);
                         const Icon = service.icon;
@@ -92,11 +105,12 @@ export const ServicesSection: React.FC = () => {
                         return (
                             <motion.div
                                 key={service.id}
+                                onClick={handleCardClick}
                                 whileHover={{ y: -8 }}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                                className={`relative group bg-white rounded-2xl p-6 border hover:shadow-xl transition-all duration-300 flex flex-col items-start h-full
+                                className={`cursor-pointer relative group bg-white rounded-2xl p-6 border hover:shadow-xl transition-all duration-300 flex flex-col items-start h-full
                                     ${service.popular ? 'border-purple-200 shadow-lg ring-1 ring-purple-100' : 'border-slate-100 shadow-md'}
                                 `}
                             >

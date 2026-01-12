@@ -188,14 +188,12 @@ export default function DriverProfile() {
 
     if (loading || !profile) {
         return (
-            <DriverLayout>
-                <div className="h-full flex items-center justify-center">
-                    <div className="text-center">
-                        <div className="w-12 h-12 border-3 border-emerald-200 dark:border-emerald-700 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
-                        <p className="text-slate-600 dark:text-slate-400 text-sm">Loading profile...</p>
-                    </div>
+            <div className="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                <div className="text-center">
+                    <div className="w-12 h-12 border-3 border-emerald-200 dark:border-emerald-700 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
+                    <p className="text-slate-600 dark:text-slate-400 text-sm">Loading profile...</p>
                 </div>
-            </DriverLayout>
+            </div>
         );
     }
 
@@ -237,7 +235,7 @@ export default function DriverProfile() {
     const membershipConfig = getMembershipConfig(profile.membershipType);
 
     return (
-        <DriverLayout>
+        <>
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -550,7 +548,7 @@ export default function DriverProfile() {
                     }}
                 />
             )}
-        </DriverLayout>
+        </>
     );
 }
 
@@ -729,28 +727,40 @@ const PaymentModal: React.FC<{
     );
 };
 
-// Stat Card Component
 const StatCard: React.FC<{
     label: string;
     value: string | number;
     icon: any;
     color: 'emerald' | 'blue' | 'purple' | 'yellow';
 }> = ({ label, value, icon: Icon, color }) => {
-    const colorClasses = {
-        emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400',
-        blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
-        purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400',
-        yellow: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400',
+    const bgClasses = {
+        emerald: 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/20',
+        blue: 'bg-blue-50/50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-800/20',
+        purple: 'bg-purple-50/50 dark:bg-purple-900/10 border-purple-100 dark:border-purple-800/20',
+        yellow: 'bg-yellow-50/50 dark:bg-yellow-900/10 border-yellow-100 dark:border-yellow-800/20',
+    };
+
+    const iconColorClasses = {
+        emerald: 'text-emerald-600 dark:text-emerald-400',
+        blue: 'text-blue-600 dark:text-blue-400',
+        purple: 'text-purple-600 dark:text-purple-400',
+        yellow: 'text-yellow-600 dark:text-yellow-400',
     };
 
     return (
-        <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-lg ${colorClasses[color]} flex items-center justify-center`}>
-                <Icon size={18} />
+        <div className={`relative overflow-hidden p-4 rounded-xl border ${bgClasses[color]}`}>
+            <div className={`absolute -right-6 -bottom-6 opacity-[0.05] ${iconColorClasses[color]}`}>
+                <Icon size={80} strokeWidth={1} />
             </div>
-            <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
-                <p className="text-lg font-bold text-slate-900 dark:text-white">{value}</p>
+
+            <div className="relative z-10 flex items-center gap-4">
+                <div className={`w-10 h-10 rounded-lg bg-white/60 dark:bg-white/5 flex items-center justify-center shadow-sm ${iconColorClasses[color]}`}>
+                    <Icon size={20} />
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">{label}</p>
+                    <p className="text-lg font-bold text-slate-900 dark:text-white">{value}</p>
+                </div>
             </div>
         </div>
     );
@@ -1246,3 +1256,7 @@ const AddBankDetailsModal: React.FC<{
     );
 };
 
+
+DriverProfile.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};

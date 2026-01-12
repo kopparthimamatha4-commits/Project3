@@ -5,9 +5,22 @@ import Head from 'next/head';
 import { AppShell } from '@/components/layout/AppShell';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { LocationProvider } from '@/context/LocationContext';
 
-export default function App({ Component, pageProps }: AppProps) {
+import { LocationProvider } from '@/context/LocationContext';
+import type { NextPage } from 'next';
+import type { ReactElement, ReactNode } from 'react';
+
+export type NextPageWithLayout<P = {}, IP = P> = NextPage<P, IP> & {
+    getLayout?: (page: ReactElement) => ReactNode;
+};
+
+type AppPropsWithLayout = AppProps & {
+    Component: NextPageWithLayout;
+};
+
+export default function App({ Component, pageProps }: AppPropsWithLayout) {
+    const getLayout = Component.getLayout ?? ((page) => page);
+
     return (
         <AuthProvider>
             <ThemeProvider>
@@ -16,10 +29,11 @@ export default function App({ Component, pageProps }: AppProps) {
                         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
                     </Head>
                     <AppShell>
-                        <Component {...pageProps} />
+                        {getLayout(<Component {...pageProps} />)}
                     </AppShell>
                 </LocationProvider>
             </ThemeProvider>
         </AuthProvider>
     );
 }
+

@@ -296,5 +296,23 @@
     "balance": 0,
     "cards": [],
     "transactions": []
+  },
+  {
+    "userId": "fd0d2697-e988-4426-a351-4502d29d6d6f",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "6b5a3fff-8fb1-4a57-94b3-c60a33deea5b",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "42f01958-1371-4882-a909-e04d4e5f73c4",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
   }
 ]

@@ -111,8 +111,7 @@ export default function RiderDashboard() {
     }, [view]);
 
     return (
-        <RiderLayout headerVariant="default" showHeader={true} showBottomNav={true}>
-
+        <>
             {/* DESKTOP VIEW (Hidden on Mobile) */}
             <div className="hidden md:block max-w-[1600px] mx-auto p-6 h-[calc(100vh-64px)] overflow-y-auto">
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-full flex flex-col">
@@ -205,6 +204,10 @@ export default function RiderDashboard() {
                     </button>
                 )}
             </div>
-        </RiderLayout>
+        </>
     );
 }
+
+RiderDashboard.getLayout = function getLayout(page: React.ReactElement) {
+    return <RiderLayout>{page}</RiderLayout>;
+};
