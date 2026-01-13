@@ -1,14 +1,13 @@
+
 import React, { useState, useRef } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
     FileText, CheckCircle, AlertTriangle, XCircle, ChevronRight,
     Upload, Clock, Calendar, Shield, Info, Activity, Building, FileCheck,
-    Plus, Trash2, Download, Camera
+    Plus, Trash2, Download, Camera, Filter, Search, ChevronDown, Flag
 } from 'lucide-react';
-import { PageContainer } from '@/components/shared/PageContainer';
-import { FadeIn } from '@/components/shared/FadeIn';
 
-// --- Types ---
+// --- Definition & Mock Data ---
 interface VerificationEvent {
     id: string;
     title: string;
@@ -22,159 +21,52 @@ interface Document {
     name: string;
     status: 'Valid' | 'Expiring Soon' | 'Expired' | 'Pending';
     expiryDate: string;
-    lastUpdated: string;
     description: string;
-    // New Fields
     issuingAuthority: string;
-    issueDate: string;
     docNumber: string;
     verificationHistory: VerificationEvent[];
 }
 
-// --- Comprehensive Mock Data ---
 const DOCUMENTS_DATA_INITIAL: Document[] = [
     {
         id: '1',
         name: 'Driving License',
         status: 'Valid',
         expiryDate: '2028-10-15',
-        lastUpdated: '2023-10-15',
-        description: 'Commercial Driving License (LMV/HMV)',
-        issuingAuthority: 'RTO Hyderabad (TS-09)',
-        issueDate: '2018-10-15',
+        description: 'Commercial Driving License',
+        issuingAuthority: 'RTO Hyderabad',
         docNumber: 'TS09 20180012345',
-        verificationHistory: [
-            { id: 'v1', title: 'Annual Trust Verification', date: '2023-10-15', status: 'success', description: 'Automated database check passed.' },
-            { id: 'v2', title: 'Document Uploaded', date: '2018-10-20', status: 'success', description: 'Initial submission.' }
-        ]
+        verificationHistory: [{ id: 'v1', title: 'Verified', date: '2023-10-15', status: 'success', description: 'Database check passed.' }]
     },
     {
         id: '2',
-        name: 'Vehicle Registration (RC)',
+        name: 'Vehicle Registration',
         status: 'Valid',
         expiryDate: '2026-03-20',
-        lastUpdated: '2021-03-20',
-        description: 'Registration Certificate for Sedan',
-        issuingAuthority: 'Transport Dept, Telangana',
-        issueDate: '2016-03-20',
+        description: 'Sedan • TS 09 EA 4567',
+        issuingAuthority: 'Transport Dept',
         docNumber: 'TS09 EA 4567',
-        verificationHistory: [
-            { id: 'v1', title: 'Ownership Verified', date: '2021-03-21', status: 'success', description: 'Owner name match confirmed.' }
-        ]
+        verificationHistory: [{ id: 'v1', title: 'Verified', date: '2021-03-21', status: 'success', description: 'Ownership confirmed.' }]
     },
     {
         id: '3',
         name: 'Vehicle Insurance',
         status: 'Expiring Soon',
         expiryDate: '2024-01-15',
-        lastUpdated: '2023-01-15',
-        description: 'Comprehensive Policy Coverage',
-        issuingAuthority: 'HDFC ERGO General Insurance',
-        issueDate: '2023-01-15',
+        description: 'Comprehensive Policy',
+        issuingAuthority: 'HDFC ERGO',
         docNumber: 'POL-99887766',
-        verificationHistory: [
-            { id: 'v1', title: 'Policy Renewal Alert', date: '2023-12-15', status: 'warning', description: 'Policy expires in 30 days.' },
-            { id: 'v2', title: 'Policy Active', date: '2023-01-16', status: 'success', description: 'Premium payment verified.' }
-        ]
-    },
-    {
-        id: '4',
-        name: 'Aadhaar Card',
-        status: 'Valid',
-        expiryDate: 'Lifetime',
-        lastUpdated: '2020-01-01',
-        description: 'Identity & Address Proof',
-        issuingAuthority: 'UIDAI, Govt of India',
-        issueDate: '2012-05-12',
-        docNumber: 'XXXX-XXXX-1234',
-        verificationHistory: [
-            { id: 'v1', title: 'KYC Verified', date: '2020-01-02', status: 'success', description: 'Biometric authentication successful.' }
-        ]
-    },
-    {
-        id: '5',
-        name: 'PAN Card',
-        status: 'Valid',
-        expiryDate: 'Lifetime',
-        lastUpdated: '2020-01-01',
-        description: 'Tax Identity Proof',
-        issuingAuthority: 'Income Tax Dept, India',
-        issueDate: '2015-08-22',
-        docNumber: 'ABCDE1234F',
-        verificationHistory: [
-            { id: 'v1', title: 'Tax Profile Check', date: '2023-04-01', status: 'success', description: 'Linked with bank account.' }
-        ]
+        verificationHistory: [{ id: 'v1', title: 'Expires Soon', date: '2023-12-15', status: 'warning', description: 'Renew within 30 days.' }]
     },
     {
         id: '6',
-        name: 'Pollution Certificate (PUC)',
+        name: 'Pollution Certificate',
         status: 'Expired',
         expiryDate: '2023-11-01',
-        lastUpdated: '2023-05-01',
         description: 'Emission Test Report',
-        issuingAuthority: 'Telangana Pollution Control Board',
-        issueDate: '2023-05-01',
+        issuingAuthority: 'Pollution Control Board',
         docNumber: 'PUC-2023-HYD-009',
-        verificationHistory: [
-            { id: 'v1', title: 'Expiry Detected', date: '2023-11-02', status: 'warning', description: 'Document is no longer valid.' },
-            { id: 'v2', title: 'Test Passed', date: '2023-05-01', status: 'success', description: 'Emission levels within norms.' }
-        ]
-    },
-    {
-        id: '7',
-        name: 'Driver Photo',
-        status: 'Valid',
-        expiryDate: '2025-01-01',
-        lastUpdated: '2024-01-01',
-        description: 'Profile Display Picture',
-        issuingAuthority: 'D-Drive Platform',
-        issueDate: '2024-01-01',
-        docNumber: 'IMG-PROFILE-001',
-        verificationHistory: [
-            { id: 'v1', title: 'Face Match Check', date: '2024-01-01', status: 'success', description: 'AI verification against ID proof.' }
-        ]
-    },
-    {
-        id: '8',
-        name: 'Fitness Certificate',
-        status: 'Valid',
-        expiryDate: '2025-06-30',
-        lastUpdated: '2023-06-30',
-        description: 'Vehicle Mechanical Fitness',
-        issuingAuthority: 'RTO Transport Dept',
-        issueDate: '2023-06-30',
-        docNumber: 'FC-TS09-8822',
-        verificationHistory: [
-            { id: 'v1', title: 'Inspection Cleared', date: '2023-06-30', status: 'success', description: 'Brakes, lights, and engine inspected.' }
-        ]
-    },
-    {
-        id: '9',
-        name: 'Permit Certificate',
-        status: 'Pending',
-        expiryDate: '2024-12-31',
-        lastUpdated: '2023-12-30',
-        description: 'All India Tourist Permit Authorization',
-        issuingAuthority: 'Ministry of Road Transport',
-        issueDate: '2023-12-25',
-        docNumber: 'AITP-23-4455',
-        verificationHistory: [
-            { id: 'v1', title: 'Under Review', date: '2023-12-30', status: 'pending', description: 'Waiting for manual approval.' }
-        ]
-    },
-    {
-        id: '10',
-        name: 'Bank Passbook',
-        status: 'Valid',
-        expiryDate: 'N/A',
-        lastUpdated: '2023-02-15',
-        description: 'Account Ownership Proof',
-        issuingAuthority: 'HDFC Bank, Gachibowli Branch',
-        issueDate: '2020-02-15',
-        docNumber: 'AC-XXXXXXXX9988',
-        verificationHistory: [
-            { id: 'v1', title: 'Penny Drop Test', date: '2023-02-16', status: 'success', description: 'Account active and verified.' }
-        ]
+        verificationHistory: [{ id: 'v1', title: 'Expired', date: '2023-11-02', status: 'warning', description: 'Document invalid.' }]
     }
 ];
 
@@ -184,306 +76,229 @@ export default function DriverDocuments() {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // --- Actions ---
-
-    const handleDelete = () => {
-        if (!selectedDoc) return;
-        const confirmDelete = window.confirm(`Are you sure you want to delete ${selectedDoc.name}?`);
-        if (confirmDelete) {
-            setDocuments(prev => prev.filter(d => d.id !== selectedDoc.id));
-            setSelectedDoc(null);
-        }
-    };
-
-    const handleDownload = () => {
-        if (!selectedDoc) return;
-        // Simulate download
-        const link = document.createElement('a');
-        link.href = '#'; // In a real app, this would be selectedDoc.fileUrl
-        link.download = `${selectedDoc.name.replace(/\s+/g, '_')}.pdf`;
-        document.body.appendChild(link);
-        // link.click(); // Commented out to prevent actual navigation/error in this mock env
-        alert(`Downloading ${selectedDoc.name}...`);
-        document.body.removeChild(link);
-    };
-
-    const handleUpdateClick = () => {
-        fileInputRef.current?.click();
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0] && selectedDoc) {
-            const file = e.target.files[0];
-            // Simulate update
-            setDocuments(prev => prev.map(d => d.id === selectedDoc.id ? {
-                ...d,
-                lastUpdated: new Date().toISOString().split('T')[0],
-                status: 'Pending', // Set to pending on update
-                verificationHistory: [
-                    {
-                        id: `v-new-${Date.now()}`,
-                        title: 'Document Updated',
-                        date: new Date().toISOString().split('T')[0],
-                        status: 'success',
-                        description: `Updated with file: ${file.name}`
-                    },
-                    ...d.verificationHistory
-                ]
-            } : d));
-            alert(`Updated ${selectedDoc.name} with ${file.name}`);
-        }
-    };
-
-    const handleAddDocument = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        // Grab values from our "Auto-filled" inputs
-        const nameInput = document.getElementById('new-doc-name') as HTMLInputElement;
-        const numberInput = document.getElementById('new-doc-number') as HTMLInputElement;
-
-        const newDoc: Document = {
-            id: `new-${Date.now()}`,
-            name: nameInput?.value || 'New Document',
-            status: 'Pending',
-            expiryDate: '2025-12-31',
-            lastUpdated: new Date().toISOString().split('T')[0],
-            description: 'Uploaded via Smart Scan',
-            issuingAuthority: 'Auto-detected',
-            issueDate: new Date().toISOString().split('T')[0],
-            docNumber: numberInput?.value || 'PENDING-SCAN',
-            verificationHistory: [
-                { id: `v-init-${Date.now()}`, title: 'Smart Scan Complete', date: new Date().toISOString().split('T')[0], status: 'success', description: 'Metadata extracted from image.' }
-            ]
-        };
-        setDocuments([newDoc, ...documents]);
-        setIsAddModalOpen(false);
-    };
-
-
+    // --- Helpers ---
     const getStatusStyle = (status: string) => {
         switch (status) {
-            case 'Valid':
-                return {
-                    bg: 'bg-emerald-50 dark:bg-emerald-900/20',
-                    text: 'text-emerald-600 dark:text-emerald-400',
-                    border: 'border-emerald-100 dark:border-emerald-900/50',
-                    icon: CheckCircle
-                };
-            case 'Expiring Soon':
-                return {
-                    bg: 'bg-amber-50 dark:bg-amber-900/20',
-                    text: 'text-amber-600 dark:text-amber-400',
-                    border: 'border-amber-100 dark:border-amber-900/50',
-                    icon: Clock
-                };
-            case 'Expired':
-                return {
-                    bg: 'bg-red-50 dark:bg-red-900/20',
-                    text: 'text-red-600 dark:text-red-400',
-                    border: 'border-red-100 dark:border-red-900/50',
-                    icon: XCircle
-                };
-            case 'Pending':
-                return {
-                    bg: 'bg-indigo-50 dark:bg-indigo-900/20',
-                    text: 'text-indigo-600 dark:text-indigo-400',
-                    border: 'border-indigo-100 dark:border-indigo-900/50',
-                    icon: Activity
-                };
-            default:
-                return {
-                    bg: 'bg-slate-50 dark:bg-slate-800',
-                    text: 'text-slate-500 dark:text-slate-400',
-                    border: 'border-slate-100 dark:border-slate-800',
-                    icon: AlertTriangle
-                };
+            case 'Valid': return { color: 'emerald', icon: CheckCircle, bg: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' };
+            case 'Expiring Soon': return { color: 'amber', icon: Clock, bg: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' };
+            case 'Expired': return { color: 'red', icon: XCircle, bg: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' };
+            case 'Pending': return { color: 'indigo', icon: Activity, bg: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400' };
+            default: return { color: 'slate', icon: AlertTriangle, bg: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400' };
+        }
+    };
+
+    // --- Actions ---
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0] && selectedDoc) {
+            alert(`Simulating update for ${selectedDoc.name}`);
+            // Logic to update mock data state would go here
         }
     };
 
     return (
-        <PageContainer>
-            {/* Header */}
-            <FadeIn delay={0}>
-                <div className="flex items-center justify-between mb-8">
+        <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
+            {/* 1. Header (Sticky) */}
+            <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-20">
+                <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Documents</h1>
+                        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Documents</h1>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            {documents.length} records • Manage compliance
+                            {documents.length} Records • Compliance Status
                         </p>
                     </div>
-                    <button
-                        onClick={() => setIsAddModalOpen(true)}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold flex items-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
-                    >
-                        <Plus size={16} />
-                        <span className="hidden sm:inline">Add Document</span>
-                    </button>
+                    <div className="flex gap-2">
+                        <button className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors">
+                            <Filter size={14} />
+                            <span>Filter</span>
+                        </button>
+                        <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors"
+                        >
+                            <Plus size={16} />
+                            Add New
+                        </button>
+                    </div>
                 </div>
-            </FadeIn>
+            </div>
 
-            {/* Documents List */}
-            <FadeIn delay={100}>
-                <div className="grid gap-3">
-                    {documents.map((doc) => {
-                        const style = getStatusStyle(doc.status);
-                        const Icon = style.icon;
+            <div className="max-w-7xl mx-auto p-5 space-y-5">
 
-                        return (
-                            <div
-                                key={doc.id}
-                                onClick={() => setSelectedDoc(doc)}
-                                className="group bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-800 hover:shadow-md transition-all duration-300 cursor-pointer"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${style.bg} ${style.text}`}>
-                                        <Icon size={20} strokeWidth={2} />
-                                    </div>
+                {/* 2. Compliance Status Card (Outside Main) */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <div className="flex items-center justify-between relative z-10">
+                        <div className="flex gap-4 items-center">
+                            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                                <Shield size={24} />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Profile Recommended</h3>
+                                <p className="text-xs text-slate-500 max-w-[250px] mt-0.5">Your profile is currently visible to riders. Keep documents up to date to avoid service interruption.</p>
+                            </div>
+                        </div>
+                        <div className="text-right hidden sm:block">
+                            <p className="text-2xl font-bold text-slate-900 dark:text-white">95%</p>
+                            <p className="text-[10px] uppercase font-bold text-green-600">Compliance Score</p>
+                        </div>
+                    </div>
+                </div>
 
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex justify-between items-start">
-                                            <div>
-                                                <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{doc.name}</h3>
-                                                <p className="text-xs text-slate-500 font-medium mt-0.5">{doc.docNumber}</p>
-                                            </div>
-                                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${style.bg} ${style.text}`}>
-                                                {doc.status}
-                                            </span>
+                {/* 3. Main Encompassing Card */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+
+                    {/* Section Header */}
+                    <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Uploaded Documents</h2>
+                        <div className="relative">
+                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                placeholder="Search"
+                                className="pl-9 pr-4 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 rounded-lg border-none focus:ring-1 focus:ring-emerald-500 w-40"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Documents Grid/List */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {documents.map((doc) => {
+                            const style = getStatusStyle(doc.status);
+                            const Icon = style.icon;
+
+                            return (
+                                <div
+                                    key={doc.id}
+                                    onClick={() => setSelectedDoc(doc)}
+                                    className="group p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer flex items-center justify-between"
+                                >
+                                    <div className="flex items-center gap-4">
+                                        <div className={`w-10 h-10 rounded-lg ${style.bg} flex items-center justify-center`}>
+                                            <Icon size={20} />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors">{doc.name}</h4>
+                                            <p className="text-xs text-slate-500 font-medium mt-0.5">{doc.docNumber}</p>
                                         </div>
                                     </div>
-
-                                    <div className="text-slate-300 group-hover:text-emerald-500 transition-colors">
-                                        <ChevronRight size={16} />
+                                    <div className="text-right">
+                                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${style.bg}`}>{doc.status}</span>
+                                        <p className="text-[10px] text-slate-400 mt-1">Exp: {doc.expiryDate}</p>
                                     </div>
                                 </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </FadeIn>
+                            );
+                        })}
+                    </div>
 
-            {/* Document Details Modal */}
+                    {/* Pending Actions Section - "Missing Documents" Style */}
+                    <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Required Actions</h2>
+                        <div className="p-4 rounded-lg bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-lg">
+                                    <AlertTriangle size={16} />
+                                </div>
+                                <div className="text-sm">
+                                    <span className="font-bold text-slate-900 dark:text-white block">Renew Pollution Certificate</span>
+                                    <span className="text-slate-500 text-xs">Expired 2 months ago</span>
+                                </div>
+                            </div>
+                            <button className="px-3 py-1.5 bg-orange-600 text-white text-xs font-semibold rounded-lg hover:bg-orange-700">
+                                Upload Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            {/* --- Modals (Re-using logic, updated style) --- */}
+
+            {/* Details Modal */}
             {selectedDoc && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-950 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl animate-in zoom-in-95 duration-200">
-                        {/* Modal Header */}
-                        <div className="sticky top-0 z-10 bg-white/95 dark:bg-slate-950/95 backdrop-blur px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{selectedDoc.name}</h2>
-                            <button
-                                onClick={() => setSelectedDoc(null)}
-                                className="p-2 -mr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                            >
-                                <ChevronRight className="rotate-90" size={20} />
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                    <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+                        <div className="flex justify-between items-start mb-6">
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{selectedDoc.name}</h3>
+                                <div className="flex items-center gap-2 mt-1">
+                                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${getStatusStyle(selectedDoc.status).bg}`}>{selectedDoc.status}</span>
+                                    <span className="text-xs text-slate-500">• {selectedDoc.issuingAuthority}</span>
+                                </div>
+                            </div>
+                            <button onClick={() => setSelectedDoc(null)} className="p-2 hover:bg-slate-100 rounded-full text-slate-500 top-0">
+                                <XCircle size={24} />
                             </button>
                         </div>
 
-                        <div className="p-6 space-y-6">
-                            {/* Status Card */}
-                            <div className={`p-4 rounded-xl border ${getStatusStyle(selectedDoc.status).bg} ${getStatusStyle(selectedDoc.status).border}`}>
-                                <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-lg bg-white/50 dark:bg-black/20 ${getStatusStyle(selectedDoc.status).text}`}>
-                                        {React.createElement(getStatusStyle(selectedDoc.status).icon, { size: 20 })}
-                                    </div>
-                                    <div>
-                                        <p className={`text-sm font-bold ${getStatusStyle(selectedDoc.status).text}`}>
-                                            {selectedDoc.status}
-                                        </p>
-                                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                                            Expires: {selectedDoc.expiryDate}
-                                        </p>
-                                    </div>
-                                </div>
+                        <div className="grid grid-cols-2 gap-4 mb-6">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <p className="text-[10px] text-slate-500 uppercase font-bold">Document No</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{selectedDoc.docNumber}</p>
                             </div>
-
-                            {/* Details Grid */}
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Doc Number</p>
-                                    <p className="text-xs font-semibold text-slate-900 dark:text-white break-all">
-                                        {selectedDoc.docNumber}
-                                    </p>
-                                </div>
-                                <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Issued By</p>
-                                    <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                                        {selectedDoc.issuingAuthority}
-                                    </p>
-                                </div>
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <p className="text-[10px] text-slate-500 uppercase font-bold">Expiry Date</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{selectedDoc.expiryDate}</p>
                             </div>
+                        </div>
 
-                            {/* History */}
+                        <div className="mb-6">
+                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase mb-3">Verification History</h4>
+                            <div className="space-y-3 pl-2 border-l-2 border-slate-100 dark:border-slate-800">
+                                {selectedDoc.verificationHistory.map((h, i) => (
+                                    <div key={i} className="pl-4 relative">
+                                        <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 border-white dark:border-slate-900 ${h.status === 'success' ? 'bg-emerald-500' : 'bg-slate-400'
+                                            }`}></div>
+                                        <p className="text-xs font-bold text-slate-900 dark:text-white">{h.title}</p>
+                                        <p className="text-[10px] text-slate-500">{h.date} • {h.description}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <button className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <Download size={16} /> Download
+                            </button>
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm"
+                            >
+                                <Upload size={16} /> Update
+                            </button>
+                        </div>
+                        <InputFile />
+                    </div>
+                </div>
+            )}
+
+            {/* Add Modal */}
+            {isAddModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                    <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-lg font-bold">Add Document</h3>
+                            <button onClick={() => setIsAddModalOpen(false)} className="p-1 hover:bg-slate-100 rounded-full"><XCircle size={20} /></button>
+                        </div>
+                        <div className="space-y-4">
+                            <div className="h-32 rounded-xl border-dashed border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500 transition-colors">
+                                <Camera className="text-slate-400 mb-2" size={24} />
+                                <span className="text-xs font-bold text-slate-500">Scan or Upload Image</span>
+                            </div>
                             <div>
-                                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest mb-3">Verification History</h3>
-                                <div className="space-y-3 relative before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-100 dark:before:bg-slate-800">
-                                    {selectedDoc.verificationHistory.map((history) => (
-                                        <div key={history.id} className="relative pl-6">
-                                            <span className={`absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 border-white dark:border-slate-950 ${history.status === 'success' ? 'bg-emerald-500' :
-                                                    history.status === 'warning' ? 'bg-amber-500' : 'bg-slate-300'
-                                                }`} />
-                                            <p className="text-xs font-bold text-slate-900 dark:text-white">{history.title}</p>
-                                            <p className="text-[10px] text-slate-500">{history.date}</p>
-                                            <p className="text-xs text-slate-500 mt-0.5">{history.description}</p>
-                                        </div>
-                                    ))}
-                                </div>
+                                <label className="text-xs font-bold text-slate-900 dark:text-white">Document Type</label>
+                                <select className="w-full mt-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                    <option>Driving License</option>
+                                    <option>Vehicle RC</option>
+                                    <option>Insurance</option>
+                                </select>
                             </div>
-
-                            {/* Actions */}
-                            <div className="flex gap-3 pt-2">
-                                <button onClick={handleDownload} className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-semibold transition-colors">
-                                    Download
-                                </button>
-                                <button onClick={handleUpdateClick} className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-colors">
-                                    Update
-                                </button>
-                                <InputFile />
-                            </div>
-
-                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                                <button onClick={handleDelete} className="w-full text-red-500 hover:text-red-600 text-xs font-semibold py-2">
-                                    Delete Document
-                                </button>
-                            </div>
+                            <button className="w-full py-3 bg-emerald-600 text-white rounded-lg font-bold text-sm">Submit for Verification</button>
                         </div>
                     </div>
                 </div>
             )}
-
-            {/* Simple Add Modal */}
-            {isAddModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-950 w-full max-w-sm rounded-xl p-6 shadow-xl animate-in zoom-in-95 duration-200">
-                        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Add Document</h2>
-                        <p className="text-xs text-slate-500 mb-4">Start by scanning your document</p>
-
-                        <form onSubmit={handleAddDocument} className="space-y-4">
-                            <div className="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl max-h-32 h-32 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900 hover:border-emerald-500 hover:bg-emerald-50/50 transition-colors cursor-pointer group relative">
-                                <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" id="file-upload" />
-                                <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500">
-                                    <Camera size={20} />
-                                </div>
-                                <p className="text-xs font-bold text-slate-400 mt-2">Tap to Scan</p>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div>
-                                    <label className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Type</label>
-                                    <input id="new-doc-name" className="w-full mt-1 p-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="e.g. Insurance" required />
-                                </div>
-                                <div>
-                                    <label className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Number</label>
-                                    <input id="new-doc-number" className="w-full mt-1 p-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="e.g. AB123456" />
-                                </div>
-                            </div>
-
-                            <div className="flex gap-3 pt-2">
-                                <button type="button" onClick={() => setIsAddModalOpen(false)} className="flex-1 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm font-semibold">Cancel</button>
-                                <button type="submit" className="flex-1 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Save</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-        </PageContainer>
+        </div>
     );
 
     function InputFile() {
@@ -492,5 +307,5 @@ export default function DriverDocuments() {
 }
 
 DriverDocuments.getLayout = function getLayout(page: React.ReactElement) {
-    return <DriverLayout>{page}</DriverLayout>;
+    return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };

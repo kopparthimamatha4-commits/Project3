@@ -451,9 +451,11 @@ export default function DriverDashboard() {
     );
 }
 
+
 DriverDashboard.getLayout = function getLayout(page: React.ReactElement) {
-    return <DriverLayout>{page}</DriverLayout>;
+    return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };
+
 
 // Helper icon
 const HelpCircle = (props: any) => (

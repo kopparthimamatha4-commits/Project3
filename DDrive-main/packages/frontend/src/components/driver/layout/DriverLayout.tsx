@@ -3,12 +3,15 @@ import { useRouter } from 'next/router';
 import { DriverSidebar } from './DriverSidebar';
 import { DriverHeader } from './DriverHeader';
 
+
 interface DriverLayoutProps {
     children: React.ReactNode;
+    disableScroll?: boolean;
 }
 
 export const DriverLayout: React.FC<DriverLayoutProps> = ({
-    children
+    children,
+    disableScroll = false
 }) => {
     const router = useRouter();
     const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -51,10 +54,11 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
                     onProfileClick={() => router.push('/driver/profile')}
                 />
 
-                <main className="flex-1 relative w-full h-full overflow-hidden">
+                <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto'}`}>
                     {children}
                 </main>
             </div>
         </div>
     );
 };
+
