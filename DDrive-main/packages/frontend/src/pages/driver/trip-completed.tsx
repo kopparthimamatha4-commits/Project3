@@ -1,4 +1,5 @@
 import React from 'react';
+import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import { PageContainer } from '@/components/shared/PageContainer';
 import { DriverCompletionHeader } from '@/components/driver/trip-completed/DriverCompletionHeader';
 import { EarningsSummary } from '@/components/driver/trip-completed/EarningsSummary';
@@ -56,3 +57,7 @@ export default function DriverTripPage() {
         </PageContainer>
     );
 }
+
+DriverTripPage.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};

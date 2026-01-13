@@ -252,130 +252,128 @@ export default function DriverNotifications() {
     };
 
     return (
-        <DriverLayout>
-            <div className="min-h-screen bg-slate-50/50 dark:bg-black">
-                {/* Header Section */}
-                <div className="bg-white dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-10 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80">
-                    <div className="max-w-4xl mx-auto px-6 py-8">
-                        <div className="flex items-end justify-between gap-6 mb-8">
-                            <div>
-                                <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Inbox</h1>
-                                <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-2">
-                                    You have <span className="text-emerald-600 dark:text-emerald-400 font-bold">{unreadCount} new</span> notifications
-                                </p>
-                            </div>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={handleMarkAllRead}
-                                    className="h-11 px-4 flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 text-xs font-bold uppercase tracking-widest hover:border-emerald-500 hover:text-emerald-600 transition-all active:scale-95 shadow-sm"
-                                    title="Mark all read"
-                                >
-                                    <Check size={16} /> <span className="hidden sm:inline">Mark All Read</span>
-                                </button>
-                                <button
-                                    onClick={handleClearAll}
-                                    className="h-11 w-11 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-400 hover:text-red-500 hover:border-red-500 transition-all active:scale-95 shadow-sm"
-                                    title="Clear all"
-                                >
-                                    <Trash2 size={18} />
-                                </button>
-                            </div>
+        <div className="min-h-screen bg-slate-50/50 dark:bg-black">
+            {/* Header Section */}
+            <div className="bg-white dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-10 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80">
+                <div className="max-w-4xl mx-auto px-6 py-8">
+                    <div className="flex items-end justify-between gap-6 mb-8">
+                        <div>
+                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Inbox</h1>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-2">
+                                You have <span className="text-emerald-600 dark:text-emerald-400 font-bold">{unreadCount} new</span> notifications
+                            </p>
                         </div>
-
-                        {/* Navigation Tabs */}
-                        <div className="flex gap-6 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex gap-2">
                             <button
-                                onClick={() => setFilter('all')}
-                                className={`pb-4 text-xs font-bold uppercase tracking-widest transition-all relative ${filter === 'all'
-                                    ? 'text-slate-900 dark:text-white'
-                                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-                                    }`}
+                                onClick={handleMarkAllRead}
+                                className="h-11 px-4 flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 text-xs font-bold uppercase tracking-widest hover:border-emerald-500 hover:text-emerald-600 transition-all active:scale-95 shadow-sm"
+                                title="Mark all read"
                             >
-                                All Notifications
-                                {filter === 'all' && (
-                                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-slate-900 dark:bg-white rounded-t-full" />
-                                )}
+                                <Check size={16} /> <span className="hidden sm:inline">Mark All Read</span>
                             </button>
                             <button
-                                onClick={() => setFilter('unread')}
-                                className={`pb-4 text-xs font-bold uppercase tracking-widest transition-all relative ${filter === 'unread'
-                                    ? 'text-emerald-600 dark:text-white'
-                                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-                                    }`}
+                                onClick={handleClearAll}
+                                className="h-11 w-11 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-400 hover:text-red-500 hover:border-red-500 transition-all active:scale-95 shadow-sm"
+                                title="Clear all"
                             >
-                                Unread
-                                {unreadCount > 0 && (
-                                    <span className="ml-2 px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-md text-[9px]">
-                                        {unreadCount}
-                                    </span>
-                                )}
-                                {filter === 'unread' && (
-                                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-emerald-600 dark:bg-white rounded-t-full" />
-                                )}
+                                <Trash2 size={18} />
                             </button>
                         </div>
                     </div>
-                </div>
 
-                {/* Notifications List */}
-                <div className="max-w-4xl mx-auto px-6 py-10">
-                    {filteredNotifications.length === 0 ? (
-                        <div className="text-center py-32 flex flex-col items-center animate-in fade-in zoom-in duration-500">
-                            <div className="w-24 h-24 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-100 dark:border-slate-700">
-                                <Bell size={32} className="text-slate-300 dark:text-slate-600" />
-                            </div>
-                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No notifications</h3>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
-                                {filter === 'unread'
-                                    ? "You've read all your important messages."
-                                    : "We'll notify you when something important arrives."}
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="space-y-12">
-                            {/* Today Section */}
-                            {grouped.today.length > 0 && (
-                                <section className="animate-in slide-in-from-bottom-4 duration-500 delay-100">
-                                    <div className="flex items-center gap-4 mb-6">
-                                        <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Today</h2>
-                                        <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
-                                    </div>
-                                    <div className="grid gap-4">
-                                        {grouped.today.map(n => <NotificationCard key={n.id} notification={n} />)}
-                                    </div>
-                                </section>
+                    {/* Navigation Tabs */}
+                    <div className="flex gap-6 border-b border-slate-100 dark:border-slate-800">
+                        <button
+                            onClick={() => setFilter('all')}
+                            className={`pb-4 text-xs font-bold uppercase tracking-widest transition-all relative ${filter === 'all'
+                                ? 'text-slate-900 dark:text-white'
+                                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                                }`}
+                        >
+                            All Notifications
+                            {filter === 'all' && (
+                                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-slate-900 dark:bg-white rounded-t-full" />
                             )}
-
-                            {/* Yesterday Section */}
-                            {grouped.yesterday.length > 0 && (
-                                <section className="animate-in slide-in-from-bottom-4 duration-500 delay-200">
-                                    <div className="flex items-center gap-4 mb-6">
-                                        <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Yesterday</h2>
-                                        <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
-                                    </div>
-                                    <div className="grid gap-4">
-                                        {grouped.yesterday.map(n => <NotificationCard key={n.id} notification={n} />)}
-                                    </div>
-                                </section>
+                        </button>
+                        <button
+                            onClick={() => setFilter('unread')}
+                            className={`pb-4 text-xs font-bold uppercase tracking-widest transition-all relative ${filter === 'unread'
+                                ? 'text-emerald-600 dark:text-white'
+                                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                                }`}
+                        >
+                            Unread
+                            {unreadCount > 0 && (
+                                <span className="ml-2 px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-md text-[9px]">
+                                    {unreadCount}
+                                </span>
                             )}
-
-                            {/* Older Section */}
-                            {grouped.older.length > 0 && (
-                                <section className="animate-in slide-in-from-bottom-4 duration-500 delay-300">
-                                    <div className="flex items-center gap-4 mb-6">
-                                        <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Earlier</h2>
-                                        <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
-                                    </div>
-                                    <div className="grid gap-4">
-                                        {grouped.older.map(n => <NotificationCard key={n.id} notification={n} />)}
-                                    </div>
-                                </section>
+                            {filter === 'unread' && (
+                                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-emerald-600 dark:bg-white rounded-t-full" />
                             )}
-                        </div>
-                    )}
+                        </button>
+                    </div>
                 </div>
             </div>
-        </DriverLayout>
+
+            {/* Notifications List */}
+            <div className="max-w-4xl mx-auto px-6 py-10">
+                {filteredNotifications.length === 0 ? (
+                    <div className="text-center py-32 flex flex-col items-center animate-in fade-in zoom-in duration-500">
+                        <div className="w-24 h-24 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                            <Bell size={32} className="text-slate-300 dark:text-slate-600" />
+                        </div>
+                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No notifications</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                            {filter === 'unread'
+                                ? "You've read all your important messages."
+                                : "We'll notify you when something important arrives."}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="space-y-12">
+                        {/* Today Section */}
+                        {grouped.today.length > 0 && (
+                            <section className="animate-in slide-in-from-bottom-4 duration-500 delay-100">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Today</h2>
+                                    <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
+                                </div>
+                                <div className="grid gap-4">
+                                    {grouped.today.map(n => <NotificationCard key={n.id} notification={n} />)}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Yesterday Section */}
+                        {grouped.yesterday.length > 0 && (
+                            <section className="animate-in slide-in-from-bottom-4 duration-500 delay-200">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Yesterday</h2>
+                                    <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
+                                </div>
+                                <div className="grid gap-4">
+                                    {grouped.yesterday.map(n => <NotificationCard key={n.id} notification={n} />)}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Older Section */}
+                        {grouped.older.length > 0 && (
+                            <section className="animate-in slide-in-from-bottom-4 duration-500 delay-300">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Earlier</h2>
+                                    <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
+                                </div>
+                                <div className="grid gap-4">
+                                    {grouped.older.map(n => <NotificationCard key={n.id} notification={n} />)}
+                                </div>
+                            </section>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }
 

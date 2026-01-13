@@ -1,4 +1,5 @@
 import React from 'react';
+import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import { ChevronLeft, CreditCard } from 'lucide-react';
 import { WeeklyChart } from '@/components/driver/earnings/WeeklyChart';
 import { RecentActivity } from '@/components/driver/earnings/RecentActivity';
@@ -137,3 +138,7 @@ export default function DriverEarnings() {
         </PageContainer>
     );
 }
+
+DriverEarnings.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};

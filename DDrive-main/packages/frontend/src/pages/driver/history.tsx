@@ -352,185 +352,183 @@ export default function DriverHistory() {
     const completedTrips = trips.filter(t => t.status === 'completed').length;
 
     return (
-        <DriverLayout>
-            <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-                {/* Header with Stats */}
-                <div className="bg-slate-900 dark:bg-slate-900 shadow-lg text-white px-6 py-8">
-                    <div className="max-w-6xl mx-auto">
-                        <div className="flex items-center justify-between mb-8">
-                            <h1 className="text-3xl font-bold tracking-tight">Trip History</h1>
-                            <button className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10 group">
-                                <Download size={20} />
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+            {/* Header with Stats */}
+            <div className="bg-slate-900 dark:bg-slate-900 shadow-lg text-white px-6 py-8">
+                <div className="max-w-6xl mx-auto">
+                    <div className="flex items-center justify-between mb-8">
+                        <h1 className="text-3xl font-bold tracking-tight">Trip History</h1>
+                        <button className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10 group">
+                            <Download size={20} />
+                        </button>
+                    </div>
+
+                    {/* Stats Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                        <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <IndianRupee size={28} className="text-white" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50 font-bold uppercase mb-1">Total Earnings</p>
+                                    <p className="text-3xl font-bold">₹{totalEarnings.toLocaleString()}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <MapPin size={28} className="text-white" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50 font-bold uppercase mb-1">Completed Rides</p>
+                                    <p className="text-3xl font-bold">{completedTrips}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 bg-yellow-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <Star size={28} className="fill-white text-white" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50 font-bold uppercase mb-1">Avg Rating</p>
+                                    <p className="text-3xl font-bold">4.95</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Search and Filters */}
+            <div className="max-w-6xl mx-auto px-6 py-6">
+                <div className="flex flex-col md:flex-row gap-4 mb-8">
+                    {/* Search */}
+                    <div className="flex-1 relative group">
+                        <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors" size={20} />
+                        <input
+                            type="text"
+                            placeholder="Search riders, locations, or IDs..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full pl-14 pr-6 py-4 bg-white dark:bg-slate-900 rounded-[24px] text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 outline-none border border-slate-100 dark:border-slate-800 focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/5 transition-all shadow-sm"
+                        />
+                    </div>
+
+                    {/* Filter */}
+                    <div className="flex bg-slate-100 dark:bg-slate-900 p-1.5 rounded-[24px] border border-slate-200 dark:border-slate-800">
+                        {(['all', 'completed', 'cancelled'] as const).map((status) => (
+                            <button
+                                key={status}
+                                onClick={() => setFilterStatus(status)}
+                                className={`px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-[18px] transition-all ${filterStatus === status
+                                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md'
+                                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                                    }`}
+                            >
+                                {status}
                             </button>
-                        </div>
-
-                        {/* Stats Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
-                            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-14 h-14 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
-                                        <IndianRupee size={28} className="text-white" />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-white/50 font-bold uppercase mb-1">Total Earnings</p>
-                                        <p className="text-3xl font-bold">₹{totalEarnings.toLocaleString()}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-14 h-14 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
-                                        <MapPin size={28} className="text-white" />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-white/50 font-bold uppercase mb-1">Completed Rides</p>
-                                        <p className="text-3xl font-bold">{completedTrips}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-14 h-14 bg-yellow-500 rounded-xl flex items-center justify-center shadow-lg">
-                                        <Star size={28} className="fill-white text-white" />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-white/50 font-bold uppercase mb-1">Avg Rating</p>
-                                        <p className="text-3xl font-bold">4.95</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        ))}
                     </div>
                 </div>
 
-                {/* Search and Filters */}
-                <div className="max-w-6xl mx-auto px-6 py-6">
-                    <div className="flex flex-col md:flex-row gap-4 mb-8">
-                        {/* Search */}
-                        <div className="flex-1 relative group">
-                            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors" size={20} />
-                            <input
-                                type="text"
-                                placeholder="Search riders, locations, or IDs..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-14 pr-6 py-4 bg-white dark:bg-slate-900 rounded-[24px] text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 outline-none border border-slate-100 dark:border-slate-800 focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/5 transition-all shadow-sm"
-                            />
-                        </div>
-
-                        {/* Filter */}
-                        <div className="flex bg-slate-100 dark:bg-slate-900 p-1.5 rounded-[24px] border border-slate-200 dark:border-slate-800">
-                            {(['all', 'completed', 'cancelled'] as const).map((status) => (
-                                <button
-                                    key={status}
-                                    onClick={() => setFilterStatus(status)}
-                                    className={`px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-[18px] transition-all ${filterStatus === status
-                                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md'
-                                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                                        }`}
-                                >
-                                    {status}
-                                </button>
-                            ))}
-                        </div>
+                {/* Trips List */}
+                {isLoading ? (
+                    <div className="space-y-4">
+                        {[1, 2, 3, 4].map(i => <TripSkeleton key={i} />)}
                     </div>
-
-                    {/* Trips List */}
-                    {isLoading ? (
-                        <div className="space-y-4">
-                            {[1, 2, 3, 4].map(i => <TripSkeleton key={i} />)}
+                ) : filteredTrips.length === 0 ? (
+                    <div className="text-center py-16">
+                        <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <MapPin size={32} className="text-slate-400" />
                         </div>
-                    ) : filteredTrips.length === 0 ? (
-                        <div className="text-center py-16">
-                            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <MapPin size={32} className="text-slate-400" />
-                            </div>
-                            <h3 className="text-xl font-bold text-slate-900 dark:text-white">No trips found</h3>
-                            <p className="text-sm text-slate-400 mt-1 max-w-[280px] mx-auto">Try adjusting your search or filters to find specific rides.</p>
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {filteredTrips.map((trip) => (
-                                <div
-                                    key={trip.id}
-                                    onClick={() => setSelectedTrip(trip)}
-                                    className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 hover:border-emerald-500/30 transition-all group relative overflow-hidden shadow-sm cursor-pointer"
-                                >
-                                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-                                        {/* 1. Trip Meta & Rider Profile */}
-                                        <div className="flex items-center gap-5 flex-1">
-                                            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-100 dark:border-white/5">
-                                                {trip.riderAvatar ? (
-                                                    <img src={trip.riderAvatar} alt={trip.riderName} className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <User size={24} className="text-slate-400" />
-                                                )}
-                                            </div>
-
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <h4 className="text-lg font-bold text-slate-900 dark:text-white truncate">{trip.riderName}</h4>
-                                                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-yellow-500/10 text-yellow-600 dark:text-yellow-500 shrink-0">
-                                                        <Star size={10} className="fill-current" />
-                                                        <span className="text-[10px] font-bold">{trip.riderRating}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-3">
-                                                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${trip.status === 'completed'
-                                                        ? 'text-emerald-500 bg-emerald-500/10'
-                                                        : 'text-red-500 bg-red-500/10'
-                                                        }`}>
-                                                        {trip.status}
-                                                    </span>
-                                                    <span className="text-[10px] text-slate-400 font-medium uppercase truncate">ID: {trip.id}</span>
-                                                </div>
-                                            </div>
+                        <h3 className="text-xl font-bold text-slate-900 dark:text-white">No trips found</h3>
+                        <p className="text-sm text-slate-400 mt-1 max-w-[280px] mx-auto">Try adjusting your search or filters to find specific rides.</p>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        {filteredTrips.map((trip) => (
+                            <div
+                                key={trip.id}
+                                onClick={() => setSelectedTrip(trip)}
+                                className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 hover:border-emerald-500/30 transition-all group relative overflow-hidden shadow-sm cursor-pointer"
+                            >
+                                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+                                    {/* 1. Trip Meta & Rider Profile */}
+                                    <div className="flex items-center gap-5 flex-1">
+                                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-100 dark:border-white/5">
+                                            {trip.riderAvatar ? (
+                                                <img src={trip.riderAvatar} alt={trip.riderName} className="w-full h-full object-cover" />
+                                            ) : (
+                                                <User size={24} className="text-slate-400" />
+                                            )}
                                         </div>
 
-                                        {/* 2. Route Details */}
-                                        <div className="flex-[1.5] lg:px-10 lg:border-l border-slate-100 dark:border-slate-800/50">
-                                            <div className="flex items-center gap-3 mb-3">
-                                                <div className="flex flex-col items-center gap-1 self-stretch py-1 shrink-0">
-                                                    <div className="w-2 h-2 rounded-full border-2 border-emerald-500"></div>
-                                                    <div className="w-[1.5px] h-4 bg-slate-200 dark:bg-slate-700"></div>
-                                                    <div className="w-2 h-2 rounded-full border-2 border-red-500"></div>
-                                                </div>
-                                                <div className="space-y-2 min-w-0 flex-1">
-                                                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{trip.pickup}</p>
-                                                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{trip.dropoff}</p>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <h4 className="text-lg font-bold text-slate-900 dark:text-white truncate">{trip.riderName}</h4>
+                                                <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-yellow-500/10 text-yellow-600 dark:text-yellow-500 shrink-0">
+                                                    <Star size={10} className="fill-current" />
+                                                    <span className="text-[10px] font-bold">{trip.riderRating}</span>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-4 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                                                <span className="flex items-center gap-1.5 shrink-0">
-                                                    <Calendar size={12} /> {trip.date}
+                                            <div className="flex items-center gap-3">
+                                                <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${trip.status === 'completed'
+                                                    ? 'text-emerald-500 bg-emerald-500/10'
+                                                    : 'text-red-500 bg-red-500/10'
+                                                    }`}>
+                                                    {trip.status}
                                                 </span>
-                                                <span className="flex items-center gap-1.5 shrink-0">
-                                                    <Clock size={12} /> {trip.time}
-                                                </span>
-                                                <span className="flex items-center gap-1.5 shrink-0">
-                                                    <MapPin size={12} /> {trip.distance}
-                                                </span>
+                                                <span className="text-[10px] text-slate-400 font-medium uppercase truncate">ID: {trip.id}</span>
                                             </div>
                                         </div>
+                                    </div>
 
-                                        {/* 3. Fare */}
-                                        <div className="flex items-center gap-10 shrink-0">
-                                            <div className="text-right">
-                                                <p className="text-2xl font-bold text-slate-900 dark:text-white">₹{trip.fare}</p>
-                                                <p className="text-[10px] text-slate-400 font-bold uppercase">{trip.paymentMethod}</p>
+                                    {/* 2. Route Details */}
+                                    <div className="flex-[1.5] lg:px-10 lg:border-l border-slate-100 dark:border-slate-800/50">
+                                        <div className="flex items-center gap-3 mb-3">
+                                            <div className="flex flex-col items-center gap-1 self-stretch py-1 shrink-0">
+                                                <div className="w-2 h-2 rounded-full border-2 border-emerald-500"></div>
+                                                <div className="w-[1.5px] h-4 bg-slate-200 dark:bg-slate-700"></div>
+                                                <div className="w-2 h-2 rounded-full border-2 border-red-500"></div>
                                             </div>
-                                            <div className="w-10 h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-300 group-hover:bg-emerald-500 group-hover:text-white transition-all transform group-hover:translate-x-1">
-                                                <ChevronRight size={20} />
+                                            <div className="space-y-2 min-w-0 flex-1">
+                                                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{trip.pickup}</p>
+                                                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{trip.dropoff}</p>
                                             </div>
+                                        </div>
+                                        <div className="flex items-center gap-4 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                                            <span className="flex items-center gap-1.5 shrink-0">
+                                                <Calendar size={12} /> {trip.date}
+                                            </span>
+                                            <span className="flex items-center gap-1.5 shrink-0">
+                                                <Clock size={12} /> {trip.time}
+                                            </span>
+                                            <span className="flex items-center gap-1.5 shrink-0">
+                                                <MapPin size={12} /> {trip.distance}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* 3. Fare */}
+                                    <div className="flex items-center gap-10 shrink-0">
+                                        <div className="text-right">
+                                            <p className="text-2xl font-bold text-slate-900 dark:text-white">₹{trip.fare}</p>
+                                            <p className="text-[10px] text-slate-400 font-bold uppercase">{trip.paymentMethod}</p>
+                                        </div>
+                                        <div className="w-10 h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-300 group-hover:bg-emerald-500 group-hover:text-white transition-all transform group-hover:translate-x-1">
+                                            <ChevronRight size={20} />
                                         </div>
                                     </div>
                                 </div>
                             ))}
-                        </div>
-                    )}
-                </div>
+                            </div>
+                        )}
+                    </div>
             </div>
 
             {selectedTrip && (
@@ -539,6 +537,10 @@ export default function DriverHistory() {
                     onClose={() => setSelectedTrip(null)}
                 />
             )}
-        </DriverLayout>
+        </div>
     );
 }
+
+DriverHistory.getLayout = function getLayout(page: React.ReactElement) {
+    return <DriverLayout>{page}</DriverLayout>;
+};

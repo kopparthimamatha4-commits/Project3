@@ -65,7 +65,7 @@ export default function RiderProfile() {
     const getProfileImageUrl = (imagePath: string) => {
         if (!imagePath) return null;
         if (imagePath.startsWith('http')) return imagePath;
-        return `http://localhost:4000/uploads/${imagePath}`;
+        return `http://localhost:4001/uploads/${imagePath}`;
     };
 
     const handleSave = async () => {

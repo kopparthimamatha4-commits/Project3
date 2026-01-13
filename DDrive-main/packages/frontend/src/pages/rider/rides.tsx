@@ -305,7 +305,7 @@ export default function RiderRides() {
                 </div>
             </div>
         </div>
-        </div >
+
     );
 }
 
