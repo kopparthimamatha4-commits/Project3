@@ -3,12 +3,15 @@ import { useRouter } from 'next/router';
 import { DriverSidebar } from './DriverSidebar';
 import { DriverHeader } from './DriverHeader';
 
+
 interface DriverLayoutProps {
     children: React.ReactNode;
+    disableScroll?: boolean;
 }
 
 export const DriverLayout: React.FC<DriverLayoutProps> = ({
-    children
+    children,
+    disableScroll = false
 }) => {
     const router = useRouter();
     const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -30,22 +33,16 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
 
     return (
         <div className="h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex transition-colors duration-300">
-            {/* Sidebar Container */}
+            {/* Sidebar Container - Desktop Only */}
             <div
                 className={`
-                    fixed inset-y-0 left-0 z-50 bg-white dark:bg-slate-900 shadow-xl transform transition-all duration-300 ease-in-out
-                    lg:relative lg:shadow-none lg:border-r border-slate-200 dark:border-slate-800
-                    ${sidebarOpen
-                        ? 'translate-x-0 w-64'
-                        : '-translate-x-full w-0 lg:w-20 lg:translate-x-0 lg:overflow-visible'
-                    }
+                    hidden lg:block
+                    relative z-40 bg-white dark:bg-slate-900 
+                    transition-all duration-300 ease-in-out border-r border-slate-200 dark:border-slate-800
+                    ${sidebarOpen ? 'w-64' : 'w-20'}
                 `}
             >
-                <DriverSidebar
-                    isOpen={sidebarOpen}
-                    onClose={() => setSidebarOpen(false)}
-                    onToggle={handleToggleSidebar}
-                />
+                <DriverSidebar onClose={() => setSidebarOpen(!sidebarOpen)} collapsed={!sidebarOpen} />
             </div>
 
             {/* Main Content Area */}
@@ -57,10 +54,11 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
                     onProfileClick={() => router.push('/driver/profile')}
                 />
 
-                <main className="flex-1 relative w-full h-full overflow-hidden">
+                <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto'}`}>
                     {children}
                 </main>
             </div>
         </div>
     );
 };
+

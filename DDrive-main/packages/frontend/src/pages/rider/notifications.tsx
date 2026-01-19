@@ -196,10 +196,10 @@ export default function RiderNotifications() {
 
                         {/* Filter Section */}
                         <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
                                 <button
                                     onClick={() => setFilter('all')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === 'all'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === 'all'
                                         ? 'bg-blue-900 dark:bg-blue-800 text-white'
                                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                         }`}
@@ -208,7 +208,7 @@ export default function RiderNotifications() {
                                 </button>
                                 <button
                                     onClick={() => setFilter('unread')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === 'unread'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === 'unread'
                                         ? 'bg-blue-900 dark:bg-blue-800 text-white'
                                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                         }`}
@@ -217,7 +217,7 @@ export default function RiderNotifications() {
                                 </button>
                                 <button
                                     onClick={() => setFilter('read')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === 'read'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === 'read'
                                         ? 'bg-blue-900 dark:bg-blue-800 text-white'
                                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                         }`}

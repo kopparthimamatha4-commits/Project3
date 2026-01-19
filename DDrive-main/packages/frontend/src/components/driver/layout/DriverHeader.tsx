@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, PanelLeftClose, Bell, User, Trash2, X, Shield, Search } from 'lucide-react';
+import { Menu, PanelLeftClose, Bell, User, Trash2, X, Shield, Search, ChevronRight } from 'lucide-react';
 import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useRouter } from 'next/router';
 
 interface DriverHeaderProps {
     onMenuClick: () => void;
@@ -11,6 +12,7 @@ interface DriverHeaderProps {
 }
 
 export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfileClick, sidebarOpen }) => {
+    const router = useRouter();
     const { user } = useAuth() || {};
     const { theme, setTheme } = useTheme();
 
@@ -56,18 +58,24 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,';
+
     return (
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
-            <div className="h-16 px-8 flex items-center justify-between">
-                {/* Left: Spacer (Search Removed) */}
-                <div className="flex-1 hidden md:block" />
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
+            <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+                {/* Left: Greeting & Name */}
+                <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-500">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold tracking-wider uppercase">{greeting}</span>
+                    <span className="text-lg font-bold text-slate-900 dark:text-white leading-none">{userName}</span>
+                </div>
 
                 {/* Right: Actions & Profile */}
-                <div className="flex items-center gap-4 ml-6">
+                <div className="flex items-center gap-3">
                     {/* Theme Toggle */}
                     <button
                         onClick={toggleTheme}
-                        className="w-10 h-10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full"
+                        className="w-9 h-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full"
                     >
                         <ThemeToggleIcon isDark={theme === 'dark'} />
                     </button>
@@ -76,11 +84,11 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                     <div className="relative" ref={notificationRef}>
                         <button
                             onClick={() => setShowNotifications(!showNotifications)}
-                            className="w-10 h-10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors relative rounded-full"
+                            className="w-9 h-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors relative rounded-full"
                         >
-                            <Bell size={20} />
+                            <Bell size={18} />
                             {unreadCount > 0 && (
-                                <span className="absolute top-2.5 right-3 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-slate-900"></span>
+                                <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-slate-900"></span>
                             )}
                         </button>
 
@@ -108,27 +116,32 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                                         ))
                                     )}
                                 </div>
+                                <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900">
+                                    <button
+                                        onClick={() => {
+                                            setShowNotifications(false);
+                                            router.push('/driver/notifications');
+                                        }}
+                                        className="w-full py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        View More Notifications <ChevronRight size={12} />
+                                    </button>
+                                </div>
                             </div>
                         )}
                     </div>
 
                     {/* Profile Section */}
-                    <div className="flex items-center gap-3 pl-2 border-l border-slate-200 dark:border-slate-700">
-                        <div className="hidden sm:flex flex-col items-end">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Driver</span>
-                            <span className="text-sm font-black text-slate-900 dark:text-white">{userName}</span>
-                        </div>
-                        <button
-                            onClick={onProfileClick}
-                            className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity rounded-full border border-slate-200 dark:border-slate-700 shadow-sm"
-                        >
-                            {user?.photo ? (
-                                <img src={user.photo} alt="Profile" className="w-full h-full object-cover" />
-                            ) : (
-                                <User size={20} className="text-slate-400" />
-                            )}
-                        </button>
-                    </div>
+                    <button
+                        onClick={onProfileClick}
+                        className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity rounded-full border border-slate-200 dark:border-slate-700 shadow-sm"
+                    >
+                        {user?.photo ? (
+                            <img src={user.photo} alt="Profile" className="w-full h-full object-cover" />
+                        ) : (
+                            <User size={20} className="text-slate-400" />
+                        )}
+                    </button>
                 </div>
             </div>
         </header>

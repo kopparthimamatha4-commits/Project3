@@ -1,533 +1,339 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
-    Wallet, TrendingUp, Calendar, Download, Clock, CheckCircle2, X, BarChart3, LineChart as LineChartIcon, Activity
+    Wallet, TrendingUp, Calendar, CreditCard, ChevronRight,
+    ArrowUpRight, ArrowDownLeft, Clock, AlertCircle, Building2,
+    DollarSign, Download, PieChart, BarChart2, HelpCircle, Filter,
+    Gift, Star, Phone, Info, ChevronDown, MapPin, X
 } from 'lucide-react';
-import {
-    ResponsiveContainer, PieChart, Pie, Cell, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, AreaChart, Area
-} from 'recharts';
 
-// Dummy Data
+// --- MOCK DATA BASED ON PROMPT ---
 const EARNINGS_DATA = {
-    today: 1450,
-    weekly: 9800,
-    monthly: 38500,
-    earningsBreakdown: [
-        { name: 'Base Fare', value: 15000, color: '#047857' },
-        { name: 'Distance', value: 12000, color: '#059669' },
-        { name: 'Time', value: 6500, color: '#10b981' },
-        { name: 'Tips', value: 5000, color: '#34d399' },
+    driverId: "D123",
+    date: "2026-01-12",
+    summary: { // Derived from prompt data
+        grossEarnings: 1250,
+        netEarnings: 1040,
+        trips: 12,
+        onlineHours: '6h 20m',
+        avgPerTrip: 103,
+        currency: '₹'
+    },
+    incentives: 300,
+    deductions: 210,
+    wallet: {
+        available: 850,
+        pending: 190,
+        onHold: 0
+    },
+    quickStats: [
+        { label: 'Cash Collected', value: 450, icon: DollarSign, color: 'neutral' },
+        { label: 'Online Earnings', value: 590, icon: CreditCard, color: 'success' },
+        { label: 'Incentives', value: 300, icon: Gift, color: 'success' },
+        { label: 'Tips', value: 50, icon: Star, color: 'success' },
+        { label: 'Deductions', value: -210, icon: AlertCircle, color: 'danger' },
+    ],
+    chartData: [
+        { label: 'Mon', value: 1040 },
+        { label: 'Tue', value: 1200 },
+        { label: 'Wed', value: 950 },
+        { label: 'Thu', value: 1100 },
+        { label: 'Fri', value: 1400 },
+        { label: 'Sat', value: 1800 },
+        { label: 'Sun', value: 1600 },
+    ],
+    recentTrips: [
+        { id: 'T12345', time: '10:30 AM', pickup: 'Hitech City', drop: 'Jubilee Hills', fare: 145.00, mode: 'Online', earning: 120 },
+        { id: 'T12346', time: '09:15 AM', pickup: 'Kondapur', drop: 'Madhapur', fare: 80.00, mode: 'Cash', earning: 65 },
+        { id: 'T12347', time: '08:45 AM', pickup: 'Gachibowli', drop: 'Hitech City', fare: 120.00, mode: 'Online', earning: 100 },
     ]
 };
 
-const WEEKLY_DATA = [
-    { day: 'Mon', amount: 1200 },
-    { day: 'Tue', amount: 1450 },
-    { day: 'Wed', amount: 1100 },
-    { day: 'Thu', amount: 1800 },
-    { day: 'Fri', amount: 2100 },
-    { day: 'Sat', amount: 2400 },
-    { day: 'Sun', amount: 1900 },
-];
-
-const WALLET_DATA = {
-    balance: 3200,
-    pending: 1200,
-    lastPayout: "2024-12-05"
-};
-
-const PAYOUTS_DATA = [
-    { id: 1, date: "2024-12-01", amount: 5000, status: "Completed", reference: "TXN12345" },
-    { id: 2, date: "2024-11-24", amount: 4500, status: "Completed", reference: "TXN12340" },
-    { id: 3, date: "2024-11-17", amount: 4800, status: "Failed", reference: "TXN12335" },
-];
-
-type ChartType = 'line' | 'bar' | 'area';
-
-const StatCard: React.FC<{
-    label: string;
-    value: string | number;
-    icon: any;
-    color: 'emerald' | 'blue' | 'purple' | 'yellow';
-}> = ({ label, value, icon: Icon, color }) => {
-    const bgClasses = {
-        emerald: 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/20',
-        blue: 'bg-blue-50/50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-800/20',
-        purple: 'bg-purple-50/50 dark:bg-purple-900/10 border-purple-100 dark:border-purple-800/20',
-        yellow: 'bg-yellow-50/50 dark:bg-yellow-900/10 border-yellow-100 dark:border-yellow-800/20',
-    };
-
-    const iconColorClasses = {
-        emerald: 'text-emerald-600 dark:text-emerald-400',
-        blue: 'text-blue-600 dark:text-blue-400',
-        purple: 'text-purple-600 dark:text-purple-400',
-        yellow: 'text-yellow-600 dark:text-yellow-400',
-    };
-
-    return (
-        <div className={`relative overflow-hidden p-4 rounded-xl border ${bgClasses[color]}`}>
-            <div className={`absolute -right-6 -bottom-6 opacity-[0.05] ${iconColorClasses[color]}`}>
-                <Icon size={80} strokeWidth={1} />
-            </div>
-
-            <div className="relative z-10 flex items-center gap-4">
-                <div className={`w-10 h-10 rounded-lg bg-white/60 dark:bg-white/5 flex items-center justify-center shadow-sm ${iconColorClasses[color]}`}>
-                    <Icon size={20} />
-                </div>
-                <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">{label}</p>
-                    <p className="text-lg font-bold text-slate-900 dark:text-white">{value}</p>
-                </div>
-            </div>
-        </div>
-    );
-};
-
 export default function DriverEarnings() {
-    const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [showSuccess, setShowSuccess] = useState(false);
-    const [isMounted, setIsMounted] = useState(false);
-    const [chartType, setChartType] = useState<ChartType>('bar');
-
-    // Prevent SSR issues with Recharts
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
-
-    const handleRequestPayout = () => {
-        setIsProcessing(true);
-        setTimeout(() => {
-            setIsProcessing(false);
-            setShowSuccess(true);
-            setTimeout(() => {
-                setShowSuccess(false);
-                setIsPayoutModalOpen(false);
-            }, 2000);
-        }, 2000);
-    };
-
-    const StatusBadge = ({ status }: { status: string }) => {
-        const styles = {
-            Completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
-            Processing: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400",
-            Failed: "bg-emerald-100 text-emerald-500 dark:bg-emerald-900/30 dark:text-emerald-500"
-        };
-        return (
-            <span className={`px-2 py-1 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
-                {status}
-            </span>
-        );
-    };
-
-    const renderChart = () => {
-        const commonProps = {
-            data: WEEKLY_DATA,
-        };
-
-        const chartColor = '#047857';
-
-        switch (chartType) {
-            case 'line':
-                return (
-                    <LineChart {...commonProps}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
-                        <XAxis
-                            dataKey="day"
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            axisLine={{ stroke: '#e2e8f0' }}
-                        />
-                        <YAxis
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            axisLine={{ stroke: '#e2e8f0' }}
-                        />
-                        <Tooltip
-                            contentStyle={{
-                                backgroundColor: '#1e293b',
-                                border: 'none',
-                                borderRadius: '6px',
-                                color: '#fff',
-                                fontSize: '12px'
-                            }}
-                        />
-                        <Line
-                            type="monotone"
-                            dataKey="amount"
-                            stroke={chartColor}
-                            strokeWidth={2}
-                            dot={{ fill: chartColor, r: 4 }}
-                            activeDot={{ r: 6 }}
-                        />
-                    </LineChart>
-                );
-            case 'area':
-                return (
-                    <AreaChart {...commonProps}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
-                        <XAxis
-                            dataKey="day"
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            axisLine={{ stroke: '#e2e8f0' }}
-                        />
-                        <YAxis
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            axisLine={{ stroke: '#e2e8f0' }}
-                        />
-                        <Tooltip
-                            contentStyle={{
-                                backgroundColor: '#1e293b',
-                                border: 'none',
-                                borderRadius: '6px',
-                                color: '#fff',
-                                fontSize: '12px'
-                            }}
-                        />
-                        <Area
-                            type="monotone"
-                            dataKey="amount"
-                            stroke={chartColor}
-                            fill={chartColor}
-                            fillOpacity={0.2}
-                            strokeWidth={2}
-                        />
-                    </AreaChart>
-                );
-            default: // bar
-                return (
-                    <BarChart {...commonProps}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
-                        <XAxis
-                            dataKey="day"
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            axisLine={{ stroke: '#e2e8f0' }}
-                        />
-                        <YAxis
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            axisLine={{ stroke: '#e2e8f0' }}
-                        />
-                        <Tooltip
-                            contentStyle={{
-                                backgroundColor: '#1e293b',
-                                border: 'none',
-                                borderRadius: '6px',
-                                color: '#fff',
-                                fontSize: '12px'
-                            }}
-                        />
-                        <Bar dataKey="amount" fill={chartColor} radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                );
-        }
-    };
+    const [dateRange, setDateRange] = useState('Today');
+    const [showBreakdown, setShowBreakdown] = useState(false);
+    const [selectedTrip, setSelectedTrip] = useState<any>(null);
 
     return (
-        <>
-            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
-                {/* Header */}
-                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Earnings & Wallet</h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Track your income and manage payouts
-                    </p>
-                </div>
-
-                <div className="max-w-7xl mx-auto p-5">
-                    {/* Single Encompassing Card */}
-                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
-
-                        {/* Wallet Balance Section */}
-                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
-                            <div className="flex items-center justify-between mb-4">
-                                <div>
-                                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Wallet Balance</h2>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Available for withdrawal</p>
-                                </div>
-                                <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center">
-                                    <Wallet size={18} />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Available Balance</p>
-                                    <p className="text-2xl font-bold text-slate-900 dark:text-white">₹{WALLET_DATA.balance}</p>
-                                </div>
-                                <div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Pending</p>
-                                    <p className="text-lg font-semibold text-slate-700 dark:text-slate-300">₹{WALLET_DATA.pending}</p>
-                                </div>
-                                <div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Last Payout</p>
-                                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{new Date(WALLET_DATA.lastPayout).toLocaleDateString()}</p>
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={() => setIsPayoutModalOpen(true)}
-                                className="mt-4 px-4 py-2 bg-emerald-800 dark:bg-emerald-700 text-white rounded-lg text-sm font-semibold hover:bg-emerald-900 dark:hover:bg-emerald-800 transition-colors"
-                            >
-                                Request Payout
-                            </button>
-                        </div>
-
-                        {/* Stats Section */}
-                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Earnings Overview</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                {/* Today */}
-                                <StatCard
-                                    label="Today"
-                                    value={`₹${EARNINGS_DATA.today}`}
-                                    icon={TrendingUp}
-                                    color="emerald"
-                                />
-
-                                {/* Weekly */}
-                                <StatCard
-                                    label="This Week"
-                                    value={`₹${EARNINGS_DATA.weekly}`}
-                                    icon={Calendar}
-                                    color="blue"
-                                />
-
-                                {/* Monthly */}
-                                <StatCard
-                                    label="This Month"
-                                    value={`₹${EARNINGS_DATA.monthly.toLocaleString()}`}
-                                    icon={Wallet}
-                                    color="purple"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Charts Section */}
-                        <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {/* Weekly Earnings Chart */}
-                                <div>
-                                    <div className="flex items-center justify-between mb-6">
-                                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Weekly Earnings</h2>
-                                        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-                                            <button
-                                                onClick={() => setChartType('bar')}
-                                                className={`p-1.5 rounded transition-colors ${chartType === 'bar'
-                                                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
-                                                    }`}
-                                                title="Bar Chart"
-                                            >
-                                                <BarChart3 size={14} />
-                                            </button>
-                                            <button
-                                                onClick={() => setChartType('line')}
-                                                className={`p-1.5 rounded transition-colors ${chartType === 'line'
-                                                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
-                                                    }`}
-                                                title="Line Chart"
-                                            >
-                                                <LineChartIcon size={14} />
-                                            </button>
-                                            <button
-                                                onClick={() => setChartType('area')}
-                                                className={`p-1.5 rounded transition-colors ${chartType === 'area'
-                                                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
-                                                    }`}
-                                                title="Area Chart"
-                                            >
-                                                <Activity size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="w-full h-56 min-h-[224px]">
-                                        {isMounted ? (
-                                            <ResponsiveContainer width="100%" height="100%" minHeight={224}>
-                                                {renderChart()}
-                                            </ResponsiveContainer>
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <div className="w-6 h-6 border-3 border-slate-200 dark:border-slate-700 border-t-slate-600 rounded-full animate-spin"></div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Earnings Breakdown Pie Chart */}
-                                <div>
-                                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-6">Earnings Breakdown</h2>
-                                    <div className="w-full h-56 min-h-[224px]">
-                                        {isMounted ? (
-                                            <ResponsiveContainer width="100%" height="100%" minHeight={224}>
-                                                <PieChart>
-                                                    <Pie
-                                                        data={EARNINGS_DATA.earningsBreakdown}
-                                                        cx="50%"
-                                                        cy="50%"
-                                                        labelLine={false}
-                                                        label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
-                                                        outerRadius={70}
-                                                        fill="#8884d8"
-                                                        dataKey="value"
-                                                    >
-                                                        {EARNINGS_DATA.earningsBreakdown.map((entry, index) => (
-                                                            <Cell key={`cell-${index}`} fill={entry.color} />
-                                                        ))}
-                                                    </Pie>
-                                                    <Tooltip
-                                                        contentStyle={{
-                                                            backgroundColor: '#1e293b',
-                                                            border: 'none',
-                                                            borderRadius: '6px',
-                                                            color: '#fff',
-                                                            fontSize: '12px'
-                                                        }}
-                                                    />
-                                                </PieChart>
-                                            </ResponsiveContainer>
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <div className="w-6 h-6 border-3 border-slate-200 dark:border-slate-700 border-t-slate-600 rounded-full animate-spin"></div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Legend */}
-                                    <div className="grid grid-cols-2 gap-3 mt-4">
-                                        {EARNINGS_DATA.earningsBreakdown.map((item, index) => (
-                                            <div key={index} className="flex items-center gap-2">
-                                                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                                                <div>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400">{item.name}</p>
-                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">₹{item.value.toLocaleString()}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Payout History */}
-                        <div>
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Payout History</h2>
-                                <button className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors">
-                                    <Download size={14} />
-                                    Export
-                                </button>
-                            </div>
-
-                            <div className="overflow-x-auto">
-                                <table className="w-full">
-                                    <thead>
-                                        <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th className="text-left py-2.5 px-3 text-xs font-semibold text-slate-600 dark:text-slate-400">Date</th>
-                                            <th className="text-left py-2.5 px-3 text-xs font-semibold text-slate-600 dark:text-slate-400">Amount</th>
-                                            <th className="text-left py-2.5 px-3 text-xs font-semibold text-slate-600 dark:text-slate-400">Reference</th>
-                                            <th className="text-left py-2.5 px-3 text-xs font-semibold text-slate-600 dark:text-slate-400">Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {PAYOUTS_DATA.map((payout) => (
-                                            <tr key={payout.id} className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                                                <td className="py-2.5 px-3 text-sm text-slate-900 dark:text-white">
-                                                    {new Date(payout.date).toLocaleDateString()}
-                                                </td>
-                                                <td className="py-2.5 px-3 text-sm font-semibold text-slate-900 dark:text-white">
-                                                    ₹{payout.amount}
-                                                </td>
-                                                <td className="py-2.5 px-3 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                                                    {payout.reference}
-                                                </td>
-                                                <td className="py-2.5 px-3">
-                                                    <StatusBadge status={payout.status} />
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
+        <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
+            {/* Header - Matching Dashboard Header Style */}
+            <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-20">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Earnings</h1>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            Track your growth and payouts
+                        </p>
+                    </div>
+                    <div className="flex gap-2">
+                        <button className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors">
+                            <Calendar size={14} />
+                            <span>{dateRange}</span>
+                            <ChevronDown size={12} />
+                        </button>
+                        <button className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors">
+                            <HelpCircle size={16} />
+                        </button>
                     </div>
                 </div>
             </div>
 
-            {/* Payout Modal */}
-            {isPayoutModalOpen && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-lg max-w-md w-full p-6 shadow-2xl">
-                        <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                                Request Payout
-                            </h2>
+            <div className="max-w-7xl mx-auto p-5 space-y-5">
+
+                {/* 1. Wallet Action Card (Outside Main like Membership) */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <div className="flex items-center gap-2 mb-1">
+                                <Wallet size={16} className="text-slate-600 dark:text-slate-400" />
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Wallet Balance</h3>
+                            </div>
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-2xl font-bold text-slate-900 dark:text-white">₹{EARNINGS_DATA.wallet.available}</span>
+                                <span className="text-xs text-slate-500">Available</span>
+                            </div>
+                            <p className="text-xs text-slate-400 mt-0.5">₹{EARNINGS_DATA.wallet.pending} pending clearance</p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold rounded-lg hover:opacity-90 transition-opacity">
+                                Withdraw
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 2. MAIN ENCOMPASSING CARD */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+
+                    {/* A. Total Earnings Summary */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Earnings Summary</h2>
                             <button
-                                onClick={() => setIsPayoutModalOpen(false)}
-                                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+                                onClick={() => setShowBreakdown(true)}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
                             >
-                                <X size={16} />
+                                <PieChart size={14} />
+                                Breakdown
                             </button>
                         </div>
 
-                        {showSuccess ? (
-                            <div className="text-center py-8">
-                                <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <CheckCircle2 size={32} className="text-slate-700 dark:text-slate-300" />
-                                </div>
-                                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                                    Payout Requested!
-                                </h3>
-                                <p className="text-sm text-slate-600 dark:text-slate-400">
-                                    Your payout will be processed within 2-3 business days.
-                                </p>
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                                <DollarSign size={24} strokeWidth={2.5} />
                             </div>
-                        ) : (
-                            <>
-                                <div className="space-y-4 mb-6">
-                                    <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                                        <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Available Balance</p>
-                                        <p className="text-2xl font-bold text-slate-900 dark:text-white">₹{WALLET_DATA.balance}</p>
-                                    </div>
+                            <div>
+                                <p className="text-3xl font-bold text-slate-900 dark:text-white">₹{EARNINGS_DATA.summary.netEarnings.toLocaleString()}</p>
+                                <div className="flex items-center gap-2 mt-1">
+                                    <span className="text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">+12% vs yest</span>
+                                    <span className="text-xs text-slate-400">• Net Earnings</span>
+                                </div>
+                            </div>
+                        </div>
 
-                                    <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                                            <strong>Note:</strong> Payouts are processed within 2-3 business days. A processing fee of 2% will be deducted.
+                        {/* Summary Grid */}
+                        <div className="grid grid-cols-3 gap-4 mt-6">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <div className="p-1 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-600">
+                                        <BarChart2 size={12} />
+                                    </div>
+                                    <span className="text-xs text-slate-500 font-medium">Trips</span>
+                                </div>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">{EARNINGS_DATA.summary.trips}</p>
+                            </div>
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <div className="p-1 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600">
+                                        <Clock size={12} />
+                                    </div>
+                                    <span className="text-xs text-slate-500 font-medium">Hours</span>
+                                </div>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">{EARNINGS_DATA.summary.onlineHours}</p>
+                            </div>
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <div className="p-1 rounded bg-orange-100 dark:bg-orange-900/30 text-orange-600">
+                                        <TrendingUp size={12} />
+                                    </div>
+                                    <span className="text-xs text-slate-500 font-medium">Avg/Trip</span>
+                                </div>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">₹{EARNINGS_DATA.summary.avgPerTrip}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* B. Quick Stats (Horizontal Scroll) */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Quick Stats</h2>
+                        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                            {EARNINGS_DATA.quickStats.map((stat, idx) => (
+                                <div key={idx} className="min-w-[140px] p-3 bg-slate-50 dark:bg-slate-800 rounded-lg flex flex-col justify-between border border-slate-100 dark:border-slate-700/50">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className={`p-1.5 rounded-md ${stat.color === 'success' ? 'bg-emerald-100 text-emerald-600' :
+                                                stat.color === 'danger' ? 'bg-red-100 text-red-600' :
+                                                    'bg-slate-200 text-slate-600'
+                                            }`}>
+                                            <stat.icon size={14} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-[10px] text-slate-500 font-bold uppercase mb-0.5">{stat.label}</p>
+                                        <p className={`text-base font-bold ${stat.color === 'danger' ? 'text-red-600' : 'text-slate-900 dark:text-white'
+                                            }`}>
+                                            {stat.value < 0 ? '-' : ''}₹{Math.abs(stat.value)}
                                         </p>
                                     </div>
                                 </div>
+                            ))}
+                        </div>
+                    </div>
 
-                                <div className="flex gap-3">
-                                    <button
-                                        onClick={() => setIsPayoutModalOpen(false)}
-                                        className="flex-1 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        onClick={handleRequestPayout}
-                                        disabled={isProcessing}
-                                        className="flex-1 py-2.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-                                    >
-                                        {isProcessing ? (
-                                            <>
-                                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            'Confirm Payout'
-                                        )}
-                                    </button>
+                    {/* C. Incentives Section */}
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Active Incentives</h2>
+                        <div className="p-4 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white relative overflow-hidden">
+                            <div className="relative z-10 flex items-center justify-between">
+                                <div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <Gift size={14} className="text-yellow-300" />
+                                        <span className="text-xs font-bold uppercase tracking-wide text-indigo-100">Daily Challenge</span>
+                                    </div>
+                                    <p className="font-bold text-lg">Complete 10 Trips</p>
+                                    <p className="text-xs text-indigo-100">7/10 completed • Earn ₹300</p>
                                 </div>
-                            </>
-                        )}
+                                <div className="w-12 h-12 rounded-full border-4 border-white/20 flex items-center justify-center text-xs font-bold bg-white/10 backdrop-blur-sm">
+                                    70%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* D. Recent Trips */}
+                    <div>
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Recent Trips</h2>
+                            <button className="text-xs font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+                                View All <ChevronRight size={12} />
+                            </button>
+                        </div>
+                        <div className="space-y-3">
+                            {EARNINGS_DATA.recentTrips.map((trip) => (
+                                <div key={trip.id} onClick={() => setSelectedTrip(trip)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500">
+                                            <MapPin size={14} />
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center gap-1 text-sm font-semibold text-slate-900 dark:text-white">
+                                                <span>{trip.pickup}</span>
+                                                <ChevronRight size={12} className="text-slate-400" />
+                                                <span>{trip.drop}</span>
+                                            </div>
+                                            <p className="text-xs text-slate-500">{trip.time} • {trip.mode}</p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-sm font-bold text-slate-900 dark:text-white">₹{trip.earning}</p>
+                                        <p className="text-[10px] text-emerald-600 font-bold uppercase">Earned</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                </div>
+
+                {/* Footer Links */}
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-3 cursor-pointer hover:border-slate-300 transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600">
+                            <Info size={16} />
+                        </div>
+                        <div>
+                            <p className="text-xs font-bold text-slate-900 dark:text-white">Help & Support</p>
+                            <p className="text-[10px] text-slate-500">FAQs & Issues</p>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-3 cursor-pointer hover:border-slate-300 transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center text-purple-600">
+                            <Building2 size={16} />
+                        </div>
+                        <div>
+                            <p className="text-xs font-bold text-slate-900 dark:text-white">Bank Details</p>
+                            <p className="text-[10px] text-slate-500">Manage Payouts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* --- MODALS --- */}
+
+            {/* Earnings Breakdown Modal */}
+            {showBreakdown && (
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                    <div className="bg-white dark:bg-slate-900 w-full max-w-md sm:rounded-2xl rounded-t-2xl p-6 shadow-2xl animate-in slide-in-from-bottom border border-slate-200 dark:border-slate-800">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-lg font-bold">Earnings Breakdown</h3>
+                            <button onClick={() => setShowBreakdown(false)} className="p-2 hover:bg-slate-100 rounded-full"><X size={20} /></button>
+                        </div>
+                        <div className="space-y-4">
+                            <BreakdownItem label="Gross Earnings" value={`₹${EARNINGS_DATA.summary.grossEarnings}`} isBold />
+                            <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
+                            <BreakdownItem label="Base Fare" value="₹850.00" />
+                            <BreakdownItem label="Distance Fare" value="₹400.00" />
+                            <BreakdownItem label="Surge Pricing" value="₹150.00" />
+                            <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
+                            <BreakdownItem label="Platform Fee" value="-₹210.00" color="text-red-500" />
+                            <BreakdownItem label="Tax (GST)" value="-₹40.00" color="text-red-500" />
+                            <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
+                            <BreakdownItem label="Incentives" value="+₹300.00" color="text-emerald-500" />
+                            <BreakdownItem label="Tips" value="+₹50.00" color="text-emerald-500" />
+                            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                <span className="text-lg font-bold">Net Earnings</span>
+                                <span className="text-2xl font-bold text-emerald-600">₹{EARNINGS_DATA.summary.netEarnings}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
-        </>
+
+            {/* Trip Details Modal (Simple) */}
+            {selectedTrip && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                    <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-xl border border-slate-200">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="font-bold">Trip Details</h3>
+                            <button onClick={() => setSelectedTrip(null)}><X size={20} /></button>
+                        </div>
+                        <div className="space-y-3 text-sm">
+                            <div className="flex justify-between"><span className="text-slate-500">Trip ID</span><span className="font-mono">{selectedTrip.id}</span></div>
+                            <div className="flex justify-between"><span className="text-slate-500">Date</span><span>{EARNINGS_DATA.date}</span></div>
+                            <div className="flex justify-between"><span className="text-slate-500">Time</span><span>{selectedTrip.time}</span></div>
+                            <div className="p-3 bg-slate-50 rounded-lg mt-2">
+                                <p className="font-bold mb-1">Fare Breakdown</p>
+                                <div className="flex justify-between text-xs mb-1"><span>Trip Fare</span><span>₹{selectedTrip.fare}</span></div>
+                                <div className="flex justify-between text-xs font-bold text-emerald-600 pt-1 border-t border-slate-200">
+                                    <span>You Earned</span><span>₹{selectedTrip.earning}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+        </div>
     );
 }
 
+const BreakdownItem = ({ label, value, color = 'text-slate-900 dark:text-white', isBold = false }: any) => (
+    <div className="flex justify-between items-center text-sm">
+        <span className={`text-slate-500 ${isBold ? 'font-bold' : ''}`}>{label}</span>
+        <span className={`${color} ${isBold ? 'font-bold' : 'font-medium'}`}>{value}</span>
+    </div>
+);
+
 DriverEarnings.getLayout = function getLayout(page: React.ReactElement) {
-    return <DriverLayout>{page}</DriverLayout>;
+    return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };

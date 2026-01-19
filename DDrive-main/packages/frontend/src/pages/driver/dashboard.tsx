@@ -113,7 +113,7 @@ export default function DriverDashboard() {
 
     useEffect(() => {
         // Initialize Socket
-        const newSocket = io('http://127.0.0.1:4000');
+        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
         setSocket(newSocket);
 
         newSocket.on('connect', () => {
@@ -451,9 +451,11 @@ export default function DriverDashboard() {
     );
 }
 
+
 DriverDashboard.getLayout = function getLayout(page: React.ReactElement) {
-    return <DriverLayout>{page}</DriverLayout>;
+    return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };
+
 
 // Helper icon
 const HelpCircle = (props: any) => (

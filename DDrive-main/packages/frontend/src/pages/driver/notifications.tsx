@@ -1,439 +1,381 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
-    Bell, Check, Trash2, X, AlertCircle, Info, TrendingUp,
-    DollarSign, FileText, MapPin, Star, Filter
+    Bell, Check, Trash2, X, IndianRupee, AlertCircle, Info,
+    TrendingUp, MapPin, ChevronRight, Star, Clock, ShieldAlert,
+    ExternalLink
 } from 'lucide-react';
 
 interface Notification {
     id: string;
-    type: 'info' | 'success' | 'warning' | 'earnings' | 'document' | 'trip';
+    type: 'ride' | 'earnings' | 'system' | 'alert' | 'safety' | 'milestone';
     title: string;
     message: string;
-    timestamp: string;
+    time: string;
+    date: 'today' | 'yesterday' | 'older';
     read: boolean;
-    actionUrl?: string;
+    actionLabel?: string;
+    actionRoute?: string;
+    priority?: 'high' | 'normal';
 }
 
+const DUMMY_NOTIFICATIONS: Notification[] = [
+    {
+        id: '1',
+        type: 'ride',
+        title: 'New Ride Request',
+        message: 'You have a new ride request from Hitech City to Jubilee Hills. Distance: 5.2 km.',
+        time: '2 mins ago',
+        date: 'today',
+        read: false,
+        actionLabel: 'View on Map',
+        actionRoute: '/driver/trip',
+        priority: 'high'
+    },
+    {
+        id: '2',
+        type: 'earnings',
+        title: 'Daily Earnings Update',
+        message: 'Congratulations! You earned ₹1,250 today from 8 completed trips.',
+        time: '1 hour ago',
+        date: 'today',
+        read: false,
+        actionLabel: 'View Revenue',
+        actionRoute: '/driver/earnings',
+    },
+    {
+        id: '5',
+        type: 'safety',
+        title: 'Safety Alert: Road Closure',
+        message: 'Major road closure on Jubilee Hills Road No. 36 due to construction. Expect delays.',
+        time: '3 hours ago',
+        date: 'today',
+        read: false,
+        actionLabel: 'Check Route',
+        actionRoute: '/driver/trip',
+        priority: 'high'
+    },
+    {
+        id: '6',
+        type: 'milestone',
+        title: 'New Rank Unlock: Silver Partner',
+        message: 'You reached Silver Partner status! Enjoy 10% lower platform fees for the next 7 days.',
+        time: '23 hours ago',
+        date: 'yesterday',
+        read: true,
+        actionLabel: 'View Benefits',
+        actionRoute: '/driver/earnings',
+    },
+    {
+        id: '3',
+        type: 'system',
+        title: 'App Update Available',
+        message: 'Version 2.2.0 is now available. Optimized GPS tracking and new dark mode improvements.',
+        time: '1 day ago',
+        date: 'older',
+        read: true,
+        actionLabel: 'Update Now',
+    },
+    {
+        id: '4',
+        type: 'alert',
+        title: 'High Demand Area',
+        message: 'Gachibowli area has high demand right now. Head there for 1.5x surge pricing!',
+        time: '2 days ago',
+        date: 'older',
+        read: true,
+        actionLabel: 'Navigate There',
+    }
+];
+
 export default function DriverNotifications() {
-    const [notifications, setNotifications] = useState<Notification[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
-    const [selectedType, setSelectedType] = useState<string>('all');
+    const router = useRouter();
+    const [notifications, setNotifications] = useState<Notification[]>(DUMMY_NOTIFICATIONS);
+    const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-    useEffect(() => {
-        fetchNotifications();
-    }, []);
-
-    const fetchNotifications = async () => {
-        try {
-            const response = await fetch('http://127.0.0.1:4000/api/driver/notifications/DRV-001');
-            const data = await response.json();
-
-            if (data.success) {
-                setNotifications(data.data);
-            }
-        } catch (error) {
-            console.error('Failed to fetch notifications:', error);
-            // Use dummy data as fallback
-            setNotifications(getDummyNotifications());
-        } finally {
-            setLoading(false);
-        }
+    const handleDelete = (id: string) => {
+        setNotifications(notifications.filter(n => n.id !== id));
     };
 
-    const getDummyNotifications = (): Notification[] => [
-        {
-            id: '1',
-            type: 'earnings',
-            title: 'Payout Processed',
-            message: 'Your payout of ₹5,000 has been successfully processed to your bank account.',
-            timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-            read: false
-        },
-        {
-            id: '2',
-            type: 'trip',
-            title: 'Trip Completed',
-            message: 'You completed a trip to Jubilee Hills. Earnings: ₹285',
-            timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-            read: false
-        },
-        {
-            id: '3',
-            type: 'success',
-            title: 'Rating Received',
-            message: 'You received a 5-star rating from your last passenger!',
-            timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-            read: false,
-            actionUrl: '/driver/profile'
-        },
-        {
-            id: '4',
-            type: 'document',
-            title: 'Document Expiring Soon',
-            message: 'Your driving license will expire in 30 days. Please renew it.',
-            timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true,
-            actionUrl: '/driver/documents'
-        },
-        {
-            id: '5',
-            type: 'info',
-            title: 'New Feature Available',
-            message: 'Check out our new heatmap feature to find high-demand areas!',
-            timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true
-        },
-        {
-            id: '6',
-            type: 'warning',
-            title: 'Low Acceptance Rate',
-            message: 'Your acceptance rate has dropped to 85%. Maintain above 90% for better earnings.',
-            timestamp: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true
-        },
-        {
-            id: '7',
-            type: 'earnings',
-            title: 'Weekly Earnings Summary',
-            message: 'You earned ₹8,500 this week! Keep up the great work.',
-            timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true,
-            actionUrl: '/driver/earnings'
-        },
-        {
-            id: '8',
-            type: 'trip',
-            title: 'Long Trip Bonus',
-            message: 'You completed a long-distance trip and earned a bonus of ₹150!',
-            timestamp: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true
-        },
-        {
-            id: '9',
-            type: 'success',
-            title: 'Milestone Achieved',
-            message: 'Congratulations! You have completed 100 trips. Keep driving!',
-            timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true
-        },
-        {
-            id: '10',
-            type: 'info',
-            title: 'Peak Hours Alert',
-            message: 'Peak hours are from 8 AM - 10 AM and 5 PM - 8 PM. Plan your schedule accordingly.',
-            timestamp: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true
-        },
-        {
-            id: '11',
-            type: 'warning',
-            title: 'Vehicle Insurance Expiring',
-            message: 'Your vehicle insurance will expire in 15 days. Please renew to continue driving.',
-            timestamp: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true,
-            actionUrl: '/driver/documents'
-        },
-        {
-            id: '12',
-            type: 'earnings',
-            title: 'Referral Bonus Credited',
-            message: 'You earned ₹500 referral bonus for inviting a new driver!',
-            timestamp: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-            read: true
-        }
-    ];
-
-    const handleMarkAsRead = async (id: string) => {
-        try {
-            await fetch(`http://127.0.0.1:4000/api/driver/notifications/${id}/read`, {
-                method: 'PUT'
-            });
-
-            setNotifications(notifications.map(n =>
-                n.id === id ? { ...n, read: true } : n
-            ));
-        } catch (error) {
-            console.error('Failed to mark as read:', error);
-            setNotifications(notifications.map(n =>
-                n.id === id ? { ...n, read: true } : n
-            ));
-        }
+    const handleMarkAllRead = () => {
+        setNotifications(notifications.map(n => ({ ...n, read: true })));
     };
 
-    const handleMarkAllAsRead = async () => {
-        try {
-            await fetch('http://127.0.0.1:4000/api/driver/notifications/DRV-001/read-all', {
-                method: 'PUT'
-            });
-
-            setNotifications(notifications.map(n => ({ ...n, read: true })));
-        } catch (error) {
-            console.error('Failed to mark all as read:', error);
-            setNotifications(notifications.map(n => ({ ...n, read: true })));
-        }
+    const handleClearAll = () => {
+        setNotifications([]);
     };
 
-    const handleDelete = async (id: string) => {
-        try {
-            await fetch(`http://127.0.0.1:4000/api/driver/notifications/${id}`, {
-                method: 'DELETE'
-            });
-
-            setNotifications(notifications.filter(n => n.id !== id));
-        } catch (error) {
-            console.error('Failed to delete notification:', error);
-            setNotifications(notifications.filter(n => n.id !== id));
-        }
-    };
-
-    const handleClearAll = async () => {
-        if (!confirm('Are you sure you want to clear all notifications?')) return;
-
-        try {
-            await fetch('http://127.0.0.1:4000/api/driver/notifications/DRV-001/clear', {
-                method: 'DELETE'
-            });
-
-            setNotifications([]);
-        } catch (error) {
-            console.error('Failed to clear notifications:', error);
-            setNotifications([]);
-        }
-    };
-
-    const getNotificationIcon = (type: string) => {
-        switch (type) {
-            case 'earnings': return DollarSign;
-            case 'trip': return MapPin;
-            case 'document': return FileText;
-            case 'success': return Check;
-            case 'warning': return AlertCircle;
-            default: return Info;
-        }
-    };
-
-    const getNotificationColor = (type: string) => {
-        switch (type) {
-            case 'earnings': return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400';
-            case 'trip': return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400';
-            case 'document': return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400';
-            case 'success': return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400';
-            case 'warning': return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400';
-            default: return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400';
-        }
-    };
-
-    const getTimeAgo = (timestamp: string) => {
-        const now = new Date();
-        const time = new Date(timestamp);
-        const diff = now.getTime() - time.getTime();
-
-        const minutes = Math.floor(diff / 60000);
-        const hours = Math.floor(diff / 3600000);
-        const days = Math.floor(diff / 86400000);
-
-        if (minutes < 60) return `${minutes}m ago`;
-        if (hours < 24) return `${hours}h ago`;
-        return `${days}d ago`;
-    };
-
-    const filteredNotifications = notifications.filter(n => {
-        if (filter === 'unread' && n.read) return false;
-        if (filter === 'read' && !n.read) return false;
-        if (selectedType !== 'all' && n.type !== selectedType) return false;
-        return true;
-    });
+    const filteredNotifications = filter === 'unread'
+        ? notifications.filter(n => !n.read)
+        : notifications;
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
-    if (loading) {
+    const getThemedStyle = (type: string, priority?: string) => {
+        const baseStyle = {
+            bg: 'bg-white dark:bg-slate-900',
+            border: 'border-slate-100 dark:border-slate-800',
+        };
+
+        switch (type) {
+            case 'earnings':
+                return {
+                    ...baseStyle,
+                    iconBg: 'bg-emerald-50 dark:bg-emerald-900/20',
+                    iconColor: 'text-emerald-600 dark:text-emerald-400'
+                };
+            case 'milestone':
+                return {
+                    ...baseStyle,
+                    iconBg: 'bg-emerald-50 dark:bg-emerald-900/20',
+                    iconColor: 'text-emerald-600 dark:text-emerald-400'
+                };
+            case 'safety':
+            case 'alert':
+                return {
+                    ...baseStyle,
+                    iconBg: 'bg-red-50 dark:bg-red-900/20',
+                    iconColor: 'text-red-600 dark:text-red-400'
+                };
+            default:
+                return {
+                    ...baseStyle,
+                    iconBg: 'bg-slate-50 dark:bg-slate-800',
+                    iconColor: 'text-slate-600 dark:text-slate-400'
+                };
+        }
+    };
+
+    const getIcon = (type: string) => {
+        switch (type) {
+            case 'ride': return <MapPin size={20} className="stroke-[1.5]" />;
+            case 'earnings': return <IndianRupee size={20} className="stroke-[1.5]" />;
+            case 'system': return <Info size={20} className="stroke-[1.5]" />;
+            case 'alert': return <TrendingUp size={20} className="stroke-[1.5]" />;
+            case 'safety': return <ShieldAlert size={20} className="stroke-[1.5]" />;
+            case 'milestone': return <Star size={20} className="stroke-[1.5]" />;
+            default: return <Bell size={20} className="stroke-[1.5]" />;
+        }
+    };
+
+    const groupNotifications = (list: Notification[]) => {
+        return {
+            today: list.filter(n => n.date === 'today'),
+            yesterday: list.filter(n => n.date === 'yesterday'),
+            older: list.filter(n => n.date === 'older'),
+        };
+    };
+
+    const grouped = groupNotifications(filteredNotifications);
+
+    const NotificationCard = ({ notification }: { notification: Notification }) => {
+        const theme = getThemedStyle(notification.type, notification.priority);
+        const isUnread = !notification.read;
+
         return (
-            <div className="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-                <div className="text-center">
-                    <div className="w-12 h-12 border-3 border-emerald-200 dark:border-emerald-700 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
-                    <p className="text-slate-600 dark:text-slate-400 text-sm">Loading notifications...</p>
+            <div
+                className={`group relative p-6 rounded-3xl border transition-all duration-500 
+                ${isUnread
+                        ? 'bg-white dark:bg-slate-900 shadow-xl shadow-emerald-900/5 border-emerald-100/50 dark:border-emerald-500/20'
+                        : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-black/20'
+                    }`}
+            >
+                {/* Unread Indicator Dot */}
+                {isUnread && (
+                    <div className="absolute top-6 right-6 flex items-center gap-2">
+                        <span className="relative flex h-2.5 w-2.5">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                    </div>
+                )}
+
+                <div className="flex items-start gap-5">
+                    {/* Icon Container */}
+                    <div className={`w-14 h-14 rounded-[20px] flex items-center justify-center shrink-0 transition-colors duration-300 ${theme.iconBg} ${theme.iconColor}`}>
+                        {getIcon(notification.type)}
+                    </div>
+
+                    <div className="flex-1 min-w-0 pt-1">
+                        {/* Header Area */}
+                        <div className="flex flex-col gap-1 mb-3">
+                            <h3 className={`text-base font-bold dark:text-white pr-8 
+                                ${isUnread ? 'text-slate-900' : 'text-slate-700'}`}>
+                                {notification.title}
+                            </h3>
+                            <div className="flex items-center gap-2">
+                                <span className={`text-[11px] font-bold uppercase tracking-wider 
+                                    ${isUnread ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                                    {notification.time}
+                                </span>
+                                {notification.priority === 'high' && (
+                                    <>
+                                        <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-red-500">High Priority</span>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Message */}
+                        <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl font-medium mb-5">
+                            {notification.message}
+                        </p>
+
+                        {/* Actions */}
+                        <div className="flex flex-wrap items-center gap-3">
+                            {notification.actionLabel && (
+                                <button
+                                    onClick={() => notification.actionRoute && router.push(notification.actionRoute)}
+                                    className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:translate-y-[-1px] hover:shadow-lg hover:shadow-emerald-900/20 active:translate-y-[1px] transition-all"
+                                >
+                                    {notification.actionLabel}
+                                    <ChevronRight size={14} className="opacity-70" />
+                                </button>
+                            )}
+
+                            <div className="flex items-center gap-1 ml-auto transition-opacity duration-200 lg:opacity-0 lg:group-hover:opacity-100">
+                                <button
+                                    onClick={() => handleDelete(notification.id)}
+                                    className="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all hover:scale-105 active:scale-95"
+                                    title="Delete notification"
+                                >
+                                    <Trash2 size={18} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         );
-    }
+    };
 
     return (
-        <>
-            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
-                {/* Header */}
-                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <div className="flex items-center justify-between">
+        <div className="min-h-screen bg-slate-50/50 dark:bg-black">
+            {/* Header Section */}
+            <div className="bg-white dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-10 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80">
+                <div className="max-w-4xl mx-auto px-6 py-8">
+                    <div className="flex items-end justify-between gap-6 mb-8">
                         <div>
-                            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Notifications</h1>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}` : 'All caught up!'}
+                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Inbox</h1>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-2">
+                                You have <span className="text-emerald-600 dark:text-emerald-400 font-bold">{unreadCount} new</span> notifications
                             </p>
                         </div>
                         <div className="flex gap-2">
-                            {unreadCount > 0 && (
-                                <button
-                                    onClick={handleMarkAllAsRead}
-                                    className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
-                                >
-                                    <Check size={14} />
-                                    Mark All Read
-                                </button>
-                            )}
-                            {notifications.length > 0 && (
-                                <button
-                                    onClick={handleClearAll}
-                                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center gap-1 transition-colors"
-                                >
-                                    <Trash2 size={14} />
-                                    Clear All
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="max-w-4xl mx-auto p-5">
-                    {/* Filters */}
-                    <div className="mb-5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-                        <div className="flex items-center gap-4 flex-wrap">
-                            <div className="flex items-center gap-2">
-                                <Filter size={16} className="text-slate-500 dark:text-slate-400" />
-                                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Filter:</span>
-                            </div>
-
-                            {/* Read/Unread Filter */}
-                            <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-                                {['all', 'unread', 'read'].map((f) => (
-                                    <button
-                                        key={f}
-                                        onClick={() => setFilter(f as any)}
-                                        className={`px-3 py-1 rounded text-xs font-medium transition-colors ${filter === f
-                                            ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                                            }`}
-                                    >
-                                        {f.charAt(0).toUpperCase() + f.slice(1)}
-                                    </button>
-                                ))}
-                            </div>
-
-                            {/* Type Filter */}
-                            <select
-                                value={selectedType}
-                                onChange={(e) => setSelectedType(e.target.value)}
-                                className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                            <button
+                                onClick={handleMarkAllRead}
+                                className="h-11 px-4 flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 text-xs font-bold uppercase tracking-widest hover:border-emerald-500 hover:text-emerald-600 transition-all active:scale-95 shadow-sm"
+                                title="Mark all read"
                             >
-                                <option value="all">All Types</option>
-                                <option value="earnings">Earnings</option>
-                                <option value="trip">Trips</option>
-                                <option value="document">Documents</option>
-                                <option value="success">Success</option>
-                                <option value="warning">Warnings</option>
-                                <option value="info">Info</option>
-                            </select>
+                                <Check size={16} /> <span className="hidden sm:inline">Mark All Read</span>
+                            </button>
+                            <button
+                                onClick={handleClearAll}
+                                className="h-11 w-11 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-400 hover:text-red-500 hover:border-red-500 transition-all active:scale-95 shadow-sm"
+                                title="Clear all"
+                            >
+                                <Trash2 size={18} />
+                            </button>
                         </div>
                     </div>
 
-                    {/* Notifications List */}
-                    {filteredNotifications.length === 0 ? (
-                        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-12 text-center">
-                            <Bell size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">No notifications</h3>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">
-                                {filter !== 'all' || selectedType !== 'all'
-                                    ? 'No notifications match your filters'
-                                    : "You're all caught up!"}
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="space-y-3">
-                            {filteredNotifications.map((notification) => (
-                                <NotificationCard
-                                    key={notification.id}
-                                    notification={notification}
-                                    onMarkAsRead={handleMarkAsRead}
-                                    onDelete={handleDelete}
-                                    getIcon={getNotificationIcon}
-                                    getColor={getNotificationColor}
-                                    getTimeAgo={getTimeAgo}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </>
-    );
-}
-
-// Notification Card Component
-const NotificationCard: React.FC<{
-    notification: Notification;
-    onMarkAsRead: (id: string) => void;
-    onDelete: (id: string) => void;
-    getIcon: (type: string) => any;
-    getColor: (type: string) => string;
-    getTimeAgo: (timestamp: string) => string;
-}> = ({ notification, onMarkAsRead, onDelete, getIcon, getColor, getTimeAgo }) => {
-    const Icon = getIcon(notification.type);
-
-    const handleCardClick = () => {
-        window.location.href = `/driver/notifications/${notification.id}`;
-    };
-
-    const handleDelete = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        onDelete(notification.id);
-    };
-
-    return (
-        <div
-            onClick={handleCardClick}
-            className={`bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-4 transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 hover:shadow-sm cursor-pointer ${!notification.read ? 'border-l-4 border-l-emerald-700' : ''
-                }`}
-        >
-            <div className="flex items-start gap-3">
-                {/* Icon */}
-                <div className={`w-10 h-10 rounded-lg ${getColor(notification.type)} flex items-center justify-center flex-shrink-0`}>
-                    <Icon size={18} />
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                            {notification.title}
-                            {!notification.read && (
-                                <span className="ml-2 inline-block w-2 h-2 bg-emerald-700 rounded-full"></span>
-                            )}
-                        </h3>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                            {getTimeAgo(notification.timestamp)}
-                        </span>
-                    </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-2 line-clamp-2">
-                        {notification.message}
-                    </p>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                            Click to view full message
-                        </span>
+                    {/* Navigation Tabs */}
+                    <div className="flex gap-6 border-b border-slate-100 dark:border-slate-800">
                         <button
-                            onClick={handleDelete}
-                            className="ml-auto text-xs text-red-600 dark:text-red-400 hover:underline font-medium"
+                            onClick={() => setFilter('all')}
+                            className={`pb-4 text-xs font-bold uppercase tracking-widest transition-all relative ${filter === 'all'
+                                ? 'text-slate-900 dark:text-white'
+                                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                                }`}
                         >
-                            Delete
+                            All Notifications
+                            {filter === 'all' && (
+                                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-slate-900 dark:bg-white rounded-t-full" />
+                            )}
+                        </button>
+                        <button
+                            onClick={() => setFilter('unread')}
+                            className={`pb-4 text-xs font-bold uppercase tracking-widest transition-all relative ${filter === 'unread'
+                                ? 'text-emerald-600 dark:text-white'
+                                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                                }`}
+                        >
+                            Unread
+                            {unreadCount > 0 && (
+                                <span className="ml-2 px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-md text-[9px]">
+                                    {unreadCount}
+                                </span>
+                            )}
+                            {filter === 'unread' && (
+                                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-emerald-600 dark:bg-white rounded-t-full" />
+                            )}
                         </button>
                     </div>
                 </div>
             </div>
+
+            {/* Notifications List */}
+            <div className="max-w-4xl mx-auto px-6 py-10">
+                {filteredNotifications.length === 0 ? (
+                    <div className="text-center py-32 flex flex-col items-center animate-in fade-in zoom-in duration-500">
+                        <div className="w-24 h-24 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                            <Bell size={32} className="text-slate-300 dark:text-slate-600" />
+                        </div>
+                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No notifications</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                            {filter === 'unread'
+                                ? "You've read all your important messages."
+                                : "We'll notify you when something important arrives."}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="space-y-12">
+                        {/* Today Section */}
+                        {grouped.today.length > 0 && (
+                            <section className="animate-in slide-in-from-bottom-4 duration-500 delay-100">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Today</h2>
+                                    <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
+                                </div>
+                                <div className="grid gap-4">
+                                    {grouped.today.map(n => <NotificationCard key={n.id} notification={n} />)}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Yesterday Section */}
+                        {grouped.yesterday.length > 0 && (
+                            <section className="animate-in slide-in-from-bottom-4 duration-500 delay-200">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Yesterday</h2>
+                                    <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
+                                </div>
+                                <div className="grid gap-4">
+                                    {grouped.yesterday.map(n => <NotificationCard key={n.id} notification={n} />)}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Older Section */}
+                        {grouped.older.length > 0 && (
+                            <section className="animate-in slide-in-from-bottom-4 duration-500 delay-300">
+                                <div className="flex items-center gap-4 mb-6">
+                                    <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Earlier</h2>
+                                    <div className="h-px flex-1 bg-slate-200/50 dark:bg-slate-800"></div>
+                                </div>
+                                <div className="grid gap-4">
+                                    {grouped.older.map(n => <NotificationCard key={n.id} notification={n} />)}
+                                </div>
+                            </section>
+                        )}
+                    </div>
+                )}
+            </div>
         </div>
     );
-};
+}
 
 DriverNotifications.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout>{page}</DriverLayout>;

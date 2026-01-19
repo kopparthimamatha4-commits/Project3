@@ -14,31 +14,31 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
     const getVariantStyles = () => {
         switch (variant) {
             case 'primary':
-                // Solid primary blue, white text, shadow
+                // Keeping the refined blue from HEAD as it matches the latest Landing Page refinements
                 return 'bg-blue-700 text-white hover:bg-blue-800 shadow-md hover:shadow-lg border border-transparent focus:ring-blue-700';
             case 'secondary':
                 return 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-600 active:bg-emerald-800 border border-transparent';
             case 'outline':
-                // Primary blue border, white bg
+                // Primary blue border, white bg from HEAD
                 return 'bg-white text-blue-700 border-2 border-blue-700 hover:bg-blue-50 focus:ring-blue-700 shadow-sm';
             case 'ghost':
-                // Updated text-slate-600 for better contrast on white (WCAG AA)
-                return 'bg-transparent text-slate-600 hover:bg-slate-100 focus:ring-slate-400 active:bg-slate-200 border border-transparent';
+                // Restoring the ghost style from remote but with better contrast
+                return 'bg-transparent text-[#2D4A53] hover:bg-slate-50 focus:ring-slate-200 active:bg-slate-100 border border-transparent';
             case 'danger':
                 return 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-600 active:bg-red-800 border border-transparent';
             default:
-                return 'bg-blue-800 text-white hover:bg-blue-900 border border-transparent';
+                return 'bg-blue-700 text-white hover:bg-blue-800 border border-transparent';
         }
     };
 
     const getSizeStyles = () => {
         switch (size) {
             case 'sm':
-                return 'h-8 px-4 text-xs'; // Slightly wider for pill
+                return 'h-8 px-4 text-xs';
             case 'lg':
                 return 'h-12 px-8 text-lg';
             default:
-                return 'h-10 px-6 text-sm'; // Standard
+                return 'h-10 px-6 text-sm';
         }
     };
 
@@ -57,4 +57,3 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
         </button>
     );
 };
-

@@ -14,6 +14,10 @@ import driverDocumentsRoutes from './routes/driverDocuments';
 import notificationsRoutes from './routes/notifications';
 import adminRoutes from './routes/admin.routes';
 
+import mapRoutes from './routes/map.routes';
+
+import bookingRoutes from './routes/booking.routes';
+
 const app = express();
 
 app.use(cors());
@@ -34,6 +38,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/trips', tripRoutes);
+app.use('/api/bookings', bookingRoutes);
 app.use('/api/data', dataRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/wallet', walletRoutes);
@@ -43,6 +48,7 @@ app.use('/api/drivers', driverRoutes);
 app.use('/api/driver', driverProfileRoutes);
 app.use('/api/driver', driverDocumentsRoutes);
 app.use('/api/driver', notificationsRoutes);
+app.use('/api/maps', mapRoutes);
 app.use('/api/admin', adminRoutes);
 
 

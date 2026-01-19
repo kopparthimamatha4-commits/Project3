@@ -190,7 +190,7 @@ export default function RiderRides() {
                             </div>
 
                             {/* Filter Tabs */}
-                            <div className="flex gap-2">
+                            <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
                                 {(['all', 'completed', 'cancelled', 'scheduled'] as const).map((f) => (
                                     <button
                                         key={f}
@@ -206,105 +206,106 @@ export default function RiderRides() {
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* Rides List */}
-                    <div className="p-6">
-                        {filteredRides.length === 0 ? (
-                            <div className="text-center py-12">
-                                <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
-                                    <Navigation size={32} className="text-slate-400" />
-                                </div>
-                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">No rides found</h3>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    {searchQuery ? 'Try a different search term' : 'No rides match your filter'}
-                                </p>
+                {/* Rides List */}
+                <div className="p-6">
+                    {filteredRides.length === 0 ? (
+                        <div className="text-center py-12">
+                            <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                                <Navigation size={32} className="text-slate-400" />
                             </div>
-                        ) : (
-                            <div className="space-y-3">
-                                {filteredRides.map((ride) => (
-                                    <div
-                                        key={ride.id}
-                                        onClick={() => handleRideClick(ride.id)}
-                                        className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-all cursor-pointer group"
-                                    >
-                                        <div className="flex items-start justify-between mb-3">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
-                                                    {ride.id}
-                                                </span>
-                                                <span className={`text-xs font-medium px-2 py-0.5 rounded ${ride.status === 'completed'
-                                                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
-                                                    : ride.status === 'cancelled'
-                                                        ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
-                                                        : 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                                                    }`}>
-                                                    {ride.status.charAt(0).toUpperCase() + ride.status.slice(1)}
-                                                </span>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-lg font-bold text-slate-900 dark:text-white">{ride.amount}</p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400">{ride.date}</p>
-                                            </div>
-                                        </div>
-
-                                        {/* Route */}
-                                        <div className="flex items-start gap-3 mb-3">
-                                            <div className="flex flex-col items-center pt-0.5">
-                                                <MapPin size={16} className="text-emerald-600 dark:text-emerald-400" />
-                                                <div className="w-0.5 h-8 bg-slate-200 dark:bg-slate-700 my-1"></div>
-                                                <MapPin size={16} className="text-red-600 dark:text-red-400" />
-                                            </div>
-                                            <div className="flex-1 space-y-3">
-                                                <div>
-                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                        {ride.from}
-                                                    </p>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                        {ride.fromAddress}
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                        {ride.to}
-                                                    </p>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                        {ride.toAddress}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Footer */}
-                                        <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                                            <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
-                                                <span className="flex items-center gap-1">
-                                                    <Clock size={14} />
-                                                    {ride.time}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <Navigation size={14} />
-                                                    {ride.distance}
-                                                </span>
-                                                {ride.status === 'completed' && (
-                                                    <span className="flex items-center gap-1">
-                                                        <Star size={14} className="text-yellow-500" />
-                                                        {ride.driverRating}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <span className="text-xs text-blue-600 dark:text-blue-400 font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                View Details
-                                                <ChevronRight size={14} />
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">No rides found</h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {searchQuery ? 'Try a different search term' : 'No rides match your filter'}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {filteredRides.map((ride) => (
+                                <div
+                                    key={ride.id}
+                                    onClick={() => handleRideClick(ride.id)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-all cursor-pointer group"
+                                >
+                                    <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                                {ride.id}
+                                            </span>
+                                            <span className={`text-xs font-medium px-2 py-0.5 rounded ${ride.status === 'completed'
+                                                ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
+                                                : ride.status === 'cancelled'
+                                                    ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                                                    : 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                                }`}>
+                                                {ride.status.charAt(0).toUpperCase() + ride.status.slice(1)}
                                             </span>
                                         </div>
+                                        <div className="text-right">
+                                            <p className="text-lg font-bold text-slate-900 dark:text-white">{ride.amount}</p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">{ride.date}</p>
+                                        </div>
                                     </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+
+                                    {/* Route */}
+                                    <div className="flex items-start gap-3 mb-3">
+                                        <div className="flex flex-col items-center pt-0.5">
+                                            <MapPin size={16} className="text-emerald-600 dark:text-emerald-400" />
+                                            <div className="w-0.5 h-8 bg-slate-200 dark:bg-slate-700 my-1"></div>
+                                            <MapPin size={16} className="text-red-600 dark:text-red-400" />
+                                        </div>
+                                        <div className="flex-1 space-y-3">
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                    {ride.from}
+                                                </p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                    {ride.fromAddress}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                    {ride.to}
+                                                </p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                    {ride.toAddress}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Footer */}
+                                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                                        <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+                                            <span className="flex items-center gap-1">
+                                                <Clock size={14} />
+                                                {ride.time}
+                                            </span>
+                                            <span className="flex items-center gap-1">
+                                                <Navigation size={14} />
+                                                {ride.distance}
+                                            </span>
+                                            {ride.status === 'completed' && (
+                                                <span className="flex items-center gap-1">
+                                                    <Star size={14} className="text-yellow-500" />
+                                                    {ride.driverRating}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <span className="text-xs text-blue-600 dark:text-blue-400 font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            View Details
+                                            <ChevronRight size={14} />
+                                        </span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
+
     );
 }
 

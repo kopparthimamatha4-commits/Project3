@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { IndianRupee, MapPin, Clock, TrendingUp, Star, Target, Zap, Navigation, Award, Crown } from 'lucide-react';
+import { api } from '@/services/api';
 
 interface DriverHomeStatsProps {
     earnings: { today: number; week: number; month: number };
@@ -20,24 +21,27 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
 
     // Fetch top places
     useEffect(() => {
-        fetch('http://127.0.0.1:4000/api/driver/dashboard/DRV-001/top-places')
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    setTopPlaces(data.data);
+        const fetchData = async () => {
+            try {
+                const placesRes = await api.get('/driver/dashboard/DRV-001/top-places');
+                if (placesRes.success) {
+                    setTopPlaces(placesRes.data);
                 }
-            })
-            .catch(err => console.error('Failed to fetch top places:', err));
+            } catch (err) {
+                console.error('Failed to fetch top places:', err);
+            }
 
-        // Fetch driver profile to get membership type
-        fetch('http://127.0.0.1:4000/api/driver/profile/DRV-001')
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    setMembershipType(data.data.membershipType);
+            try {
+                const profileRes = await api.get('/driver/profile/DRV-001');
+                if (profileRes.success) {
+                    setMembershipType(profileRes.data.membershipType);
                 }
-            })
-            .catch(err => console.error('Failed to fetch profile:', err));
+            } catch (err) {
+                console.error('Failed to fetch profile:', err);
+            }
+        };
+
+        fetchData();
     }, []);
 
     const handleViewEarningsDetails = () => {
@@ -323,7 +327,7 @@ const PerformanceBar: React.FC<{
     );
 };
 
-// Tip Card Component
+// TipCard Component
 const TipCard: React.FC<{
     icon: any;
     title: string;

@@ -1,503 +1,415 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
-import {
-    User, Mail, Phone, MapPin, Calendar, Edit, Camera, Home, Briefcase,
-    Dumbbell, Heart, Star, Award, TrendingUp, X, Check, Plus, Trash2
-} from 'lucide-react';
-
-interface SavedPlace {
-    id: string;
-    label: string;
-    address: string;
-    icon: any;
-    color: string;
-}
+import { User, Mail, Phone, Star, MapPin, Camera, Award, Shield, Clock, Calendar, Lock, X, Upload } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { api } from '../../services/api';
 
 export default function RiderProfile() {
-    const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-    const [showEditPhotoModal, setShowEditPhotoModal] = useState(false);
-    const [showAddPlaceModal, setShowAddPlaceModal] = useState(false);
-    const [editingPlace, setEditingPlace] = useState<SavedPlace | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [hoveredAchievement, setHoveredAchievement] = useState<any>(null);
+    const [previewAchievement, setPreviewAchievement] = useState<any>(null);
 
-    // Profile state
     const [profile, setProfile] = useState({
-        name: 'Arjun Sharma',
-        email: 'arjun.sharma@email.com',
-        phone: '+91 98765 43210',
-        memberSince: 'January 2024',
-        photo: null
+        name: '',
+        email: '',
+        phone: '',
+        location: 'Hyderabad, Telangana', // This field might not be in DB yet, kept as UI state or mapped
+        photo: ''
     });
 
-    // Saved places state
-    const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([
-        { id: '1', label: 'Home', address: 'Kondapur, Hyderabad, Telangana 500084', icon: Home, color: 'blue' },
-        { id: '2', label: 'Office', address: 'Hitech City, Hyderabad, Telangana 500081', icon: Briefcase, color: 'purple' },
-        { id: '3', label: 'Gym', address: 'Gachibowli, Hyderabad, Telangana 500032', icon: Dumbbell, color: 'emerald' }
-    ]);
+    // Photo Upload State
+    const [showPhotoModal, setShowPhotoModal] = useState(false);
+    const [photoFile, setPhotoFile] = useState<File | null>(null);
 
-    // Form states
-    const [editName, setEditName] = useState(profile.name);
-    const [editEmail, setEditEmail] = useState(profile.email);
-    const [editPhone, setEditPhone] = useState(profile.phone);
-    const [newPlaceLabel, setNewPlaceLabel] = useState('');
-    const [newPlaceAddress, setNewPlaceAddress] = useState('');
-    const [profileSaved, setProfileSaved] = useState(false);
-    const [placeSaved, setPlaceSaved] = useState(false);
+    useEffect(() => {
+        loadProfile();
+    }, []);
 
-    const achievements = [
-        { id: '1', title: 'First Ride', description: 'Completed your first ride', icon: Star, unlocked: true },
-        { id: '2', title: '10 Rides', description: 'Completed 10 rides', icon: Award, unlocked: true },
-        { id: '3', title: '50 Rides', description: 'Completed 50 rides', icon: TrendingUp, unlocked: true },
-        { id: '4', title: '100 Rides', description: 'Completed 100 rides', icon: Award, unlocked: false }
-    ];
-
-    const stats = {
-        totalRides: 47,
-        totalSpent: '₹4,250',
-        avgRating: 4.8,
-        savedPlaces: savedPlaces.length
-    };
-
-    const handleSaveProfile = () => {
-        setProfile({
-            ...profile,
-            name: editName,
-            email: editEmail,
-            phone: editPhone
-        });
-        setProfileSaved(true);
-        setTimeout(() => {
-            setProfileSaved(false);
-            setShowEditProfileModal(false);
-        }, 2000);
-    };
-
-    const handleSavePlace = () => {
-        if (!newPlaceLabel || !newPlaceAddress) {
-            alert('Please fill all fields');
-            return;
-        }
-
-        if (editingPlace) {
-            // Update existing place
-            setSavedPlaces(savedPlaces.map(place =>
-                place.id === editingPlace.id
-                    ? { ...place, label: newPlaceLabel, address: newPlaceAddress }
-                    : place
-            ));
-        } else {
-            // Add new place
-            const newPlace: SavedPlace = {
-                id: Date.now().toString(),
-                label: newPlaceLabel,
-                address: newPlaceAddress,
-                icon: Heart,
-                color: 'red'
-            };
-            setSavedPlaces([...savedPlaces, newPlace]);
-        }
-
-        setPlaceSaved(true);
-        setTimeout(() => {
-            setPlaceSaved(false);
-            setShowAddPlaceModal(false);
-            setEditingPlace(null);
-            setNewPlaceLabel('');
-            setNewPlaceAddress('');
-        }, 2000);
-    };
-
-    const handleEditPlace = (place: SavedPlace) => {
-        setEditingPlace(place);
-        setNewPlaceLabel(place.label);
-        setNewPlaceAddress(place.address);
-        setShowAddPlaceModal(true);
-    };
-
-    const handleDeletePlace = (id: string) => {
-        if (confirm('Are you sure you want to delete this place?')) {
-            setSavedPlaces(savedPlaces.filter(place => place.id !== id));
+    const loadProfile = async () => {
+        try {
+            const data = await api.get('/users/1/profile');
+            setProfile({
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                location: 'Hyderabad, Telangana', // Mock for now if not in DB
+                photo: data.profileImage || ''
+            });
+        } catch (error) {
+            console.error('Failed to load profile', error);
+        } finally {
+            setLoading(false);
         }
     };
 
-    const getPlaceColor = (color: string) => {
-        const colors: any = {
-            blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
-            purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400',
-            emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400',
-            red: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
-        };
-        return colors[color] || colors.blue;
+    const handlePhotoUpload = async () => {
+        if (!photoFile) return;
+
+        try {
+            const formData = new FormData();
+            formData.append('profileImage', photoFile);
+
+            const updatedProfile = await api.put('/users/1/profile', formData);
+
+            setProfile(prev => ({ ...prev, photo: updatedProfile.profileImage }));
+            setShowPhotoModal(false);
+            setPhotoFile(null);
+        } catch (error) {
+            console.error('Failed to upload photo', error);
+            alert('Failed to upload photo. Please try again.');
+        }
+    };
+
+    // Helper to resolve image URL
+    const getProfileImageUrl = (imagePath: string) => {
+        if (!imagePath) return null;
+        if (imagePath.startsWith('http')) return imagePath;
+        return `http://localhost:4001/uploads/${imagePath}`;
+    };
+
+    const handleSave = async () => {
+        try {
+            await api.put('/users/1/profile', {
+                name: profile.name,
+                email: profile.email,
+                phone: profile.phone
+            });
+            setIsEditing(false);
+        } catch (error) {
+            console.error('Failed to update profile', error);
+        }
     };
 
     return (
-        <>
-            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
-                {/* Header */}
-                <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Profile</h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Manage your personal information and preferences
-                    </p>
-                </div>
+        <RiderLayout>
+            <div className="min-h-full p-6 lg:p-10 lg:pt-12 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+                <div className="max-w-4xl mx-auto space-y-8">
 
-                <div className="max-w-7xl mx-auto p-5">
-                    {/* Single Encompassing Card */}
-                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
-
-                        {/* Profile Info Section */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Personal Information</h2>
-                                <button
-                                    onClick={() => setShowEditProfileModal(true)}
-                                    className="px-3 py-1.5 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-xs font-medium transition-colors flex items-center gap-1"
-                                >
-                                    <Edit size={14} />
-                                    Edit
-                                </button>
-                            </div>
-
-                            <div className="flex items-start gap-6">
-                                {/* Profile Photo */}
-                                <div className="relative">
-                                    <div className="w-24 h-24 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                                        <User size={40} className="text-blue-600 dark:text-blue-400" />
-                                    </div>
-                                    <button
-                                        onClick={() => setShowEditPhotoModal(true)}
-                                        className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white flex items-center justify-center transition-colors"
-                                    >
-                                        <Camera size={14} />
-                                    </button>
-                                </div>
-
-                                {/* Profile Details */}
-                                <div className="flex-1 space-y-3">
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Name</p>
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{profile.name}</p>
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                        <div>
-                                            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Email</p>
-                                            <p className="text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                                                <Mail size={14} className="text-slate-400" />
-                                                {profile.email}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Phone</p>
-                                            <p className="text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                                                <Phone size={14} className="text-slate-400" />
-                                                {profile.phone}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Member Since</p>
-                                        <p className="text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                                            <Calendar size={14} className="text-slate-400" />
-                                            {profile.memberSince}
-                                        </p>
-                                    </div>
-                                </div>
+                    {/* Header */}
+                    <div className="flex justify-between items-end">
+                        <div className="flex items-center gap-4">
+                            <div>
+                                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">My Profile</h1>
+                                <p className="text-slate-500 dark:text-slate-400">Manage your personal information and view stats</p>
                             </div>
                         </div>
-
-                        {/* Stats Section */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Your Stats</h2>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                <div className="p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800">
-                                    <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">Total Rides</p>
-                                    <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.totalRides}</p>
-                                </div>
-                                <div className="p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-800">
-                                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Total Spent</p>
-                                    <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.totalSpent}</p>
-                                </div>
-                                <div className="p-4 rounded-lg bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-800">
-                                    <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Avg Rating</p>
-                                    <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.avgRating}</p>
-                                </div>
-                                <div className="p-4 rounded-lg bg-purple-50/50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-800">
-                                    <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-1">Saved Places</p>
-                                    <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.savedPlaces}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Saved Places Section */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Saved Places</h2>
-                                <button
-                                    onClick={() => {
-                                        setEditingPlace(null);
-                                        setNewPlaceLabel('');
-                                        setNewPlaceAddress('');
-                                        setShowAddPlaceModal(true);
-                                    }}
-                                    className="px-3 py-1.5 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-xs font-medium transition-colors flex items-center gap-1"
-                                >
-                                    <Plus size={14} />
-                                    Add Place
-                                </button>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                {savedPlaces.map((place) => {
-                                    const Icon = place.icon;
-                                    return (
-                                        <div
-                                            key={place.id}
-                                            className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50/30 dark:hover:bg-blue-900/5 transition-colors group"
-                                        >
-                                            <div className="flex items-start gap-3">
-                                                <div className={`w-10 h-10 rounded-full ${getPlaceColor(place.color)} flex items-center justify-center flex-shrink-0`}>
-                                                    <Icon size={18} />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
-                                                        {place.label}
-                                                    </p>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-                                                        {place.address}
-                                                    </p>
-                                                </div>
-                                                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button
-                                                        onClick={() => handleEditPlace(place)}
-                                                        className="p-1.5 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 transition-colors"
-                                                        title="Edit"
-                                                    >
-                                                        <Edit size={14} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDeletePlace(place.id)}
-                                                        className="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 transition-colors"
-                                                        title="Delete"
-                                                    >
-                                                        <Trash2 size={14} />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {/* Achievements Section */}
-                        <div className="p-6">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Achievements</h2>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                {achievements.map((achievement) => {
-                                    const Icon = achievement.icon;
-                                    return (
-                                        <div
-                                            key={achievement.id}
-                                            className={`p-4 rounded-lg border transition-colors ${achievement.unlocked
-                                                ? 'border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/10'
-                                                : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 opacity-50'
-                                                }`}
-                                        >
-                                            <div className={`w-10 h-10 rounded-full mb-3 flex items-center justify-center ${achievement.unlocked
-                                                ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
-                                                : 'bg-slate-200 dark:bg-slate-700 text-slate-400'
-                                                }`}>
-                                                <Icon size={18} />
-                                            </div>
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
-                                                {achievement.title}
-                                            </p>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                {achievement.description}
-                                            </p>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        {!isEditing && (
+                            <Button variant="outline" onClick={() => setIsEditing(true)} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Edit Profile</Button>
+                        )}
                     </div>
+
+                    {loading ? (
+                        <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div></div>
+                    ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                            {/* Left Column: Profile Card */}
+                            <div className="space-y-8">
+                                <div className="bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden relative group transition-colors">
+                                    {/* Cover Gradient */}
+                                    <div className="h-40 bg-gradient-to-r from-[#1A3A86] to-[#20B59A] relative overflow-hidden">
+                                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent opacity-30"></div>
+                                        <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+                                    </div>
+
+                                    <div className="px-8 pb-8">
+                                        <div className="relative -mt-16 mb-6 flex justify-between items-end">
+                                            <div className="relative">
+                                                <div className="w-32 h-32 bg-white dark:bg-slate-900 rounded-full p-1.5 shadow-xl transition-colors">
+                                                    <div className="w-full h-full bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500 overflow-hidden relative">
+                                                        {profile.photo ? (
+                                                            <img src={getProfileImageUrl(profile.photo)!} alt={profile.name} className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            <User size={64} className="opacity-50" />
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    className="absolute bottom-1 right-1 p-2 bg-[#1A3A86] dark:bg-blue-600 text-white rounded-full shadow-lg hover:bg-[#152e6b] dark:hover:bg-blue-700 transition-all hover:scale-110"
+                                                    onClick={() => setShowPhotoModal(true)}
+                                                >
+                                                    <Camera size={16} />
+                                                </button>
+                                            </div>
+                                            <div className="mb-2 hidden sm:block">
+                                                <div className="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-[#1A3A86] dark:text-blue-400 px-3 py-1.5 rounded-full text-sm font-bold border border-blue-100 dark:border-blue-900/50">
+                                                    <Shield size={14} /> Verified Rider
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-6">
+                                            <div>
+                                                {isEditing ? (
+                                                    <input
+                                                        type="text"
+                                                        value={profile.name}
+                                                        onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                                                        className="text-3xl font-bold text-slate-900 dark:text-white border-b-2 border-blue-500 outline-none w-full bg-transparent pb-1"
+                                                    />
+                                                ) : (
+                                                    <h2 className="text-3xl font-bold text-slate-900 dark:text-white">{profile.name}</h2>
+                                                )}
+                                                <p className="text-slate-500 dark:text-slate-400 font-medium">Member since 2023</p>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Phone</label>
+                                                    {isEditing ? (
+                                                        <input
+                                                            type="text"
+                                                            value={profile.phone}
+                                                            onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                                                            className="block w-full text-slate-900 dark:text-white font-medium border-b border-slate-300 dark:border-slate-700 bg-transparent focus:border-blue-500 outline-none py-1"
+                                                        />
+                                                    ) : (
+                                                        <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300 font-medium">
+                                                            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400"><Phone size={16} /></div>
+                                                            {profile.phone}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Email</label>
+                                                    {isEditing ? (
+                                                        <input
+                                                            type="text"
+                                                            value={profile.email}
+                                                            onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                                                            className="block w-full text-slate-900 dark:text-white font-medium border-b border-slate-300 dark:border-slate-700 bg-transparent focus:border-blue-500 outline-none py-1"
+                                                        />
+                                                    ) : (
+                                                        <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300 font-medium">
+                                                            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400"><Mail size={16} /></div>
+                                                            {profile.email}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="space-y-1 md:col-span-2">
+                                                    <label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Location</label>
+                                                    {isEditing ? (
+                                                        <input
+                                                            type="text"
+                                                            value={profile.location}
+                                                            onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                                                            className="block w-full text-slate-900 dark:text-white font-medium border-b border-slate-300 dark:border-slate-700 bg-transparent focus:border-blue-500 outline-none py-1"
+                                                        />
+                                                    ) : (
+                                                        <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300 font-medium">
+                                                            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400"><MapPin size={16} /></div>
+                                                            {profile.location}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {isEditing && (
+                                                <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                                                    <Button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700 text-white">Save Changes</Button>
+                                                    <Button variant="outline" onClick={() => setIsEditing(false)} className="dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-800">Cancel</Button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Security Section */}
+                                <div className="bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 p-6 transition-colors">
+                                    <h3 className="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                        <Lock size={20} className="text-slate-400 dark:text-slate-500" /> Security
+                                    </h3>
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <p className="font-medium text-slate-900 dark:text-white">Password</p>
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">Last changed 3 months ago</p>
+                                        </div>
+                                        <Button variant="outline" onClick={() => alert('Password update flow would open here')} className="dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Update Password</Button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right Column: Stats */}
+                            <div className="space-y-6">
+                                {/* Stats & Account Status Combined */}
+                                <div className="bg-slate-900 dark:bg-black text-white rounded-lg p-6 shadow-xl relative overflow-hidden transition-colors border border-slate-800">
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500 rounded-full blur-3xl opacity-20"></div>
+                                    <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-500 rounded-full blur-3xl opacity-20"></div>
+
+                                    <div className="relative z-10 grid grid-cols-2 gap-6">
+                                        {/* Left Column: Stats */}
+                                        <div className="space-y-6 border-r border-white/10 pr-2">
+                                            <h3 className="font-bold text-lg text-slate-200">Rider Stats</h3>
+
+                                            <div className="space-y-5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center shrink-0">
+                                                        <Star size={18} className="text-yellow-400 fill-yellow-400" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Rating</p>
+                                                        <p className="font-bold text-xl">4.8</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center shrink-0">
+                                                        <Clock size={18} className="text-blue-400" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Total Hours</p>
+                                                        <p className="font-bold text-xl">42.5 hrs</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center shrink-0">
+                                                        <Calendar size={18} className="text-green-400" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Total Trips</p>
+                                                        <p className="font-bold text-xl">124</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Right Column: Account Status */}
+                                        <div className="space-y-6 pl-2">
+                                            <h3 className="font-bold text-lg text-slate-200">Status</h3>
+
+                                            <div className="space-y-5">
+                                                <div className="space-y-2">
+                                                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Membership</p>
+                                                    <div className="flex items-center gap-2 text-yellow-400">
+                                                        <div className="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                                                            <Award size={16} />
+                                                        </div>
+                                                        <span className="font-bold text-base">Gold Tier</span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="space-y-2">
+                                                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Verification</p>
+                                                    <div className="flex items-center gap-2 text-green-400">
+                                                        <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                                                            <Shield size={16} />
+                                                        </div>
+                                                        <span className="font-bold text-base">Verified</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Achievements */}
+                                <div className="bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 p-5 relative overflow-hidden min-h-[360px] transition-colors">
+                                    <h3 className="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2 relative z-10">
+                                        <Award className="text-yellow-500" /> Achievements
+                                    </h3>
+
+                                    <div className="space-y-4 relative z-10">
+                                        {[
+                                            { label: 'First Ride', image: '/First-ride-illustration.png', color: 'bg-blue-50 dark:bg-blue-900/20', desc: 'Completed your first ride with D-Drive' },
+                                            { label: '50 Trips', image: '/Trips-illustrtion.png', color: 'bg-yellow-50 dark:bg-yellow-900/20', desc: 'Reached the milestone of 50 successful trips' },
+                                            { label: 'Top Rider', image: '/top-rider-illustration.png', color: 'bg-purple-50 dark:bg-purple-900/20', desc: 'Rated 5 stars in your last 10 rides' },
+                                            { label: 'Eco Friendly', image: '/eco-friendly-illustration.png', color: 'bg-green-50 dark:bg-green-900/20', desc: 'Chose EV rides more than 10 times' },
+                                        ].map((badge, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-center gap-5 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 cursor-pointer group/item"
+                                                onMouseEnter={() => {
+                                                    setHoveredAchievement(badge);
+                                                    setPreviewAchievement(badge);
+                                                }}
+                                                onMouseLeave={() => setHoveredAchievement(null)}
+                                            >
+                                                <div className={`w-20 h-20 ${badge.color} rounded-2xl flex items-center justify-center p-2 group-hover/item:scale-105 transition-transform duration-300 shrink-0 overflow-hidden border border-slate-100 dark:border-slate-700 shadow-sm`}>
+                                                    <img
+                                                        src={badge.image}
+                                                        alt={badge.label}
+                                                        className="w-full h-full object-contain drop-shadow-sm"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <span className="text-lg font-bold text-slate-900 dark:text-white block group-hover/item:text-[#1A3A86] dark:group-hover/item:text-blue-400 transition-colors duration-300">{badge.label}</span>
+                                                    <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">Earned on Dec 2023</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Hover Preview Overlay */}
+                                    <div
+                                        className={`absolute inset-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-20 flex flex-col items-center justify-center p-8 text-center transition-all duration-300 ease-out ${hoveredAchievement ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+                                            }`}
+                                    >
+                                        {previewAchievement && (
+                                            <div className={`transform transition-all duration-300 ${hoveredAchievement ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'}`}>
+                                                <div className={`w-48 h-48 mx-auto ${previewAchievement.color} rounded-full flex items-center justify-center p-8 mb-8 shadow-xl ring-4 ring-white dark:ring-slate-700`}>
+                                                    <img
+                                                        src={previewAchievement.image}
+                                                        alt={previewAchievement.label}
+                                                        className="w-full h-full object-contain drop-shadow-lg"
+                                                    />
+                                                </div>
+                                                <h4 className="text-3xl font-bold text-slate-900 dark:text-white mb-3">{previewAchievement.label}</h4>
+                                                <p className="text-slate-600 dark:text-slate-300 font-medium text-lg leading-relaxed max-w-xs mx-auto">{previewAchievement.desc}</p>
+                                                <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-full">
+                                                    <Award size={16} className="text-yellow-600 dark:text-yellow-500" />
+                                                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Unlocked Dec 20, 2023</span>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-
-            {/* Edit Profile Modal */}
-            {
-                showEditProfileModal && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
-                            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Edit Profile</h3>
-                                <button onClick={() => setShowEditProfileModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                                    <X size={20} />
-                                </button>
-                            </div>
-                            <div className="p-6">
-                                {profileSaved ? (
-                                    <div className="text-center py-8">
-                                        <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
-                                            <Check size={32} className="text-emerald-600 dark:text-emerald-400" />
-                                        </div>
-                                        <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Profile Updated!</h4>
-                                        <p className="text-sm text-slate-600 dark:text-slate-400">
-                                            Your changes have been saved
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-4">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Name</label>
-                                            <input
-                                                type="text"
-                                                value={editName}
-                                                onChange={(e) => setEditName(e.target.value)}
-                                                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 dark:focus:ring-blue-800"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Email</label>
-                                            <input
-                                                type="email"
-                                                value={editEmail}
-                                                onChange={(e) => setEditEmail(e.target.value)}
-                                                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 dark:focus:ring-blue-800"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Phone</label>
-                                            <input
-                                                type="tel"
-                                                value={editPhone}
-                                                onChange={(e) => setEditPhone(e.target.value)}
-                                                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 dark:focus:ring-blue-800"
-                                            />
-                                        </div>
-                                        <div className="flex gap-3 pt-2">
-                                            <button
-                                                onClick={handleSaveProfile}
-                                                className="flex-1 px-4 py-2 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-sm font-medium transition-colors"
-                                            >
-                                                Save Changes
-                                            </button>
-                                            <button
-                                                onClick={() => setShowEditProfileModal(false)}
-                                                className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
-                                            >
-                                                Cancel
-                                            </button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
+            {/* Profile Photo Upload Modal */}
+            {showPhotoModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden scale-100 animate-in zoom-in-95 duration-200 border border-slate-200 dark:border-slate-800">
+                        <div className="bg-slate-50 dark:bg-slate-800 px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                            <h3 className="font-bold text-lg text-slate-900 dark:text-white">Update Profile Picture</h3>
+                            <button onClick={() => setShowPhotoModal(false)}><X size={20} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" /></button>
                         </div>
-                    </div>
-                )
-            }
 
-            {/* Add/Edit Place Modal */}
-            {
-                showAddPlaceModal && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
-                            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                                    {editingPlace ? 'Edit Place' : 'Add New Place'}
-                                </h3>
-                                <button onClick={() => setShowAddPlaceModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                                    <X size={20} />
-                                </button>
-                            </div>
-                            <div className="p-6">
-                                {placeSaved ? (
-                                    <div className="text-center py-8">
-                                        <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
-                                            <Check size={32} className="text-emerald-600 dark:text-emerald-400" />
-                                        </div>
-                                        <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                                            {editingPlace ? 'Place Updated!' : 'Place Added!'}
-                                        </h4>
-                                        <p className="text-sm text-slate-600 dark:text-slate-400">
-                                            Your saved place has been {editingPlace ? 'updated' : 'added'}
+                        <div className="p-6 space-y-4">
+                            <div className="space-y-3">
+                                <div className="border border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-8 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors relative cursor-pointer flex flex-col items-center justify-center gap-3 text-center">
+                                    <input
+                                        type="file"
+                                        className="absolute inset-0 opacity-0 cursor-pointer"
+                                        onChange={e => setPhotoFile(e.target.files?.[0] || null)}
+                                        accept="image/*"
+                                    />
+                                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mb-1">
+                                        <Camera size={24} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <p className="font-bold text-slate-700 dark:text-slate-300">
+                                            {photoFile ? photoFile.name : 'Click to upload'}
                                         </p>
+                                        <p className="text-xs text-slate-400 dark:text-slate-500">SVG, PNG, JPG or GIF (max. 5MB)</p>
                                     </div>
-                                ) : (
-                                    <div className="space-y-4">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Label</label>
-                                            <input
-                                                type="text"
-                                                value={newPlaceLabel}
-                                                onChange={(e) => setNewPlaceLabel(e.target.value)}
-                                                placeholder="e.g., Home, Office, Gym"
-                                                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-900 dark:focus:ring-blue-800"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Address</label>
-                                            <textarea
-                                                value={newPlaceAddress}
-                                                onChange={(e) => setNewPlaceAddress(e.target.value)}
-                                                placeholder="Enter full address"
-                                                rows={3}
-                                                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-900 dark:focus:ring-blue-800"
-                                            />
-                                        </div>
-                                        <div className="flex gap-3 pt-2">
-                                            <button
-                                                onClick={handleSavePlace}
-                                                className="flex-1 px-4 py-2 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-sm font-medium transition-colors"
-                                            >
-                                                {editingPlace ? 'Update Place' : 'Add Place'}
-                                            </button>
-                                            <button
-                                                onClick={() => setShowAddPlaceModal(false)}
-                                                className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
-                                            >
-                                                Cancel
-                                            </button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                )
-            }
-
-            {/* Edit Photo Modal */}
-            {
-                showEditPhotoModal && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
-                            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Update Profile Photo</h3>
-                                <button onClick={() => setShowEditPhotoModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                                    <X size={20} />
-                                </button>
-                            </div>
-                            <div className="p-6">
-                                <div className="text-center py-8">
-                                    <div className="w-24 h-24 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-4">
-                                        <Camera size={40} className="text-blue-600 dark:text-blue-400" />
-                                    </div>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                                        Upload a new profile photo
-                                    </p>
-                                    <button className="px-4 py-2 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-sm font-medium transition-colors">
-                                        Choose Photo
-                                    </button>
                                 </div>
                             </div>
+
+                            <div className="pt-2 flex gap-3">
+                                <Button variant="outline" className="flex-1 dark:text-slate-300 dark:border-slate-600 dark:hover:bg-slate-700" onClick={() => setShowPhotoModal(false)}>Cancel</Button>
+                                <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={handlePhotoUpload} disabled={!photoFile}>
+                                    Upload Photo
+                                </Button>
+                            </div>
                         </div>
                     </div>
-                )
-            }
-        </>
+                </div>
+            )}
+        </RiderLayout>
     );
 }
-
-RiderProfile.getLayout = function getLayout(page: React.ReactElement) {
-    return <RiderLayout>{page}</RiderLayout>;
-};

@@ -4,6 +4,7 @@ import {
     MapPin, Calendar, Clock, Star, User, Search, Eye, Download, Filter, MapPinned,
     Wallet, CheckCircle, XCircle
 } from 'lucide-react';
+import { api } from '@/services/api';
 
 interface Trip {
     id: string;
@@ -76,8 +77,7 @@ export default function TripHistory() {
 
     const fetchTripHistory = async () => {
         try {
-            const response = await fetch('http://127.0.0.1:4000/api/driver/trips/DRV-001/history');
-            const data = await response.json();
+            const data = await api.get('/drivers/trips/DRV-001/history');
             if (data.success) {
                 setTrips(data.data);
             }
