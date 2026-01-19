@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Shield, Search } from 'lucide-react';
+import { Menu, PanelLeftClose, Bell, User, Trash2, X, Shield, Search } from 'lucide-react';
+import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -68,7 +69,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                         onClick={toggleTheme}
                         className="w-10 h-10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full"
                     >
-                        {theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
+                        <ThemeToggleIcon isDark={theme === 'dark'} />
                     </button>
 
                     {/* Notification Bell & Popup */}

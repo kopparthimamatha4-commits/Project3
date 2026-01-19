@@ -21,12 +21,6 @@ const roles = [
         label: 'Driver',
         description: 'Drive and earn money',
         image: '/Driver-illustration-removebg-preview.png'
-    },
-    {
-        id: 'admin' as UserRole,
-        label: 'Admin',
-        description: 'Manage the platform',
-        image: '/Admin-illustration-removebg-preview.png'
     }
 ];
 
@@ -56,8 +50,8 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                         key={role.id}
                         onClick={() => onRoleSelect(role.id)}
                         className={`p-4 rounded-lg border-2 transition-all text-left ${selectedRole === role.id
-                                ? 'shadow-md'
-                                : 'hover:shadow-sm'
+                            ? 'shadow-md'
+                            : 'hover:shadow-sm'
                             }`}
                         style={{
                             borderColor: selectedRole === role.id ? '#1A3A86' : '#E5E5E5',

@@ -1,16 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from './Button';
-import { User, Car, Shield, ChevronDown } from 'lucide-react';
+import { User, CarFront, ChevronDown } from 'lucide-react';
 
 interface DropdownButtonProps {
-    label: string;
+    label: string | React.ReactNode;
     variant: 'primary' | 'outline';
     mode: 'login' | 'signup';
     className?: string;
+    shape?: 'rounded' | 'pill';
+    hideChevron?: boolean;
 }
 
-export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, mode, className = '' }) => {
+export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, mode, className = '', shape = 'rounded', hideChevron = false }) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -32,8 +34,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, 
 
     const items = [
         { label: 'Rider', icon: User, role: 'rider' },
-        { label: 'Driver', icon: Car, role: 'driver' },
-        { label: 'Admin', icon: Shield, role: 'admin' },
+        { label: 'Driver', icon: CarFront, role: 'driver' },
     ];
 
     const basePath = mode === 'signup' ? '/signup' : '/login';
@@ -42,14 +43,17 @@ export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, 
         <div className="relative" ref={dropdownRef}>
             <Button
                 variant={variant}
-                className={`flex items-center justify-between gap-2 min-w-[140px] ${className}`}
+                shape={shape}
+                className={`flex items-center justify-between gap-3 min-w-[140px] group ${className}`}
                 onClick={toggleDropdown}
                 aria-haspopup="true"
                 aria-expanded={isOpen}
-                aria-controls={`dropdown-${label}`}
+                aria-controls={`dropdown-menu`}
             >
                 {label}
-                <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                {!hideChevron && (
+                    <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                )}
             </Button>
 
             {isOpen && (

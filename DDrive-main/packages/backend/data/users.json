@@ -195,5 +195,19 @@
     "paymentMethods": [],
     "vehicles": [],
     "createdAt": "2026-01-05T05:16:48.105Z"
+  },
+  {
+    "id": "614f121b-b8e4-4d16-a70e-d118569951ea",
+    "name": "sanjay",
+    "email": "sanjay03@gmail.com",
+    "phone": "9308278459",
+    "passwordHash": "$2b$10$bb216Tze8EldGiY6.ebU4ejsrRqnr8FHcTXwksPcUwy1x.qIYX2Zm",
+    "role": "driver",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2026-01-09T11:50:30.052Z"
   }
 ]

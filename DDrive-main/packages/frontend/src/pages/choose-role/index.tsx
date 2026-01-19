@@ -62,7 +62,7 @@ export default function ChooseRole() {
                             <p className="text-slate-500">Select how you want to use D-Drive today.</p>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 max-w-2xl mx-auto w-full">
                             {/* Rider Card */}
                             <button
                                 onClick={() => handleRoleSelect('rider')}
@@ -73,15 +73,15 @@ export default function ChooseRole() {
                                         : 'border-slate-100 hover:border-blue-200 hover:shadow-lg bg-white'}
                 `}
                             >
-                                <div className="w-24 h-24 flex items-center justify-center mb-4">
+                                <div className="w-24 h-24 flex items-center justify-center mb-4 mx-auto">
                                     <img
                                         src="/Rider-Illustraion-removebg-preview.png"
                                         alt="Rider"
                                         className="w-full h-full object-contain"
                                     />
                                 </div>
-                                <h3 className="font-bold text-slate-900 mb-1">Rider</h3>
-                                <p className="text-xs text-slate-500">Book rides and track drivers in real-time.</p>
+                                <h3 className="font-bold text-slate-900 mb-1 text-center">Rider</h3>
+                                <p className="text-xs text-slate-500 text-center">Book rides and track drivers in real-time.</p>
                                 {selectedRole === 'rider' && (
                                     <div className="absolute top-4 right-4 text-blue-600">
                                         <Check className="w-5 h-5" />
@@ -99,43 +99,17 @@ export default function ChooseRole() {
                                         : 'border-slate-100 hover:border-emerald-200 hover:shadow-lg bg-white'}
                 `}
                             >
-                                <div className="w-24 h-24 flex items-center justify-center mb-4">
+                                <div className="w-24 h-24 flex items-center justify-center mb-4 mx-auto">
                                     <img
                                         src="/Driver-illustration-removebg-preview.png"
                                         alt="Driver"
                                         className="w-full h-full object-contain"
                                     />
                                 </div>
-                                <h3 className="font-bold text-slate-900 mb-1">Driver</h3>
-                                <p className="text-xs text-slate-500">Earn money by driving your own vehicle.</p>
+                                <h3 className="font-bold text-slate-900 mb-1 text-center">Driver</h3>
+                                <p className="text-xs text-slate-500 text-center">Earn money by driving your own vehicle.</p>
                                 {selectedRole === 'driver' && (
                                     <div className="absolute top-4 right-4 text-emerald-600">
-                                        <Check className="w-5 h-5" />
-                                    </div>
-                                )}
-                            </button>
-
-                            {/* Admin Card */}
-                            <button
-                                onClick={() => handleRoleSelect('admin')}
-                                className={`
-                  relative p-6 rounded-xl border-2 text-left transition-all duration-300 group
-                  ${selectedRole === 'admin'
-                                        ? 'border-slate-800 bg-slate-50 shadow-md ring-1 ring-slate-800'
-                                        : 'border-slate-100 hover:border-slate-300 hover:shadow-lg bg-white'}
-                `}
-                            >
-                                <div className="w-24 h-24 flex items-center justify-center mb-4">
-                                    <img
-                                        src="/Admin-illustration-removebg-preview.png"
-                                        alt="Admin"
-                                        className="w-full h-full object-contain"
-                                    />
-                                </div>
-                                <h3 className="font-bold text-slate-900 mb-1">Admin</h3>
-                                <p className="text-xs text-slate-500">Manage platform settings and users.</p>
-                                {selectedRole === 'admin' && (
-                                    <div className="absolute top-4 right-4 text-slate-800">
                                         <Check className="w-5 h-5" />
                                     </div>
                                 )}
