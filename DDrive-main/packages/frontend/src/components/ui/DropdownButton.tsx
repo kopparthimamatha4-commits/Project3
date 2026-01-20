@@ -10,9 +10,10 @@ interface DropdownButtonProps {
     className?: string;
     shape?: 'rounded' | 'pill';
     hideChevron?: boolean;
+    size?: 'sm' | 'md' | 'lg';
 }
 
-export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, mode, className = '', shape = 'rounded', hideChevron = false }) => {
+export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, mode, className = '', shape = 'rounded', hideChevron = false, size = 'md' }) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +45,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = ({ label, variant, 
             <Button
                 variant={variant}
                 shape={shape}
+                size={size}
                 className={`flex items-center justify-between gap-3 min-w-[140px] group ${className}`}
                 onClick={toggleDropdown}
                 aria-haspopup="true"

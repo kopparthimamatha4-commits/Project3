@@ -17,31 +17,37 @@ export default function VehicleDetails() {
                     </div>
 
                     {/* Main Vehicle Card */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-6 flex flex-col md:flex-row items-start gap-6 shadow-sm">
-                        <div className="w-full md:w-1/3 aspect-video bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-400">
-                            <Car size={48} />
-                        </div>
-                        <div className="flex-1 w-full">
-                            <div className="flex justify-between items-start mb-2">
-                                <div>
-                                    <h2 className="text-xl font-black text-slate-900 dark:text-white">Toyota Etios (Sedan)</h2>
-                                    <p className="text-sm font-bold text-slate-500">AP09 CZ 1234</p>
-                                </div>
-                                <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">Active</span>
-                            </div>
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-6 flex flex-col md:flex-row items-start gap-6 shadow-sm relative overflow-hidden group">
+                        {/* Decorative Blobs */}
+                        <div className="absolute top-0 right-0 -mt-16 -mr-16 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/20 transition-colors"></div>
+                        <div className="absolute bottom-0 left-0 -mb-16 -ml-16 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-blue-500/20 transition-colors"></div>
 
-                            <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
-                                <div>
-                                    <p className="text-xs text-slate-400 font-bold uppercase">Color</p>
-                                    <p className="font-bold text-slate-700 dark:text-slate-300">Silver</p>
+                        <div className="relative z-10 flex flex-col md:flex-row items-start gap-6 w-full">
+                            <div className="w-full md:w-1/3 aspect-video bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-400">
+                                <Car size={48} />
+                            </div>
+                            <div className="flex-1 w-full">
+                                <div className="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h2 className="text-xl font-black text-slate-900 dark:text-white">Toyota Etios (Sedan)</h2>
+                                        <p className="text-sm font-bold text-slate-500">AP09 CZ 1234</p>
+                                    </div>
+                                    <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">Active</span>
                                 </div>
-                                <div>
-                                    <p className="text-xs text-slate-400 font-bold uppercase">Fuel Type</p>
-                                    <p className="font-bold text-slate-700 dark:text-slate-300">Diesel</p>
-                                </div>
-                                <div>
-                                    <p className="text-xs text-slate-400 font-bold uppercase">Registration Date</p>
-                                    <p className="font-bold text-slate-700 dark:text-slate-300">24 Aug 2018</p>
+
+                                <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
+                                    <div>
+                                        <p className="text-xs text-slate-400 font-bold uppercase">Color</p>
+                                        <p className="font-bold text-slate-700 dark:text-slate-300">Silver</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-slate-400 font-bold uppercase">Fuel Type</p>
+                                        <p className="font-bold text-slate-700 dark:text-slate-300">Diesel</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-slate-400 font-bold uppercase">Registration Date</p>
+                                        <p className="font-bold text-slate-700 dark:text-slate-300">24 Aug 2018</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

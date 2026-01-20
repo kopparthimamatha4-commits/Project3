@@ -4,16 +4,18 @@ import { IconlyCar, IconlyLocation, IconlyTime, IconlyShieldDone, IconlyEarth, I
 
 interface MobileHomeProps {
     onWhereToClick: () => void;
+    onModeSelect: (mode: string) => void;
+    onLocationSelect: (location: any) => void;
     recentLocations?: any[];
 }
 
-export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, recentLocations = [] }) => {
+export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, onModeSelect, onLocationSelect, recentLocations = [] }) => {
 
     const topPlaces = [
-        { name: 'Hitech City', image: '/rider-app-assets/Hitech-City.png' },
-        { name: 'Charminar', image: '/rider-app-assets/Charminar.png' },
-        { name: 'IKEA Store', image: '/rider-app-assets/IKEA-Store.png' },
-        { name: 'Airport', image: '/rider-app-assets/RGIA-Hyderabad.png' },
+        { name: 'Hitech City', address: 'Madhapur', lat: 17.4435, lng: 78.3772, image: '/rider-app-assets/Hitech-City.png' },
+        { name: 'Charminar', address: 'Old City', lat: 17.3616, lng: 78.4747, image: '/rider-app-assets/Charminar.png' },
+        { name: 'IKEA Store', address: 'Raidurg', lat: 17.4399, lng: 78.3756, image: '/rider-app-assets/IKEA-Store.png' },
+        { name: 'Airport', address: 'Shamshabad', lat: 17.2403, lng: 78.4294, image: '/rider-app-assets/RGIA-Hyderabad.png' },
     ];
 
     const services = [
@@ -44,7 +46,11 @@ export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, recentLo
             <div className="px-4 py-2">
                 <div className="flex justify-between gap-1 overflow-x-auto scrollbar-hide">
                     {services.map(s => (
-                        <button key={s.id} className="flex flex-col items-center gap-1.5 min-w-[60px]">
+                        <button
+                            key={s.id}
+                            onClick={() => onModeSelect(s.id)}
+                            className="flex flex-col items-center gap-1.5 min-w-[60px] active:opacity-70 transition-opacity"
+                        >
                             <div className={`w-11 h-11 rounded-xl ${s.color} flex items-center justify-center border border-slate-100`}>
                                 <s.icon size={18} color="currentColor" className="text-slate-700" />
                             </div>
@@ -63,7 +69,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, recentLo
                     {recentLocations.length > 0 ? recentLocations.map((loc, idx) => (
                         <button
                             key={idx}
-                            onClick={onWhereToClick}
+                            onClick={() => onLocationSelect(loc)}
                             className="w-full flex items-center gap-3 py-2.5 border-b border-slate-50 last:border-0 text-left active:bg-slate-50 transition-colors group"
                         >
                             <div className="text-slate-300 group-hover:text-slate-500 transition-colors shrink-0">
@@ -87,8 +93,8 @@ export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, recentLo
                     {topPlaces.map((place, idx) => (
                         <button
                             key={idx}
-                            onClick={onWhereToClick}
-                            className="relative aspect-[16/9] rounded-lg overflow-hidden border border-slate-100 bg-slate-50"
+                            onClick={() => onLocationSelect(place)}
+                            className="relative aspect-[16/9] rounded-lg overflow-hidden border border-slate-100 bg-slate-50 active:scale-[0.98] transition-all"
                         >
                             <img src={place.image} alt={place.name} className="w-full h-full object-cover opacity-90" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-2">

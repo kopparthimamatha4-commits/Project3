@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { IndianRupee, MapPin, Clock, TrendingUp, Star, Target, Zap, Navigation, Award, Crown } from 'lucide-react';
@@ -49,7 +50,6 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
     };
 
     const handleViewAllPlaces = () => {
-        // Could navigate to a dedicated places page or show modal
         alert('View all top places feature - Coming soon!');
     };
 
@@ -96,8 +96,11 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
             </div>
 
             <div className="max-w-7xl mx-auto p-5">
-                {/* Membership Section - Outside main card */}
+                {/* Membership Section */}
                 <div className="mb-5 relative overflow-hidden bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5">
+                    {/* Decorative Background Blob - Greenish Tint */}
+                    <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+
                     {/* Glassmorphism Circular Background */}
                     <div className={`absolute -right-20 -top-20 w-64 h-64 rounded-full blur-3xl opacity-20 bg-gradient-to-br ${membershipType === 'gold' ? 'from-yellow-400 to-yellow-600' :
                         membershipType === 'premium' ? 'from-purple-500 to-purple-700' :
@@ -136,10 +139,13 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                 </div>
 
                 {/* Single Encompassing Card */}
-                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 relative overflow-hidden">
+                    {/* Decorative Background Blobs */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
 
                     {/* Today's Earnings Section */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Today's Earnings</h2>
                             <button
@@ -160,11 +166,11 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Week</p>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.week}</p>
                             </div>
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Month</p>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.month}</p>
                             </div>
@@ -172,7 +178,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                     </div>
 
                     {/* Performance Stats Section */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Performance Stats</h2>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <StatCard
@@ -203,7 +209,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                     </div>
 
                     {/* Top Places Section */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Top Places (This Week)</h2>
                             <button
@@ -216,7 +222,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                         </div>
                         <div className="space-y-3">
                             {topPlaces.map((place, index) => (
-                                <div key={index} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <div key={index} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                     <div className="flex items-center gap-3 flex-1">
                                         <div className="w-8 h-8 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
                                             <Navigation size={14} />
@@ -235,7 +241,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                     </div>
 
                     {/* Weekly Performance Section */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Weekly Performance</h2>
                         <div className="space-y-3">
                             <PerformanceBar label="Acceptance Rate" value={94} color="emerald" />
@@ -245,7 +251,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                     </div>
 
                     {/* Tips & Insights Section */}
-                    <div>
+                    <div className="relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Maximize Your Earnings</h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <TipCard
@@ -333,7 +339,7 @@ const TipCard: React.FC<{
     title: string;
     description: string;
 }> = ({ icon: Icon, title, description }) => (
-    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
         <div className="flex items-start gap-2 mb-2">
             <div className="w-6 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
                 <Icon size={12} />

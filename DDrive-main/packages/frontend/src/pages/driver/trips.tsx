@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
@@ -251,10 +252,12 @@ export default function TripHistory() {
 
                 <div className="max-w-7xl mx-auto p-5">
                     {/* Single Encompassing Card */}
-                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 relative overflow-hidden">
+                        {/* Blob in Background */}
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
 
                         {/* Stats Section */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Overview</h2>
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <StatCard
@@ -285,7 +288,7 @@ export default function TripHistory() {
                         </div>
 
                         {/* Filters Section */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Filters</h2>
                             <div className="flex flex-col md:flex-row gap-3">
                                 {/* Search */}
@@ -321,7 +324,7 @@ export default function TripHistory() {
                         </div>
 
                         {/* Trips List Section */}
-                        <div className="p-6">
+                        <div className="p-6 relative z-10">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">All Trips</h2>
                             {filteredTrips.length === 0 ? (
                                 <div className="text-center py-12">
@@ -338,7 +341,7 @@ export default function TripHistory() {
                                     {filteredTrips.map((trip) => (
                                         <div
                                             key={trip.id}
-                                            className="p-4 rounded border border-slate-100 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer"
+                                            className="p-4 rounded border border-slate-100 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
                                         >
                                             <div className="flex items-start justify-between mb-3">
                                                 <div>

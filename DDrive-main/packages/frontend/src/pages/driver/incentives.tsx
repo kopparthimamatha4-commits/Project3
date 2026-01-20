@@ -67,6 +67,10 @@ export default function DriverIncentives() {
                                 const percent = (quest.progress / quest.total) * 100;
                                 return (
                                     <div key={quest.id} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:shadow-md transition-all">
+                                        {/* Decorative Blobs */}
+                                        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/20 transition-colors"></div>
+                                        <div className="absolute bottom-0 left-0 -mb-8 -ml-8 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-indigo-500/20 transition-colors"></div>
+
                                         <div className="flex justify-between items-start mb-4 relative z-10">
                                             <div>
                                                 <h3 className="font-bold text-slate-900 dark:text-white text-lg">{quest.title}</h3>
@@ -104,33 +108,37 @@ export default function DriverIncentives() {
                     {/* Completed History */}
                     <div className="pt-4">
                         <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Completed Bonuses</h2>
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-                            {COMPLETED_QUESTS.map(item => (
-                                <div key={item.id} className="p-4 border-b border-slate-100 dark:border-slate-800 last:border-0 flex items-center justify-between">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                                            <CheckCircle size={18} className="text-emerald-500" />
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden relative">
+                            {/* Decorative Blobs */}
+                            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                            <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                            <div className="relative z-10">
+                                {COMPLETED_QUESTS.map(item => (
+                                    <div key={item.id} className="p-4 border-b border-slate-100 dark:border-slate-800 last:border-0 flex items-center justify-between">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                                                <CheckCircle size={18} className="text-emerald-500" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</p>
+                                                <p className="text-xs text-slate-500">{item.date}</p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</p>
-                                            <p className="text-xs text-slate-500">{item.date}</p>
-                                        </div>
+                                        <span className="font-bold text-emerald-600 text-sm">+ ₹{item.reward}</span>
                                     </div>
-                                    <span className="font-bold text-emerald-600 text-sm">+ ₹{item.reward}</span>
-                                </div>
-                            ))}
-                            <button className="w-full p-4 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors uppercase tracking-wider">
+                                ))}
+                            </div>
+                            <button className="w-full p-4 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors uppercase tracking-wider relative z-10 backdrop-blur-sm bg-opacity-50">
                                 View All History
                             </button>
                         </div>
-                    </div>
 
+                    </div>
                 </div>
-            </div>
-        </>
-    );
+            </>
+            );
 }
 
-DriverIncentives.getLayout = function getLayout(page: React.ReactElement) {
+            DriverIncentives.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout>{page}</DriverLayout>;
 };

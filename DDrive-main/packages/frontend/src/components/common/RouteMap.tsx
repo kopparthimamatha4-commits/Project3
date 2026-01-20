@@ -52,16 +52,29 @@ const dropoffIcon = new L.DivIcon({
 interface RouteMapProps {
     pickup: { lat: number; lng: number; name?: string };
     dropoff: { lat: number; lng: number; name?: string };
+    stops?: { lat: number; lng: number; name?: string }[];
     driverLocation?: { lat: number; lng: number; heading?: number };
 }
 
-const RoutingMachine = ({ pickup, dropoff }: RouteMapProps) => {
-    // ... existing routing logic (unchanged)
-    const map = useMap();
+const stopIcon = new L.DivIcon({
+    html: renderToStaticMarkup(
+        <div className="flex items-center justify-center w-full h-full text-slate-900 filter drop-shadow-md">
+            <div className="w-3 h-3 bg-slate-900 rounded-full border-2 border-white"></div>
+        </div>
+    ),
+    className: 'bg-transparent',
+    iconSize: [12, 12],
+    iconAnchor: [6, 6],
+    popupAnchor: [0, -6]
+});
 
+const RoutingMachine = ({ pickup, dropoff, stops = [] }: RouteMapProps) => {
+    const map = useMap();
+    const routingControlRef = React.useRef<any>(null);
+
+    // 1. Initialize Control (Run once)
     useEffect(() => {
-        // ... same as before
-        if (!map || !pickup || !dropoff) return;
+        if (!map) return;
 
         // Suppress OSRM demo warning
         const originalWarn = console.warn;
@@ -70,12 +83,15 @@ const RoutingMachine = ({ pickup, dropoff }: RouteMapProps) => {
             originalWarn.apply(console, args);
         };
 
+        const waypoints = [
+            L.latLng(pickup.lat, pickup.lng),
+            ...stops.map(s => L.latLng(s.lat, s.lng)),
+            L.latLng(dropoff.lat, dropoff.lng)
+        ];
+
         // @ts-ignore
-        const routingControl = L.Routing.control({
-            waypoints: [
-                L.latLng(pickup.lat, pickup.lng),
-                L.latLng(dropoff.lat, dropoff.lng)
-            ],
+        const control = L.Routing.control({
+            waypoints,
             lineOptions: {
                 styles: [{ color: '#0f172a', opacity: 0.8, weight: 5 }],
                 extendToWaypoints: false,
@@ -86,44 +102,70 @@ const RoutingMachine = ({ pickup, dropoff }: RouteMapProps) => {
             }),
             show: false,
             addWaypoints: false,
-            draggableWaypoints: false,
             fitSelectedRoutes: true,
+            // @ts-ignore
             createMarker: function () { return null; }
-        } as any).addTo(map);
+        });
+
+        // Monkey-patch _clearLines to prevent excessive error when map is destroyed
+        // @ts-ignore
+        const originalClearLines = control._clearLines;
+        // @ts-ignore
+        control._clearLines = function () {
+            // @ts-ignore
+            if (!this._map) return;
+            // @ts-ignore
+            originalClearLines.call(this);
+        };
+
+        control.addTo(map);
+
+        routingControlRef.current = control;
 
         setTimeout(() => {
             console.warn = originalWarn;
         }, 1000);
 
         // @ts-ignore
-        if (routingControl.getContainer()) {
+        if (control.getContainer()) {
             // @ts-ignore
-            routingControl.getContainer().style.display = 'none';
+            control.getContainer().style.display = 'none';
         }
 
         return () => {
-            // Cleanup
+            // Cleanup on unmount
             try {
-                if (map && routingControl) {
-                    // Disable the router to prevent further events
-                    // @ts-ignore
-                    if (routingControl.getRouter()) {
-                        // @ts-ignore
-                        routingControl.getRouter().route = () => { };
-                    }
-                    map.removeControl(routingControl);
+                if (map && routingControlRef.current) {
+                    map.removeControl(routingControlRef.current);
                 }
             } catch (e) {
                 console.warn("Routing control cleanup warning", e);
             }
+            routingControlRef.current = null;
         };
-    }, [map, pickup, dropoff]);
+    }, [map]);
+
+    // 2. Update Waypoints (Run when coords change)
+    useEffect(() => {
+        if (!routingControlRef.current || !pickup || !dropoff) return;
+
+        try {
+            const waypoints = [
+                L.latLng(pickup.lat, pickup.lng),
+                ...stops.map(s => L.latLng(s.lat, s.lng)),
+                L.latLng(dropoff.lat, dropoff.lng)
+            ];
+            routingControlRef.current.setWaypoints(waypoints);
+        } catch (e) {
+            console.error("Error updating waypoints:", e);
+        }
+    }, [pickup, dropoff, stops]);
 
     return null;
 }
 
 
-const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, driverLocation }) => {
+const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, stops = [], driverLocation }) => {
     return (
         <MapContainer
             center={[pickup.lat, pickup.lng]}
@@ -144,6 +186,12 @@ const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, driverLocation }) 
                 <Popup className="font-sans font-bold text-xs">{pickup.name || "Pickup"}</Popup>
             </Marker>
 
+            {stops.map((stop, i) => (
+                <Marker key={i} position={[stop.lat, stop.lng]} icon={stopIcon}>
+                    <Popup className="font-sans font-bold text-xs">{stop.name || `Stop ${i + 1}`}</Popup>
+                </Marker>
+            ))}
+
             <Marker position={[dropoff.lat, dropoff.lng]} icon={dropoffIcon}>
                 <Popup className="font-sans font-bold text-xs">{dropoff.name || "Dropoff"}</Popup>
             </Marker>
@@ -154,7 +202,7 @@ const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, driverLocation }) 
                 </Marker>
             )}
 
-            <RoutingMachine pickup={pickup} dropoff={dropoff} />
+            <RoutingMachine pickup={pickup} dropoff={dropoff} stops={stops} />
         </MapContainer>
     );
 };

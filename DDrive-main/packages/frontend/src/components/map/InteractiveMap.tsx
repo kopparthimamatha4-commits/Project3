@@ -126,13 +126,15 @@ const RoutingMachine: React.FC<{
     color: string;
 }> = ({ start, end, color }) => {
     const map = useMap();
+    const routingControlRef = useRef<any>(null);
 
+    // 1. Initialize Control (Run once)
     useEffect(() => {
-        const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
-        if (!map || !isValid(start?.lat) || !isValid(start?.lng) || !isValid(end?.lat) || !isValid(end?.lng)) return;
+        if (!map) return;
 
         // @ts-ignore
         const control = L.Routing.control({
+            // Initialize with empty waypoints or current ones to start
             waypoints: [
                 L.latLng(start.lat, start.lng),
                 L.latLng(end.lat, end.lng)
@@ -158,27 +160,60 @@ const RoutingMachine: React.FC<{
             showAlternatives: false,
             // @ts-ignore
             createMarker: () => null
-        }).addTo(map);
+        });
+
+        // Monkey-patch _clearLines to prevent excessive error when map is destroyed
+        // @ts-ignore
+        const originalClearLines = control._clearLines;
+        // @ts-ignore
+        control._clearLines = function () {
+            // @ts-ignore
+            if (!this._map) return;
+            // @ts-ignore
+            originalClearLines.call(this);
+        };
+
+        control.addTo(map);
 
         const container = control.getContainer();
         if (container) {
             container.style.display = 'none';
         }
 
-        // Keep track of the control instance locally for cleanup
-        const routingControl = control;
+        routingControlRef.current = control;
 
+        // Cleanup
         return () => {
-            // specific check to prevent crash if map or control is already destroyed
-            if (map && routingControl) {
+            if (map && routingControlRef.current) {
                 try {
-                    map.removeControl(routingControl);
+                    map.removeControl(routingControlRef.current);
                 } catch (e) {
                     console.warn('L.Routing.control cleanup error:', e);
                 }
+                routingControlRef.current = null;
             }
         };
-    }, [map, start, end, color]);
+        // We generally only want to create this once. 
+        // If color changes, we might need to recreate, but currently color is static.
+    }, [map]); // Removed start, end, color from dependency to prevent re-creation
+
+    // 2. Update Waypoints (Run when start/end changes)
+    useEffect(() => {
+        if (!routingControlRef.current || !start || !end) return;
+
+        const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+        if (!isValid(start.lat) || !isValid(start.lng) || !isValid(end.lat) || !isValid(end.lng)) return;
+
+        try {
+            routingControlRef.current.setWaypoints([
+                L.latLng(start.lat, start.lng),
+                L.latLng(end.lat, end.lng)
+            ]);
+        } catch (e) {
+            console.error("Error updating waypoints:", e);
+        }
+
+    }, [start, end]);
 
     return null;
 };

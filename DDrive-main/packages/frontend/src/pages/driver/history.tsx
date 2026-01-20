@@ -457,6 +457,10 @@ export default function DriverHistory() {
                                 onClick={() => setSelectedTrip(trip)}
                                 className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 hover:border-emerald-500/30 transition-all group relative overflow-hidden shadow-sm cursor-pointer"
                             >
+                                {/* Decorative Blobs */}
+                                <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/20 transition-colors"></div>
+                                <div className="absolute bottom-0 left-0 -mb-8 -ml-8 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-blue-500/20 transition-colors"></div>
+
                                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
                                     {/* 1. Trip Meta & Rider Profile */}
                                     <div className="flex items-center gap-5 flex-1">
@@ -525,19 +529,21 @@ export default function DriverHistory() {
                                         </div>
                                     </div>
                                 </div>
-                            ))}
                             </div>
-                        )}
+                        ))}
                     </div>
+                )}
             </div>
 
-            {selectedTrip && (
-                <SimpleTripModal
-                    trip={selectedTrip}
-                    onClose={() => setSelectedTrip(null)}
-                />
-            )}
-        </div>
+            {
+                selectedTrip && (
+                    <SimpleTripModal
+                        trip={selectedTrip}
+                        onClose={() => setSelectedTrip(null)}
+                    />
+                )
+            }
+        </div >
     );
 }
 

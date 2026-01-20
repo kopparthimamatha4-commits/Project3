@@ -10,6 +10,9 @@
     --color-error: #DC2626;
     --color-success: #065F46;
 
+    /* Adding custom dark emerald for sidebar */
+    --color-emerald-dark: #005f4e;
+
     --shadow-brand: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
@@ -264,7 +267,6 @@ body {
 
     to {
         transform: translateY(0);
-        opacity: 1;
     }
 }
 
@@ -276,7 +278,6 @@ body {
 
     to {
         transform: translateX(0);
-        opacity: 1;
     }
 }
 
@@ -288,7 +289,6 @@ body {
 
     to {
         transform: translateX(0);
-        opacity: 1;
     }
 }
 
@@ -300,7 +300,6 @@ body {
 
     to {
         transform: translateY(0);
-        opacity: 1;
     }
 }
 
@@ -312,7 +311,6 @@ body {
 
     to {
         transform: scale(1);
-        opacity: 1;
     }
 }
 

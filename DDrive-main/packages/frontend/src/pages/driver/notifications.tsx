@@ -181,68 +181,74 @@ export default function DriverNotifications() {
                         : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-black/20'
                     }`}
             >
-                {/* Unread Indicator Dot */}
-                {isUnread && (
-                    <div className="absolute top-6 right-6 flex items-center gap-2">
-                        <span className="relative flex h-2.5 w-2.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                        </span>
-                    </div>
-                )}
+                {/* Decorative Blobs */}
+                <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/10 transition-colors"></div>
+                <div className="absolute bottom-0 left-0 -mb-8 -ml-8 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl pointer-events-none group-hover:bg-blue-500/10 transition-colors"></div>
 
-                <div className="flex items-start gap-5">
-                    {/* Icon Container */}
-                    <div className={`w-14 h-14 rounded-[20px] flex items-center justify-center shrink-0 transition-colors duration-300 ${theme.iconBg} ${theme.iconColor}`}>
-                        {getIcon(notification.type)}
-                    </div>
+                <div className="relative z-10">
+                    {/* Unread Indicator Dot */}
+                    {isUnread && (
+                        <div className="absolute top-6 right-6 flex items-center gap-2">
+                            <span className="relative flex h-2.5 w-2.5">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                            </span>
+                        </div>
+                    )}
 
-                    <div className="flex-1 min-w-0 pt-1">
-                        {/* Header Area */}
-                        <div className="flex flex-col gap-1 mb-3">
-                            <h3 className={`text-base font-bold dark:text-white pr-8 
-                                ${isUnread ? 'text-slate-900' : 'text-slate-700'}`}>
-                                {notification.title}
-                            </h3>
-                            <div className="flex items-center gap-2">
-                                <span className={`text-[11px] font-bold uppercase tracking-wider 
-                                    ${isUnread ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
-                                    {notification.time}
-                                </span>
-                                {notification.priority === 'high' && (
-                                    <>
-                                        <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-red-500">High Priority</span>
-                                    </>
-                                )}
-                            </div>
+                    <div className="flex items-start gap-5">
+                        {/* Icon Container */}
+                        <div className={`w-14 h-14 rounded-[20px] flex items-center justify-center shrink-0 transition-colors duration-300 ${theme.iconBg} ${theme.iconColor}`}>
+                            {getIcon(notification.type)}
                         </div>
 
-                        {/* Message */}
-                        <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl font-medium mb-5">
-                            {notification.message}
-                        </p>
+                        <div className="flex-1 min-w-0 pt-1">
+                            {/* Header Area */}
+                            <div className="flex flex-col gap-1 mb-3">
+                                <h3 className={`text-base font-bold dark:text-white pr-8 
+                                ${isUnread ? 'text-slate-900' : 'text-slate-700'}`}>
+                                    {notification.title}
+                                </h3>
+                                <div className="flex items-center gap-2">
+                                    <span className={`text-[11px] font-bold uppercase tracking-wider 
+                                    ${isUnread ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                                        {notification.time}
+                                    </span>
+                                    {notification.priority === 'high' && (
+                                        <>
+                                            <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                            <span className="text-[10px] font-bold uppercase tracking-wider text-red-500">High Priority</span>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
 
-                        {/* Actions */}
-                        <div className="flex flex-wrap items-center gap-3">
-                            {notification.actionLabel && (
-                                <button
-                                    onClick={() => notification.actionRoute && router.push(notification.actionRoute)}
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:translate-y-[-1px] hover:shadow-lg hover:shadow-emerald-900/20 active:translate-y-[1px] transition-all"
-                                >
-                                    {notification.actionLabel}
-                                    <ChevronRight size={14} className="opacity-70" />
-                                </button>
-                            )}
+                            {/* Message */}
+                            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl font-medium mb-5">
+                                {notification.message}
+                            </p>
 
-                            <div className="flex items-center gap-1 ml-auto transition-opacity duration-200 lg:opacity-0 lg:group-hover:opacity-100">
-                                <button
-                                    onClick={() => handleDelete(notification.id)}
-                                    className="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all hover:scale-105 active:scale-95"
-                                    title="Delete notification"
-                                >
-                                    <Trash2 size={18} />
-                                </button>
+                            {/* Actions */}
+                            <div className="flex flex-wrap items-center gap-3">
+                                {notification.actionLabel && (
+                                    <button
+                                        onClick={() => notification.actionRoute && router.push(notification.actionRoute)}
+                                        className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:translate-y-[-1px] hover:shadow-lg hover:shadow-emerald-900/20 active:translate-y-[1px] transition-all"
+                                    >
+                                        {notification.actionLabel}
+                                        <ChevronRight size={14} className="opacity-70" />
+                                    </button>
+                                )}
+
+                                <div className="flex items-center gap-1 ml-auto transition-opacity duration-200 lg:opacity-0 lg:group-hover:opacity-100">
+                                    <button
+                                        onClick={() => handleDelete(notification.id)}
+                                        className="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all hover:scale-105 active:scale-95"
+                                        title="Delete notification"
+                                    >
+                                        <Trash2 size={18} />
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

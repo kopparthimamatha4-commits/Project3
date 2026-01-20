@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 type IconlyIconProps = {
@@ -154,6 +155,14 @@ export const IconlyTimeCircle = (props: IconlyIconProps) => (
     </IconWrapper>
 );
 
-
-
-
+// Added Document Icon (Paper)
+export const IconlyDocument = (props: IconlyIconProps) => (
+    <IconWrapper {...props} viewBox="0 0 24 24">
+        <path d="M15.24 22H7.24C4.12 22 2.15 19.86 2.15 16.62V7.38C2.15 4.14 4.12 2 7.24 2H15.24C18.36 2 20.33 4.14 20.33 7.38V16.62C20.33 19.86 18.36 22 15.24 22Z" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M14.6596 11.75H14.7396" stroke={props.color || "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M11.2305 11.75H11.3105" stroke={props.color || "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7.78857 11.75H7.86857" stroke={props.color || "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M14.6596 7.75H7.78964" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M11.3396 15.75H7.78964" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </IconWrapper>
+);

@@ -82,8 +82,11 @@ export default function DriverEarnings() {
             <div className="max-w-7xl mx-auto p-5 space-y-5">
 
                 {/* 1. Wallet Action Card (Outside Main like Membership) */}
-                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5">
-                    <div className="flex items-center justify-between">
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-5 relative overflow-hidden">
+                    {/* Decorative Background Blob - Blue/Purple Tint */}
+                    <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+
+                    <div className="relative z-10 flex items-center justify-between">
                         <div>
                             <div className="flex items-center gap-2 mb-1">
                                 <Wallet size={16} className="text-slate-600 dark:text-slate-400" />
@@ -104,10 +107,13 @@ export default function DriverEarnings() {
                 </div>
 
                 {/* 2. MAIN ENCOMPASSING CARD */}
-                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-6 relative overflow-hidden">
+                    {/* Decorative Background Blobs */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-yellow-500/5 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
 
                     {/* A. Total Earnings Summary */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Earnings Summary</h2>
                             <button
@@ -134,7 +140,7 @@ export default function DriverEarnings() {
 
                         {/* Summary Grid */}
                         <div className="grid grid-cols-3 gap-4 mt-6">
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <div className="flex items-center gap-2 mb-1">
                                     <div className="p-1 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-600">
                                         <BarChart2 size={12} />
@@ -143,7 +149,7 @@ export default function DriverEarnings() {
                                 </div>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">{EARNINGS_DATA.summary.trips}</p>
                             </div>
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <div className="flex items-center gap-2 mb-1">
                                     <div className="p-1 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600">
                                         <Clock size={12} />
@@ -152,7 +158,7 @@ export default function DriverEarnings() {
                                 </div>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">{EARNINGS_DATA.summary.onlineHours}</p>
                             </div>
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <div className="flex items-center gap-2 mb-1">
                                     <div className="p-1 rounded bg-orange-100 dark:bg-orange-900/30 text-orange-600">
                                         <TrendingUp size={12} />
@@ -165,15 +171,15 @@ export default function DriverEarnings() {
                     </div>
 
                     {/* B. Quick Stats (Horizontal Scroll) */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Quick Stats</h2>
                         <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
                             {EARNINGS_DATA.quickStats.map((stat, idx) => (
-                                <div key={idx} className="min-w-[140px] p-3 bg-slate-50 dark:bg-slate-800 rounded-lg flex flex-col justify-between border border-slate-100 dark:border-slate-700/50">
+                                <div key={idx} className="min-w-[140px] p-3 bg-slate-50 dark:bg-slate-800 rounded-lg flex flex-col justify-between border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                     <div className="flex items-center justify-between mb-3">
                                         <div className={`p-1.5 rounded-md ${stat.color === 'success' ? 'bg-emerald-100 text-emerald-600' :
-                                                stat.color === 'danger' ? 'bg-red-100 text-red-600' :
-                                                    'bg-slate-200 text-slate-600'
+                                            stat.color === 'danger' ? 'bg-red-100 text-red-600' :
+                                                'bg-slate-200 text-slate-600'
                                             }`}>
                                             <stat.icon size={14} />
                                         </div>
@@ -191,7 +197,7 @@ export default function DriverEarnings() {
                     </div>
 
                     {/* C. Incentives Section */}
-                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Active Incentives</h2>
                         <div className="p-4 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white relative overflow-hidden">
                             <div className="relative z-10 flex items-center justify-between">
@@ -211,7 +217,7 @@ export default function DriverEarnings() {
                     </div>
 
                     {/* D. Recent Trips */}
-                    <div>
+                    <div className="relative z-10">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Recent Trips</h2>
                             <button className="text-xs font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
@@ -220,7 +226,7 @@ export default function DriverEarnings() {
                         </div>
                         <div className="space-y-3">
                             {EARNINGS_DATA.recentTrips.map((trip) => (
-                                <div key={trip.id} onClick={() => setSelectedTrip(trip)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
+                                <div key={trip.id} onClick={() => setSelectedTrip(trip)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500">
                                             <MapPin size={14} />

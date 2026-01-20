@@ -1,7 +1,9 @@
+
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { LayoutDashboard, Wallet, User, Car, FileText, Settings, HelpCircle, LogOut, Bell, Clock, Menu, PanelLeftClose } from 'lucide-react';
+import { Menu, PanelLeftClose } from 'lucide-react';
+import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout, IconlyDocument, IconlyTime } from '@/components/common/IconlyIcons';
 import { useAuth } from '@/context/AuthContext';
 
 interface DriverSidebarProps {
@@ -14,13 +16,17 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
     const router = useRouter();
     const { logout } = useAuth();
 
+    // The user requested a specific dark green color: #005f4e
+    // Profile Link removed from Sidebar as requested
+
     const menuItems = [
-        { icon: LayoutDashboard, label: 'Home', href: '/driver/dashboard' },
-        { icon: Clock, label: 'Trip History', href: '/driver/trips' },
-        { icon: Wallet, label: 'Earnings', href: '/driver/earnings' },
-        { icon: FileText, label: 'Documents', href: '/driver/documents' },
-        { icon: HelpCircle, label: 'Help & Support', href: '/driver/help' },
-        { icon: Settings, label: 'Settings', href: '/driver/settings' },
+        { icon: IconlyHome, label: 'Home', href: '/driver/dashboard' },
+        { icon: IconlyTime, label: 'Trip History', href: '/driver/trips' },
+        { icon: IconlyWallet, label: 'Earnings', href: '/driver/earnings' },
+        { icon: IconlyDocument, label: 'Documents', href: '/driver/documents' }, // Updated to IconlyDocument
+        { icon: IconlySupport, label: 'Help & Support', href: '/driver/help' },
+        { icon: IconlySetting, label: 'Settings', href: '/driver/settings' },
+        // Profile removed
     ];
 
     const handleLogout = () => {
@@ -36,7 +42,8 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
                     <>
                         <div className="flex items-center gap-2">
                             <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-8 w-auto dark:brightness-0 dark:invert" />
-                            <span className="text-xs font-black bg-slate-900 text-white px-1.5 py-0.5 rounded uppercase tracking-wider dark:bg-white dark:text-slate-900">Driver</span>
+                            {/* Updated badge color to match the requested dark emerald #005f4e */}
+                            <span className="text-[10px] font-black text-white px-1.5 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: '#005f4e' }}>Driver</span>
                         </div>
                         <button
                             onClick={onClose}
@@ -62,23 +69,27 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
                 <nav className="space-y-1">
                     {menuItems.map((item) => {
                         const isActive = router.pathname === item.href;
+                        // Using style={{ backgroundColor: '#005f4e' }} for active items to strictly match user request
+                        // Hover state uses a lighter opacity or remains slate for contrast
+
                         return (
                             <Link
                                 key={item.href}
                                 href={item.href}
                                 onClick={onClose}
                                 title={collapsed ? item.label : undefined}
+                                style={isActive ? { backgroundColor: '#005f4e', color: 'white' } : {}}
                                 className={`
-                                    flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent
+                                    flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent whitespace-nowrap
                                     ${isActive
-                                        ? 'bg-emerald-800 dark:bg-emerald-700 text-white'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 hover:text-slate-900 dark:hover:text-white'}
+                                        ? '' // Inline style handles background
+                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}
                                     ${collapsed ? 'justify-center px-0' : ''}
                                 `}
                             >
                                 <item.icon
                                     size={20}
-                                    strokeWidth={2}
+                                    color={isActive ? '#ffffff' : 'currentColor'}
                                     className={`shrink-0 ${isActive ? '' : 'text-slate-500 dark:text-slate-400'}`}
                                 />
                                 {!collapsed && <span>{item.label}</span>}
@@ -92,12 +103,12 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
                         title={collapsed ? "Log Out" : undefined}
                         className={`
                             w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 
-                            hover:bg-red-50/50 dark:hover:bg-red-900/10 hover:border-red-200 dark:hover:border-red-800 
+                            hover:bg-red-50 dark:hover:bg-red-900/10 
                             hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4
                             ${collapsed ? 'justify-center px-0' : ''}
                         `}
                     >
-                        <LogOut size={20} strokeWidth={2} />
+                        <IconlyLogout size={20} color="currentColor" className="shrink-0 text-slate-500 hover:text-red-600" />
                         {!collapsed && <span>Log Out</span>}
                     </button>
                 </nav>

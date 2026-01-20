@@ -2,8 +2,6 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { RealMapCard } from '@/components/rider/home/RealMapCard';
 import BookingPanel from '@/components/rider/booking/BookingPanel';
-import { FindingDriversPanel } from '@/components/rider/booking/FindingDriversPanel';
-import { DriverProfilePanel } from '@/components/rider/booking/DriverProfilePanel';
 import { ChatPanel } from '@/components/rider/booking/ChatPanel';
 import { CallChoiceModal } from '@/components/rider/booking/CallChoiceModal';
 import { MobileHome } from '@/components/rider/mobile/MobileHome';
@@ -12,16 +10,18 @@ import { MobileSearching } from '@/components/rider/mobile/MobileSearching';
 import { MobileDriverMatched } from '@/components/rider/mobile/MobileDriverMatched';
 import { MobilePayment } from '@/components/rider/mobile/MobilePayment';
 import { MobileRating } from '@/components/rider/mobile/MobileRating';
-import {
-    Clock, ChevronRight, Shield, Gift, CreditCard, MapPin, Navigation, Star, Home, Dumbbell, Briefcase, Heart, Plus, X as XClose, Trash2, Link as LinkIcon
-} from 'lucide-react';
-
+import { MobileHourly } from '@/components/rider/mobile/MobileHourly';
+import { MobileOutstation } from '@/components/rider/mobile/MobileOutstation';
+import { MobileSafe } from '@/components/rider/mobile/MobileSafe';
+import { BottomNav } from '@/components/rider/layout/BottomNav';
 import { useRouter } from 'next/router';
 
 export default function RiderDashboard() {
     const router = useRouter();
     // Extended view state to support new mobile steps
-    const [view, setView] = useState<'booking' | 'location_input' | 'finding' | 'driver' | 'chat' | 'payment' | 'rating'>('booking');
+    const [view, setView] = useState<'booking' | 'location_input' | 'finding' | 'driver' | 'chat' | 'payment' | 'rating' | 'hourly_setup' | 'outstation_setup' | 'safe_intro'>('booking');
+    const [rideMode, setRideMode] = useState<'daily' | 'hourly' | 'outstation' | 'safe'>('daily');
+
     const [bookingData, setBookingData] = useState<any>(null);
     const [assignedDriver, setAssignedDriver] = useState<any>(null);
     const [otp, setOtp] = useState<string>('');
@@ -30,31 +30,63 @@ export default function RiderDashboard() {
     // State to pass destination from Top Places to BookingPanel
     const [selectedDestination, setSelectedDestination] = useState<any>(null);
 
-    const handleTopPlaceClick = (place: any) => {
-        // For mobile, go to input with pre-filled dropoff
-        setSelectedDestination({
-            name: place.name,
-            address: place.address,
-            coords: null
-        });
-
-        // Check screen size - rudimentary check, dashboard is responsive so we just set state
-        if (window.innerWidth < 768) {
-            setView('location_input');
-        } else {
-            setView('booking');
-        }
-    };
-
     const savedPlaces = [
         { id: '1', name: 'Home', address: 'Jubilee Hills' },
         { id: '2', name: 'Office', address: 'Hitech City' },
     ];
 
     const recentLocations = [
-        { name: 'Inorbit Mall', address: 'Madhapur' },
-        { name: 'Apollo Hospital', address: 'Film Nagar' }
+        { name: 'Inorbit Mall', address: 'Madhapur', lat: 17.4483, lng: 78.3915 },
+        { name: 'Apollo Hospital', address: 'Film Nagar', lat: 17.4123, lng: 78.4382 }
     ];
+
+    const handleMobileWhereTo = () => {
+        setRideMode('daily'); // Default to daily on simple search
+        setSelectedDestination(null);
+        setView('location_input');
+    };
+
+    const handleMobileLocationSelect = (loc: any) => {
+        setRideMode('daily');
+        setSelectedDestination(loc);
+        setView('location_input');
+    };
+
+    const handleMobileModeSelect = (mode: string) => {
+        setRideMode(mode as any);
+        if (mode === 'daily') setView('booking'); // Already there, but safe
+        if (mode === 'hourly') setView('hourly_setup');
+        if (mode === 'outstation') setView('outstation_setup');
+        if (mode === 'safe') setView('safe_intro');
+    };
+
+    const handleMobileBack = () => setView('booking');
+
+    const handleMobileFindDrivers = (data: any) => {
+        setBookingData(data);
+        setView('finding');
+    };
+
+    // New Handlers
+    const handleHourlyBook = (pkg: string, vehicle: string) => {
+        setBookingData({ type: 'hourly', package: pkg, vehicle });
+        setView('finding');
+    };
+
+    const handleOutstationBook = (details: any) => {
+        setBookingData({ type: 'outstation', ...details });
+        setView('finding');
+    };
+
+    const handleSafeProceed = () => {
+        // Safe mode flow continues to location input but with safe mode context
+        setView('location_input');
+    };
+
+    const handleMobileDriverCancel = () => setView('booking');
+    const handleMobileEndRide = () => setView('payment');
+    const handleMobilePaymentComplete = () => setView('rating');
+    const handleMobileRatingSubmit = () => setView('booking');
 
     // Simulate finding a driver
     useEffect(() => {
@@ -88,28 +120,6 @@ export default function RiderDashboard() {
         ];
     }, []);
 
-    // --- MOBILE HANDLERS ---
-    const handleMobileWhereTo = () => setView('location_input');
-    const handleMobileBack = () => setView('booking');
-    const handleMobileFindDrivers = (data: any) => {
-        setBookingData(data);
-        setView('finding');
-    };
-    const handleMobileCancelFinding = () => setView('location_input');
-    const handleMobileDriverCancel = () => setView('booking');
-    const handleMobileEndRide = () => setView('payment'); // Triggered via debug or simulated
-    const handleMobilePaymentComplete = () => setView('rating');
-    const handleMobileRatingSubmit = () => setView('booking'); // Reset to home
-
-    // Mock Ride End (for simulation)
-    useEffect(() => {
-        if (view === 'driver') {
-            // In a real app, this would be prolonged. For demo, we can add a button or logic.
-            // We'll leave it as staying on driver screen until user manually cancels or we simulate end.
-            // For now, let's keep it interactive.
-        }
-    }, [view]);
-
     return (
         <>
             {/* DESKTOP VIEW (Hidden on Mobile) */}
@@ -141,10 +151,35 @@ export default function RiderDashboard() {
             {/* MOBILE VIEW (Visible Only on Mobile) */}
             <div className="md:hidden">
                 {view === 'booking' && (
-                    <MobileHome
-                        onWhereToClick={handleMobileWhereTo}
-                        recentLocations={recentLocations}
-                        savedPlaces={savedPlaces}
+                    <>
+                        <MobileHome
+                            onWhereToClick={handleMobileWhereTo}
+                            onModeSelect={handleMobileModeSelect}
+                            onLocationSelect={handleMobileLocationSelect}
+                            recentLocations={recentLocations}
+                        />
+                        <BottomNav />
+                    </>
+                )}
+
+                {view === 'hourly_setup' && (
+                    <MobileHourly
+                        onBack={handleMobileBack}
+                        onBook={handleHourlyBook}
+                    />
+                )}
+
+                {view === 'outstation_setup' && (
+                    <MobileOutstation
+                        onBack={handleMobileBack}
+                        onBook={handleOutstationBook}
+                    />
+                )}
+
+                {view === 'safe_intro' && (
+                    <MobileSafe
+                        onBack={handleMobileBack}
+                        onProceed={handleSafeProceed}
                     />
                 )}
 
@@ -198,7 +233,7 @@ export default function RiderDashboard() {
                 {view === 'driver' && (
                     <button
                         onClick={handleMobileEndRide}
-                        className="fixed top-20 right-4 z-50 bg-green-500 text-white text-[10px] px-2 py-1 rounded"
+                        className="fixed top-20 right-4 z-[200] bg-green-500 text-white text-[10px] px-2 py-1 rounded"
                     >
                         Sim End Ride
                     </button>
@@ -209,5 +244,5 @@ export default function RiderDashboard() {
 }
 
 RiderDashboard.getLayout = function getLayout(page: React.ReactElement) {
-    return <RiderLayout>{page}</RiderLayout>;
+    return <RiderLayout showBottomNav={false}>{page}</RiderLayout>;
 };
