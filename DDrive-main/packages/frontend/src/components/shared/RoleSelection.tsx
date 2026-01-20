@@ -1,5 +1,4 @@
 import React from 'react';
-import { Button } from './Button';
 import { Car, User, Shield } from 'lucide-react';
 
 export type UserRole = 'rider' | 'driver' | 'admin';

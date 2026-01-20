@@ -329,8 +329,8 @@ export default function SignupPage() {
                             />
                             {status.type !== 'idle' && status.message && (
                                 <div className={`mt-4 p-3 rounded-lg text-sm flex items-center gap-2 ${status.type === 'success'
-                                        ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
-                                        : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
+                                    ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
                                     }`}>
                                     {status.type === 'error' && <AlertCircle size={16} />}
                                     {status.message}

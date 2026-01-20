@@ -5,7 +5,7 @@ import {
     User, Mail, Phone, Star, TrendingUp,
     CreditCard, FileText, MapPin, Clock, Crown,
     CheckCircle, XCircle, Edit2, Camera, Eye, Home, Calendar, X, Check,
-    Smartphone, Download, Upload, Shield, AlertTriangle
+    Smartphone, Download, Upload, Shield, AlertTriangle, Zap
 } from 'lucide-react';
 import { api } from '@/services/api';
 

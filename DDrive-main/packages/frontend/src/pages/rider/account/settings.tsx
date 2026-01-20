@@ -6,7 +6,20 @@ import { FaArrowLeft, FaGlobe, FaMapMarkerAlt, FaMoon, FaLock, FaEye, FaFileCont
 export default function Settings() {
     const router = useRouter();
 
-    const sections = [
+    interface SettingsItem {
+        icon: React.ReactNode;
+        label: string;
+        value?: string;
+        disabled?: boolean;
+        arrow?: boolean;
+    }
+
+    interface SettingsSection {
+        title: string;
+        items: SettingsItem[];
+    }
+
+    const sections: SettingsSection[] = [
         {
             title: 'App Preferences',
             items: [
