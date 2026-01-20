@@ -1,21 +1,41 @@
 export interface User {
     id: string;
-    name: string;
     email: string;
     phone: string;
-    passwordHash: string;
+    password?: string;
+    name: string;
     role: 'rider' | 'driver' | 'admin';
-    rating?: number;
     profileImage?: string;
+    rating?: number;
+    totalRides?: number;
+    isVerified?: boolean;
+    createdAt: string;
+
+    // Rider specific
     savedPlaces?: SavedPlace[];
-    walletBalance?: number;
     paymentMethods?: PaymentMethod[];
-    createdAt: Date;
-    preferences?: {
-        theme?: 'light' | 'dark' | 'system';
-        notifications?: boolean;
-        language?: string;
+
+    // Rider & Driver shared/specific
+    gender?: string;
+    city?: string;
+    licenseNumber?: string;
+
+    // New Vehicle fields (Rider owns vehicle now)
+    vehicleCategory?: '2w' | '4w';
+    vehicleType?: string; // e.g. Car, SUV, etc.
+    vehicleModel?: string; // e.g. Swift
+    vehicleNumber?: string;
+    fuelType?: string;
+    transmission?: string;
+    experience?: string; // For drivers
+
+    // Driver status
+    isOnline?: boolean;
+    currentLocation?: {
+        lat: number;
+        lng: number;
     };
+    walletBalance?: number;
     vehicles?: Vehicle[];
 }
 

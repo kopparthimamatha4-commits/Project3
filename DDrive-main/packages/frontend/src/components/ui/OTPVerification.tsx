@@ -6,13 +6,15 @@ interface OTPVerificationProps {
     onResend: () => void;
     phoneOrEmail: string;
     loading?: boolean;
+    onBack?: () => void;
 }
 
 export const OTPVerification: React.FC<OTPVerificationProps> = ({
     onVerify,
     onResend,
     phoneOrEmail,
-    loading = false
+    loading = false,
+    onBack
 }) => {
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -67,25 +69,6 @@ export const OTPVerification: React.FC<OTPVerificationProps> = ({
 
     return (
         <div className="w-full">
-            <h2
-                className="text-2xl font-semibold mb-2 text-center"
-                style={{ color: '#1A3A86' }}
-            >
-                Verify OTP
-            </h2>
-            <p
-                className="text-sm mb-2 text-center"
-                style={{ color: '#333333' }}
-            >
-                Enter the 6-digit code sent to
-            </p>
-            <p
-                className="text-sm mb-6 text-center font-medium"
-                style={{ color: '#1A3A86' }}
-            >
-                {phoneOrEmail}
-            </p>
-
             <div className="flex justify-center gap-2 mb-6">
                 {otp.map((digit, index) => (
                     <input
@@ -98,42 +81,42 @@ export const OTPVerification: React.FC<OTPVerificationProps> = ({
                         onChange={(e) => handleChange(index, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(index, e)}
                         onPaste={handlePaste}
-                        className="w-12 h-12 text-center text-lg font-semibold border rounded-lg focus:outline-none transition-all"
-                        style={{
-                            borderColor: digit ? '#1A3A86' : '#E5E5E5',
-                            backgroundColor: '#FFFFFF',
-                            color: '#333333'
-                        }}
-                        onFocus={(e) => {
-                            e.target.style.borderColor = '#1A3A86';
-                            e.target.style.boxShadow = '0 0 0 3px rgba(26, 58, 134, 0.1)';
-                        }}
-                        onBlur={(e) => {
-                            e.target.style.borderColor = digit ? '#1A3A86' : '#E5E5E5';
-                            e.target.style.boxShadow = 'none';
-                        }}
+                        className={`w-12 h-12 text-center text-lg font-semibold border rounded-lg outline-none transition-all ${digit
+                            ? 'border-blue-600 bg-blue-50/10 text-slate-900'
+                            : 'border-slate-300 bg-white text-slate-500'
+                            } focus:border-blue-600 focus:ring-2 focus:ring-blue-100`}
                     />
                 ))}
             </div>
 
             <Button
                 variant="primary"
-                className="w-full mb-4"
+                className="w-full mb-4 py-3"
                 onClick={handleVerify}
                 disabled={!isComplete || loading}
             >
                 {loading ? 'Verifying...' : 'Verify OTP'}
             </Button>
 
-            <div className="text-center">
+            <div className="text-center mt-4">
                 <button
                     onClick={onResend}
-                    className="text-sm font-medium hover:underline"
-                    style={{ color: '#1A3A86' }}
+                    className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline transition-colors"
                     disabled={loading}
                 >
                     Resend OTP
                 </button>
+                {onBack && (
+                    <div className="mt-2">
+                        <button
+                            onClick={onBack}
+                            className="text-sm text-slate-500 hover:text-slate-700 transition-colors"
+                            disabled={loading}
+                        >
+                            Back to Signup
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );

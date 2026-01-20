@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from './Button';
+import { Button } from '@/components/ui/Button';
 import { Car, User, Shield } from 'lucide-react';
 
 export type UserRole = 'rider' | 'driver' | 'admin';
@@ -59,6 +59,13 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                     const Icon = role.icon;
                     const isSelected = selectedRole === role.id;
 
+                    // Dynamic styling based on role
+                    const activeBorder = role.id === 'driver' ? 'border-emerald-600' : role.id === 'admin' ? 'border-purple-600' : 'border-blue-600';
+                    const activeBg = role.id === 'driver' ? 'bg-emerald-50/50 dark:bg-emerald-900/10' : role.id === 'admin' ? 'bg-purple-50/50 dark:bg-purple-900/10' : 'bg-blue-50/50 dark:bg-blue-900/10';
+                    const activeText = role.id === 'driver' ? 'text-emerald-900 dark:text-emerald-400' : role.id === 'admin' ? 'text-purple-900 dark:text-purple-400' : 'text-blue-900 dark:text-blue-400';
+                    const hoverBorder = role.id === 'driver' ? 'hover:border-emerald-200 dark:hover:border-emerald-800' : role.id === 'admin' ? 'hover:border-purple-200 dark:hover:border-purple-800' : 'hover:border-blue-200 dark:hover:border-blue-800';
+                    const activeCircle = role.id === 'driver' ? 'border-emerald-600 bg-emerald-600' : role.id === 'admin' ? 'border-purple-600 bg-purple-600' : 'border-blue-600 bg-blue-600';
+
                     return (
                         <button
                             key={role.id}
@@ -66,8 +73,8 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                             className={`
                                 relative p-4 rounded-xl border-2 transition-all duration-200 text-left group
                                 ${isSelected
-                                    ? `border-blue-600 bg-blue-50/50 dark:bg-blue-900/10 shadow-md transform scale-[1.02]`
-                                    : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-200 dark:hover:border-blue-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                                    ? `${activeBorder} ${activeBg} shadow-md transform scale-[1.02]`
+                                    : `border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 ${hoverBorder} hover:bg-slate-50 dark:hover:bg-slate-800/50`
                                 }
                             `}
                         >
@@ -77,7 +84,7 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                                 </div>
 
                                 <div className="flex-1">
-                                    <h3 className={`font-bold mb-0.5 text-lg ${isSelected ? 'text-blue-900 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
+                                    <h3 className={`font-bold mb-0.5 text-lg ${isSelected ? activeText : 'text-slate-900 dark:text-white'}`}>
                                         {role.label}
                                     </h3>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -88,7 +95,7 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
                                 <div className={`
                                     w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors
                                     ${isSelected
-                                        ? 'border-blue-600 bg-blue-600 text-white'
+                                        ? `${activeCircle} text-white`
                                         : 'border-slate-200 dark:border-slate-700'
                                     }
                                 `}>

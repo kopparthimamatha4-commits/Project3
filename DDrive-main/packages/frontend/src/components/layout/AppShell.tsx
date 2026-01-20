@@ -8,15 +8,13 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     const router = useRouter();
-    const isRiderPage = router.pathname.startsWith('/rider');
-    const isDriverPage = router.pathname.startsWith('/driver');
-
-    const isAdminPage = router.pathname.startsWith('/admin');
+    // Navbar should only be present on the landing page
+    const showHeader = router.pathname === '/';
 
     return (
         <div className="min-h-screen flex flex-col">
-            {!isRiderPage && !isDriverPage && !isAdminPage && <Header />}
-            <main className="flex-1">
+            {showHeader && <Header />}
+            <main className="flex-1 flex flex-col">
                 {children}
             </main>
         </div>

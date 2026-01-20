@@ -70,7 +70,7 @@ export const HeroSection: React.FC = () => {
                         <ArrowRight className="w-4 h-4" />
                     </button>
                     <button
-                        onClick={() => router.push('/choose-role')}
+                        onClick={() => router.push('/signup?role=driver')}
                         className="w-48 justify-center px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-full font-semibold text-sm shadow-lg hover:shadow-green-500/30 transition-all transform hover:-translate-y-1 flex items-center gap-2"
                     >
                         Become a Driver

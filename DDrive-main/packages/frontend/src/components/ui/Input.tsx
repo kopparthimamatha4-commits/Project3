@@ -5,6 +5,7 @@ import { CustomClosedEyeIcon } from './CustomIcons';
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
     error?: string;
+    action?: React.ReactNode;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -29,7 +30,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                         htmlFor={inputId}
                         className="text-sm font-medium text-slate-700"
                     >
-                        {label}
+                        {label} {props.required && <span className="text-red-500">*</span>}
                     </label>
                 )}
                 <div className="relative">
@@ -63,6 +64,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                                 <CustomClosedEyeIcon size={20} />
                             )}
                         </button>
+                    )}
+                    {props.action && (
+                        <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                            {props.action}
+                        </div>
                     )}
                 </div>
                 {error && (

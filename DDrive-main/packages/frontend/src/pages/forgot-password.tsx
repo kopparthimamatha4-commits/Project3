@@ -1,124 +1,178 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
-import { ArrowLeft, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { OTPVerification } from '@/components/ui/OTPVerification';
+import { authService } from '@/services/auth.service';
+import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import Head from 'next/head';
+import { AuthBackgroundBlobs } from '@/components/auth/AuthBackgroundBlobs';
+import { TypingTitle } from '@/components/ui/TypingTitle';
+
+type Step = 'phone' | 'otp' | 'reset';
 
 export default function ForgotPasswordPage() {
-    const [email, setEmail] = useState('');
-    const [error, setError] = useState('');
+    const router = useRouter();
+    const [step, setStep] = useState<Step>('phone');
+    const [phone, setPhone] = useState('');
+    const [otp, setOtp] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<{ type: 'idle' | 'success' | 'error'; message?: string }>({
         type: 'idle'
     });
-    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-
-        if (!email.trim()) {
-            setError('Email is required.');
-            return;
-        }
-
-        if (!/^[\w-.]+@([\w-]+\.)+[a-z]{2,}$/i.test(email)) {
-            setError('Enter a valid email address.');
+    const handleSendOtp = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!phone || phone.length < 10) {
+            setStatus({ type: 'error', message: 'Please enter a valid phone number.' });
             return;
         }
 
         setLoading(true);
-        setError('');
-
-        // Simulate API call
-        setTimeout(() => {
-            setStatus({
-                type: 'success',
-                message: 'Password reset link has been sent to your email.'
-            });
+        setStatus({ type: 'idle' });
+        try {
+            await authService.sendOtp(phone);
+            setStep('otp');
+        } catch (error: any) {
+            setStatus({ type: 'error', message: error.message || 'Failed to send OTP.' });
+        } finally {
             setLoading(false);
-        }, 1500);
+        }
+    };
+
+    const handleVerifyOtp = async (code: string) => {
+        setLoading(true);
+        setStatus({ type: 'idle' });
+        try {
+            await authService.verifyOtp(phone, code);
+            setOtp(code);
+            setStep('reset');
+        } catch (error: any) {
+            setStatus({ type: 'error', message: 'Invalid OTP' });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleResetPassword = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (newPassword.length < 6) {
+            setStatus({ type: 'error', message: 'Password must be at least 6 characters.' });
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            setStatus({ type: 'error', message: 'Passwords do not match.' });
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await authService.resetPassword({ phone, otp, newPassword });
+            setStatus({ type: 'success', message: 'Password reset successfully! Redirecting...' });
+            setTimeout(() => {
+                router.push('/login');
+            }, 1500);
+        } catch (error: any) {
+            setStatus({ type: 'error', message: error.message || 'Failed to reset password.' });
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300">
+        <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-gradient-auth-mixed relative">
             <Head>
                 <title>Forgot Password | D-Drive</title>
             </Head>
 
-            {/* Header */}
-            <div className="flex-none px-6 pt-8 pb-4">
-                <div className="flex items-center justify-between">
-                    <Link href="/login" className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                        <ArrowLeft size={24} className="text-slate-600 dark:text-slate-300" />
-                    </Link>
+            <AuthBackgroundBlobs />
 
-                    <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-8 dark:brightness-0 dark:invert" />
-
-                    <div className="w-10" />
-                </div>
+            <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md my-6 flex justify-center">
+                <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-16 w-auto bg-transparent" />
             </div>
 
-            {/* Content */}
-            <div className="flex-1 flex flex-col px-6 pb-6 overflow-y-auto">
-                <div className="max-w-md w-full mx-auto my-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="relative z-10 mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+                <div className="bg-white/80 backdrop-blur-sm py-8 px-4 shadow-xl shadow-slate-200/50 sm:rounded-xl sm:px-10 border border-white/50">
 
-                    <div className="text-center mb-8">
-                        <h1 className="text-2xl font-bold mb-2">Forgot Password?</h1>
-                        <p className="text-slate-500 dark:text-slate-400">
-                            Enter your email address to reset your password
-                        </p>
-                    </div>
+                    <button
+                        onClick={() => step === 'phone' ? router.push('/login') : setStep('phone')}
+                        className="mb-6 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1 transition-colors"
+                    >
+                        <ArrowLeft size={16} />
+                        {step === 'phone' ? 'Back to Login' : 'Back'}
+                    </button>
 
-                    <form className="space-y-6" onSubmit={handleSubmit} noValidate>
-                        <FormField
-                            name="email"
-                            type="email"
-                            label="Email Address"
-                            placeholder="name@example.com"
-                            value={email}
-                            onChange={(e) => {
-                                setEmail(e.target.value);
-                                setError('');
-                                setStatus({ type: 'idle' });
-                            }}
-                            error={error}
-                            autoComplete="email"
-                            required
-                            className="h-12 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-blue-500"
-                        />
+                    <TypingTitle
+                        text={step === 'phone' ? 'Reset Password' : step === 'otp' ? 'Verify OTP' : 'New Password'}
+                        className="text-center text-2xl font-bold text-slate-800 mb-2"
+                    />
 
-                        {status.type === 'success' ? (
-                            <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-start gap-3">
-                                <CheckCircle size={20} className="flex-shrink-0 mt-0.5" />
-                                <p className="text-sm font-medium">{status.message}</p>
-                            </div>
-                        ) : (
-                            <Button
-                                type="submit"
-                                variant="primary"
-                                className="w-full h-12 text-base font-semibold shadow-lg shadow-blue-500/20"
-                                disabled={loading}
-                            >
-                                {loading ? (
-                                    <div className="flex items-center gap-2">
-                                        <Loader2 size={20} className="animate-spin" />
-                                        <span>Sending Link...</span>
-                                    </div>
-                                ) : (
-                                    'Send Reset Link'
-                                )}
+                    <p className="text-center text-slate-500 text-sm mb-8">
+                        {step === 'phone' && "Enter your registered phone number to receive an OTP."}
+                        {step === 'otp' && `Enter the OTP sent to ${phone}`}
+                        {step === 'reset' && "Create a new strong password for your account."}
+                    </p>
+
+                    {step === 'phone' && (
+                        <form onSubmit={handleSendOtp} className="space-y-6">
+                            <FormField
+                                label="Phone Number"
+                                type="tel"
+                                placeholder="+91 98765 43210"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                required
+                            />
+                            <Button type="submit" className="w-full h-11" disabled={loading}>
+                                {loading ? <Loader2 className="animate-spin mr-2" /> : 'Send OTP'}
                             </Button>
-                        )}
+                        </form>
+                    )}
 
-                        <div className="text-center mt-6">
-                            <Link href="/login" className="text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
-                                Return to Login
-                            </Link>
+                    {step === 'otp' && (
+                        <OTPVerification
+                            phoneOrEmail={phone}
+                            onVerify={handleVerifyOtp}
+                            onResend={() => handleSendOtp({ preventDefault: () => { } } as any)}
+                            loading={loading}
+                        />
+                    )}
+
+                    {step === 'reset' && (
+                        <form onSubmit={handleResetPassword} className="space-y-4">
+                            <FormField
+                                label="New Password"
+                                type="password"
+                                placeholder="Min 6 chars"
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                                required
+                            />
+                            <FormField
+                                label="Confirm Password"
+                                type="password"
+                                placeholder="Re-enter password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                required
+                            />
+                            <Button type="submit" className="w-full h-11" disabled={loading}>
+                                {loading ? <Loader2 className="animate-spin mr-2" /> : 'Reset Password'}
+                            </Button>
+                        </form>
+                    )}
+
+                    {status.type !== 'idle' && (
+                        <div className={`mt-4 p-3 rounded-lg text-sm flex items-center gap-2 ${status.type === 'success' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
+                            }`}>
+                            <AlertCircle size={16} />
+                            {status.message}
                         </div>
-                    </form>
+                    )}
                 </div>
             </div>
         </div>
     );
 }
-

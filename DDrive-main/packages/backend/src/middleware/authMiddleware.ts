@@ -23,3 +23,14 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
         res.status(401).json({ error: 'Invalid token' });
     }
 };
+
+export const authorizeRole = (roles: string[]) => {
+    return (req: AuthRequest, res: Response, next: NextFunction) => {
+        if (!req.user || !roles.includes(req.user.role)) {
+            return res.status(403).json({ error: 'Forbidden: Insufficient privileges' });
+        }
+        next();
+    };
+};
+
+export const requireAdmin = authorizeRole(['admin']);

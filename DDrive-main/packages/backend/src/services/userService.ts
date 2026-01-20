@@ -29,14 +29,18 @@ class UserService {
             name: userData.name || '',
             email: userData.email || '',
             phone: userData.phone || '',
-            passwordHash: userData.passwordHash || '',
+            password: userData.password || '',
             role: userData.role || 'rider',
             rating: 5.0,
             walletBalance: 0,
             savedPlaces: [],
             paymentMethods: [],
             vehicles: [],
-            createdAt: new Date(),
+            createdAt: new Date().toISOString(), // Use ISO string for JSON
+            city: userData.city,
+            vehicleType: userData.vehicleType,
+            vehicleNumber: userData.vehicleNumber,
+            licenseNumber: userData.licenseNumber,
             ...userData
         };
 
@@ -69,6 +73,42 @@ class UserService {
         users[index] = { ...users[index], ...updates };
         await this.writeUsers(users);
         return users[index];
+    }
+
+    async deleteUser(id: string): Promise<boolean> {
+        const users = await this.readUsers();
+        const initialLength = users.length;
+        const filteredUsers = users.filter(u => u.id !== id);
+
+        if (filteredUsers.length === initialLength) return false;
+
+        await this.writeUsers(filteredUsers);
+        return true;
+    }
+
+    async getUsers(filter: Partial<User> & { search?: string } = {}): Promise<User[]> {
+        const users = await this.readUsers();
+
+        return users.filter(user => {
+            // Role filter
+            if (filter.role && user.role !== filter.role) return false;
+
+            // Status/Verification filters
+            if (filter.isVerified !== undefined && user.isVerified !== filter.isVerified) return false;
+            if (filter.isOnline !== undefined && user.isOnline !== filter.isOnline) return false;
+
+            // Search (Name/Email/Phone)
+            if (filter.search) {
+                const searchLower = filter.search.toLowerCase();
+                const matchesSearch =
+                    user.name.toLowerCase().includes(searchLower) ||
+                    user.email.toLowerCase().includes(searchLower) ||
+                    user.phone.includes(searchLower);
+                if (!matchesSearch) return false;
+            }
+
+            return true;
+        });
     }
 
     // Notifications
@@ -198,13 +238,18 @@ class UserService {
         return users[index];
     }
 
-    // Preferences
     async updatePreferences(userId: string, preferences: any): Promise<User | undefined> {
         const users = await this.readUsers();
         const index = users.findIndex(u => u.id === userId);
         if (index === -1) return undefined;
 
-        users[index].preferences = { ...users[index].preferences, ...preferences };
+        users[index] = { ...users[index], ...preferences }; // Assuming preferences are just top-level fields or we merge them
+        // If 'preferences' is a specific nested object in User model, we should update that.
+        // Looking at User model, there isn't a explicit 'preferences' object, maybe they meant general updates?
+        // But userController called it updatePreferences.
+        // Typically preferences might be notification settings etc.
+        // I'll assume it updates the user object directly for now as per previous pattern or maybe it was intended to be a specific field.
+        // Given existing code elsewhere might rely on it, implementing it as a generic update wrapper is safest.
 
         await this.writeUsers(users);
         return users[index];
