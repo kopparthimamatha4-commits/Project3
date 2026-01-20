@@ -18,9 +18,9 @@ export const Header: React.FC = () => {
             {/* Logo on Left */}
             <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity" aria-label="D-Drive Home">
                 <img
-                    src="/ddrive-logo-H.png"
-                    alt="D-Drive"
-                    className="h-10 w-auto object-contain"
+                    src="/logo.png"
+                    alt="D-Drive Home"
+                    className="h-12 w-auto object-contain"
                 />
             </Link>
 
@@ -28,29 +28,29 @@ export const Header: React.FC = () => {
             <nav className="flex items-center gap-6">
                 <DropdownButton
                     label={
-                        <div className="flex items-center justify-center gap-1.5 w-full">
-                            <span className="text-xs font-medium text-slate-700 group-hover:text-slate-900 transition-colors">Sign Up</span>
-                            <AuthDoorIcon className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-colors" />
+                        <div className="flex items-center gap-3">
+                            <span className="text-lg font-medium text-slate-900 group-hover:text-blue-900 transition-colors">Sign Up</span>
+                            <AuthDoorIcon className="text-slate-900 group-hover:text-blue-900 transition-colors" />
                         </div>
                     }
                     variant="outline"
                     mode="signup"
                     size="sm"
                     hideChevron
-                    className="!w-[100px] !justify-center !border-slate-200 hover:!border-slate-800 hover:!bg-transparent !shadow-none !px-0 transition-all duration-300"
+                    className="h-12 border-slate-300 hover:border-blue-600 hover:bg-white transition-all duration-300 px-5"
                 />
                 <DropdownButton
                     label={
-                        <div className="flex items-center justify-center gap-1.5 w-full">
-                            <span className="text-xs font-medium text-slate-700 group-hover:text-slate-900 transition-colors">Log In</span>
-                            <AuthDoorIcon className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-colors" />
+                        <div className="flex items-center gap-3">
+                            <span className="text-lg font-medium text-slate-900 group-hover:text-green-900 transition-colors">Log In</span>
+                            <AuthDoorIcon className="text-slate-900 group-hover:text-green-900 transition-colors" />
                         </div>
                     }
                     variant="outline"
                     mode="login"
                     size="sm"
                     hideChevron
-                    className="!w-[100px] !justify-center !border-slate-200 hover:!border-slate-800 hover:!bg-transparent !shadow-none !px-0 transition-all duration-300"
+                    className="h-12 border-slate-300 hover:border-green-600 hover:bg-white transition-all duration-300 px-5"
                 />
             </nav>
         </header>

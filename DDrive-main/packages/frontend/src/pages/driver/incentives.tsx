@@ -132,13 +132,13 @@ export default function DriverIncentives() {
                                 View All History
                             </button>
                         </div>
-
                     </div>
                 </div>
-            </>
-            );
+            </div>
+        </>
+    );
 }
 
-            DriverIncentives.getLayout = function getLayout(page: React.ReactElement) {
+DriverIncentives.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout>{page}</DriverLayout>;
 };

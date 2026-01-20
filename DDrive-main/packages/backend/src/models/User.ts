@@ -37,6 +37,11 @@ export interface User {
     };
     walletBalance?: number;
     vehicles?: Vehicle[];
+    preferences?: {
+        notifications?: boolean;
+        theme?: 'light' | 'dark';
+        language?: string;
+    };
 }
 
 export interface Vehicle {

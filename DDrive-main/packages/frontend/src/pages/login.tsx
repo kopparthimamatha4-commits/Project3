@@ -53,6 +53,28 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [loginResponse, setLoginResponse] = useState<any>(null);
 
+    // OTP State
+    const [isOtpSent, setIsOtpSent] = useState(false);
+    const [showOtpInput, setShowOtpInput] = useState(false);
+    const [otpInput, setOtpInput] = useState('');
+    const [otpTimer, setOtpTimer] = useState(0);
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout;
+        if (otpTimer > 0) {
+            interval = setInterval(() => {
+                setOtpTimer((prev) => prev - 1);
+            }, 1000);
+        }
+        return () => clearInterval(interval);
+    }, [otpTimer]);
+
+    const formatTime = (seconds: number) => {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+    };
+
     const getRoleTheme = () => {
         switch (selectedRole) {
             case 'driver':
@@ -105,6 +127,13 @@ export default function LoginPage() {
         }));
         setErrors((prev) => ({ ...prev, [name]: undefined }));
         setStatus({ type: 'idle' });
+
+        // Reset OTP state if phone number changes in OTP mode
+        if (name === 'email' && values.loginMethod === 'otp') {
+            setIsOtpSent(false);
+            setShowOtpInput(false);
+            setOtpTimer(0);
+        }
     };
 
     const validate = () => {
@@ -146,8 +175,7 @@ export default function LoginPage() {
                     email: values.email.trim(),
                     password: values.password.trim()
                 });
-                setLoginResponse(response);
-                setStep('otp'); // Go to 2FA Step (if enabled) or Login Success?
+                // setStep('otp') removed; password login redirects directly.
                 // Wait, if it's password login, do we force OTP?
                 // The requirements say: "Login (Password) -> Credentials Verified -> App"
                 // "Login (OTP) -> Phone -> OTP -> App"
@@ -183,12 +211,8 @@ export default function LoginPage() {
                     router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
                 }, 800);
 
-            } else {
-                // OTP Login Flow
-                // value.email is acting as Phone
-                await authService.sendOtp(values.email);
-                setStep('otp');
             }
+            // OTP flow is handled inline via handleSendOtpInline
         } catch (error: any) {
             console.error('Login Error:', error);
             const errorMsg = error?.message || 'Invalid credentials';
@@ -203,27 +227,40 @@ export default function LoginPage() {
         }
     };
 
-    const handleOTPVerify = async (otp: string) => {
+    const handleSendOtpInline = async () => {
+        if (!values.email || values.email.replace(/\D/g, '').length < 10) return;
         setLoading(true);
+        setStatus({ type: 'idle' });
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await authService.sendOtp(values.email);
+            setIsOtpSent(true);
+            setShowOtpInput(true);
+            setOtpTimer(120);
+        } catch (error: any) {
+            setStatus({ type: 'error', message: error.message || 'Failed to send OTP.' });
+        } finally {
+            setLoading(false);
+        }
+    };
 
-            if (!loginResponse) {
-                throw new Error('Session expired. Please login again.');
-            }
+    const handleVerifyOtpInline = async () => {
+        setLoading(true);
+        setStatus({ type: 'idle' });
+        try {
+            // Verify and Login
+            const response = await authService.login({
+                phone: values.email, // using email field as phone
+                otp: otpInput
+            });
 
-            try {
-                if (typeof window !== 'undefined') {
-                    localStorage.setItem('token', loginResponse.token);
-                    localStorage.setItem('user', JSON.stringify(loginResponse.user));
-                }
-            } catch (storageError) {
-                console.warn('Failed to save to localStorage:', storageError);
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('token', response.token);
+                localStorage.setItem('user', JSON.stringify(response.user));
             }
 
             setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
 
-            const roleToRedirect = selectedRole || loginResponse.user.role || 'rider';
+            const roleToRedirect = selectedRole || response.user.role || 'rider';
             const dashboardRoutes: Record<string, string> = {
                 rider: '/rider/dashboard',
                 driver: '/driver/dashboard',
@@ -231,14 +268,11 @@ export default function LoginPage() {
             };
 
             setTimeout(() => {
-                router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
+                router.push(dashboardRoutes[roleToRedirect]);
             }, 800);
 
         } catch (error: any) {
-            setStatus({
-                type: 'error',
-                message: error?.message || 'OTP verification failed.'
-            });
+            setStatus({ type: 'error', message: error.message || 'Invalid OTP' });
         } finally {
             setLoading(false);
         }
@@ -416,18 +450,81 @@ export default function LoginPage() {
                                             </div>
                                         </>
                                     ) : (
-                                        <FormField
-                                            name="email" // We reuse 'email' field for phone input in OTP mode
-                                            type="tel"
-                                            label="Mobile Number"
-                                            placeholder="+91 98765 43210"
-                                            value={values.email}
-                                            onChange={handleChange}
-                                            error={errors.email}
-                                            autoComplete="tel"
-                                            required
-                                            className={`${theme.focus}`}
-                                        />
+                                        <>
+                                            <FormField
+                                                name="email"
+                                                type="tel"
+                                                label="Mobile Number"
+                                                placeholder="+91 98765 43210"
+                                                value={values.email}
+                                                onChange={handleChange}
+                                                error={errors.email}
+                                                autoComplete="tel"
+                                                required
+                                                className={`${theme.focus}`}
+                                                suffixAction={
+                                                    (otpTimer > 0) ? (
+                                                        <button
+                                                            type="button"
+                                                            disabled
+                                                            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-slate-100 text-slate-500 cursor-not-allowed border border-slate-200"
+                                                        >
+                                                            {formatTime(otpTimer)}
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleSendOtpInline}
+                                                            disabled={!values.email || values.email.length < 10 || loading}
+                                                            className={`text-xs font-semibold px-3 py-1.5 rounded-md transition-all ${!values.email || values.email.length < 10
+                                                                ? 'text-slate-400 bg-slate-100 cursor-not-allowed'
+                                                                : 'text-blue-600 bg-blue-50 hover:bg-blue-100 active:bg-blue-200'
+                                                                }`}
+                                                        >
+                                                            {loading && !isOtpSent ? (
+                                                                <Loader2 size={14} className="animate-spin" />
+                                                            ) : (
+                                                                isOtpSent ? "Resend OTP" : "Send OTP"
+                                                            )}
+                                                        </button>
+                                                    )
+                                                }
+                                            />
+                                            {(showOtpInput || otpTimer > 0) && (
+                                                <div className="mt-4 animate-in fade-in duration-300">
+                                                    <FormField
+                                                        label="One-Time Password (OTP)"
+                                                        placeholder="Enter 6-digit code"
+                                                        value={otpInput}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                                                            setOtpInput(val);
+                                                        }}
+                                                        maxLength={6}
+                                                        className={`tracking-widest font-mono text-lg ${theme.focus}`}
+                                                        suffixAction={
+                                                            <button
+                                                                type="button"
+                                                                onClick={handleVerifyOtpInline}
+                                                                disabled={otpInput.length !== 6 || loading}
+                                                                className={`px-3 py-1 text-xs font-bold rounded uppercase tracking-wider transition-colors ${otpInput.length === 6
+                                                                    ? (selectedRole === 'driver' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-blue-600 text-white hover:bg-blue-700')
+                                                                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                                                    }`}
+                                                            >
+                                                                {loading && isOtpSent ? <Loader2 size={12} className="animate-spin" /> : 'VERIFY'}
+                                                            </button>
+                                                        }
+                                                    />
+                                                    <div className="mt-1 flex justify-between items-center px-1">
+                                                        <p className="text-xs text-slate-500">
+                                                            Enter the code sent to your phone.
+                                                        </p>
+                                                        <span className="text-xs font-mono text-slate-400 select-all">Test: 123456</span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
                                     )}
                                 </div>
 
@@ -438,21 +535,23 @@ export default function LoginPage() {
                                     </div>
                                 )}
 
-                                <Button
-                                    type="submit"
-                                    variant={theme.btnVariant}
-                                    className={`w-full h-11 text-base font-semibold shadow-lg ${theme.btnClass}`}
-                                    disabled={loading}
-                                >
-                                    {loading ? (
-                                        <div className="flex items-center gap-2">
-                                            <Loader2 size={20} className="animate-spin" />
-                                            <span>{values.loginMethod === 'otp' ? 'Sending OTP...' : 'Signing in...'}</span>
-                                        </div>
-                                    ) : (
-                                        values.loginMethod === 'otp' ? 'Send OTP' : 'Continue'
-                                    )}
-                                </Button>
+                                {values.loginMethod === 'password' && (
+                                    <Button
+                                        type="submit"
+                                        variant={theme.btnVariant}
+                                        className={`w-full h-11 text-base font-semibold shadow-lg ${theme.btnClass}`}
+                                        disabled={loading}
+                                    >
+                                        {loading ? (
+                                            <div className="flex items-center gap-2">
+                                                <Loader2 size={20} className="animate-spin" />
+                                                <span>Signing in...</span>
+                                            </div>
+                                        ) : (
+                                            'Continue'
+                                        )}
+                                    </Button>
+                                )}
                             </form>
 
                             <div className="mt-6">
@@ -476,42 +575,9 @@ export default function LoginPage() {
                         </div>
                     )}
 
-                    {step === 'otp' && (
-                        <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-                            <div className="mb-6 flex items-center">
-                                <button
-                                    onClick={() => setStep('form')}
-                                    className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1 transition-colors"
-                                >
-                                    <ArrowLeft size={16} />
-                                    Back to details
-                                </button>
-                            </div>
 
-                            <h3 className="text-xl font-bold text-center mb-2">Verify Login</h3>
-                            <p className="text-sm text-slate-500 text-center mb-6">
-                                Please verify your identity to continue.
-                            </p>
 
-                            <OTPVerification
-                                phoneOrEmail={values.email}
-                                onVerify={handleOTPVerify}
-                                onResend={handleResendOTP}
-                                loading={loading}
-                            />
-                            {status.type !== 'idle' && status.message && (
-                                <div className={`mt-4 p-3 rounded-lg text-sm flex items-center gap-2 ${status.type === 'success'
-                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                                    : 'bg-red-50 text-red-600 border border-red-100'
-                                    }`}>
-                                    {status.type === 'error' && <AlertCircle size={16} />}
-                                    {status.message}
-                                </div>
-                            )}
-                        </div>
-                    )}
                 </div>
-
                 {/* Footer Links */}
                 <div className="mt-6 flex justify-center space-x-6 text-xs text-slate-400">
                     <Link href="/terms" className="hover:text-slate-600">Terms of Use</Link>

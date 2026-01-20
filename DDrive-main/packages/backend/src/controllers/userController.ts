@@ -11,7 +11,7 @@ export const getUserProfile = async (req: Request, res: Response) => {
         }
 
         // Don't send password hash
-        const { passwordHash, ...userProfile } = user;
+        const { password, ...userProfile } = user;
         res.json(userProfile);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
@@ -33,7 +33,7 @@ export const updateUserProfile = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        const { passwordHash, ...userProfile } = updatedUser;
+        const { password, ...userProfile } = updatedUser;
         res.json(userProfile);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });

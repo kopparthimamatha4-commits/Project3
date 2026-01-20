@@ -146,6 +146,7 @@ export default function SignupPage() {
             await authService.verifyOtp(values.phone, otpInput);
             setIsOtpVerified(true);
             setShowOtpInput(false);
+            setErrors((prev) => ({ ...prev, phone: undefined }));
         } catch (error) {
             console.error(error);
             setStatus({ type: 'error', message: 'Invalid OTP. Please try again.' });
@@ -672,16 +673,20 @@ export default function SignupPage() {
                                         autoComplete="tel"
                                         required
                                         className={`${theme.focus}`}
-                                        action={
+                                        suffixAction={
                                             isOtpVerified ? (
                                                 <span className="text-emerald-600 font-medium text-xs flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-full border border-emerald-100">
                                                     <CheckCircle size={12} /> Verified
                                                 </span>
                                             ) : (
                                                 (otpTimer > 0) ? (
-                                                    <span className="text-xs font-semibold px-3 py-1.5 rounded-md bg-slate-100 text-slate-500">
+                                                    <button
+                                                        type="button"
+                                                        disabled
+                                                        className="text-xs font-semibold px-3 py-1.5 rounded-md bg-slate-100 text-slate-500 cursor-not-allowed border border-slate-200"
+                                                    >
                                                         {formatTime(otpTimer)}
-                                                    </span>
+                                                    </button>
                                                 ) : (
                                                     <button
                                                         type="button"
@@ -703,38 +708,39 @@ export default function SignupPage() {
                                         }
                                     />
 
-                                    {/* Inline OTP Input */}
-                                    {showOtpInput && !isOtpVerified && (
-                                        <div className={`animate-in fade-in slide-in-from-top-2 duration-300 rounded-lg p-3 mt-1 border ${selectedRole === 'driver' ? 'bg-emerald-50/50 border-emerald-100' : 'bg-blue-50/50 border-blue-100'}`}>
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex-1">
-                                                    <label className="text-xs font-medium text-slate-600 mb-1 block">Enter 6-digit OTP</label>
-                                                    <input
-                                                        type="text"
-                                                        value={otpInput}
-                                                        onChange={(e) => {
-                                                            const val = e.target.value.replace(/\D/g, '').slice(0, 6);
-                                                            setOtpInput(val);
-                                                        }}
-                                                        placeholder="123456"
-                                                        maxLength={6}
-                                                        className={`w-full h-9 rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 ${theme.focus}`}
-                                                    />
-                                                </div>
-                                                <div className="flex items-end h-full pt-6">
+                                    {/* Inline OTP Input - Standard Style */}
+                                    {(showOtpInput || otpTimer > 0) && !isOtpVerified && (
+                                        <div className="mt-4 animate-in fade-in duration-300">
+                                            <FormField
+                                                label="One-Time Password (OTP)"
+                                                placeholder="Enter 6-digit code"
+                                                value={otpInput}
+                                                onChange={(e) => {
+                                                    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                                                    setOtpInput(val);
+                                                }}
+                                                maxLength={6}
+                                                className={`tracking-widest font-mono text-lg ${theme.focus}`}
+                                                suffixAction={
                                                     <button
                                                         type="button"
                                                         onClick={handleVerifyPhoneOtp}
                                                         disabled={otpInput.length !== 6 || isVerifyingPhone}
-                                                        className={`h-9 px-4 text-white text-sm font-medium rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${selectedRole === 'driver' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+                                                        className={`px-3 py-1 text-xs font-bold rounded uppercase tracking-wider transition-colors ${otpInput.length === 6
+                                                            ? (selectedRole === 'driver' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-blue-600 text-white hover:bg-blue-700')
+                                                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                                            }`}
                                                     >
-                                                        {isVerifyingPhone ? <Loader2 size={14} className="animate-spin" /> : 'Verify OTP'}
+                                                        {isVerifyingPhone ? <Loader2 size={12} className="animate-spin" /> : 'VERIFY'}
                                                     </button>
-                                                </div>
+                                                }
+                                            />
+                                            <div className="mt-1 flex justify-between items-center px-1">
+                                                <p className="text-xs text-slate-500">
+                                                    Enter the code sent to your phone.
+                                                </p>
+                                                <span className="text-xs font-mono text-slate-400 select-all">Test: 123456</span>
                                             </div>
-                                            <p className="text-xs text-slate-500 mt-2">
-                                                For testing, use OTP: <strong>123456</strong>
-                                            </p>
                                         </div>
                                     )}
                                 </div>
@@ -877,6 +883,15 @@ export default function SignupPage() {
                                 loading={loading}
                                 onBack={() => setStep('form')}
                             />
+                            {status.type !== 'idle' && status.message && (
+                                <div className={`mt-4 p-3 rounded-lg text-sm flex items-center gap-2 ${status.type === 'success'
+                                    ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
+                                    }`}>
+                                    {status.type === 'error' && <AlertCircle size={16} />}
+                                    {status.message}
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>

@@ -5,11 +5,11 @@ import { CustomClosedEyeIcon } from './CustomIcons';
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
     error?: string;
-    action?: React.ReactNode;
+    suffixAction?: React.ReactNode;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-    ({ label, error, id, className = '', type, ...props }, ref) => {
+    ({ label, error, id, className = '', type, suffixAction, ...props }, ref) => {
         const autoId = React.useId();
         const inputId = id ?? props.name ?? autoId;
         const errorId = error ? `${inputId}-error` : undefined;
@@ -65,9 +65,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                             )}
                         </button>
                     )}
-                    {props.action && (
+                    {suffixAction && (
                         <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                            {props.action}
+                            {suffixAction}
                         </div>
                     )}
                 </div>

@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Bell, Search, HelpCircle, X, FileText, ExternalLink, Moon, Sun, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import Link from 'next/link';
+import DDriveLogo from '@/utils/ddrive-logo.svg';
 
 export const AdminHeader: React.FC = () => {
     const [showNotifications, setShowNotifications] = React.useState(false);
@@ -140,6 +142,18 @@ export const AdminHeader: React.FC = () => {
     return (
         <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 px-8 flex items-center justify-between transition-all">
             <DocsModal />
+
+            {/* Logo */}
+            <div className="flex items-center gap-2 mr-6">
+                <Link href="/" className="flex items-center gap-2">
+                    <img
+                        src="/logo.png"
+                        alt="D-Drive"
+                        className="w-10 h-10 object-contain"
+                    />
+                </Link>
+            </div>
+
             {/* Left: Search Bar (Global) */}
             <div className="flex-1 max-w-xl hidden md:block">
                 <div className="relative group">

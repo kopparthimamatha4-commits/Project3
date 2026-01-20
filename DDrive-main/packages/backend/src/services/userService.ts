@@ -243,7 +243,7 @@ class UserService {
         const index = users.findIndex(u => u.id === userId);
         if (index === -1) return undefined;
 
-        users[index] = { ...users[index], ...preferences }; // Assuming preferences are just top-level fields or we merge them
+        users[index].preferences = { ...(users[index].preferences || {}), ...preferences };
         // If 'preferences' is a specific nested object in User model, we should update that.
         // Looking at User model, there isn't a explicit 'preferences' object, maybe they meant general updates?
         // But userController called it updatePreferences.
