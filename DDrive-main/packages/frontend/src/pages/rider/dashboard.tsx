@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { RealMapCard } from '@/components/rider/home/RealMapCard';
-import BookingPanel from '@/components/rider/booking/BookingPanel';
+import { DesktopBookingFlow, DesktopSearching, DesktopDriverMatched } from '@/components/rider/home/DesktopComponents';
 import { ChatPanel } from '@/components/rider/booking/ChatPanel';
 import { CallChoiceModal } from '@/components/rider/booking/CallChoiceModal';
 import { MobileHome } from '@/components/rider/mobile/MobileHome';
@@ -18,6 +18,11 @@ import { useRouter } from 'next/router';
 
 export default function RiderDashboard() {
     const router = useRouter();
+
+    const containerRef = useRef<HTMLDivElement>(null);
+    const isResizingRef = useRef(false);
+    const [leftPanelWidth, setLeftPanelWidth] = useState(40); // Initial percent
+
     // Extended view state to support new mobile steps
     const [view, setView] = useState<'booking' | 'location_input' | 'finding' | 'driver' | 'chat' | 'payment' | 'rating' | 'hourly_setup' | 'outstation_setup' | 'safe_intro'>('booking');
     const [rideMode, setRideMode] = useState<'daily' | 'hourly' | 'outstation' | 'safe'>('daily');
@@ -123,20 +128,75 @@ export default function RiderDashboard() {
     return (
         <>
             {/* DESKTOP VIEW (Hidden on Mobile) */}
-            <div className="hidden md:block max-w-[1600px] mx-auto p-6 h-[calc(100vh-64px)] overflow-y-auto">
-                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-full flex flex-col">
-                    <div className="flex-1 grid grid-cols-5 border-b border-slate-100 dark:border-slate-800 min-h-[450px]">
-                        <div className="col-span-2 p-6 flex flex-col justify-center border-r border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 z-10 w-full">
-                            <div className="max-w-md w-full mx-auto">
-                                <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Where to?</h1>
-                                <p className="text-slate-500 mb-6 text-sm">Request a ride, hop in, and go.</p>
-                                <BookingPanel
-                                    onFindDrivers={(data) => { setBookingData(data); setView('finding'); }}
-                                    destFromParent={selectedDestination}
-                                />
+            <div
+                className="hidden md:block max-w-[1600px] mx-auto p-6 h-[calc(100vh-64px)] overflow-y-auto"
+                onMouseMove={(e) => {
+                    if (isResizingRef.current && containerRef.current) {
+                        const container = containerRef.current.getBoundingClientRect();
+                        const newLeftWidth = ((e.clientX - container.left) / container.width) * 100;
+                        if (newLeftWidth > 20 && newLeftWidth < 60) {
+                            setLeftPanelWidth(newLeftWidth);
+                        }
+                    }
+                }}
+                onMouseUp={() => { isResizingRef.current = false; }}
+                onMouseLeave={() => { isResizingRef.current = false; }}
+            >
+                <div
+                    ref={containerRef}
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-full flex flex-col"
+                >
+                    {/* SPLIT PANE CONTAINER */}
+                    <div className="flex-1 flex overflow-hidden min-h-[450px]">
+                        {/* LEFT PANEL: Booking Flow */}
+                        <div
+                            className="flex flex-col border-r border-slate-100 dark:border-slate-800 bg-blue-50/30 dark:bg-slate-900 z-10 relative overflow-hidden"
+                            style={{ width: `${leftPanelWidth}%`, minWidth: '320px' }}
+                        >
+                            {/* Background Blobs for specific styling */}
+                            <div className="absolute top-0 left-0 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl -ml-24 -mt-24 pointer-events-none"></div>
+                            <div className="absolute bottom-0 right-0 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl -mr-12 -mb-12 pointer-events-none"></div>
+
+                            <div className="w-full h-full flex flex-col relative z-10 p-6 overflow-y-auto">
+                                {(view === 'booking' || view === 'location_input') && (
+                                    <>
+                                        <div className="flex-1">
+                                            <DesktopBookingFlow
+                                                onFindDrivers={(data) => {
+                                                    setBookingData(data);
+                                                    setView('finding');
+                                                }}
+                                                destFromParent={selectedDestination}
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {view === 'finding' && (
+                                    <DesktopSearching />
+                                )}
+
+                                {(view === 'driver' || view === 'chat') && assignedDriver && (
+                                    <DesktopDriverMatched
+                                        driver={assignedDriver}
+                                        onCall={() => setIsCallModalOpen(true)}
+                                        onMessage={() => setView(view === 'chat' ? 'driver' : 'chat')}
+                                        onCancel={() => setView('booking')}
+                                    />
+                                )}
                             </div>
                         </div>
-                        <div className="col-span-3 relative bg-slate-50 dark:bg-slate-950">
+
+                        {/* DRAGGER (Divider) */}
+                        <div
+                            className="w-1 bg-slate-100 dark:bg-slate-800 hover:bg-blue-500 cursor-col-resize transition-colors z-20 flex items-center justify-center group"
+                            onMouseDown={() => { isResizingRef.current = true; }}
+                        >
+                            <div className="h-8 w-1 bg-slate-300 dark:bg-slate-600 rounded-full group-hover:bg-white"></div>
+                        </div>
+
+                        {/* RIGHT PANEL: Map */}
+                        <div className="flex-1 relative bg-slate-50 dark:bg-slate-950 min-w-[40%]">
                             <RealMapCard
                                 pickup={bookingData?.pickup?.coords}
                                 dropoff={bookingData?.dropoff?.coords}

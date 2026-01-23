@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Shield, ChevronRight } from 'lucide-react';
 
@@ -25,7 +26,43 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
 
-    const userName = user?.name?.split(' ')[0] || 'Partner';
+    // Hydration-safe Greeting and Name
+    const [greeting, setGreeting] = useState('');
+    const [typedName, setTypedName] = useState('');
+    const [showCursor, setShowCursor] = useState(true);
+
+    // Main Effect: Handle Greeting and Name Typing
+    useEffect(() => {
+        // 1. Set Greeting based on Client Time
+        const hour = new Date().getHours();
+        setGreeting(hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,');
+
+        // 2. Resolve Name
+        const rawName = user?.name || 'Raju Bhai'; // Default fallback for driver
+        const finalName = rawName;
+
+        // 3. Start Typing Logic
+        let currentText = '';
+        let index = 0;
+
+        // Reset
+        setTypedName('');
+        setShowCursor(true);
+
+        const typingInterval = setInterval(() => {
+            if (index < finalName.length) {
+                currentText += finalName.charAt(index);
+                setTypedName(currentText);
+                index++;
+            } else {
+                clearInterval(typingInterval);
+                // Hide cursor after a delay
+                setTimeout(() => setShowCursor(false), 1000);
+            }
+        }, 100);
+
+        return () => clearInterval(typingInterval);
+    }, [user]);
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -58,9 +95,6 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,';
-
     const handleProfileClick = () => {
         // If a handler is provided, use it, otherwise navigate to profile
         if (onProfileClick) {
@@ -83,9 +117,12 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                         <Menu size={20} />
                     </button>
 
-                    <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-500">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold tracking-wider uppercase">{greeting}</span>
-                        <span className="text-lg font-bold text-slate-900 dark:text-white leading-none">{userName}</span>
+                    <div className="flex flex-col">
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold tracking-wider uppercase h-3 mb-0.5">{greeting}</span>
+                        <span className="text-lg font-bold text-[#001F3F] dark:text-white leading-none flex items-center h-5">
+                            {typedName}
+                            <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} ml-0.5 w-[2px] h-4 bg-[#001F3F] dark:bg-white inline-block`}></span>
+                        </span>
                     </div>
                 </div>
 

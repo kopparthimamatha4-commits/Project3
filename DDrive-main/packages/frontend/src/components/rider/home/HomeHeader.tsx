@@ -36,9 +36,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
 
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,';
-    const userName = user?.name?.split(' ')[0] || 'Rider';
+    // Hydration-safe Greeting and Name
+    const [greeting, setGreeting] = useState('');
+    const [typedName, setTypedName] = useState('');
+    const [showCursor, setShowCursor] = useState(true);
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -52,6 +53,38 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, []);
+
+    // Main Effect: Handle Greeting and Name Typing
+    useEffect(() => {
+        // 1. Set Greeting based on Client Time
+        const hour = new Date().getHours();
+        setGreeting(hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,');
+
+        // 2. Resolve Name
+        const rawName = user?.name || user?.email || 'Sandeep Kumar';
+        const finalName = rawName; // Display full name
+
+        // 3. Start Typing Animation
+        setTypedName('');
+        setShowCursor(true);
+
+        const startTimeout = setTimeout(() => {
+            let index = 0;
+            const intervalId = setInterval(() => {
+                setTypedName((prev) => finalName.slice(0, index + 1));
+                index++;
+
+                if (index === finalName.length) {
+                    clearInterval(intervalId);
+                    setTimeout(() => setShowCursor(false), 500);
+                }
+            }, 100); // Faster typing
+
+            return () => clearInterval(intervalId);
+        }, 300);
+
+        return () => clearTimeout(startTimeout);
+    }, [user]); // Re-run if user changes
 
     const toggleTheme = async () => {
         const newTheme = theme === 'dark' ? 'light' : 'dark';
@@ -81,9 +114,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
             <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
                 {/* Left: Greeting & Name */}
-                <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-500">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold tracking-wider uppercase">{greeting}</span>
-                    <span className="text-lg font-bold text-slate-900 dark:text-white leading-none">{userName}</span>
+                <div className="flex flex-col">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold tracking-wider uppercase h-3 mb-0.5">{greeting}</span>
+                    <span className="text-lg font-bold text-[#001F3F] dark:text-white leading-none flex items-center h-5">
+                        {typedName}
+                        <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} ml-0.5 w-[2px] h-4 bg-[#001F3F] dark:bg-white inline-block`}></span>
+                    </span>
                 </div>
 
                 {/* Right: Actions */}
