@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { RealMapCard } from '@/components/rider/home/RealMapCard';
+import { TopPlaces } from '@/components/rider/home/TopPlaces';
+import { TopServices } from '@/components/rider/home/TopServices';
 import { DesktopBookingFlow, DesktopSearching, DesktopDriverMatched } from '@/components/rider/home/DesktopComponents';
 import { ChatPanel } from '@/components/rider/booking/ChatPanel';
 import { CallChoiceModal } from '@/components/rider/booking/CallChoiceModal';
@@ -157,7 +159,7 @@ export default function RiderDashboard() {
                             <div className="absolute top-0 left-0 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl -ml-24 -mt-24 pointer-events-none"></div>
                             <div className="absolute bottom-0 right-0 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl -mr-12 -mb-12 pointer-events-none"></div>
 
-                            <div className="w-full h-full flex flex-col relative z-10 p-6 overflow-y-auto">
+                            <div className="w-full h-full flex flex-col relative z-10 p-6 overflow-y-auto left-panel-scroll">
                                 {(view === 'booking' || view === 'location_input') && (
                                     <>
                                         <div className="flex-1">
@@ -205,6 +207,37 @@ export default function RiderDashboard() {
                             />
                         </div>
                     </div>
+
+                    {/* Top Places Section - Row 4 */}
+                    <TopPlaces
+                        onPlaceSelect={(place) => {
+                            setSelectedDestination(place);
+                        }}
+                    />
+
+                    {/* Services Section - Row 5 */}
+                    <TopServices
+                        onServiceSelect={(service) => {
+                            if (service.type === 'hourly') {
+                                setRideMode('hourly');
+                            } else if (service.type === 'outstation') {
+                                setRideMode('outstation');
+                            } else if (service.type === 'night') {
+                                setRideMode('safe');
+                            } else {
+                                setRideMode('daily');
+                            }
+
+                            // Ensure we reset to booking view if not already there
+                            if (view !== 'booking' && view !== 'location_input') {
+                                setView('booking');
+                            }
+
+                            // Scroll left panel to top to show changes
+                            const leftPanel = document.querySelector('.left-panel-scroll');
+                            if (leftPanel) leftPanel.scrollTop = 0;
+                        }}
+                    />
                 </div>
             </div>
 

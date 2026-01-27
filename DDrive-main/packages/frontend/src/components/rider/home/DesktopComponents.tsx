@@ -336,12 +336,12 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                                         <button
                                             key={i}
                                             onClick={() => setDropoff(loc.name)}
-                                            className="w-full flex items-start gap-2 p-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-colors text-left group border border-transparent hover:border-blue-100 dark:hover:border-blue-800/30"
+                                            className="w-full h-12 flex items-center gap-3 p-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-colors text-left group border border-transparent hover:border-blue-100 dark:hover:border-blue-800/30"
                                         >
-                                            <div className="mt-0.5 text-slate-400 group-hover:text-blue-600 transition-colors">
-                                                <FaClock size={10} />
+                                            <div className="w-6 flex justify-center text-slate-400 group-hover:text-blue-600 transition-colors">
+                                                <FaClock size={12} />
                                             </div>
-                                            <div className="overflow-hidden">
+                                            <div className="overflow-hidden flex-1">
                                                 <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate group-hover:text-blue-700 dark:group-hover:text-blue-300">{loc.name}</div>
                                                 <div className="text-[9px] text-slate-400 truncate">{loc.addr}</div>
                                             </div>
@@ -357,17 +357,20 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                                 </h3>
                                 <div className="space-y-1">
                                     {[
-                                        { name: "Home", icon: <FaHome size={10} /> },
-                                        { name: "Office", icon: <FaBriefcase size={10} /> },
-                                        { name: "Gym", icon: <FaDumbbell size={10} /> }
+                                        { name: "Home", icon: <FaHome size={12} />, desc: "Jubilee Hills" },
+                                        { name: "Office", icon: <FaBriefcase size={12} />, desc: "Hitech City" },
+                                        { name: "Gym", icon: <FaDumbbell size={12} />, desc: "Gachibowli" }
                                     ].map((place, i) => (
                                         <button
                                             key={i}
                                             onClick={() => setDropoff(place.name)}
-                                            className="w-full flex items-center gap-2 p-2 bg-white/40 dark:bg-slate-800/40 border border-transparent hover:border-blue-100 dark:hover:border-blue-800/50 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all text-left group"
+                                            className="w-full h-12 flex items-center gap-3 p-2 bg-white/40 dark:bg-slate-800/40 border border-transparent hover:border-blue-100 dark:hover:border-blue-800/50 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all text-left group"
                                         >
-                                            <span className="text-slate-400 group-hover:text-blue-600 transition-colors">{place.icon}</span>
-                                            <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-300">{place.name}</span>
+                                            <span className="w-6 flex justify-center text-slate-400 group-hover:text-blue-600 transition-colors">{place.icon}</span>
+                                            <div className="overflow-hidden flex-1">
+                                                <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-300">{place.name}</div>
+                                                <div className="text-[9px] text-slate-400 truncate">{place.desc}</div>
+                                            </div>
                                         </button>
                                     ))}
                                 </div>
@@ -378,7 +381,7 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                     {/* Confirm Action (CTA) */}
                     <button
                         onClick={handleSearchClick}
-                        className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3 rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled={!pickup || !dropoff}
                     >
                         Find Drivers

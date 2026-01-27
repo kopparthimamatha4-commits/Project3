@@ -30,11 +30,13 @@ export default function LandingPage() {
             <HowItWorksSection />
 
             {/* Why Choose Us Section */}
-            <section className="py-12 bg-slate-50">
+            <section className="py-20 bg-slate-50/50">
                 <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-8">
-                        <h2 className="text-4xl font-bold text-slate-900 mb-4">Built for Trust</h2>
-                        <p className="text-xl text-slate-600">Your safety and satisfaction are our top priorities</p>
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl md:text-4xl font-bold text-[#1E3A8A] mb-3 tracking-tight">Built for Trust</h2>
+                        <p className="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">
+                            Experience the difference with a platform designed around your safety and satisfaction.
+                        </p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {whyChooseUs.map((item, index) => {
@@ -42,11 +44,20 @@ export default function LandingPage() {
                             return (
                                 <div
                                     key={index}
-                                    className="bg-white border-2 border-slate-200 hover:border-[#1A3A86] rounded-2xl p-6 transition-all hover:shadow-lg"
+                                    className="relative group rounded-2xl overflow-hidden bg-[#F0F9FF] hover:shadow-lg transition-all duration-300 border border-transparent hover:border-blue-100"
                                 >
-                                    <Icon size={32} className="text-[#1A3A86] mb-4" />
-                                    <h3 className="text-lg font-bold text-slate-900 mb-2">{item.title}</h3>
-                                    <p className="text-sm text-slate-600">{item.description}</p>
+                                    {/* Top Right Blob */}
+                                    <div className="absolute -top-6 -right-6 w-24 h-24 bg-blue-200/40 blur-2xl rounded-full transition-all duration-500 group-hover:bg-blue-300/50" />
+
+                                    <div className="relative z-10 p-6 flex flex-col items-start text-left h-full">
+                                        <div className="w-12 h-12 rounded-xl bg-white shadow-sm border border-blue-100 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-300">
+                                            <Icon size={24} className="text-[#1E3A8A]" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-[#1E3A8A] mb-2 tracking-tight">{item.title}</h3>
+                                        <p className="text-sm text-slate-600 leading-relaxed font-medium">
+                                            {item.description}
+                                        </p>
+                                    </div>
                                 </div>
                             );
                         })}
@@ -55,7 +66,7 @@ export default function LandingPage() {
             </section>
 
             {/* CTA Section */}
-            <section className="relative py-12 bg-blue-600 overflow-hidden">
+            <section className="relative py-12 bg-[#1E3A8A] overflow-hidden">
                 <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-10"></div>
                 <div className="relative z-10 max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
                     <div className="text-center md:text-left">
@@ -69,7 +80,7 @@ export default function LandingPage() {
 
                     <Link
                         href="/signup?role=rider"
-                        className="group relative px-8 py-3 bg-white text-blue-600 rounded-full font-semibold text-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 inline-block text-center"
+                        className="group relative px-8 py-3 bg-white text-[#1E3A8A] rounded-full font-semibold text-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 inline-block text-center"
                     >
                         <span className="relative z-10 flex items-center gap-2">
                             Start Your Journey
