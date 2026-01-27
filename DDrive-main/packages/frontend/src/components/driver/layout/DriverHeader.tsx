@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Shield, ChevronRight } from 'lucide-react';
 import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
@@ -32,7 +33,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
         return () => clearInterval(timer);
     }, []);
 
-    const userName = user?.name?.split(' ')[0] || 'Partner';
+
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -64,9 +65,6 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
     };
 
     const unreadCount = notifications.filter(n => !n.read).length;
-
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,';
 
     const handleProfileClick = () => {
         // If a handler is provided, use it, otherwise navigate to profile
@@ -106,6 +104,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                         </div>
                     </div>
                 </div>
+
 
                 {/* Right: Actions & Profile */}
                 <div className="flex items-center gap-3">
@@ -181,7 +180,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                         )}
                     </button>
                 </div>
-            </div>
-        </header>
+            </div >
+        </header >
     );
 };

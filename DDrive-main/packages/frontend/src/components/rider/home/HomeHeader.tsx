@@ -57,6 +57,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         };
     }, []);
 
+    // Main Effect: Handle Greeting and Name Typing
+
+
     const toggleTheme = async () => {
         const newTheme = theme === 'dark' ? 'light' : 'dark';
         setTheme(newTheme);

@@ -33,15 +33,19 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
 
     useEffect(() => {
         setIsClient(true);
-        try {
-            if (typeof window !== 'undefined') {
-                const savedState = localStorage.getItem('riderSidebarOpen');
-                if (savedState !== null) {
-                    setInternalSidebarOpen(savedState === 'true');
-                }
+        // Responsive sidebar logic - Match Driver Layout
+        if (typeof window !== 'undefined') {
+            // Check local storage first
+            const savedState = localStorage.getItem('riderSidebarOpen');
+            if (savedState !== null) {
+                setInternalSidebarOpen(savedState === 'true');
             }
-        } catch (e) {
-            console.warn('LocalStorage access denied', e);
+
+            // If screen is small, collapse by default
+            if (window.innerWidth < 1024) {
+                // But wait, Rider sidebar is hidden on mobile anyway. 
+                // This logic helps if we switch to mobile view.
+            }
         }
     }, []);
 

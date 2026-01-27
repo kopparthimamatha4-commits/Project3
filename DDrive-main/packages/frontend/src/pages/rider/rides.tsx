@@ -140,11 +140,28 @@ export default function RiderRides() {
     return (
         <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
             {/* Header */}
-            <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white">My Rides</h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    View and manage your ride history
-                </p>
+            <div className="relative p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                <div className="relative z-10">
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">My Rides</h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        View and manage your ride history
+                    </p>
+                </div>
+
+                {/* Polished Premium Wave Blob */}
+                <div className="absolute top-0 right-0 h-full w-1/2 pointer-events-none overflow-hidden">
+                    <svg viewBox="0 0 500 200" preserveAspectRatio="none" className="w-full h-full absolute top-0 right-0 text-sky-100/50 dark:text-sky-900/20 fill-current">
+                        <defs>
+                            <linearGradient id="header-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" className="stop-sky-50 dark:stop-blue-900" style={{ stopColor: 'rgb(224 242 254)' }} />
+                                <stop offset="100%" className="stop-blue-100 dark:stop-blue-800" style={{ stopColor: 'rgb(219 234 254)' }} />
+                            </linearGradient>
+                        </defs>
+                        <path d="M500 0H0C20 60 120 180 280 140C400 110 460 200 500 200V0Z" fill="url(#header-gradient)" />
+                    </svg>
+
+
+                </div>
             </div>
 
             <div className="max-w-7xl mx-auto p-5">

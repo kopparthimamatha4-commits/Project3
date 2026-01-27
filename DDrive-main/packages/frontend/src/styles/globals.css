@@ -205,6 +205,15 @@ body {
     scrollbar-width: none;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
 @keyframes drive {
     to {
         offset-distance: 100%;

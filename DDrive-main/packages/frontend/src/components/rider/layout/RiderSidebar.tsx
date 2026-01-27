@@ -1,13 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Menu, PanelLeftClose } from 'lucide-react'; // Keeping UI controls
+import { Menu, PanelLeftClose } from 'lucide-react';
 import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout } from '@/components/common/IconlyIcons';
 import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 import { useAuth } from '@/context/AuthContext';
 
 interface RiderSidebarProps {
-    isOpen?: boolean; // Kept for compatibility if needed, but unused by HEAD logic
+    isOpen?: boolean;
     onClose?: () => void;
     collapsed?: boolean;
 }
@@ -15,6 +15,9 @@ interface RiderSidebarProps {
 export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed = false }) => {
     const router = useRouter();
     const { logout } = useAuth();
+
+    // Rider Theme Blue: #1e3a8a (blue-900)
+    const activeColor = '#1e3a8a';
 
     const menuItems = [
         { icon: IconlyHome, label: 'Home', href: '/rider/dashboard' },
@@ -30,13 +33,15 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
     };
 
     return (
-        <div className="h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="h-full flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
             {/* Sidebar Header: Logo & Toggle */}
             <div className={`flex items-center h-16 px-4 border-b border-slate-200 dark:border-slate-800 ${collapsed ? 'justify-center' : 'justify-between'}`}>
                 {!collapsed ? (
                     <>
                         <div className="flex items-center gap-2">
                             <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-8 w-auto dark:brightness-0 dark:invert" />
+                            {/* Badge matching Rider Theme */}
+                            <span className="text-[10px] font-black text-white px-1.5 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: activeColor }}>Rider</span>
                         </div>
                         <button
                             onClick={onClose}
@@ -62,23 +67,25 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                 <nav className="space-y-1">
                     {menuItems.map((item) => {
                         const isActive = router.pathname === item.href;
+
                         return (
                             <Link
                                 key={item.href}
                                 href={item.href}
                                 onClick={onClose}
                                 title={collapsed ? item.label : undefined}
+                                style={isActive ? { backgroundColor: activeColor, color: 'white' } : {}}
                                 className={`
                                     flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent whitespace-nowrap
                                     ${isActive
-                                        ? 'bg-slate-900 text-white dark:bg-slate-800' // Updated active style
+                                        ? '' // Inline style handles background
                                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}
                                     ${collapsed ? 'justify-center px-0' : ''}
                                 `}
                             >
                                 <item.icon
                                     size={20}
-                                    color={isActive ? '#ffffff' : 'currentColor'} // Iconly uses color prop
+                                    color={isActive ? '#ffffff' : 'currentColor'}
                                     className={`shrink-0 ${isActive ? '' : 'text-slate-500 dark:text-slate-400'}`}
                                 />
                                 {!collapsed && <span>{item.label}</span>}
@@ -106,7 +113,7 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
             {/* Footer */}
             <div className="p-3 border-t border-slate-200 dark:border-slate-800">
                 <div className="text-center">
-                    {!collapsed && <p className="text-xs text-slate-400 dark:text-slate-500">v1.0.0</p>}
+                    {!collapsed && <p className="text-xs text-slate-400 dark:text-slate-500">v1.2.0</p>}
                     {collapsed && <p className="text-[10px] text-slate-400">v1</p>}
                 </div>
             </div>

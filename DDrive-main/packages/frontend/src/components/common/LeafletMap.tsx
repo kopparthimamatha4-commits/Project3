@@ -147,6 +147,21 @@ const MapController = ({ pickup, dropoff, assignedDriver }: { pickup: any, dropo
     );
 };
 
+// --- Pulsing Current Location Icon ---
+const renderPulsingDot = () => {
+    const iconHtml = renderToStaticMarkup(
+        <div className="current-location-dot"></div>
+    );
+    return L.divIcon({
+        html: iconHtml,
+        className: 'custom-pulsing-icon',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+    });
+};
+
+const CurrentLocationIcon = renderPulsingDot();
+
 const LeafletMap = ({ pickup, dropoff, drivers = [], assignedDriver }: LeafletMapProps) => {
     return (
         <>
@@ -175,16 +190,45 @@ const LeafletMap = ({ pickup, dropoff, drivers = [], assignedDriver }: LeafletMa
                     margin-top: 4px;
                     padding: 0;
                 }
+                
+                /* Google Maps Style Pulsing Dot */
+                .current-location-dot {
+                    width: 14px;
+                    height: 14px;
+                    background-color: #4285F4;
+                    border: 2px solid white;
+                    border-radius: 50%;
+                    box-shadow: 0 0 0 1px rgba(0,0,0,0.05); /* Subtle outline */
+                    position: relative;
+                }
+                .current-location-dot::after {
+                    content: '';
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    width: 40px;
+                    height: 40px;
+                    background-color: rgba(66, 133, 244, 0.4);
+                    border-radius: 50%;
+                    animation: pulse-ring 2s infinite;
+                    z-index: -1;
+                }
+                @keyframes pulse-ring {
+                    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; }
+                    100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+                }
             `}</style>
             <MapContainer
                 center={DEFAULT_CENTER}
                 zoom={16}
-                style={{ height: '100%', width: '100%', background: '#fafafa' }}
+                style={{ height: '100%', width: '100%', background: '#f8f9fa' }} // Google Maps BG Color
                 zoomControl={false}
                 className="z-0"
             >
+                {/* Google Maps Style Tile Layer (Carto Light is closest free alternative) */}
                 <TileLayer
-                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                     attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
                 />
 
@@ -221,12 +265,10 @@ const LeafletMap = ({ pickup, dropoff, drivers = [], assignedDriver }: LeafletMa
                     </Marker>
                 ))}
 
-                {/* Specific Marker for Sky In Co Living when no other action is happening */}
+                {/* Current Location Marker (Always show at Center if not picked, simulating 'User Location') */}
                 {!pickup && !dropoff && (
-                    <>
-                        <Marker position={DEFAULT_CENTER} icon={PickupIcon}>
-                        </Marker>
-                    </>
+                    <Marker position={DEFAULT_CENTER} icon={CurrentLocationIcon}>
+                    </Marker>
                 )}
             </MapContainer>
         </>
