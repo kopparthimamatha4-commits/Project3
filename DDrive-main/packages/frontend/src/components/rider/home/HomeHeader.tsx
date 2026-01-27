@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check, MapPin, MapPinOff, RotateCw, ChevronRight } from 'lucide-react';
+import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
 
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -36,9 +37,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
 
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,';
-    const userName = user?.name?.split(' ')[0] || 'Rider';
+    const [currentTime, setCurrentTime] = useState(new Date());
+
+    useEffect(() => {
+        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -79,11 +83,23 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
     return (
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
-            <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div className="w-full px-6 h-16 flex items-center justify-between">
                 {/* Left: Greeting & Name */}
-                <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-500">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold tracking-wider uppercase">{greeting}</span>
-                    <span className="text-lg font-bold text-slate-900 dark:text-white leading-none">{userName}</span>
+                {/* Left: Rider Badge & Time */}
+                <div className="flex flex-col items-start gap-2.5">
+                    {/* Rider Badge */}
+                    <span className="px-2.5 py-[3px] rounded text-[11px] font-black text-white uppercase tracking-wider shadow-sm leading-none" style={{ backgroundColor: '#000000' }}>
+                        Rider
+                    </span>
+
+                    {/* Date & Time */}
+                    <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-none pl-0.5">
+                        <span className="uppercase tracking-wider">{new Intl.DateTimeFormat('en-IN', { weekday: 'short', month: 'short', day: 'numeric' }).format(currentTime)}</span>
+                        <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                        <span className="text-slate-700 dark:text-slate-300 tabular-nums">
+                            {currentTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+                        </span>
+                    </div>
                 </div>
 
                 {/* Right: Actions */}
@@ -111,7 +127,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                         onClick={toggleTheme}
                         className="w-9 h-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full"
                     >
-                        {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
+                        <ThemeToggleIcon isDark={theme === 'dark'} size={20} />
                     </button>
 
                     {/* Notification Bell & Popup */}

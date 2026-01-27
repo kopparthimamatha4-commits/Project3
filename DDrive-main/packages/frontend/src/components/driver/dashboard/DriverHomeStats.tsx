@@ -10,15 +10,17 @@ interface DriverHomeStatsProps {
     rating: number;
     onlineHours: number;
     isOnline: boolean;
+    driverName?: string;
     onToggleOnline: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
-    earnings, trips, rating, onlineHours, isOnline, onToggleOnline
+    earnings, trips, rating, onlineHours, isOnline, driverName = "Partner", onToggleOnline
 }) => {
     const router = useRouter();
     const [topPlaces, setTopPlaces] = useState<any[]>([]);
     const [membershipType, setMembershipType] = useState<'standard' | 'gold' | 'premium'>('standard');
+
 
     // Fetch top places
     useEffect(() => {
@@ -71,7 +73,9 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
             <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
+                        <h1 className="text-2xl font-bold text-black dark:text-white">
+                            {driverName.split(' ')[0]}
+                        </h1>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                             {isOnline ? "You're online and ready for rides" : "You're offline"}
                         </p>

@@ -3,13 +3,14 @@ import React from 'react';
 interface ThemeToggleIconProps {
     isDark: boolean;
     className?: string;
+    size?: number;
 }
 
-export const ThemeToggleIcon: React.FC<ThemeToggleIconProps> = ({ isDark, className = '' }) => {
+export const ThemeToggleIcon: React.FC<ThemeToggleIconProps> = ({ isDark, className = '', size = 24 }) => {
     return (
         <svg
-            width="24"
-            height="24"
+            width={size}
+            height={size}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

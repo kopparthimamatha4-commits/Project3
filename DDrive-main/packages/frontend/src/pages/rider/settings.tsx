@@ -5,6 +5,7 @@ import {
     ChevronRight, Check, X, Trash2, LogOut, User, AlertCircle
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 import { useRouter } from 'next/router';
 
 export default function RiderSettings() {
@@ -242,7 +243,7 @@ export default function RiderSettings() {
                                     className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors group"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <LogOut size={18} className="text-red-600 dark:text-red-400" />
+                                        <LogoutDoorIcon className="w-5 h-5 text-red-600 dark:text-red-400" />
                                         <div className="text-left">
                                             <p className="text-sm font-medium text-red-600 dark:text-red-400">Log Out</p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">Sign out of your account</p>
@@ -356,8 +357,8 @@ export default function RiderSettings() {
                         </div>
                         <div className="p-6">
                             <div className="text-center py-4">
-                                <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
-                                    <LogOut size={32} className="text-red-600 dark:text-red-400" />
+                                <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4 group">
+                                    <LogoutDoorIcon className="w-8 h-8 text-red-600 dark:text-red-400" />
                                 </div>
                                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
                                     Are you sure you want to log out?

@@ -6,6 +6,7 @@ import {
     IconlyProfile, IconlyCar, IconlyWallet, IconlyDiscount,
     IconlyShield, IconlyNotification, IconlySupport, IconlySetting, IconlyLogout
 } from '@/components/common/IconlyIcons';
+import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 
 export default function AccountPage() {
     const router = useRouter();
@@ -74,10 +75,10 @@ export default function AccountPage() {
                     {/* Logout Link */}
                     <button
                         onClick={() => setShowLogoutModal(true)}
-                        className="w-full flex items-center gap-4 py-4 mt-4 active:opacity-60"
+                        className="w-full flex items-center gap-4 py-4 mt-4 active:opacity-60 group"
                     >
-                        <div className="text-slate-400 hover:text-red-500 transition-colors">
-                            <IconlyLogout size={22} />
+                        <div className="text-slate-400 group-hover:text-red-500 transition-colors">
+                            <LogoutDoorIcon className="w-[22px] h-[22px]" />
                         </div>
                         <div className="text-sm font-semibold text-red-500">Log Out</div>
                     </button>

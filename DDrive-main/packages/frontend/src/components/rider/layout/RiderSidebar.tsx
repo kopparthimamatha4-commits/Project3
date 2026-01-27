@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Menu, PanelLeftClose } from 'lucide-react'; // Keeping UI controls
 import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout } from '@/components/common/IconlyIcons';
+import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 import { useAuth } from '@/context/AuthContext';
 
 interface RiderSidebarProps {
@@ -92,11 +93,11 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                         className={`
                             w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 
                             hover:bg-red-50 dark:hover:bg-red-900/10 
-                            hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4
+                            hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4 group
                             ${collapsed ? 'justify-center px-0' : ''}
                         `}
                     >
-                        <IconlyLogout size={20} color="currentColor" className="shrink-0 text-slate-500 hover:text-red-600" />
+                        <LogoutDoorIcon className="text-slate-500 group-hover:text-red-600" />
                         {!collapsed && <span>Log Out</span>}
                     </button>
                 </nav>

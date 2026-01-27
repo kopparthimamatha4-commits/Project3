@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import { Menu, PanelLeftClose } from 'lucide-react';
 import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout, IconlyDocument, IconlyTime } from '@/components/common/IconlyIcons';
 import { useAuth } from '@/context/AuthContext';
+import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 
 interface DriverSidebarProps {
     isOpen?: boolean;
@@ -42,8 +43,6 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
                     <>
                         <div className="flex items-center gap-2">
                             <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-8 w-auto dark:brightness-0 dark:invert" />
-                            {/* Updated badge color to match the requested dark emerald #005f4e */}
-                            <span className="text-[10px] font-black text-white px-1.5 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: '#005f4e' }}>Driver</span>
                         </div>
                         <button
                             onClick={onClose}
@@ -104,11 +103,11 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
                         className={`
                             w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 
                             hover:bg-red-50 dark:hover:bg-red-900/10 
-                            hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4
+                            hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4 group
                             ${collapsed ? 'justify-center px-0' : ''}
                         `}
                     >
-                        <IconlyLogout size={20} color="currentColor" className="shrink-0 text-slate-500 hover:text-red-600" />
+                        <LogoutDoorIcon className="text-slate-500 group-hover:text-red-600" />
                         {!collapsed && <span>Log Out</span>}
                     </button>
                 </nav>

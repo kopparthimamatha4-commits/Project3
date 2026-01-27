@@ -68,10 +68,10 @@ export const IconlySupport = (props: IconlyIconProps) => (
 // Iconly Logout
 export const IconlyLogout = (props: IconlyIconProps) => (
     <IconWrapper {...props} viewBox="0 0 24 24">
-        <path d="M15 12H3" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M8 8L3.5 12.5L8 17" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M21 4V20C21 21.1046 20.1046 22 19 22H11" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M11 2H19C20.1046 2 21 2.89543 21 4" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M9 12H21" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M16 8L20.5 12.5L16 17" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M3 4V20C3 21.1046 3.89543 22 5 22H13" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M13 2H5C3.89543 2 3 2.89543 3 4" stroke={props.color || "currentColor"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </IconWrapper>
 );
 

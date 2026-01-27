@@ -391,6 +391,7 @@ export default function DriverDashboard() {
                             rating={4.8}
                             onlineHours={6}
                             isOnline={status === 'online'}
+                            driverName={currentDriver?.name}
                             onToggleOnline={handleToggleOnline}
                         />
                     </div>

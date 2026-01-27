@@ -13,6 +13,7 @@ import {
     PanelLeftClose,
     PanelLeft,
 } from 'lucide-react';
+import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 
 interface AdminSidebarProps {
     isOpen?: boolean;
@@ -83,7 +84,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, toggl
                     onClick={() => router.push('/login')}
                     className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-400 transition-all group whitespace-nowrap ${!isOpen ? 'justify-center' : ''}`}
                 >
-                    <LogOut className={`shrink-0 w-5 h-5 group-hover:text-red-600`} />
+                    <LogoutDoorIcon className={`shrink-0 w-6 h-6 text-slate-400 group-hover:text-red-600`} />
                     {isOpen && <span className="font-medium">Log Out</span>}
                 </button>
             </div>

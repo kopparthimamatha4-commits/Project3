@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, Search, HelpCircle, X, FileText, ExternalLink, Moon, Sun, User } from 'lucide-react';
+import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import Link from 'next/link';
@@ -177,7 +178,7 @@ export const AdminHeader: React.FC = () => {
                     onClick={toggleTheme}
                     className="w-10 h-10 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
-                    {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                    <ThemeToggleIcon isDark={theme === 'dark'} />
                 </button>
 
                 {/* Quick Help */}
