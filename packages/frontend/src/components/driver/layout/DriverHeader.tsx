@@ -1,11 +1,14 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Shield, ChevronRight } from 'lucide-react';
+import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Shield, ChevronRight, MapPin, MapPinOff, RotateCw } from 'lucide-react';
 import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
+import { AnimatedName } from '@/components/common/AnimatedName';
 
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useLocation } from '@/context/LocationContext';
 import { useRouter } from 'next/router';
+import { api } from '@/services/api';
 
 interface DriverHeaderProps {
     onMenuClick: () => void;
@@ -17,6 +20,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
     const router = useRouter();
     const { user } = useAuth() || {};
     const { theme, setTheme } = useTheme();
+    const { locationEnabled, setLocationEnabled, retryLocationUpdate } = useLocation();
 
     // Notification State
     const [showNotifications, setShowNotifications] = useState(false);
@@ -26,12 +30,27 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
         { id: 2, title: 'High Demand', message: 'Surge pricing is active in Hitech City.', time: '4h ago', read: false },
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
-    const [currentTime, setCurrentTime] = useState(new Date());
+    const [locationName, setLocationName] = useState<string>("Locating...");
 
     useEffect(() => {
-        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-        return () => clearInterval(timer);
-    }, []);
+        if (locationEnabled && locationEnabled !== undefined) {
+            const fetchLocation = async () => {
+                try {
+                    const response = await api.get('/maps/reverse');
+                    if (response.success) { // api.get usually unwraps or returns structured response
+                        const address = response.data.address;
+                        const city = address.split(',')[1]?.trim() || "Hyderabad"; // Extract city properly
+                        setLocationName(city);
+                    }
+                } catch (err) {
+                    setLocationName("Hyderabad");
+                }
+            };
+            fetchLocation();
+        } else {
+            setLocationName("Location Disabled");
+        }
+    }, [locationEnabled, retryLocationUpdate]);
 
 
 
@@ -89,18 +108,18 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                     </button>
 
                     <div className="hidden md:flex flex-col items-start gap-2.5">
-                        {/* Driver Badge */}
-                        <span className="px-2.5 py-[3px] rounded text-[11px] font-black text-white uppercase tracking-wider shadow-sm leading-none" style={{ backgroundColor: '#005f4e' }}>
-                            Driver
-                        </span>
+                        {/* Animated Name Badge */}
+                        <div
+                            className="flex flex-col items-start gap-1 cursor-pointer"
+                            onClick={() => router.push('/driver/dashboard')}
+                        >
+                            <AnimatedName name={user?.name || "Rajesh Kumar"} color="#005f4e" />
 
-                        {/* Date & Time moved here */}
-                        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-none pl-0.5">
-                            <span className="uppercase tracking-wider">{new Intl.DateTimeFormat('en-IN', { weekday: 'short', month: 'short', day: 'numeric' }).format(currentTime)}</span>
-                            <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
-                            <span className="text-slate-700 dark:text-slate-300 tabular-nums">
-                                {currentTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
-                            </span>
+                            {/* Location - Single line, small */}
+                            <div className="flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-none pl-0.5">
+                                <MapPin size={10} className="text-slate-400" />
+                                <span className="uppercase tracking-wider truncate max-w-[120px]">{locationName}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -108,6 +127,24 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
 
                 {/* Right: Actions & Profile */}
                 <div className="flex items-center gap-3">
+                    {/* Location Controls */}
+                    <div className="flex items-center gap-1 border-r border-slate-200 dark:border-slate-800 pr-3 mr-1">
+                        <button
+                            onClick={() => setLocationEnabled(!locationEnabled)}
+                            className={`w-9 h-9 flex items-center justify-center transition-colors rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 ${locationEnabled ? 'text-[#005f4e]' : 'text-slate-400'}`}
+                            title={locationEnabled ? "Disable Location" : "Enable Location"}
+                        >
+                            {locationEnabled ? <MapPin size={18} /> : <MapPinOff size={18} />}
+                        </button>
+                        <button
+                            onClick={retryLocationUpdate}
+                            className="w-9 h-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full"
+                            title="Update Location"
+                        >
+                            <RotateCw size={16} />
+                        </button>
+                    </div>
+
                     {/* Theme Toggle */}
                     <button
                         onClick={toggleTheme}

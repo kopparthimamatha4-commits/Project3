@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, PanelLeftClose, Bell, User, Moon, Sun, Trash2, X, Check, MapPin, MapPinOff, RotateCw, ChevronRight } from 'lucide-react';
 import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
+import { AnimatedName } from '@/components/common/AnimatedName';
 
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -37,12 +38,31 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
 
-    const [currentTime, setCurrentTime] = useState(new Date());
+    const [locationName, setLocationName] = useState<string>("Locating...");
 
     useEffect(() => {
-        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-        return () => clearInterval(timer);
-    }, []);
+        if (locationEnabled && locationEnabled !== undefined) {
+            // Mock fetch for now, matching the existing API structure
+            const fetchLocation = async () => {
+                try {
+                    // In a real app we would pass lat/lng
+                    // const { lat, lng } = currentLocation;
+                    const response = await api.get('/map/reverse');
+                    if (response.data.success) {
+                        // Extract city from mock: "Near Hitech City, Hyderabad" -> "Hyderabad" or full string
+                        const address = response.data.data.address;
+                        const city = address.split(',').pop()?.trim() || address;
+                        setLocationName(city);
+                    }
+                } catch (err) {
+                    setLocationName("Hyderabad"); // Fallback
+                }
+            };
+            fetchLocation();
+        } else {
+            setLocationName("Location Disabled");
+        }
+    }, [locationEnabled, retryLocationUpdate]);
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -90,18 +110,18 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                 {/* Left: Greeting & Name */}
                 {/* Left: Rider Badge & Time */}
                 <div className="flex flex-col items-start gap-2.5">
-                    {/* Rider Badge */}
-                    <span className="px-2.5 py-[3px] rounded text-[11px] font-black text-white uppercase tracking-wider shadow-sm leading-none" style={{ backgroundColor: '#000000' }}>
-                        Rider
-                    </span>
+                    {/* Animated Name Badge */}
+                    <div
+                        className="flex flex-col items-start gap-1 cursor-pointer"
+                        onClick={() => router.push('/rider/dashboard')}
+                    >
+                        <AnimatedName name={user?.name || "Sandeep Kumar"} color="#1e3a8a" />
 
-                    {/* Date & Time */}
-                    <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-none pl-0.5">
-                        <span className="uppercase tracking-wider">{new Intl.DateTimeFormat('en-IN', { weekday: 'short', month: 'short', day: 'numeric' }).format(currentTime)}</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
-                        <span className="text-slate-700 dark:text-slate-300 tabular-nums">
-                            {currentTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
-                        </span>
+                        {/* Location - Single line, small */}
+                        <div className="flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-none pl-0.5">
+                            <MapPin size={10} className="text-slate-400" />
+                            <span className="uppercase tracking-wider truncate max-w-[120px]">{locationName}</span>
+                        </div>
                     </div>
                 </div>
 

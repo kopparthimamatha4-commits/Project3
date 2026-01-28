@@ -12,10 +12,11 @@ interface DriverHomeStatsProps {
     isOnline: boolean;
     driverName?: string;
     onToggleOnline: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    minified?: boolean;
 }
 
 export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
-    earnings, trips, rating, onlineHours, isOnline, driverName = "Partner", onToggleOnline
+    earnings, trips, rating, onlineHours, isOnline, driverName = "Partner", onToggleOnline, minified = false
 }) => {
     const router = useRouter();
     const [topPlaces, setTopPlaces] = useState<any[]>([]);
@@ -24,6 +25,8 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
 
     // Fetch top places
     useEffect(() => {
+        if (minified) return; // Skip fetching heavy data if minified
+
         const fetchData = async () => {
             try {
                 const placesRes = await api.get('/driver/dashboard/DRV-001/top-places');
@@ -45,7 +48,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
         };
 
         fetchData();
-    }, []);
+    }, [minified]);
 
     const handleViewEarningsDetails = () => {
         router.push('/driver/earnings');
@@ -66,6 +69,70 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
             default: return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400';
         }
     };
+
+    if (minified) {
+        return (
+            <div className="h-full bg-slate-50 dark:bg-slate-900 overflow-y-auto">
+                {/* Compact Header */}
+                <div className="p-4 border-b border-slate-100 dark:border-slate-800">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">Overview</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Your daily summary</p>
+                </div>
+
+                {/* Compact Stats Grid */}
+                <div className="p-4 grid grid-cols-2 gap-3">
+                    <div className="p-3 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700">
+                        <div className="flex items-center gap-2 mb-1">
+                            <IndianRupee size={16} className="text-emerald-600" />
+                            <span className="text-xs text-slate-500">Earnings</span>
+                        </div>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.today}</p>
+                    </div>
+
+                    <div className="p-3 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700">
+                        <div className="flex items-center gap-2 mb-1">
+                            <Target size={16} className="text-blue-600" />
+                            <span className="text-xs text-slate-500">Trips</span>
+                        </div>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">{trips.today}</p>
+                    </div>
+
+                    <div className="p-3 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700">
+                        <div className="flex items-center gap-2 mb-1">
+                            <Clock size={16} className="text-purple-600" />
+                            <span className="text-xs text-slate-500">Hours</span>
+                        </div>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">{onlineHours}h</p>
+                    </div>
+
+                    <div className="p-3 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700">
+                        <div className="flex items-center gap-2 mb-1">
+                            <Star size={16} className="text-yellow-500" />
+                            <span className="text-xs text-slate-500">Rating</span>
+                        </div>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">{rating}</p>
+                    </div>
+                </div>
+
+                {/* Tips Section Simplification */}
+                <div className="px-4 pb-4">
+                    <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/10 dark:to-teal-900/10 rounded-xl border border-emerald-100 dark:border-emerald-900/20">
+                        <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
+                                <Zap size={16} className="text-emerald-600 dark:text-emerald-400" />
+                            </div>
+                            <div>
+                                <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">Busy Area Nearby</h4>
+                                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                    Hitech City is experiencing high demand. Head there to get more rides!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
