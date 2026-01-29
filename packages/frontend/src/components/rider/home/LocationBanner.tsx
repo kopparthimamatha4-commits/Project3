@@ -24,8 +24,8 @@ export const LocationBanner: React.FC<LocationBannerProps> = ({
                         <Search size={16} strokeWidth={2.5} />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-0.5">Where to?</p>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{currentLocation}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-0.5">Where to?</p>
+                        <p className="text-sm text-slate-900 dark:text-white truncate">{currentLocation}</p>
                     </div>
                 </button>
 
@@ -33,11 +33,11 @@ export const LocationBanner: React.FC<LocationBannerProps> = ({
                 <div className="flex sm:w-auto">
                     <button className="flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-2 p-3 min-w-[90px] hover:bg-slate-50 dark:hover:bg-slate-800 border-r border-slate-100 dark:border-slate-800 transition-colors">
                         <LuMapPinHouse size={18} className="text-slate-500 dark:text-slate-400" />
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Home</span>
+                        <span className="text-xs text-slate-700 dark:text-slate-300">Home</span>
                     </button>
                     <button className="flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-2 p-3 min-w-[90px] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                         <Briefcase size={18} className="text-slate-500 dark:text-slate-400" />
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Work</span>
+                        <span className="text-xs text-slate-700 dark:text-slate-300">Work</span>
                     </button>
                 </div>
             </div>

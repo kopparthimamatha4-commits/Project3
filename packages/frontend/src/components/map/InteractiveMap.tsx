@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap } from 'react-leaflet';
+import React, { useEffect, useRef, useMemo } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-routing-machine';
@@ -16,50 +16,46 @@ const createIcon = (svg: string, size: [number, number], anchor: [number, number
     });
 };
 
-const pickupIcon = createIcon(
-    `<svg viewBox="0 0 24 24" fill="none" class="w-full h-full drop-shadow-xl">
-      <path d="M12 2C7.58 2 4 5.58 4 10C4 15.5 12 22 12 22C12 22 20 15.5 20 10C20 5.58 16.42 2 12 2Z" fill="#10B981" stroke="white" stroke-width="1.5"/>
-      <circle cx="12" cy="10" r="3.5" fill="white"/>
-    </svg>`,
-    [48, 48],
-    [24, 48]
-);
+// Helper to create blinking icon dynamically based on theme
+const createBlinkingLocationIcon = (theme: 'driver' | 'rider') => {
+    // Driver: Emerald (Green), Rider: Sky (Blue)
+    const colorClasses = theme === 'driver'
+        ? { dot: 'bg-emerald-500', ping: 'bg-emerald-600', fill: '#047857' }
+        : { dot: 'bg-sky-500', ping: 'bg-sky-600', fill: '#0369a1' };
 
-const dropoffIcon = createIcon(
-    `<svg viewBox="0 0 24 24" fill="none" class="w-full h-full drop-shadow-xl">
-      <path d="M12 2C7.58 2 4 5.58 4 10C4 15.5 12 22 12 22C12 22 20 15.5 20 10C20 5.58 16.42 2 12 2Z" fill="#EF4444" stroke="white" stroke-width="1.5"/>
-      <rect x="9" y="7" width="6" height="6" fill="white" rx="1"/>
-    </svg>`,
-    [48, 48],
-    [24, 48]
-);
-
-const createDriverProfileIcon = () => {
-    // Uses a placeholder or default driver image if no dynamic one is passed
-    // In a real app, you'd generate this L.DivIcon with the specific driver's image URL
     return new L.DivIcon({
         html: `
-            <div class="relative w-12 h-12">
-                <div class="absolute inset-0 bg-white rounded-full p-0.5 shadow-lg border-2 border-slate-900">
-                    <img src="/rider-app-assets/standard-driver.png" class="w-full h-full rounded-full object-cover" alt="Driver" />
-                </div>
-                <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-4 bg-slate-900 rotate-45 transform origin-center -z-10"></div>
+            <div class="relative flex flex-col items-center justify-center w-8 h-8">
+                 <span class="absolute inline-flex h-full w-full rounded-full ${colorClasses.ping} opacity-20 animate-ping"></span>
+                 <div class="relative z-10 drop-shadow-md transition-transform hover:scale-110">
+                    <svg viewBox="0 0 24 24" fill="${colorClasses.fill}" stroke="white" stroke-width="1.5" class="w-6 h-6">
+                        <path d="M12 2C7.58 2 4 5.58 4 10C4 15.5 12 22 12 22C12 22 20 15.5 20 10C20 5.58 16.42 2 12 2Z" />
+                        <circle cx="12" cy="10" r="3" fill="white"/>
+                    </svg>
+                 </div>
             </div>
         `,
         className: 'bg-transparent',
-        iconSize: [48, 48],
-        iconAnchor: [24, 52],
-        popupAnchor: [0, -52]
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -32]
     });
 };
 
-const driverIcon = createIcon(
-    `<svg viewBox="0 0 24 24" fill="#64748B" stroke="white" stroke-width="1.5" class="w-full h-full filter drop-shadow-md opacity-70">
-       <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
-    </svg>`,
-    [24, 24],
-    [12, 12]
+// Minimal Pickup Icon (Small Green Dot)
+const minimalPickupIcon = createIcon(
+    `<div class="w-3 h-3 bg-emerald-500 rounded-full border-2 border-white shadow-md"></div>`,
+    [12, 12],
+    [6, 6]
 );
+
+// Minimal Dropoff Icon (Small Red Square)
+const minimalDropoffIcon = createIcon(
+    `<div class="w-3 h-3 bg-red-500 rounded-sm border-2 border-white shadow-md"></div>`,
+    [12, 12],
+    [6, 6]
+);
+
 
 // --- Components ---
 
@@ -193,9 +189,7 @@ const RoutingMachine: React.FC<{
                 routingControlRef.current = null;
             }
         };
-        // We generally only want to create this once. 
-        // If color changes, we might need to recreate, but currently color is static.
-    }, [map]); // Removed start, end, color from dependency to prevent re-creation
+    }, [map]);
 
     // 2. Update Waypoints (Run when start/end changes)
     useEffect(() => {
@@ -223,12 +217,13 @@ interface InteractiveMapProps {
     zoom: number;
     pickup?: { lat: number; lng: number; name?: string } | null;
     dropoff?: { lat: number; lng: number; name?: string } | null;
-    driverLocation?: { lat: number; lng: number } | null;
+    driverLocation?: { lat: number; lng: number; name?: string } | null;
     showSurge?: boolean;
     showTraffic?: boolean;
     routeStatus?: 'idle' | 'searching' | 'driver_found' | 'assigned' | 'arriving' | 'arrived' | 'in_progress' | 'completed' | 'history';
     nearbyDrivers?: { lat: number; lng: number }[];
     routePolyline?: [number, number][];
+    theme?: 'driver' | 'rider';
 }
 
 const InteractiveMap: React.FC<InteractiveMapProps> = ({
@@ -241,33 +236,33 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
     showTraffic = false,
     routeStatus = 'idle',
     nearbyDrivers = [],
-    routePolyline = []
+    routePolyline = [],
+    theme = 'driver'
 }) => {
+    // Memoize the blinking icon based on theme
+    const blinkingIcon = useMemo(() => createBlinkingLocationIcon(theme), [theme]);
+
     // Simulated Surge Zones
     const surgeZones = [
         { lat: 17.4435, lng: 78.3772, radius: 1500, color: '#EF4444', intensity: 0.3 }, // Hitech City (Red)
         { lat: 17.4062, lng: 78.4691, radius: 1200, color: '#F59E0B', intensity: 0.3 }, // Birla Mandir (Orange)
     ];
 
-    // Determine Route Color based on status
-    const getRouteColor = () => {
-        return '#1A3A86'; // Always Deep Dark Blue for active routes
-    };
+    // Determine Route Color based on status - Minimal Dark
+    const getRouteColor = () => '#1e293b'; // Slate 800
 
     // Determine Route Endpoints
     let routeStart = null;
     let routeEnd = null;
 
     if (routeStatus === 'driver_found' || routeStatus === 'assigned' || routeStatus === 'arriving') {
-        // Driver to Pickup (Screen 3)
-        // Ensure we show route immediately when driver is found
+        // Driver to Pickup
         if (driverLocation && pickup) {
             routeStart = driverLocation;
             routeEnd = pickup;
         }
     } else if (routeStatus === 'in_progress') {
-        // Pickup (or Driver curr loc) to Dropoff (Screen 5)
-        // For smoother visual, we route from DriverLoc to Dropoff, as Driver is moving
+        // Pickup (or Driver curr loc) to Dropoff
         if (driverLocation && dropoff) {
             routeStart = driverLocation;
             routeEnd = dropoff;
@@ -279,36 +274,24 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
         // Static route from Pickup to Dropoff for history/preview
         routeStart = pickup;
         routeEnd = dropoff;
-    } else if (routeStatus !== 'idle' && routeStatus !== 'searching' && routeStatus !== 'completed' && pickup && dropoff) {
-        // This catch-all usually isn't needed if states are strict, but good for preview.
-        // Screen 4 (Arrived) - keep exhibiting Driver->Pickup or just Pickup pin?
-        // Usually when arrived, no route line is needed, just the pins.
-        // But if we want to show route to dropoff *ready* to go:
-        // routeStart = pickup; routeEnd = dropoff;
     }
 
     return (
         <MapContainer
             center={center}
             zoom={zoom}
-            style={{ height: '100%', width: '100%', background: '#111827' }}
+            style={{ height: '100%', width: '100%', background: '#f8fafc' }}
             zoomControl={false}
+            attributionControl={false}
             className="z-0"
         >
             <MapResizer />
+            <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
 
-            {/* Google Maps Tiles */}
-            <TileLayer
-                attribution='&copy; Google Maps'
-                url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-            />
-
-            {/* Only auto-update map center when idle or searching */}
             {(routeStatus === 'idle' || routeStatus === 'searching') && (
                 <MapUpdater center={center} zoom={zoom} />
             )}
 
-            {/* Surge Zones */}
             {showSurge && surgeZones.map((zone, idx) => (
                 <Circle
                     key={idx}
@@ -316,23 +299,21 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
                     radius={zone.radius}
                     pathOptions={{
                         fillColor: zone.color,
-                        fillOpacity: zone.intensity,
+                        fillOpacity: 0.15,
                         color: 'transparent',
                     }}
                 />
             ))}
 
-            {/* Nearby Drivers (Ghost) */}
             {nearbyDrivers.map((driver, idx) => (
                 <Marker
                     key={`nearby-${idx}`}
                     position={[driver.lat, driver.lng]}
-                    icon={driverIcon}
-                    opacity={0.6}
+                    icon={blinkingIcon}
+                    opacity={0.4}
                 />
             ))}
 
-            {/* Dynamic Routing (Driver -> Pickup OR Pickup -> Dropoff) */}
             {routeStart && routeEnd && (
                 <RoutingMachine
                     start={routeStart}
@@ -341,24 +322,27 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
                 />
             )}
 
-            {/* Markers */}
             {pickup && (
-                <Marker position={[pickup.lat, pickup.lng]} icon={pickupIcon}>
-                    <Popup className="font-sans font-bold text-slate-700">Pickup: {pickup.name || 'Here'}</Popup>
+                <Marker position={[pickup.lat, pickup.lng]} icon={minimalPickupIcon}>
+                    <Tooltip permanent direction="top" offset={[0, -10]} className="!bg-transparent !border-0 !shadow-none !text-slate-900 text-[10px] font-medium !p-0 font-sans backdrop-blur-none">
+                        {pickup.name || 'Pickup'}
+                    </Tooltip>
                 </Marker>
             )}
 
-            {/* Show Dropoff marker only if we have one (bookings) */}
             {dropoff && (
-                <Marker position={[dropoff.lat, dropoff.lng]} icon={dropoffIcon}>
-                    <Popup className="font-sans font-bold text-slate-700">Dropoff: {dropoff.name || 'Destination'}</Popup>
+                <Marker position={[dropoff.lat, dropoff.lng]} icon={minimalDropoffIcon}>
+                    <Tooltip permanent direction="bottom" offset={[0, 10]} className="!bg-transparent !border-0 !shadow-none !text-slate-900 text-[10px] font-medium !p-0 font-sans backdrop-blur-none">
+                        {dropoff.name || 'Dropoff'}
+                    </Tooltip>
                 </Marker>
             )}
 
-            {/* Active Driver Marker (with rotation/profile) */}
             {driverLocation && (
-                <Marker position={[driverLocation.lat, driverLocation.lng]} icon={createDriverProfileIcon()} zIndexOffset={1000}>
-                    <Popup className="font-sans font-bold text-slate-700">Your Driver</Popup>
+                <Marker position={[driverLocation.lat, driverLocation.lng]} icon={blinkingIcon} zIndexOffset={1000}>
+                    <Tooltip permanent direction="bottom" offset={[0, 5]} className="!bg-transparent !border-0 !shadow-none !text-slate-900 text-[10px] font-medium !p-0 font-sans backdrop-blur-none">
+                        {driverLocation.name || 'My Location'}
+                    </Tooltip>
                 </Marker>
             )}
 

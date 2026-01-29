@@ -171,7 +171,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                                 <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900">
                                     <h3 className="font-bold text-slate-900 dark:text-white">Notifications</h3>
                                     {notifications.length > 0 && (
-                                        <button onClick={clearAllNotifications} className="text-xs font-bold text-slate-500 hover:text-red-500">Clear All</button>
+                                        <button onClick={clearAllNotifications} className="text-xs text-slate-500 hover:text-red-500">Clear All</button>
                                     )}
                                 </div>
                                 <div className="max-h-[300px] overflow-y-auto">
@@ -181,7 +181,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                                         notifications.map((notif) => (
                                             <div key={notif.id} className="p-4 border-b border-slate-50 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" onClick={() => markAsRead(notif.id)}>
                                                 <div className="flex justify-between items-start mb-1">
-                                                    <h4 className={`text-sm ${notif.read ? 'text-slate-500 font-medium' : 'text-slate-900 dark:text-white font-bold'}`}>{notif.title}</h4>
+                                                    <h4 className={`text-sm ${notif.read ? 'text-slate-500 font-medium' : 'text-slate-900 dark:text-white font-semibold'}`}>{notif.title}</h4>
                                                     <span className="text-[10px] text-slate-400">{notif.time}</span>
                                                 </div>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">{notif.message}</p>
@@ -195,7 +195,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                                             setShowNotifications(false);
                                             router.push('/driver/notifications');
                                         }}
-                                        className="w-full py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-2"
+                                        className="w-full py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-2"
                                     >
                                         View More Notifications <ChevronRight size={12} />
                                     </button>

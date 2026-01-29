@@ -146,7 +146,7 @@ export const DriverTripControls: React.FC<TripControlsProps> = ({
                             text="VERIFY & START"
                             onClick={handleOtpSubmit}
                             bgColor="bg-emerald-600"
-                            className="flex-1 py-4 text-base font-black tracking-widest rounded-xl"
+                            className="flex-1 py-4 text-base font-bold tracking-widest rounded-xl"
                             disabled={enteredOtp.length < 4}
                         />
                     </div>
@@ -160,7 +160,7 @@ export const DriverTripControls: React.FC<TripControlsProps> = ({
                         <ShineButton
                             text="ARRIVED AT PICKUP"
                             onClick={onArrive}
-                            className="w-full py-4 text-base font-black tracking-widest rounded-xl"
+                            className="w-full py-4 text-base font-bold tracking-widest rounded-xl"
                         />
                     )}
 
@@ -183,8 +183,8 @@ export const DriverTripControls: React.FC<TripControlsProps> = ({
                         <div className="space-y-4">
                             <div className="flex justify-between items-end border-t border-slate-100 dark:border-slate-800 pt-4">
                                 <div>
-                                    <p className="text-xs text-slate-500 font-bold uppercase">Estimated Fare</p>
-                                    <p className="text-3xl font-black text-slate-900 dark:text-white">₹{fare}</p>
+                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Estimated Fare</p>
+                                    <h1 className="text-5xl font-bold text-slate-900 dark:text-white mb-4">₹{fare}</h1>
                                 </div>
                                 <Button variant="ghost" className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20" onClick={onEmergency}>
                                     <Shield size={18} className="mr-2" /> SOS

@@ -156,7 +156,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                             }}
                             className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full transition-colors outline-none focus:ring-2 focus:ring-slate-400"
                         >
-                            <span className="text-[10px] font-bold text-slate-700 max-w-[80px] truncate">
+                            <span className="text-[10px] bg-transparent text-slate-700 max-w-[80px] truncate">
                                 {bookingFor.type === 'me' ? 'For Me' : (bookingFor.name || 'Friend')}
                             </span>
                             <FaChevronDown size={8} className="text-slate-500" />
@@ -186,7 +186,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                             setIsContactModalOpen(true);
                                             setIsDropdownOpen(false);
                                         }}
-                                        className={`w-full text-left px-4 py-3 text-xs font-bold flex items-center gap-2 hover:bg-slate-50 transition-colors ${bookingFor.type === 'other' ? 'text-slate-900 bg-slate-50' : 'text-slate-600'}`}
+                                        className={`w-full text-left px-4 py-3 text-xs flex items-center gap-2 hover:bg-slate-50 transition-colors ${bookingFor.type === 'other' ? 'text-slate-900 bg-slate-50' : 'text-slate-600'}`}
                                     >
                                         <div className={`w-2 h-2 rounded-full ${bookingFor.type === 'other' ? 'bg-slate-900' : 'bg-slate-200'}`}></div>
                                         Someone else
@@ -224,7 +224,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                     onChange={(e) => setPickupQuery(e.target.value)}
                                     onFocus={() => setActiveInput('pickup')}
                                     placeholder="Pickup location"
-                                    className="bg-transparent w-full text-xs font-bold text-slate-900 outline-none placeholder:text-slate-400"
+                                    className="bg-transparent w-full text-xs text-slate-900 outline-none placeholder:text-slate-400"
                                     autoFocus
                                 />
                                 {pickupLocation ? <div onClick={() => { setPickupQuery(''); setPickupLocation(null); setActiveInput('pickup') }}><FaTimes size={10} className="text-slate-400" /></div> : <FaSearch size={10} className="text-slate-400 shrink-0" />}
@@ -238,7 +238,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                         onChange={(e) => handleStopChange(stop.id, e.target.value)}
                                         onFocus={() => setActiveInput(stop.id)}
                                         placeholder="Add stop"
-                                        className="bg-transparent w-full text-xs font-bold text-slate-900 outline-none placeholder:text-slate-400"
+                                        className="bg-transparent w-full text-xs text-slate-900 outline-none placeholder:text-slate-400"
                                     />
                                     <div onClick={() => handleRemoveStop(stop.id)} className="p-1 cursor-pointer"><FaTimes size={10} className="text-slate-400" /></div>
                                 </div>
@@ -252,7 +252,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                         onChange={(e) => setDropoffQuery(e.target.value)}
                                         onFocus={() => setActiveInput('dropoff')}
                                         placeholder="Where to?"
-                                        className="bg-transparent w-full text-xs font-bold text-slate-900 outline-none placeholder:text-slate-400"
+                                        className="bg-transparent w-full text-xs text-slate-900 outline-none placeholder:text-slate-400"
                                     />
                                     {dropoffLocation ? <div onClick={() => { setDropoffQuery(''); setDropoffLocation(null); setActiveInput('dropoff') }}><FaTimes size={10} className="text-slate-400" /></div> : null}
                                 </div>
@@ -274,7 +274,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                 {activeInput ? (
                     // SUGGESTIONS LIST
                     <div className="p-4">
-                        <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 pl-1">Suggestions</h3>
+                        <h3 className="text-[10px] text-slate-400 uppercase tracking-wider mb-2 pl-1">Suggestions</h3>
                         <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
                             {filteredLocations.map((loc, i) => (
                                 <button
@@ -286,7 +286,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                         {loc.icon || <FaMapMarkerAlt size={10} />}
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="text-xs font-bold text-slate-700">{loc.name}</div>
+                                        <div className="text-xs text-slate-700">{loc.name}</div>
                                         <div className="text-[10px] text-slate-400 truncate">{loc.address}</div>
                                     </div>
                                 </button>
@@ -305,7 +305,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                     className="bg-white border border-slate-200 shadow-sm rounded-full px-3 py-1.5 flex items-center gap-2 active:bg-slate-50 transition-all"
                                 >
                                     {vehicleType === 'four_wheeler' ? <FaCar className="text-slate-700" size={12} /> : <FaMotorcycle className="text-slate-700" size={12} />}
-                                    <span className="text-[10px] font-bold text-slate-700">{vehicleType === 'four_wheeler' ? 'My Car' : 'My Bike'}</span>
+                                    <span className="text-[10px] text-slate-700">{vehicleType === 'four_wheeler' ? 'My Car' : 'My Bike'}</span>
                                     <FaChevronDown size={8} className="text-slate-400" />
                                 </button>
                             </div>
@@ -317,7 +317,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                     className="bg-white border border-slate-200 shadow-sm rounded-full px-3 py-1.5 flex items-center gap-2 active:bg-slate-50 transition-all"
                                 >
                                     <div className={`w-1.5 h-1.5 rounded-full ${driverType === 'standard' ? 'bg-blue-500' : 'bg-amber-500'}`}></div>
-                                    <span className="text-[10px] font-bold text-slate-700">{driverType === 'standard' ? 'Standard' : 'Premium'}</span>
+                                    <span className="text-[10px] text-slate-700">{driverType === 'standard' ? 'Standard' : 'Premium'}</span>
                                     <FaChevronDown size={8} className="text-slate-400" />
                                 </button>
                             </div>
@@ -332,7 +332,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                                     stops={stops.map(s => s.location!).filter(Boolean)}
                                 />
                                 {/* Overlay Stats */}
-                                <div className="absolute top-2 right-2 bg-white/90 backdrop-blur px-2 py-1 rounded-md text-[10px] font-bold shadow-sm border border-slate-200 z-[400] flex items-center gap-1">
+                                <div className="absolute top-2 right-2 bg-white/90 backdrop-blur px-2 py-1 rounded-md text-[10px] shadow-sm border border-slate-200 z-[400] flex items-center gap-1">
                                     <FaClock size={8} className="text-slate-500" />
                                     <span>24 min • 8.2 km</span>
                                 </div>
@@ -344,7 +344,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                             <div className="mx-4 mt-3 bg-indigo-50 border border-indigo-100 p-3 rounded-lg flex items-center gap-3">
                                 <div className="p-2 bg-white rounded-full text-indigo-500 shadow-sm"><FaUserPlus size={12} /></div>
                                 <div>
-                                    <div className="text-[10px] font-bold text-indigo-900">Ride for {bookingFor.name}</div>
+                                    <div className="text-[10px] font-medium text-indigo-900">Ride for {bookingFor.name}</div>
                                     <div className="text-[9px] text-indigo-500 font-mono">{bookingFor.phone}</div>
                                 </div>
                             </div>
@@ -354,7 +354,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                         <div className="px-4 py-3">
                             <button
                                 onClick={() => onFindDrivers({ pickup: pickupLocation, dropoff: dropoffLocation, stops, vehicleType, driverType, bookingFor })}
-                                className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-xs shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                                className="w-full bg-slate-900 text-white py-3 rounded-xl font-medium text-xs shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                             >
                                 <span>Find Drivers</span>
                             </button>
@@ -373,8 +373,8 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
 
                         <div className="flex justify-between items-start mb-6">
                             <div>
-                                <h3 className="text-xl font-black text-slate-900 tracking-tight">Guest Ride</h3>
-                                <p className="text-[11px] font-medium text-slate-400 mt-1">Book for a friend or family member</p>
+                                <h3 className="text-xl font-bold text-slate-900 tracking-tight">Guest Ride</h3>
+                                <p className="text-[11px] text-slate-400 mt-1">Book for a friend or family member</p>
                             </div>
                             <button
                                 onClick={() => setIsContactModalOpen(false)}
@@ -387,13 +387,13 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                         <div className="space-y-4">
                             {/* Name Input */}
                             <div className="group bg-slate-50 hover:bg-slate-100 focus-within:bg-white rounded-2xl px-5 py-3 transition-all border border-transparent focus-within:border-slate-900 focus-within:shadow-[0_4px_20px_-10px_rgba(0,0,0,0.1)]">
-                                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1 group-focus-within:text-slate-900 transition-colors">Name</label>
+                                <label className="block text-[9px] text-slate-400 uppercase tracking-wider mb-1 group-focus-within:text-slate-900 transition-colors">Name</label>
                                 <div className="flex items-center gap-3">
                                     <FaRegUser className="text-slate-300 group-focus-within:text-slate-900 transition-colors" size={12} />
                                     <input
                                         value={contactName}
                                         onChange={(e) => setContactName(e.target.value)}
-                                        className="w-full bg-transparent text-sm font-bold text-slate-900 outline-none placeholder:text-slate-300"
+                                        className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-300"
                                         placeholder="Enter name"
                                         autoFocus
                                     />
@@ -402,13 +402,13 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
 
                             {/* Phone Input */}
                             <div className="group bg-slate-50 hover:bg-slate-100 focus-within:bg-white rounded-2xl px-5 py-3 transition-all border border-transparent focus-within:border-slate-900 focus-within:shadow-[0_4px_20px_-10px_rgba(0,0,0,0.1)]">
-                                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1 group-focus-within:text-slate-900 transition-colors">Mobile Number</label>
+                                <label className="block text-[9px] text-slate-400 uppercase tracking-wider mb-1 group-focus-within:text-slate-900 transition-colors">Mobile Number</label>
                                 <div className="flex items-center gap-3">
                                     <FaMobileAlt className="text-slate-300 group-focus-within:text-slate-900 transition-colors" size={12} />
                                     <input
                                         value={contactPhone}
                                         onChange={(e) => setContactPhone(e.target.value)}
-                                        className="w-full bg-transparent text-sm font-bold text-slate-900 outline-none placeholder:text-slate-300"
+                                        className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-300"
                                         placeholder="Enter number"
                                         type="tel"
                                     />
@@ -418,7 +418,7 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
                             <button
                                 onClick={handleConfirmContact}
                                 disabled={!contactName || !contactPhone}
-                                className="w-full mt-4 bg-slate-900 text-white py-4 rounded-2xl font-bold text-sm shadow-xl shadow-slate-900/20 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 transition-all"
+                                className="w-full mt-4 bg-slate-900 text-white py-4 rounded-2xl font-medium text-sm shadow-xl shadow-slate-900/20 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 transition-all"
                             >
                                 Confirm Details
                             </button>

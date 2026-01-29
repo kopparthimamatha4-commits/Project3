@@ -198,7 +198,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                         {membershipType !== 'premium' && (
                             <button
                                 onClick={handleUpgradeClick}
-                                className={`px-4 py-2 rounded-lg text-white font-semibold text-sm transition-all shadow-sm ${membershipType === 'gold'
+                                className={`px-4 py-2 rounded-lg text-white font-medium text-sm transition-all shadow-sm ${membershipType === 'gold'
                                     ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700'
                                     : 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700'
                                     }`}
@@ -221,7 +221,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Today's Earnings</h2>
                             <button
                                 onClick={handleViewEarningsDetails}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
+                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs flex items-center gap-1 transition-colors"
                             >
                                 <IndianRupee size={14} />
                                 View Details
@@ -285,7 +285,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Top Places (This Week)</h2>
                             <button
                                 onClick={handleViewAllPlaces}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
+                                className="px-3 py-1.5 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs flex items-center gap-1 transition-colors"
                             >
                                 <MapPin size={14} />
                                 View All
@@ -299,11 +299,11 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                                             <Navigation size={14} />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{place.name}</p>
+                                            <p className="text-sm font-medium text-slate-900 dark:text-white">{place.name}</p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">{place.trips} trips • ₹{place.earnings}</p>
                                         </div>
                                     </div>
-                                    <span className={`px-2 py-1 rounded text-xs font-medium ${getDemandColor(place.demand)}`}>
+                                    <span className={`px-2 py-1 rounded text-xs ${getDemandColor(place.demand)}`}>
                                         {place.demand}
                                     </span>
                                 </div>
@@ -391,7 +391,7 @@ const PerformanceBar: React.FC<{
     return (
         <div>
             <div className="flex justify-between mb-1.5">
-                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{label}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">{label}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white">{value}%</span>
             </div>
             <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">

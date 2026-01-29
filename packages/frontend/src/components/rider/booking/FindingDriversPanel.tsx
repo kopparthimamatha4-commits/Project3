@@ -61,7 +61,7 @@ export const FindingDriversPanel: React.FC<FindingDriversPanelProps> = ({
                 <div className="flex items-start gap-3">
                     <div className="mt-1 w-2 h-2 rounded-full bg-green-500 shrink-0 shadow-sm" />
                     <div className="flex-1 min-w-0">
-                        <p className="text-[10px] uppercase font-bold text-slate-400">Pick Up</p>
+                        <p className="text-[10px] uppercase text-slate-400">Pick Up</p>
                         <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{pickupLocation}</p>
                     </div>
                 </div>
@@ -71,7 +71,7 @@ export const FindingDriversPanel: React.FC<FindingDriversPanelProps> = ({
                 <div className="flex items-start gap-3">
                     <div className="mt-1 w-2 h-2 rounded-sm bg-red-500 shrink-0 shadow-sm" />
                     <div className="flex-1 min-w-0">
-                        <p className="text-[10px] uppercase font-bold text-slate-400">Drop Off</p>
+                        <p className="text-[10px] uppercase text-slate-400">Drop Off</p>
                         <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{dropoffLocation}</p>
                     </div>
                 </div>

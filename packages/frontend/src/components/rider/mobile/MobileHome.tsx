@@ -35,7 +35,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, onModeSe
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg h-9 px-3 flex items-center gap-3 transition-colors hover:bg-slate-100"
                 >
                     <div className="w-1.5 h-1.5 bg-slate-800 rounded-sm shrink-0"></div>
-                    <span className="text-xs font-semibold text-slate-400 flex-1 text-left">Where to?</span>
+                    <span className="text-xs text-slate-400 flex-1 text-left">Where to?</span>
                     <div className="text-slate-400">
                         <FaSearch size={10} />
                     </div>
@@ -54,7 +54,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, onModeSe
                             <div className={`w-11 h-11 rounded-xl ${s.color} flex items-center justify-center border border-slate-100`}>
                                 <s.icon size={18} color="currentColor" className="text-slate-700" />
                             </div>
-                            <span className="text-[9px] font-bold text-slate-500">{s.name}</span>
+                            <span className="text-[9px] text-slate-500">{s.name}</span>
                         </button>
                     ))}
                 </div>

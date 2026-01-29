@@ -7,6 +7,7 @@ import { IncomingRequestPanel } from '@/components/driver/booking/IncomingReques
 import { DriverTripControls } from '@/components/driver/booking/DriverTripControls';
 import { RideCompletionSummary } from '@/components/driver/booking/RideCompletionSummary';
 import { DriverOverviewSection } from '@/components/driver/dashboard/DriverOverviewSection';
+import WiFiLoader from '@/components/common/WiFiLoader';
 import { LocationPermission } from '@/components/shared/LocationPermission';
 import { io } from 'socket.io-client';
 import { api } from '@/services/api';
@@ -20,7 +21,7 @@ const DRIVER_PHASE2_DATA = {
     rides_today: 4
 };
 
-const DUMMY_DRIVER_LOC = { lat: 17.4400, lng: 78.3800 }; // Nearby
+const DUMMY_DRIVER_LOC = { lat: 17.4400, lng: 78.3800, name: "Madhapur, Hyderabad" }; // Nearby
 
 export default function DriverDashboard() {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -44,13 +45,11 @@ export default function DriverDashboard() {
                 const res = await api.get('/drivers/profile');
                 setCurrentDriver(res);
             } catch (error) {
-                // Fallback / Mock Data 
-                setCurrentDriver({
-                    id: 'driver-real-1',
-                    name: "Rajesh Kumar",
-                    rating: 4.9,
-                    currentLocation: DUMMY_DRIVER_LOC
-                });
+                console.error("Failed to fetch driver profile", error);
+                // Redirect or show error if strictly needed, but for now just don't load mock data.
+                if (window.confirm("Failed to load profile. Please login again.")) {
+                    window.location.href = '/login';
+                }
             }
         };
         fetchProfile();
@@ -181,10 +180,10 @@ export default function DriverDashboard() {
         >
             <div
                 ref={containerRef}
-                className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-h-full flex flex-col"
+                className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm min-h-full flex flex-col"
             >
                 {/* --- SPLIT VIEW AREA --- */}
-                <div className="flex-1 flex overflow-hidden shrink-0 h-[45vh] min-h-[380px] border-b border-slate-100 dark:border-slate-800">
+                <div className="flex-1 flex overflow-hidden min-h-[450px] border-b border-slate-100 dark:border-slate-800">
 
                     {/* LEFT PANEL: RESIZABLE */}
                     <div
@@ -236,15 +235,10 @@ export default function DriverDashboard() {
                                 <div className="h-full flex flex-col items-center justify-center p-6 relative overflow-hidden">
                                     <div className="absolute inset-0 bg-gradient-to-t from-emerald-50/30 via-transparent to-transparent dark:from-emerald-900/10 z-0"></div>
 
-                                    {/* Center Reload Icon */}
-                                    <div className="relative group cursor-pointer" onClick={handleDevSimulateRequest}>
-                                        <div className="absolute inset-0 bg-emerald-400/20 rounded-full blur-xl group-hover:bg-emerald-400/30 transition-all duration-500"></div>
-                                        <div className="relative w-24 h-24 bg-white dark:bg-slate-800 rounded-full shadow-xl shadow-emerald-100 dark:shadow-none border border-emerald-100 dark:border-emerald-900/30 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-                                            <RotateCw size={32} className="text-emerald-500 animate-[spin_3s_linear_infinite]" />
-                                        </div>
+                                    {/* New WiFi Loader */}
+                                    <div className="relative z-10 cursor-pointer p-8 transition-transform hover:scale-105 active:scale-95" onClick={handleDevSimulateRequest}>
+                                        <WiFiLoader text="finding requests..." />
                                     </div>
-
-                                    <h3 className="mt-6 text-sm font-bold text-slate-800 dark:text-white relative z-10">Finding Requests...</h3>
                                 </div>
                             )}
 

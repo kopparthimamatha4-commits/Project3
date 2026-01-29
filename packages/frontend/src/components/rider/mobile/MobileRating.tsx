@@ -36,14 +36,14 @@ export const MobileRating: React.FC<MobileRatingProps> = ({ onSubmit }) => {
                         value={feedback}
                         onChange={(e) => setFeedback(e.target.value)}
                         placeholder="Say something nice... (optional)"
-                        className="w-full bg-slate-50 rounded-xl p-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none mb-6 min-h-[80px]"
+                        className="w-full bg-slate-50 rounded-xl p-4 text-xs text-slate-900 placeholder:text-slate-400 outline-none mb-6 min-h-[80px]"
                     />
                 )}
 
                 <button
                     onClick={onSubmit}
                     disabled={rating === 0}
-                    className="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-sm shadow-lg disabled:opacity-50 disabled:shadow-none transition-all active:scale-[0.98]"
+                    className="w-full bg-slate-900 text-white py-4 rounded-xl font-medium text-sm shadow-lg disabled:opacity-50 disabled:shadow-none transition-all active:scale-[0.98]"
                 >
                     Submit Review
                 </button>

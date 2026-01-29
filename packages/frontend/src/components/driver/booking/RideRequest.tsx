@@ -117,13 +117,13 @@ export const RideRequest: React.FC<RideRequestProps> = ({
                 <div className="grid grid-cols-2 gap-3 pt-2">
                     <button
                         onClick={onDecline}
-                        className="py-3 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"
+                        className="py-3 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"
                     >
                         Decline
                     </button>
                     <button
                         onClick={onAccept}
-                        className="py-3 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white font-semibold transition-colors text-sm"
+                        className="py-3 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white font-medium transition-colors text-sm"
                     >
                         Accept Ride
                     </button>

@@ -30,7 +30,7 @@ export const RecentRides: React.FC<RecentRidesProps> = ({ recentRides }) => {
                 </h2>
                 <button
                     onClick={() => router.push('/rider/history')}
-                    className="text-xs font-bold text-[#1A3A86] dark:text-blue-400 hover:underline flex items-center gap-1 uppercase tracking-wider"
+                    className="text-xs text-[#1A3A86] dark:text-blue-400 hover:underline flex items-center gap-1 uppercase tracking-wider"
                 >
                     View All History
                 </button>
@@ -52,9 +52,9 @@ export const RecentRides: React.FC<RecentRidesProps> = ({ recentRides }) => {
                                         <p className="font-bold text-slate-900 dark:text-white text-base">
                                             {ride.pickupLocation || ride.from} <span className="text-slate-300 px-1">→</span> {ride.dropLocation || ride.to}
                                         </p>
-                                        <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold uppercase">{ride.status}</span>
+                                        <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded uppercase">{ride.status}</span>
                                     </div>
-                                    <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                    <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                                         <span className="flex items-center gap-1.5">
                                             <Calendar size={12} />
                                             {new Date(ride.bookingTime || ride.date).toLocaleDateString()}
@@ -69,7 +69,7 @@ export const RecentRides: React.FC<RecentRidesProps> = ({ recentRides }) => {
                             </div>
                             <div className="text-right">
                                 <p className="text-lg font-black text-slate-900 dark:text-white">₹{ride.fare}</p>
-                                <p className="text-[10px] text-slate-400 font-bold uppercase">{ride.vehicleType}</p>
+                                <p className="text-[10px] text-slate-400 uppercase">{ride.vehicleType}</p>
                             </div>
                         </div>
                     </div>

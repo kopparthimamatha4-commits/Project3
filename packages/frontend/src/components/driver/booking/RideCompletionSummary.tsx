@@ -27,7 +27,7 @@ export const RideCompletionSummary: React.FC<RideCompletionProps> = ({ ride, onC
                     <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg animate-in zoom-in duration-500">
                         <CheckCircle2 size={40} className="text-emerald-600" />
                     </div>
-                    <h1 className="text-3xl font-black text-white px-4">Trip Completed!</h1>
+                    <h1 className="text-3xl font-bold text-white px-4">Trip Completed!</h1>
                     <p className="text-emerald-100 font-medium mt-1">You made a great drive.</p>
                 </div>
 
@@ -41,14 +41,14 @@ export const RideCompletionSummary: React.FC<RideCompletionProps> = ({ ride, onC
 
                     {/* Earnings Card */}
                     <div className="text-center border-b border-slate-100 dark:border-slate-800 pb-6">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Total Earnings</p>
-                        <h2 className="text-5xl font-black text-slate-900 dark:text-white flex items-center justify-center gap-1">
+                        <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Total Earnings</p>
+                        <h2 className="text-5xl font-bold text-slate-900 dark:text-white flex items-center justify-center gap-1">
                             <span className="text-2xl text-slate-400 mt-2">₹</span>
                             {earnings}
                         </h2>
                         <div className="inline-flex items-center gap-2 mt-3 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">
                             <Wallet size={14} className="text-emerald-600" />
-                            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">Cash Payment Collected: ₹{ride.fare}</span>
+                            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Cash Payment Collected: ₹{ride.fare}</span>
                         </div>
                     </div>
 
@@ -70,7 +70,7 @@ export const RideCompletionSummary: React.FC<RideCompletionProps> = ({ ride, onC
 
                     {/* Rider Rating (Placeholder) */}
                     <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 text-center">
-                        <p className="text-xs text-slate-400 font-bold mb-2">HOW WAS THE RIDER?</p>
+                        <p className="text-xs text-slate-400 mb-2">HOW WAS THE RIDER?</p>
                         <div className="flex justify-center gap-2">
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <Star key={star} size={28} className="text-slate-200 dark:text-slate-700 fill-current hover:text-yellow-400 transition-colors cursor-pointer" />

@@ -18,12 +18,12 @@ export const PaymentSection = ({ method, onDownloadReceipt }: PaymentSectionProp
                     <CreditCard size={20} />
                 </div>
                 <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase">Payment Method</p>
-                    <p className="text-sm font-bold text-gray-900">{method}</p>
+                    <p className="text-xs text-gray-400 uppercase">Payment Method</p>
+                    <p className="text-sm text-gray-900">{method}</p>
                 </div>
             </div>
             <button
-                className="flex items-center gap-2 text-xs font-bold px-3 py-2 rounded-lg transition-colors hover:bg-gray-50"
+                className="flex items-center gap-2 text-xs px-3 py-2 rounded-lg transition-colors hover:bg-gray-50"
                 style={{ color: COLORS.deepBlue }}
                 onClick={onDownloadReceipt}
             >

@@ -8,6 +8,8 @@ import {
     Smartphone, Shield, Zap, Heart, Car, Plus, Trash2, Check
 } from 'lucide-react';
 import { useRouter } from 'next/router';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/services/api';
 
 // --- Interfaces ---
 interface RiderProfile {
@@ -47,30 +49,51 @@ interface Vehicle {
 // --- Main Component ---
 export default function RiderProfile() {
     const router = useRouter();
+    const { user } = useAuth();
 
     // --- State ---
     const [profile, setProfile] = useState<RiderProfile>({
-        name: 'Sandeep Kumar',
-        email: 'sandeep.kumar@example.com',
-        phone: '+91 98765 43210',
+        name: 'Guest User',
+        email: 'guest@example.com',
+        phone: '+91 00000 00000',
         profileImage: '',
         address: {
-            home: 'Flat 402, Sunshine Apts, Hitech City, Hyderabad',
+            home: 'Add your address',
         },
         emergencyContact: {
-            name: 'Priya Kumar',
-            relationship: 'Spouse',
-            phone: '+91 98765 00000',
+            name: 'Add Contact',
+            relationship: 'Friend',
+            phone: '+91 00000 00000',
         },
-        membershipType: 'gold',
-        rating: 4.8,
-        totalRides: 124,
-        joinedDate: '2023-08-15',
+        membershipType: 'standard',
+        rating: 5.0,
+        totalRides: 0,
+        joinedDate: new Date().toISOString(),
         paymentMethods: [
-            { id: '1', type: 'Visa', last4: '4242', isPrimary: true },
+            { id: '1', type: 'Cash', last4: '', isPrimary: true },
         ],
-        savedPlacesCount: 4
+        savedPlacesCount: 0
     });
+
+    useEffect(() => {
+        if (user?.id) {
+            api.get(`/rider/profile/${user.id}`).then(res => {
+                if (res.success && res.data) {
+                    const data = res.data;
+                    setProfile(prev => ({
+                        ...prev,
+                        name: data.name || prev.name,
+                        email: data.email || prev.email,
+                        phone: data.phone || prev.phone,
+                        rating: data.stats?.avgRating || 5.0,
+                        joinedDate: data.memberSince || prev.joinedDate,
+                        totalRides: data.stats?.totalRides || 0,
+                        savedPlacesCount: data.stats?.savedPlaces || 0
+                    }));
+                }
+            }).catch(console.error);
+        }
+    }, [user]);
 
     const [vehicles, setVehicles] = useState<Vehicle[]>([
         { id: '1', name: 'My Scooter', type: 'Bike', numberPlate: 'TS09 AB 1234', color: 'Black' }

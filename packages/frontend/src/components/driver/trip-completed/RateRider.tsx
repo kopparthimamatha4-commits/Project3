@@ -77,7 +77,7 @@ export const RateRider = ({ riderName, onSubmit }: RateRiderProps) => {
             <button
                 onClick={handleSubmit}
                 disabled={rating === 0}
-                className="w-full py-3.5 rounded-xl font-bold text-white shadow-md transition-all hover:shadow-lg disabled:opacity-50 disabled:shadow-none"
+                className="w-full py-3.5 rounded-xl font-semibold text-white shadow-md transition-all hover:shadow-lg disabled:opacity-50 disabled:shadow-none"
                 style={{ backgroundColor: rating > 0 ? COLORS.deepBlue : '#9CA3AF' }}
             >
                 Submit Feedback

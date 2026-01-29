@@ -3,17 +3,19 @@ import dynamic from 'next/dynamic';
 
 const InteractiveMap = dynamic(() => import('./InteractiveMap'), {
     ssr: false,
-    loading: () => <div className="w-full h-full bg-slate-900 animate-pulse" />
+    loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
 });
 
 // Update MapContainerProps to pass through to InteractiveMap
 interface MapContainerProps {
-    startLocation?: { lat: number; lng: number };
-    pickup?: { lat: number; lng: number } | null;
-    dropoff?: { lat: number; lng: number } | null;
+    startLocation?: { lat: number; lng: number; name?: string };
+    pickup?: { lat: number; lng: number; name?: string } | null;
+    dropoff?: { lat: number; lng: number; name?: string } | null;
     routeStatus?: any;
     className?: string;
     showZoomControls?: boolean;
+    nearbyDrivers?: { lat: number; lng: number }[];
+    theme?: 'driver' | 'rider';
 }
 
 export const MapContainer: React.FC<MapContainerProps> = ({
@@ -22,7 +24,9 @@ export const MapContainer: React.FC<MapContainerProps> = ({
     dropoff,
     routeStatus,
     className,
-    showZoomControls = false
+    showZoomControls = false,
+    nearbyDrivers = [],
+    theme = 'driver'
 }) => {
     // Default to Hyderabad
     const center: [number, number] = startLocation
@@ -39,7 +43,8 @@ export const MapContainer: React.FC<MapContainerProps> = ({
                 driverLocation={startLocation}
                 routeStatus={routeStatus}
                 showSurge={false}
-                nearbyDrivers={[]}
+                nearbyDrivers={nearbyDrivers}
+                theme={theme}
             />
         </div>
     );

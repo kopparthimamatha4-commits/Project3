@@ -118,7 +118,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                         <AnimatedName name={user?.name || "Sandeep Kumar"} color="#1e3a8a" />
 
                         {/* Location - Single line, small */}
-                        <div className="flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-none pl-0.5">
+                        <div className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 leading-none pl-0.5">
                             <MapPin size={10} className="text-slate-400" />
                             <span className="uppercase tracking-wider truncate max-w-[120px]">{locationName}</span>
                         </div>
@@ -183,7 +183,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                                         <div className="p-6 overflow-y-auto">
                                             <div className="mb-4">
                                                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{selectedNotification.title}</h2>
-                                                <span className="text-xs text-slate-400 font-medium">{selectedNotification.time}</span>
+                                                <span className="text-xs text-slate-400">{selectedNotification.time}</span>
                                             </div>
                                             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
                                                 {selectedNotification.message}
@@ -195,7 +195,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                                                     deleteNotification(selectedNotification.id);
                                                     setSelectedNotification(null);
                                                 }}
-                                                className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                                                className="flex items-center gap-2 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                                             >
                                                 <Trash2 size={14} /> Delete
                                             </button>
@@ -209,7 +209,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                                             {notifications.length > 0 && (
                                                 <button
                                                     onClick={clearAllNotifications}
-                                                    className="text-xs font-medium text-slate-500 hover:text-red-500 transition-colors"
+                                                    className="text-xs text-slate-500 hover:text-red-500 transition-colors"
                                                 >
                                                     Clear all
                                                 </button>
@@ -242,18 +242,18 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                                                                 <div className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 shadow-sm ${!notif.read ? 'bg-blue-600 animate-pulse' : 'bg-transparent'}`}></div>
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex justify-between items-start mb-1">
-                                                                        <h4 className={`text-sm truncate ${!notif.read ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold text-slate-500 dark:text-slate-400'}`}>
+                                                                        <h4 className={`text-sm truncate ${!notif.read ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
                                                                             {notif.title}
                                                                         </h4>
                                                                         <span className="text-[10px] text-slate-400 whitespace-nowrap ml-2">{notif.time}</span>
                                                                     </div>
-                                                                    <p className={`text-xs leading-relaxed mb-2 line-clamp-2 ${!notif.read ? 'text-slate-700 dark:text-slate-200 font-medium' : 'text-slate-400 dark:text-slate-500'}`}>
+                                                                    <p className={`text-xs leading-relaxed mb-2 line-clamp-2 ${!notif.read ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}`}>
                                                                         {notif.message}
                                                                     </p>
                                                                     <div className="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
                                                                         <button
                                                                             onClick={(e) => { e.stopPropagation(); deleteNotification(notif.id); }}
-                                                                            className="flex items-center gap-1 text-[10px] font-medium text-slate-400 hover:text-red-500 transition-colors"
+                                                                            className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-red-500 transition-colors"
                                                                         >
                                                                             <Trash2 size={12} /> Delete
                                                                         </button>
@@ -272,7 +272,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                                                     setShowNotifications(false);
                                                     router.push('/rider/notifications');
                                                 }}
-                                                className="w-full py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-2"
+                                                className="w-full py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-2"
                                             >
                                                 View More Notifications <ChevronRight size={12} />
                                             </button>
@@ -295,6 +295,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                     </button>
                 </div>
             </div>
-        </header>
+        </header >
     );
 };

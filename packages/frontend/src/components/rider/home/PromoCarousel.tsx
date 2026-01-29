@@ -25,13 +25,13 @@ export const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent flex flex-col justify-center p-6">
-                        <span className="bg-yellow-400 text-black text-[10px] font-black px-2 py-0.5 rounded w-fit mb-2 uppercase tracking-wider">
+                        <span className="bg-yellow-400 text-black text-[10px] px-2 py-0.5 rounded w-fit mb-2 uppercase tracking-wider">
                             {promo.code}
                         </span>
-                        <h3 className="text-xl font-black text-white leading-tight mb-1">
+                        <h3 className="text-xl font-bold text-white leading-tight mb-1">
                             {promo.title}
                         </h3>
-                        <p className="text-xs text-white/80 font-medium">
+                        <p className="text-xs text-white/80">
                             {promo.description}
                         </p>
                     </div>

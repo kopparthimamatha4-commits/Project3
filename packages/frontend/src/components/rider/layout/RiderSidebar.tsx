@@ -76,7 +76,7 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                                 title={collapsed ? item.label : undefined}
                                 style={isActive ? { backgroundColor: activeColor, color: 'white' } : {}}
                                 className={`
-                                    flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all rounded-lg border border-transparent whitespace-nowrap
+                                    flex items-center gap-3 px-3 py-2.5 text-sm transition-all rounded-lg border border-transparent whitespace-nowrap
                                     ${isActive
                                         ? '' // Inline style handles background
                                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}
@@ -98,7 +98,7 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                         onClick={handleLogout}
                         title={collapsed ? "Log Out" : undefined}
                         className={`
-                            w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 
+                            w-full flex items-center gap-3 px-3 py-2.5 text-sm text-slate-600 dark:text-slate-400 
                             hover:bg-red-50 dark:hover:bg-red-900/10 
                             hover:text-red-600 dark:hover:text-red-400 transition-all rounded-lg border border-transparent mt-4 group
                             ${collapsed ? 'justify-center px-0' : ''}

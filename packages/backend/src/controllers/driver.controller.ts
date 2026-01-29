@@ -15,37 +15,51 @@ export const getNearbyDrivers = async (req: Request, res: Response) => {
     }
 };
 
+import { userService } from '../services/userService';
+
 export const getDriverProfile = async (req: Request, res: Response) => {
     try {
-        // For now, return a mock driver profile
-        // In production, this would fetch from database based on authenticated driver ID
+        const userId = (req as any).user?.id;
+        if (!userId) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const user = await userService.findUserById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'Driver not found' });
+        }
+
+        // map to expected format or return user
+        // We preserve the existing structure for frontend compatibility, but inject real user data
         const driverProfile = {
-            id: 'driver-001',
-            name: 'Rajesh Kumar',
-            email: 'rajesh.driver@ddrive.com',
-            phone: '+91 98765 43210',
-            rating: 4.8,
-            totalTrips: 1247,
-            vehicleType: 'Sedan',
-            vehicleModel: 'Swift Dzire',
-            vehicleNumber: 'TS 09 EA 1234',
-            licenseNumber: 'DL-1420110012345',
-            currentLocation: { lat: 17.4435, lng: 78.3772 },
-            status: 'online',
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            rating: user.rating || 5.0,
+            totalTrips: 0, // TODO: Fetch from TripService
+            vehicleType: user.vehicleType || 'Sedan',
+            vehicleModel: user.vehicleModel || 'Unknown',
+            vehicleNumber: user.vehicleNumber || 'Unknown',
+            licenseNumber: user.licenseNumber || '',
+            currentLocation: { lat: 17.4435, lng: 78.3772 }, // TODO: Real location
+            status: (user as any).isOnline ? 'online' : 'offline',
             earnings: {
-                today: 1250,
-                week: 8500,
-                month: 32000
+                today: 0,
+                week: 0,
+                month: 0
             },
             verification: {
                 isVerified: true,
                 documentsSubmitted: true,
-                profileComplete: 100
-            }
+                profileComplete: 80
+            },
+            city: user.city
         };
 
         res.json(driverProfile);
     } catch (error) {
+        console.error("Get Driver Profile Error", error);
         res.status(500).json({ error: 'Failed to fetch driver profile' });
     }
 };

@@ -102,39 +102,39 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     // --- PHASE 1: INITIAL SCREEN (Search & Config) ---
     if (phase === 'search') {
         return (
-            <div className="flex flex-col h-full font-sans text-slate-900 dark:text-slate-100">
+            <div className="flex flex-col h-full font-sans text-slate-600 dark:text-slate-300">
 
-                {/* Header Row: Title & For Me Action */}
-                <div className="flex items-end justify-between mb-4">
+                {/* Header Row: Minimal Title & For Me Action */}
+                <div className="flex items-center justify-between mb-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Where to?</h1>
-                        <p className="text-slate-500 mb-0 text-xs font-medium">Request a ride, hop in, and go.</p>
+                        <h1 className="text-lg font-semibold text-slate-800 dark:text-white mb-0 leading-tight">Where to?</h1>
+                        <p className="text-slate-400 text-[11px] font-normal">Request a ride currently.</p>
                     </div>
 
-                    <div className="relative mb-1">
+                    <div className="relative">
                         <select
-                            className="appearance-none bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg py-1.5 pl-3 pr-8 text-xs font-bold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer transition-colors border border-transparent hover:border-slate-300 dark:hover:border-slate-600"
+                            className="appearance-none bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700/80 rounded-md py-1.5 pl-2.5 pr-7 text-[11px] font-medium text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer transition-colors border border-slate-100 dark:border-slate-700 hover:border-slate-300"
                             value={beneficiary}
                             onChange={(e) => setBeneficiary(e.target.value)}
                         >
                             <option value="me">For Me</option>
                             <option value="other">Someone Else</option>
                         </select>
-                        <FaChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-500 pointer-events-none" />
+                        <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
                     </div>
                 </div>
 
-                {/* WRAPPER: Input Box + Absolute Suggestions Dropdown */}
-                <div className="relative z-[50] mb-6">
+                {/* WRAPPER: Input Box + Absolute Suggestions Dropdown - MINIMIZ & COMPACT */}
+                <div className="relative z-[50] mb-4">
 
                     {/* 1. Compact Location Input Box */}
-                    <div className="bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700/50 hover:border-blue-900/50 dark:hover:border-blue-400/50 focus-within:border-blue-900 dark:focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-900/20 transition-all duration-300 group shadow-sm overflow-hidden text-sm pr-14 relative z-10">
+                    <div className="bg-white dark:bg-slate-900/50 rounded-lg border border-slate-200 dark:border-slate-700/50 hover:border-slate-300 dark:hover:border-slate-600 focus-within:border-blue-500/50 dark:focus-within:border-blue-400/50 focus-within:ring-1 focus-within:ring-blue-500/10 transition-all duration-200 group shadow-sm overflow-hidden relative z-10">
 
                         {/* Pickup Row */}
-                        <div className="flex items-center gap-3 p-3 border-b border-slate-200 dark:border-slate-700 relative bg-white/50 dark:bg-transparent">
-                            <FaDotCircle className="text-blue-600 shrink-0" size={14} />
+                        <div className="flex items-center gap-2.5 p-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-transparent/20 relative">
+                            <FaDotCircle className="text-blue-600/80 shrink-0" size={10} />
                             <input
-                                className="flex-1 bg-transparent border-none outline-none text-slate-900 dark:text-white font-bold placeholder:text-slate-400 py-1 min-w-0"
+                                className="flex-1 bg-transparent border-none outline-none text-sm text-slate-800 dark:text-slate-200 font-medium placeholder:text-slate-400/80 placeholder:font-normal py-0.5 min-w-0"
                                 placeholder="Pickup Location"
                                 value={pickup}
                                 onChange={(e) => setPickup(e.target.value)}
@@ -144,36 +144,36 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                             {/* Schedule Button (Pickup Right) */}
                             <button
                                 onClick={() => setIsScheduled(!isScheduled)}
-                                className={`p-2 rounded-lg transition-all shrink-0 ${isScheduled ? 'text-blue-600 bg-blue-50' : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20'}`}
+                                className={`p-1.5 rounded-md transition-all shrink-0 ${isScheduled ? 'text-blue-600 bg-blue-50' : 'text-slate-300 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                                 title="Schedule Ride"
                             >
-                                <FaCalendarAlt size={14} />
+                                <FaCalendarAlt size={11} />
                             </button>
                         </div>
 
                         {/* Stops */}
                         {stops.map((stop, index) => (
-                            <div key={index} className="flex items-center gap-3 p-3 border-b border-slate-200 dark:border-slate-700 animate-in fade-in slide-in-from-top-1 bg-white/50 dark:bg-transparent">
-                                <div className="w-3.5 flex justify-center"><FaDotCircle className="text-orange-400 shrink-0" size={10} /></div>
+                            <div key={index} className="flex items-center gap-2.5 p-2.5 border-b border-slate-100 dark:border-slate-800 animate-in fade-in slide-in-from-top-1 bg-slate-50/10">
+                                <div className="w-3 flex justify-center"><FaDotCircle className="text-orange-400/80 shrink-0" size={8} /></div>
                                 <input
-                                    className="flex-1 bg-transparent border-none outline-none text-slate-900 dark:text-white font-bold placeholder:text-slate-400 py-1"
+                                    className="flex-1 bg-transparent border-none outline-none text-sm text-slate-800 dark:text-slate-200 font-medium placeholder:text-slate-400/80 placeholder:font-normal py-0.5"
                                     placeholder="Add stop"
                                     value={stop}
                                     onChange={(e) => updateStop(index, e.target.value)}
                                     onFocus={() => { setActiveInput(index); setShowSuggestions(true); }}
                                     autoFocus
                                 />
-                                <button onClick={() => removeStop(index)} className="text-slate-400 hover:text-red-500 transition-colors p-1">
-                                    <FaTimes size={12} />
+                                <button onClick={() => removeStop(index)} className="text-slate-300 hover:text-red-500 transition-colors p-1">
+                                    <FaTimes size={10} />
                                 </button>
                             </div>
                         ))}
 
                         {/* Dropoff Row */}
-                        <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-transparent">
-                            <FaMapMarkerAlt className="text-red-500 shrink-0" size={14} />
+                        <div className="flex items-center gap-2.5 p-2.5 bg-white dark:bg-transparent">
+                            <FaMapMarkerAlt className="text-red-500/80 shrink-0" size={10} />
                             <input
-                                className="flex-1 bg-transparent border-none outline-none text-slate-900 dark:text-white font-bold placeholder:text-slate-400 py-1 min-w-0"
+                                className="flex-1 bg-transparent border-none outline-none text-sm text-slate-800 dark:text-slate-200 font-medium placeholder:text-slate-400/80 placeholder:font-normal py-0.5 min-w-0"
                                 placeholder="Dropoff Location"
                                 value={dropoff}
                                 onChange={(e) => setDropoff(e.target.value)}
@@ -183,49 +183,49 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                             {/* Add Stop Button (Dropoff Right) */}
                             <button
                                 onClick={addStop}
-                                className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all shrink-0"
+                                className="p-1.5 text-slate-300 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-all shrink-0"
                                 title="Add Stop"
                             >
-                                <FaPlus size={14} />
+                                <FaPlus size={11} />
                             </button>
                         </div>
 
-                        {/* Swap Button (Absolute Positioned Right Centered) */}
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-30">
+                        {/* Minimal Swap Button */}
+                        <div className="absolute right-9 top-1/2 -translate-y-1/2 z-30">
+                            <div className="h-4 w-[1px] bg-slate-200 dark:bg-slate-700 mx-auto opacity-50"></div>
                             <button
                                 onClick={swapLocations}
-                                className="w-8 h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-full flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-600 transition-all shadow-sm active:scale-95 transform rotate-90"
+                                className="w-5 h-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center text-slate-400 hover:text-blue-500 hover:border-blue-500 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.05)] active:scale-95 transform rotate-90 my-1"
                                 title="Swap Locations"
                             >
-                                <FaExchangeAlt size={12} />
+                                <FaExchangeAlt size={8} />
                             </button>
+                            <div className="h-4 w-[1px] bg-slate-200 dark:bg-slate-700 mx-auto opacity-50"></div>
                         </div>
                     </div>
 
-                    {/* Suggestions List (Absolute Overlay) - Minimalist Redesign */}
+                    {/* Suggestions List - Minimalist & Compact */}
                     {showSuggestions && (
                         <div className="absolute top-[calc(100%+4px)] left-0 w-full bg-white dark:bg-slate-900 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden z-[1000] max-h-[300px] overflow-y-auto py-1">
 
                             {/* Use Current Location Action - Compact */}
                             <button
                                 onClick={() => handleSuggestionClick(currentLocationName)}
-                                className="w-full flex items-center gap-3 p-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group"
+                                className="w-full flex items-center gap-2.5 p-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group"
                             >
-                                <div className="p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded-full shrink-0">
-                                    <FaLocationArrow className="text-blue-600 dark:text-blue-400" size={10} />
+                                <div className="p-1 bg-blue-50 dark:bg-blue-900/10 rounded-full shrink-0">
+                                    <FaLocationArrow className="text-blue-600 dark:text-blue-400" size={9} />
                                 </div>
-                                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400">Use current location</span>
+                                <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 group-hover:text-blue-600 dark:group-hover:text-blue-400">Use current location</span>
                             </button>
 
-                            {/* Separator */}
-                            <div className="h-px bg-slate-100 dark:bg-slate-800 mx-3 my-1"></div>
+                            <div className="h-px bg-slate-50 dark:bg-slate-800/50 mx-2 my-0.5"></div>
 
-                            {/* Filtered Suggestions List - Alphabetical */}
+                            {/* Suggestions */}
                             {suggestions
                                 .filter(loc => {
-                                    // Simple client-side search filtering
                                     const query = activeInput === 'pickup' ? pickup : activeInput === 'dropoff' ? dropoff : typeof activeInput === 'number' ? stops[activeInput] : '';
-                                    if (!query) return true; // Show all if empty
+                                    if (!query) return true;
                                     if (query === currentLocationName) return true;
                                     return loc.toLowerCase().includes(query.toLowerCase());
                                 })
@@ -233,39 +233,37 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                                     <button
                                         key={i}
                                         onClick={() => handleSuggestionClick(loc)}
-                                        className="w-full flex items-center gap-3 p-2 px-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group"
+                                        className="w-full flex items-center gap-2.5 p-2 px-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group"
                                     >
-                                        <div className="shrink-0 text-slate-300 group-hover:text-slate-500 dark:group-hover:text-slate-400 transition-colors">
-                                            <FaMapMarkerAlt size={12} />
+                                        <div className="shrink-0 text-slate-300 group-hover:text-slate-500 transition-colors">
+                                            <FaMapMarkerAlt size={10} />
                                         </div>
-                                        <div className="w-full">
-                                            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white leading-tight">{loc.split(',')[0]}</div>
-                                            <div className="text-[10px] text-slate-400 leading-tight mt-0.5">{loc.split(',').slice(1).join(',')}</div>
+                                        <div className="w-full min-w-0">
+                                            <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white leading-tight truncate">{loc.split(',')[0]}</div>
+                                            <div className="text-[9px] text-slate-400 leading-tight mt-0.5 truncate opacity-80">{loc.split(',').slice(1).join(',')}</div>
                                         </div>
                                     </button>
                                 ))}
 
-                            {/* Empty State if no matches */}
                             {suggestions.filter(loc => {
                                 const query = activeInput === 'pickup' ? pickup : activeInput === 'dropoff' ? dropoff : typeof activeInput === 'number' ? stops[activeInput] : '';
                                 return !query || loc.toLowerCase().includes(query.toLowerCase());
                             }).length === 0 && (
-                                    <div className="p-4 text-center text-[10px] text-slate-400 font-medium">
-                                        No matching locations found
+                                    <div className="p-3 text-center text-[10px] text-slate-400 font-normal">
+                                        No matching locations
                                     </div>
                                 )}
-
                         </div>
                     )}
                 </div>
 
-                {/* Schedule Time Input (Conditionally visible) */}
+                {/* Schedule Time Input */}
                 {isScheduled && (
-                    <div className="mb-3 px-2 animate-in fade-in slide-in-from-top-2">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 block">Pick Date & Time</label>
+                    <div className="mb-3 px-1 animate-in fade-in slide-in-from-top-1">
+                        <label className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest mb-1 block pl-1">Pick Date & Time</label>
                         <input
                             type="datetime-local"
-                            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-blue-500"
+                            className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-md p-1.5 text-xs text-slate-700 dark:text-slate-300 outline-none focus:border-blue-500/50"
                             value={scheduleTime}
                             onChange={(e) => setScheduleTime(e.target.value)}
                         />
@@ -273,11 +271,11 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                 )}
 
                 {/* 2. Config Dropdowns Row - Minimal Border Style */}
-                <div className="flex items-center gap-2 mb-6 overflow-x-auto no-scrollbar pb-1">
+                <div className="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar pb-1">
                     {/* Vehicle Type */}
                     <div className="relative shrink-0">
                         <select
-                            className="w-28 h-8 appearance-none bg-white/60 hover:bg-white dark:bg-slate-800/60 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-800 dark:hover:border-blue-400 rounded-lg pl-2 pr-6 text-[10px] font-bold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer transition-all"
+                            className="w-24 h-7 appearance-none bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-slate-300 rounded-md pl-2 pr-5 text-[10px] font-medium text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer transition-all"
                             value={vehicleType}
                             onChange={(e) => setVehicleType(e.target.value)}
                         >
@@ -286,13 +284,13 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                             <option value="bike">Bike</option>
                             <option value="auto">Auto</option>
                         </select>
-                        <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
+                        <FaChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
                     </div>
 
-                    {/* Saved Vehicle (User Profile Vehicles) */}
+                    {/* Saved Vehicle */}
                     <div className="relative shrink-0">
                         <select
-                            className="w-28 h-8 appearance-none bg-white/60 hover:bg-white dark:bg-slate-800/60 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-800 dark:hover:border-blue-400 rounded-lg pl-2 pr-6 text-[10px] font-bold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer transition-all"
+                            className="w-28 h-7 appearance-none bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-slate-300 rounded-md pl-2 pr-5 text-[10px] font-medium text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer transition-all"
                             value={savedVehicle}
                             onChange={(e) => setSavedVehicle(e.target.value)}
                         >
@@ -300,32 +298,32 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                             <option value="bike1">My Bike (TS09..)</option>
                             <option value="car1">Honda City</option>
                         </select>
-                        <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
+                        <FaChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
                     </div>
 
                     {/* Driver Type */}
                     <div className="relative shrink-0">
                         <select
-                            className="w-28 h-8 appearance-none bg-white/60 hover:bg-white dark:bg-slate-800/60 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-800 dark:hover:border-blue-400 rounded-lg pl-2 pr-6 text-[10px] font-bold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer transition-all"
+                            className="w-24 h-7 appearance-none bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-slate-300 rounded-md pl-2 pr-5 text-[10px] font-medium text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer transition-all"
                             value={driverType}
                             onChange={(e) => setDriverType(e.target.value)}
                         >
-                            <option value="standard">Standard Driver</option>
-                            <option value="premium">Top Rated (4.8+)</option>
-                            <option value="plus">Pro Driver</option>
+                            <option value="standard">Standard</option>
+                            <option value="premium">Top Rated</option>
+                            <option value="plus">Pro</option>
                         </select>
-                        <FaChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
+                        <FaChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8px] text-slate-400 pointer-events-none" />
                     </div>
                 </div>
 
                 <div className="mt-auto">
-                    {/* Recent & Saved Locations Section (2-Column Layout) */}
+                    {/* Recent & Saved Locations - Minimalist List */}
                     {!showSuggestions && (
-                        <div className="grid grid-cols-2 gap-4 mb-6 animate-in fade-in slide-in-from-bottom-2">
+                        <div className="grid grid-cols-2 gap-3 mb-4 animate-in fade-in slide-in-from-bottom-2">
                             {/* Left Column: Recent Locations */}
-                            <div className="space-y-2">
-                                <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-2">
-                                    <FaHistory size={10} /> Recent
+                            <div className="space-y-1.5">
+                                <h3 className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-1 mb-1.5">
+                                    <FaHistory size={8} /> Recent
                                 </h3>
                                 <div className="space-y-1">
                                     {[
@@ -336,14 +334,14 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                                         <button
                                             key={i}
                                             onClick={() => setDropoff(loc.name)}
-                                            className="w-full h-12 flex items-center gap-3 p-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-colors text-left group border border-transparent hover:border-blue-100 dark:hover:border-blue-800/30"
+                                            className="w-full h-9 flex items-center gap-2 p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors text-left group border border-transparent hover:border-slate-100 dark:hover:border-slate-700"
                                         >
-                                            <div className="w-6 flex justify-center text-slate-400 group-hover:text-blue-600 transition-colors">
-                                                <FaClock size={12} />
+                                            <div className="w-5 flex justify-center text-slate-300 group-hover:text-slate-500 transition-colors">
+                                                <FaClock size={10} />
                                             </div>
-                                            <div className="overflow-hidden flex-1">
-                                                <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate group-hover:text-blue-700 dark:group-hover:text-blue-300">{loc.name}</div>
-                                                <div className="text-[9px] text-slate-400 truncate">{loc.addr}</div>
+                                            <div className="overflow-hidden flex-1 min-w-0">
+                                                <div className="text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate group-hover:text-slate-900">{loc.name}</div>
+                                                <div className="text-[9px] text-slate-400 truncate opacity-80">{loc.addr}</div>
                                             </div>
                                         </button>
                                     ))}
@@ -351,25 +349,25 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                             </div>
 
                             {/* Right Column: Saved Places */}
-                            <div className="space-y-2">
-                                <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-2">
-                                    <FaHeart size={10} /> Saved
+                            <div className="space-y-1.5">
+                                <h3 className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-1 mb-1.5">
+                                    <FaHeart size={8} /> Saved
                                 </h3>
                                 <div className="space-y-1">
                                     {[
-                                        { name: "Home", icon: <FaHome size={12} />, desc: "Jubilee Hills" },
-                                        { name: "Office", icon: <FaBriefcase size={12} />, desc: "Hitech City" },
-                                        { name: "Gym", icon: <FaDumbbell size={12} />, desc: "Gachibowli" }
+                                        { name: "Home", icon: <FaHome size={10} />, desc: "Jubilee Hills" },
+                                        { name: "Office", icon: <FaBriefcase size={10} />, desc: "Hitech City" },
+                                        { name: "Gym", icon: <FaDumbbell size={10} />, desc: "Gachibowli" }
                                     ].map((place, i) => (
                                         <button
                                             key={i}
                                             onClick={() => setDropoff(place.name)}
-                                            className="w-full h-12 flex items-center gap-3 p-2 bg-white/40 dark:bg-slate-800/40 border border-transparent hover:border-blue-100 dark:hover:border-blue-800/50 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all text-left group"
+                                            className="w-full h-9 flex items-center gap-2 p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors text-left group border border-transparent hover:border-slate-100 dark:hover:border-slate-700"
                                         >
-                                            <span className="w-6 flex justify-center text-slate-400 group-hover:text-blue-600 transition-colors">{place.icon}</span>
-                                            <div className="overflow-hidden flex-1">
-                                                <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-blue-700 dark:group-hover:text-blue-300">{place.name}</div>
-                                                <div className="text-[9px] text-slate-400 truncate">{place.desc}</div>
+                                            <span className="w-5 flex justify-center text-slate-300 group-hover:text-slate-500 transition-colors">{place.icon}</span>
+                                            <div className="overflow-hidden flex-1 min-w-0">
+                                                <div className="text-[10px] font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900">{place.name}</div>
+                                                <div className="text-[9px] text-slate-400 truncate opacity-80">{place.desc}</div>
                                             </div>
                                         </button>
                                     ))}
@@ -378,10 +376,10 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                         </div>
                     )}
 
-                    {/* Confirm Action (CTA) */}
+                    {/* Final CTA - Compact */}
                     <button
                         onClick={handleSearchClick}
-                        className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-2.5 rounded-lg font-semibold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled={!pickup || !dropoff}
                     >
                         Find Drivers

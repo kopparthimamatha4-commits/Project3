@@ -399,87 +399,46 @@ export const cancelRide = (req: Request, res: Response) => {
 };
 
 // ==================== PROFILE ====================
-export const getProfile = (req: Request, res: Response) => {
+import { userService } from '../services/userService';
+
+// ==================== PROFILE ====================
+export const getProfile = async (req: Request, res: Response) => {
     try {
         const { userId } = req.params;
 
-        let data = readData('rider-profiles.json');
+        const user = await userService.findUserById(userId);
 
-        if (!data) {
-            data = {
-                profiles: [
-                    {
-                        userId,
-                        name: 'John Doe',
-                        email: 'john.doe@example.com',
-                        phone: '+91 98765 43210',
-                        photo: null,
-                        memberSince: '2024-01-15',
-                        stats: {
-                            totalRides: 47,
-                            totalSpent: 4250,
-                            avgRating: 4.8,
-                            savedPlaces: 3
-                        },
-                        savedPlaces: [
-                            {
-                                id: '1',
-                                label: 'Home',
-                                address: '123 Main Street, Hitech City, Hyderabad',
-                                coords: { lat: 17.4485, lng: 78.3908 },
-                                icon: 'home',
-                                color: 'blue'
-                            },
-                            {
-                                id: '2',
-                                label: 'Office',
-                                address: '456 Tech Park, Gachibowli, Hyderabad',
-                                coords: { lat: 17.4399, lng: 78.3489 },
-                                icon: 'briefcase',
-                                color: 'purple'
-                            }
-                        ],
-                        achievements: [
-                            {
-                                id: '1',
-                                title: 'First Ride',
-                                description: 'Completed your first ride',
-                                unlocked: true,
-                                unlockedDate: '2024-01-15'
-                            },
-                            {
-                                id: '2',
-                                title: '10 Rides',
-                                description: 'Completed 10 rides',
-                                unlocked: true,
-                                unlockedDate: '2024-02-10'
-                            },
-                            {
-                                id: '3',
-                                title: '50 Rides',
-                                description: 'Completed 50 rides',
-                                unlocked: false
-                            }
-                        ]
-                    }
-                ]
-            };
-            writeData('rider-profiles.json', data);
-        }
-
-        const profile = data.profiles.find((p: any) => p.userId === userId);
-        if (!profile) {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: 'Profile not found'
             });
         }
 
+        // Map User entity to Rider Profile format
+        const profile = {
+            userId: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            photo: null,
+            memberSince: user.createdAt,
+            stats: {
+                totalRides: 0,
+                totalSpent: 0,
+                avgRating: user.rating || 5.0,
+                savedPlaces: user.savedPlaces?.length || 0
+            },
+            savedPlaces: user.savedPlaces || [],
+            achievements: [] // TODO: Add gamification service
+        };
+
         res.json({
             success: true,
             data: profile
         });
     } catch (error) {
+        console.error("Get Rider Profile Error", error);
         res.status(500).json({
             success: false,
             message: 'Failed to fetch profile'

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
-import { RealMapCard } from '@/components/rider/home/RealMapCard';
+import { MapContainer } from '@/components/map/MapContainer';
 import { TopPlaces } from '@/components/rider/home/TopPlaces';
 import { TopServices } from '@/components/rider/home/TopServices';
 import { DesktopBookingFlow, DesktopSearching, DesktopDriverMatched } from '@/components/rider/home/DesktopComponents';
@@ -17,9 +17,12 @@ import { MobileOutstation } from '@/components/rider/mobile/MobileOutstation';
 import { MobileSafe } from '@/components/rider/mobile/MobileSafe';
 import { BottomNav } from '@/components/rider/layout/BottomNav';
 import { useRouter } from 'next/router';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/services/api';
 
 export default function RiderDashboard() {
     const router = useRouter();
+    const { user } = useAuth();
 
     const containerRef = useRef<HTMLDivElement>(null);
     const isResizingRef = useRef(false);
@@ -37,10 +40,20 @@ export default function RiderDashboard() {
     // State to pass destination from Top Places to BookingPanel
     const [selectedDestination, setSelectedDestination] = useState<any>(null);
 
-    const savedPlaces = [
-        { id: '1', name: 'Home', address: 'Jubilee Hills' },
-        { id: '2', name: 'Office', address: 'Hitech City' },
-    ];
+    // Real Data
+    const [riderProfile, setRiderProfile] = useState<any>(null);
+    const [savedPlaces, setSavedPlaces] = useState<any[]>([]);
+
+    useEffect(() => {
+        if (user?.id) {
+            api.get(`/rider/profile/${user.id}`).then(res => {
+                if (res.success) {
+                    setRiderProfile(res.data);
+                    if (res.data.savedPlaces) setSavedPlaces(res.data.savedPlaces);
+                }
+            }).catch(err => console.error(err));
+        }
+    }, [user]);
 
     const recentLocations = [
         { name: 'Inorbit Mall', address: 'Madhapur', lat: 17.4483, lng: 78.3915 },
@@ -199,11 +212,14 @@ export default function RiderDashboard() {
 
                         {/* RIGHT PANEL: Map */}
                         <div className="flex-1 relative bg-slate-50 dark:bg-slate-950 min-w-[40%]">
-                            <RealMapCard
+                            <MapContainer
+                                startLocation={{ lat: 17.3850, lng: 78.4867, name: 'Charminar, Hyderabad' }} // Default rider loc
                                 pickup={bookingData?.pickup?.coords}
                                 dropoff={bookingData?.dropoff?.coords}
-                                drivers={drivers}
-                                assignedDriver={assignedDriver}
+                                nearbyDrivers={[]}
+                                routeStatus={view === 'driver' ? 'driver_found' : view === 'finding' ? 'searching' : 'idle'}
+                                className="h-full w-full"
+                                theme="rider"
                             />
                         </div>
                     </div>

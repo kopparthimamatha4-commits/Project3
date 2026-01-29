@@ -26,7 +26,7 @@ export const TopServices: React.FC<TopServicesProps> = ({ onServiceSelect }) => 
                     >
                         <div className="w-full">
                             <div className="flex items-center justify-between mb-2">
-                                <h3 className="text-sm font-black text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                                     {service.name}
                                 </h3>
                                 <div className="w-6 h-6 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all">
@@ -36,10 +36,10 @@ export const TopServices: React.FC<TopServicesProps> = ({ onServiceSelect }) => 
                         </div>
 
                         <div className="w-full flex items-center justify-between mt-auto">
-                            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
                                 {service.labelLeft}
                             </span>
-                            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
                                 {service.labelRight}
                             </span>
                         </div>

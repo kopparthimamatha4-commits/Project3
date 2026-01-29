@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
@@ -54,6 +54,7 @@ interface RouteMapProps {
     dropoff: { lat: number; lng: number; name?: string };
     stops?: { lat: number; lng: number; name?: string }[];
     driverLocation?: { lat: number; lng: number; heading?: number };
+    minimal?: boolean;
 }
 
 const stopIcon = new L.DivIcon({
@@ -68,7 +69,55 @@ const stopIcon = new L.DivIcon({
     popupAnchor: [0, -6]
 });
 
-const RoutingMachine = ({ pickup, dropoff, stops = [] }: RouteMapProps) => {
+// Minimal Icons
+const minimalPickupIcon = new L.DivIcon({
+    html: renderToStaticMarkup(
+        <div className="w-2 h-2 bg-white border border-slate-900 shadow-sm"></div>
+    ),
+    className: 'bg-transparent',
+    iconSize: [8, 8],
+    iconAnchor: [4, 4],
+    popupAnchor: [0, -4]
+});
+
+const minimalDropoffIcon = new L.DivIcon({
+    html: renderToStaticMarkup(
+        <div className="w-2 h-2 bg-white border border-slate-900 rounded-full shadow-sm"></div>
+    ),
+    className: 'bg-transparent',
+    iconSize: [8, 8],
+    iconAnchor: [4, 4],
+    popupAnchor: [0, -4]
+});
+
+
+const MapResizer = () => {
+    const map = useMap();
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            map.invalidateSize();
+        }, 100);
+        return () => clearTimeout(timeout);
+    }, [map]);
+    return null;
+};
+
+const MapInteractions = () => {
+    const map = useMap();
+    useEffect(() => {
+        map.dragging.enable();
+        map.touchZoom.enable();
+        map.doubleClickZoom.enable();
+        map.scrollWheelZoom.enable();
+        map.boxZoom.enable();
+        map.keyboard.enable();
+        // @ts-ignore
+        if (map.tap) (map as any).tap.enable();
+    }, [map]);
+    return null;
+};
+
+const RoutingMachine = ({ pickup, dropoff, stops = [], minimal = false }: RouteMapProps) => {
     const map = useMap();
     const routingControlRef = React.useRef<any>(null);
 
@@ -93,7 +142,7 @@ const RoutingMachine = ({ pickup, dropoff, stops = [] }: RouteMapProps) => {
         const control = L.Routing.control({
             waypoints,
             lineOptions: {
-                styles: [{ color: '#0f172a', opacity: 0.8, weight: 5 }],
+                styles: [{ color: '#0f172a', opacity: 0.8, weight: minimal ? 3 : 5 }],
                 extendToWaypoints: false,
                 missingRouteTolerance: 0
             },
@@ -102,9 +151,25 @@ const RoutingMachine = ({ pickup, dropoff, stops = [] }: RouteMapProps) => {
             }),
             show: false,
             addWaypoints: false,
-            fitSelectedRoutes: true,
+            fitSelectedRoutes: false, // Handle manually with padding
             // @ts-ignore
             createMarker: function () { return null; }
+        });
+
+        // Add padding to fitBounds to ensure labels are visible
+        // @ts-ignore
+        control.on('routesfound', function (e) {
+            const routes = e.routes;
+            if (routes && routes.length > 0) {
+                const bounds = L.latLngBounds([pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]);
+                // Extend bounds to include route points if available (simplified to endpoints for stability)
+                try {
+                    const routeBounds = L.latLngBounds(routes[0].coordinates);
+                    map.fitBounds(routeBounds, { padding: [40, 40] });
+                } catch {
+                    map.fitBounds(bounds, { padding: [40, 40] });
+                }
+            }
         });
 
         // Monkey-patch _clearLines to prevent excessive error when map is destroyed
@@ -165,25 +230,37 @@ const RoutingMachine = ({ pickup, dropoff, stops = [] }: RouteMapProps) => {
 }
 
 
-const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, stops = [], driverLocation }) => {
+const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, stops = [], driverLocation, minimal = false }) => {
     return (
         <MapContainer
             center={[pickup.lat, pickup.lng]}
             zoom={13}
             style={{ width: '100%', height: '100%', background: '#f1f5f9' }}
             zoomControl={false}
+            attributionControl={false}
             dragging={true}
             touchZoom={true}
-            doubleClickZoom={false}
-            scrollWheelZoom={false}
+            doubleClickZoom={true}
+            scrollWheelZoom={true}
         >
+            <MapResizer />
+            <MapInteractions />
             <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                attribution=''
+                url={minimal
+                    ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                    : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                }
             />
 
-            <Marker position={[pickup.lat, pickup.lng]} icon={pickupIcon}>
-                <Popup className="font-sans font-bold text-xs">{pickup.name || "Pickup"}</Popup>
+            <Marker position={[pickup.lat, pickup.lng]} icon={minimal ? minimalPickupIcon : pickupIcon}>
+                {minimal ? (
+                    <Tooltip permanent direction="right" offset={[8, 0]} className="!bg-transparent !border-0 !shadow-none !text-slate-900 text-[10px] font-medium !p-0 font-sans backdrop-blur-none whitespace-nowrap">
+                        {pickup.name || "Pickup"}
+                    </Tooltip>
+                ) : (
+                    <Popup className="font-sans font-bold text-xs">{pickup.name || "Pickup"}</Popup>
+                )}
             </Marker>
 
             {stops.map((stop, i) => (
@@ -192,17 +269,23 @@ const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, stops = [], driver
                 </Marker>
             ))}
 
-            <Marker position={[dropoff.lat, dropoff.lng]} icon={dropoffIcon}>
-                <Popup className="font-sans font-bold text-xs">{dropoff.name || "Dropoff"}</Popup>
+            <Marker position={[dropoff.lat, dropoff.lng]} icon={minimal ? minimalDropoffIcon : dropoffIcon}>
+                {minimal ? (
+                    <Tooltip permanent direction="left" offset={[-8, 0]} className="!bg-transparent !border-0 !shadow-none !text-slate-900 text-[10px] font-medium !p-0 font-sans backdrop-blur-none whitespace-nowrap">
+                        {dropoff.name || "Dropoff"}
+                    </Tooltip>
+                ) : (
+                    <Popup className="font-sans font-bold text-xs">{dropoff.name || "Dropoff"}</Popup>
+                )}
             </Marker>
 
-            {driverLocation && (
+            {driverLocation && !minimal && (
                 <Marker position={[driverLocation.lat, driverLocation.lng]} icon={driverIcon} zIndexOffset={100}>
                     <Popup className="font-sans font-bold text-xs">Driver</Popup>
                 </Marker>
             )}
 
-            <RoutingMachine pickup={pickup} dropoff={dropoff} stops={stops} />
+            <RoutingMachine pickup={pickup} dropoff={dropoff} stops={stops} minimal={minimal} />
         </MapContainer>
     );
 };
