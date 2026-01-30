@@ -19,6 +19,7 @@ import { BottomNav } from '@/components/rider/layout/BottomNav';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/services/api';
+import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 
 export default function RiderDashboard() {
     const router = useRouter();
@@ -37,6 +38,9 @@ export default function RiderDashboard() {
     const [otp, setOtp] = useState<string>('');
     const [isCallModalOpen, setIsCallModalOpen] = useState(false);
 
+    // Location Hook
+    const { location: realLocation, isEnabled: isLocationEnabled, toggleLocation: toggleLocationTracking } = useCurrentLocation();
+
     // State to pass destination from Top Places to BookingPanel
     const [selectedDestination, setSelectedDestination] = useState<any>(null);
 
@@ -45,6 +49,12 @@ export default function RiderDashboard() {
     const [savedPlaces, setSavedPlaces] = useState<any[]>([]);
 
     useEffect(() => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            router.replace('/login');
+            return;
+        }
+
         if (user?.id) {
             api.get(`/rider/profile/${user.id}`).then(res => {
                 if (res.success) {
@@ -140,6 +150,9 @@ export default function RiderDashboard() {
         ];
     }, []);
 
+    // Default or Real Location
+    const startLoc = realLocation ? { lat: realLocation.lat, lng: realLocation.lng, name: realLocation.name } : { lat: 17.3850, lng: 78.4867, name: 'Charminar, Hyderabad' };
+
     return (
         <>
             {/* DESKTOP VIEW (Hidden on Mobile) */}
@@ -182,6 +195,7 @@ export default function RiderDashboard() {
                                                     setView('finding');
                                                 }}
                                                 destFromParent={selectedDestination}
+                                                currentLocationName={realLocation?.name}
                                             />
                                         </div>
                                     </>
@@ -213,7 +227,7 @@ export default function RiderDashboard() {
                         {/* RIGHT PANEL: Map */}
                         <div className="flex-1 relative bg-slate-50 dark:bg-slate-950 min-w-[40%]">
                             <MapContainer
-                                startLocation={{ lat: 17.3850, lng: 78.4867, name: 'Charminar, Hyderabad' }} // Default rider loc
+                                startLocation={startLoc}
                                 pickup={bookingData?.pickup?.coords}
                                 dropoff={bookingData?.dropoff?.coords}
                                 nearbyDrivers={[]}
@@ -266,6 +280,9 @@ export default function RiderDashboard() {
                             onModeSelect={handleMobileModeSelect}
                             onLocationSelect={handleMobileLocationSelect}
                             recentLocations={recentLocations}
+                            currentLocation={realLocation?.name || "Locating..."}
+                            onToggleLocation={toggleLocationTracking}
+                            isLocationEnabled={isLocationEnabled}
                         />
                         <BottomNav />
                     </>

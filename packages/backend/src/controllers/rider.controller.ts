@@ -417,14 +417,24 @@ export const getProfile = async (req: Request, res: Response) => {
 
         // Map User entity to Rider Profile format
         const profile = {
-            userId: user.id,
+            userId: (user as any)._id,
             name: user.name,
             email: user.email,
             phone: user.phone,
-            photo: null,
+            city: user.city,
+            gender: user.gender,
+            // Vehicle Info (if exists)
+            vehicleCategory: user.vehicleCategory,
+            vehicleType: user.vehicleType,
+            vehicleModel: user.vehicleModel,
+            vehicleNumber: user.vehicleNumber,
+            fuelType: user.fuelType,
+            transmission: user.transmission,
+
+            photo: user.profileImage || null,
             memberSince: user.createdAt,
             stats: {
-                totalRides: 0,
+                totalRides: user.totalRides || 0,
                 totalSpent: 0,
                 avgRating: user.rating || 5.0,
                 savedPlaces: user.savedPlaces?.length || 0
@@ -446,42 +456,27 @@ export const getProfile = async (req: Request, res: Response) => {
     }
 };
 
-export const updateProfile = (req: Request, res: Response) => {
+export const updateProfile = async (req: Request, res: Response) => {
     try {
         const { userId } = req.params;
-        const { name, email, phone } = req.body;
+        const updates = req.body;
 
-        const data = readData('rider-profiles.json');
-        if (!data) {
+        const updatedUser = await userService.updateUser(userId, updates);
+
+        if (!updatedUser) {
             return res.status(404).json({
                 success: false,
                 message: 'Profile not found'
             });
         }
-
-        const profileIndex = data.profiles.findIndex((p: any) => p.userId === userId);
-        if (profileIndex === -1) {
-            return res.status(404).json({
-                success: false,
-                message: 'Profile not found'
-            });
-        }
-
-        data.profiles[profileIndex] = {
-            ...data.profiles[profileIndex],
-            name,
-            email,
-            phone
-        };
-
-        writeData('rider-profiles.json', data);
 
         res.json({
             success: true,
             message: 'Profile updated successfully',
-            data: data.profiles[profileIndex]
+            data: updatedUser
         });
     } catch (error) {
+        console.error("Update Profile Error", error);
         res.status(500).json({
             success: false,
             message: 'Failed to update profile'

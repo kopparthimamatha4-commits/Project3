@@ -1,5 +1,31 @@
-export interface User {
-    id: string;
+import mongoose, { Document, Schema } from 'mongoose';
+
+// --- Interfaces (Keep existing to ensure type safety in app) ---
+export interface SavedPlace {
+    id?: string;
+    name: string;
+    address: string;
+    type: 'home' | 'work' | 'other';
+}
+
+export interface Vehicle {
+    id?: string;
+    make: string;
+    model: string;
+    plate: string;
+    type: string;
+    color?: string;
+    vehicleImage?: string;
+}
+
+export interface PaymentMethod {
+    id?: string;
+    type: 'upi' | 'card';
+    name: string;
+    detail: string;
+}
+
+export interface IUser extends Document {
     email: string;
     phone: string;
     password?: string;
@@ -9,66 +35,106 @@ export interface User {
     rating?: number;
     totalRides?: number;
     isVerified?: boolean;
-    createdAt: string;
+    createdAt: Date;
 
     // Rider specific
     savedPlaces?: SavedPlace[];
     paymentMethods?: PaymentMethod[];
 
-    // Rider & Driver shared/specific
+    // Driver specific
     gender?: string;
     city?: string;
     licenseNumber?: string;
-
-    // New Vehicle fields (Rider owns vehicle now)
     vehicleCategory?: '2w' | '4w';
-    vehicleType?: string; // e.g. Car, SUV, etc.
-    vehicleModel?: string; // e.g. Swift
+    vehicleType?: string;
+    vehicleModel?: string;
     vehicleNumber?: string;
     fuelType?: string;
     transmission?: string;
-    experience?: string; // For drivers
+    experience?: string;
 
-    // Driver status
+    // Driver Status & Location
     isOnline?: boolean;
     currentLocation?: {
-        lat: number;
-        lng: number;
+        type: 'Point';
+        coordinates: number[];
     };
     walletBalance?: number;
-    vehicles?: Vehicle[];
+    // Preferences
     preferences?: {
-        notifications?: boolean;
-        theme?: 'light' | 'dark';
         language?: string;
+        theme?: 'light' | 'dark' | 'system';
+        notifications?: boolean;
+        [key: string]: any;
     };
+
+    // For drivers having multiple vehicles
+    vehicles?: Vehicle[];
 }
 
-export interface Vehicle {
-    id: string;
-    make: string;
-    model: string;
-    plate: string;
-    type: string;
-    color?: string;
-    documents?: {
-        license?: string;
-        insurance?: string;
-        rc?: string;
-    };
-    vehicleImage?: string;
-}
+// --- Schemas ---
 
-export interface SavedPlace {
-    id: string;
-    name: string;
-    address: string;
-    type: 'home' | 'work' | 'other';
-}
+const SavedPlaceSchema = new Schema({
+    name: { type: String, required: true },
+    address: { type: String, required: true },
+    type: { type: String, enum: ['home', 'work', 'other'], default: 'other' }
+});
 
-export interface PaymentMethod {
-    id: string;
-    type: 'upi' | 'card';
-    name: string;
-    detail: string; // "Linked ••••@oksbi" or "Expires 12/26"
-}
+const VehicleSchema = new Schema({
+    make: { type: String },
+    model: { type: String },
+    plate: { type: String },
+    type: { type: String },
+    color: { type: String },
+    vehicleImage: { type: String }
+});
+
+const UserSchema = new Schema<IUser>({
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    phone: { type: String, required: true, unique: true },
+    password: { type: String, required: true }, // Hashed
+    role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
+    profileImage: { type: String },
+
+    // Stats
+    rating: { type: Number, default: 5.0 },
+    totalRides: { type: Number, default: 0 },
+    isVerified: { type: Boolean, default: false },
+
+    // Rider Data
+    savedPlaces: [SavedPlaceSchema],
+
+    // Driver Data (Fields are optional if role is rider, but good to have in one schema for flexibility)
+    gender: { type: String },
+    city: { type: String },
+    licenseNumber: { type: String },
+
+    // Driver Vehicle Details (Primary)
+    vehicleCategory: { type: String, enum: ['2w', '4w'] },
+    vehicleType: { type: String }, // Sedan, Mini
+    vehicleModel: { type: String },
+    vehicleNumber: { type: String },
+    fuelType: { type: String },
+    transmission: { type: String },
+    experience: { type: String },
+
+    // Driver Realtime
+    isOnline: { type: Boolean, default: false },
+    currentLocation: {
+        type: { type: String, enum: ['Point'], default: 'Point' },
+        coordinates: { type: [Number], default: [0, 0] } // [lng, lat]
+    },
+    walletBalance: { type: Number, default: 0 },
+    preferences: { type: Schema.Types.Mixed, default: {} },
+
+    // Additional vehicles
+    vehicles: [VehicleSchema]
+}, {
+    timestamps: true
+});
+
+// Geospatial Index for Drivers
+UserSchema.index({ currentLocation: '2dsphere' });
+
+export default mongoose.model<IUser>('User', UserSchema);

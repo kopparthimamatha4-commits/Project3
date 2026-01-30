@@ -32,7 +32,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
         // map to expected format or return user
         // We preserve the existing structure for frontend compatibility, but inject real user data
         const driverProfile = {
-            id: user.id,
+            id: (user as any)._id,
             name: user.name,
             email: user.email,
             phone: user.phone,
@@ -42,6 +42,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             vehicleModel: user.vehicleModel || 'Unknown',
             vehicleNumber: user.vehicleNumber || 'Unknown',
             licenseNumber: user.licenseNumber || '',
+            experience: user.experience || '',
             currentLocation: { lat: 17.4435, lng: 78.3772 }, // TODO: Real location
             status: (user as any).isOnline ? 'online' : 'offline',
             earnings: {

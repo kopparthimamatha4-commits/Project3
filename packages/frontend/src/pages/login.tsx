@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
-import { RoleSelection, UserRole } from '@/components/shared/RoleSelection';
+import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
 import { OTPVerification } from '@/components/ui/OTPVerification';
 import Link from 'next/link';
 import { authService } from '@/services/auth.service';
@@ -11,8 +11,9 @@ import Head from 'next/head';
 import { AuthBackgroundBlobs } from '@/components/auth/AuthBackgroundBlobs';
 import { AnimatedAuthLines } from '@/components/auth/AnimatedAuthLines';
 import { TypingTitle } from '@/components/ui/TypingTitle';
+import { AuthSuccess } from '@/components/auth/AuthSuccess';
 
-type Step = 'role' | 'form' | 'otp' | 'loading';
+type Step = 'role' | 'form' | 'otp' | 'loading' | 'success';
 
 export default function LoginPage() {
     const router = useRouter();
@@ -106,16 +107,15 @@ export default function LoginPage() {
                 };
         }
     };
+
+
     const theme = getRoleTheme();
 
     const handleRoleSelect = (role: UserRole) => {
-        setSelectedRole(role);
-        setStep('form');
-        router.push(
-            { pathname: router.pathname, query: { ...router.query, role } },
-            undefined,
-            { shallow: true }
-        );
+        router.push({
+            pathname: router.pathname,
+            query: { ...router.query, role }
+        }, undefined, { shallow: true });
     };
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -200,7 +200,10 @@ export default function LoginPage() {
                     localStorage.setItem('token', response.token);
                     localStorage.setItem('user', JSON.stringify(response.user));
                 }
-                setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
+
+                setStatus({ type: 'idle' });
+                setStep('success');
+
                 const roleToRedirect = selectedRole || response.user.role || 'rider';
                 const dashboardRoutes: Record<string, string> = {
                     rider: '/rider/dashboard',
@@ -209,7 +212,7 @@ export default function LoginPage() {
                 };
                 setTimeout(() => {
                     router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
-                }, 800);
+                }, 1500);
 
             }
             // OTP flow is handled inline via handleSendOtpInline
@@ -258,7 +261,8 @@ export default function LoginPage() {
                 localStorage.setItem('user', JSON.stringify(response.user));
             }
 
-            setStatus({ type: 'success', message: 'Login successful! Redirecting...' });
+            setStatus({ type: 'idle' });
+            setStep('success');
 
             const roleToRedirect = selectedRole || response.user.role || 'rider';
             const dashboardRoutes: Record<string, string> = {
@@ -269,7 +273,7 @@ export default function LoginPage() {
 
             setTimeout(() => {
                 router.push(dashboardRoutes[roleToRedirect]);
-            }, 800);
+            }, 1500);
 
         } catch (error: any) {
             setStatus({ type: 'error', message: error.message || 'Invalid OTP' });
@@ -576,6 +580,13 @@ export default function LoginPage() {
                     )}
 
 
+
+                    {step === 'success' && (
+                        <AuthSuccess
+                            message="Login Successful"
+                            subMessage="Welcome back! Redirecting..."
+                        />
+                    )}
 
                 </div>
                 {/* Footer Links */}

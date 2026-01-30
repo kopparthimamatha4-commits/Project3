@@ -26,8 +26,10 @@ export const signup = async (req: Request, res: Response) => {
                 return res.status(400).json({ error: 'Drivers must provide City, License Number, and Experience.' });
             }
         } else if (role === 'rider') {
-            // Riders now own the vehicle
+            // Riders now own the vehicle - check simplified validation if needed, or stick to strict
             if (!vehicleNumber || !vehicleModel || !vehicleCategory) {
+                // Allow signup without it if not strictly required by UI rules? 
+                // UI required them, so keep strict.
                 return res.status(400).json({ error: 'Riders must provide Vehicle Model, Number and Category.' });
             }
         }
@@ -57,13 +59,16 @@ export const signup = async (req: Request, res: Response) => {
             transmission
         });
 
+        // Convert to Object to safe-guard against Mongoose Document serialization issues
+        const userObj = (newUser as any).toObject ? (newUser as any).toObject() : newUser;
+
         const token = jwt.sign(
-            { id: newUser.id, email: newUser.email, role: newUser.role },
+            { id: userObj._id, email: userObj.email, role: userObj.role },
             JWT_SECRET,
             { expiresIn: '30d' }
         );
 
-        const { password: _, ...userWithoutPassword } = newUser;
+        const { password: _, ...userWithoutPassword } = userObj;
 
         res.status(201).json({
             user: userWithoutPassword,
@@ -79,7 +84,6 @@ export const signup = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
-        console.log('Login attempt:', { email, passwordProvided: !!password });
 
         if (!email || !password) {
             return res.status(400).json({ error: 'Email and password required' });
@@ -87,25 +91,23 @@ export const login = async (req: Request, res: Response) => {
 
         const user = await userService.findUserByEmail(email);
         if (!user) {
-            console.log(`Login failed: User not found for email '${email}'`);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
         const isMatch = await bcrypt.compare(password, user.password || '');
         if (!isMatch) {
-            console.log(`Login failed: Password mismatch for user '${email}'`);
-            console.log(`Debug: Hash in DB: ${(user.password || '').substring(0, 10)}...`);
-            console.log(`Debug: Provided Password Length: ${password.length}`);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
+        const userObj = (user as any).toObject ? (user as any).toObject() : user;
+
         const token = jwt.sign(
-            { id: user.id, email: user.email, role: user.role },
+            { id: userObj._id, email: userObj.email, role: userObj.role },
             JWT_SECRET,
             { expiresIn: '30d' }
         );
 
-        const { password: _, ...userWithoutPassword } = user;
+        const { password: _, ...userWithoutPassword } = userObj;
 
         res.json({
             user: userWithoutPassword,
@@ -125,14 +127,10 @@ export const sendOtp = async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Phone number is required' });
         }
 
-        // Static OTP for Prototype
-        // In pending phase: Generate 123456
         const otp = '123456';
-
-        // In real impl: store OTP in DB/Redis with expiry
         console.log(`[OTP] Sending ${otp} to ${phone}`);
 
-        res.json({ message: 'OTP sent successfully', otp }); // Returning OTP for dev/testing ease if needed
+        res.json({ message: 'OTP sent successfully', otp });
     } catch (error) {
         res.status(500).json({ error: 'Failed to send OTP' });
     }
@@ -145,21 +143,19 @@ export const verifyOtp = async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Phone and OTP are required' });
         }
 
-        // Static check
         if (otp === '123456') {
-            // If this is a login attempt via OTP, we should return the user token
-            // Check if user exists with this phone
             const users = await userService.getUsers({ search: phone });
-            // Exact phone match
             const user = users.find(u => u.phone === phone);
 
             if (user) {
+                const userObj = (user as any).toObject ? (user as any).toObject() : user;
+
                 const token = jwt.sign(
-                    { id: user.id, email: user.email, role: user.role },
+                    { id: userObj._id, email: userObj.email, role: userObj.role },
                     JWT_SECRET,
                     { expiresIn: '30d' }
                 );
-                const { password: _, ...userWithoutPassword } = user;
+                const { password: _, ...userWithoutPassword } = userObj;
                 return res.json({ message: 'OTP verified', user: userWithoutPassword, token });
             }
 
@@ -176,7 +172,6 @@ export const resetPassword = async (req: Request, res: Response) => {
     try {
         const { phone, newPassword, otp } = req.body;
 
-        // Re-verify OTP to be safe (or use a temp token from verify step)
         if (otp !== '123456') {
             return res.status(400).json({ error: 'Invalid OTP' });
         }
@@ -189,7 +184,7 @@ export const resetPassword = async (req: Request, res: Response) => {
         }
 
         const passwordHash = await bcrypt.hash(newPassword, 10);
-        await userService.updateUser(user.id, { password: passwordHash });
+        await userService.updateUser((user as any)._id, { password: passwordHash });
 
         res.json({ message: 'Password reset successfully' });
 

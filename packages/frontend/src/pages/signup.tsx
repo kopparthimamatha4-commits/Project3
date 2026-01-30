@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
-import { RoleSelection, UserRole } from '@/components/shared/RoleSelection';
+import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
 import { OTPVerification } from '@/components/ui/OTPVerification';
 import Link from 'next/link';
 import { authService } from '@/services/auth.service';
@@ -11,6 +11,7 @@ import Head from 'next/head';
 import { AuthBackgroundBlobs } from '@/components/auth/AuthBackgroundBlobs';
 import { AnimatedAuthLines } from '@/components/auth/AnimatedAuthLines';
 import { TypingTitle } from '@/components/ui/TypingTitle';
+import { AuthSuccess } from '@/components/auth/AuthSuccess';
 
 const VEHICLE_MODELS = {
     '2w': [
@@ -27,7 +28,7 @@ const VEHICLE_MODELS = {
 
 type VehicleCategory = '2w' | '4w';
 
-type Step = 'role' | 'form' | 'otp' | 'loading';
+type Step = 'role' | 'form' | 'otp' | 'loading' | 'success';
 
 export default function SignupPage() {
     const router = useRouter();
@@ -186,17 +187,22 @@ export default function SignupPage() {
                 };
         }
     };
-    const theme = getRoleTheme();
+    useEffect(() => {
+        if (!router.isReady) return;
+        const role = router.query.role as UserRole;
+        if (role && ['rider', 'driver', 'admin'].includes(role)) {
+            setSelectedRole(role);
+            setStep('form');
+        }
+    }, [router.isReady, router.query.role]);
 
     const handleRoleSelect = (role: UserRole) => {
-        setSelectedRole(role);
-        setStep('form');
-        router.push(
-            { pathname: router.pathname, query: { ...router.query, role } },
-            undefined,
-            { shallow: true }
-        );
+        router.push({
+            pathname: router.pathname,
+            query: { ...router.query, role }
+        }, undefined, { shallow: true });
     };
+    const theme = getRoleTheme();
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value, type } = event.target;
@@ -281,10 +287,7 @@ export default function SignupPage() {
             setErrors(validationErrors);
             return;
         }
-        setStep('otp');
-    };
 
-    const handleOTPVerify = async (otp: string) => {
         setLoading(true);
         setStatus({ type: 'idle' });
 
@@ -297,11 +300,9 @@ export default function SignupPage() {
                 role: selectedRole,
                 city: values.city.trim(),
                 gender: values.gender,
-                // Rider sends vehicle info
                 vehicleCategory: selectedRole === 'rider' ? values.vehicleCategory : undefined,
                 vehicleType: selectedRole === 'rider' ? values.vehicleType : undefined,
                 vehicleNumber: selectedRole === 'rider' ? values.vehicleNumber.trim().toUpperCase() : undefined,
-                // Additional fields
                 transmission: selectedRole === 'rider' ? values.transmission : undefined,
                 vehicleModel: selectedRole === 'rider' ? values.vehicleModel.trim() : undefined,
                 fuelType: selectedRole === 'rider' ? values.fuelType : undefined,
@@ -318,18 +319,22 @@ export default function SignupPage() {
                 console.warn('Failed to save to localStorage:', storageError);
             }
 
-            setStatus({ type: 'success', message: 'Account created successfully! Redirecting...' });
+            setStep('success');
 
             setTimeout(() => {
+                const role = selectedRole || response.user.role || 'rider';
                 const dashboardRoutes = {
                     rider: '/rider/dashboard',
                     driver: '/driver/dashboard',
                     admin: '/admin'
-                };
-                if (selectedRole) {
-                    router.push(dashboardRoutes[selectedRole]);
+                } as const;
+
+                if (role && dashboardRoutes[role as keyof typeof dashboardRoutes]) {
+                    router.push(dashboardRoutes[role as keyof typeof dashboardRoutes]);
+                } else {
+                    router.push('/rider/dashboard');
                 }
-            }, 1000);
+            }, 1500);
 
         } catch (error: any) {
             let errorMessage = error?.message || 'Signup failed. Please try again.';
@@ -874,25 +879,13 @@ export default function SignupPage() {
                         </div>
                     )}
 
-                    {step === 'otp' && (
-                        <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-                            <OTPVerification
-                                phoneOrEmail={values.phone}
-                                onVerify={handleOTPVerify}
-                                onResend={handleResendOTP}
-                                loading={loading}
-                                onBack={() => setStep('form')}
-                            />
-                            {status.type !== 'idle' && status.message && (
-                                <div className={`mt-4 p-3 rounded-lg text-sm flex items-center gap-2 ${status.type === 'success'
-                                    ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
-                                    : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
-                                    }`}>
-                                    {status.type === 'error' && <AlertCircle size={16} />}
-                                    {status.message}
-                                </div>
-                            )}
-                        </div>
+
+
+                    {step === 'success' && (
+                        <AuthSuccess
+                            message="Account Created!"
+                            subMessage="Redirecting to your dashboard..."
+                        />
                     )}
                 </div>
             </div>

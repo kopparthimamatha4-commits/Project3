@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/router';
 import { ChevronRight, Phone, X, MapPin, Loader2, Info, Search, RotateCw, Power } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
@@ -11,6 +12,7 @@ import WiFiLoader from '@/components/common/WiFiLoader';
 import { LocationPermission } from '@/components/shared/LocationPermission';
 import { io } from 'socket.io-client';
 import { api } from '@/services/api';
+import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 
 // --- Types ---
 type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav' | 'arrived_pickup' | 'otp_verification' | 'in_progress' | 'completed';
@@ -26,12 +28,16 @@ const DUMMY_DRIVER_LOC = { lat: 17.4400, lng: 78.3800, name: "Madhapur, Hyderaba
 export default function DriverDashboard() {
     const containerRef = useRef<HTMLDivElement>(null);
     const isResizingRef = useRef(false);
+    const router = useRouter();
     const [leftPanelWidth, setLeftPanelWidth] = useState(35); // Initial %
 
     // --- State ---
     const [status, setStatus] = useState<DriverStatus>('online');
     const [ride, setRide] = useState<any>(null);
     const [isQueueModeOn, setIsQueueModeOn] = useState(false);
+
+    // Location Hook
+    const { location: realLocation, isEnabled: isLocationEnabled, toggleLocation: toggleLocationTracking, loading: locLoading } = useCurrentLocation();
 
     // Socket & Data
     const [socket, setSocket] = useState<any>(null);
@@ -40,16 +46,19 @@ export default function DriverDashboard() {
 
     // Fetch Driver Profile
     useEffect(() => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            router.replace('/login');
+            return;
+        }
+
         const fetchProfile = async () => {
             try {
                 const res = await api.get('/drivers/profile');
                 setCurrentDriver(res);
             } catch (error) {
                 console.error("Failed to fetch driver profile", error);
-                // Redirect or show error if strictly needed, but for now just don't load mock data.
-                if (window.confirm("Failed to load profile. Please login again.")) {
-                    window.location.href = '/login';
-                }
+                router.replace('/login');
             }
         };
         fetchProfile();
@@ -163,6 +172,9 @@ export default function DriverDashboard() {
     // Map Visibility Logic
     const isMapVisible = true; // Always visible in new layout
 
+    // Determine Map Center
+    const currentLoc = realLocation ? { lat: realLocation.lat, lng: realLocation.lng, name: realLocation.name } : DUMMY_DRIVER_LOC;
+
     return (
         <div
             className="hidden md:block max-w-[1600px] mx-auto p-4 lg:p-6 h-[calc(100vh-64px)] overflow-y-auto bg-slate-50 dark:bg-slate-950"
@@ -207,13 +219,18 @@ export default function DriverDashboard() {
                                 </span>
                             </div>
 
-                            {/* Power Button (Toggle Offline) */}
-                            <button
-                                onClick={status === 'offline' ? handleGoOnline : handleGoOffline}
-                                className={`p-1.5 rounded-full transition-colors ${status === 'offline' ? 'bg-slate-100 hover:bg-slate-200 text-slate-500' : 'bg-red-50 hover:bg-red-100 text-red-500'}`}
-                            >
-                                <Power size={14} />
-                            </button>
+                            <div className="flex items-center gap-2">
+
+
+
+                                {/* Power Button (Toggle Offline) */}
+                                <button
+                                    onClick={status === 'offline' ? handleGoOnline : handleGoOffline}
+                                    className={`p-1.5 rounded-full transition-colors ${status === 'offline' ? 'bg-slate-100 hover:bg-slate-200 text-slate-500' : 'bg-red-50 hover:bg-red-100 text-red-500'}`}
+                                >
+                                    <Power size={14} />
+                                </button>
+                            </div>
                         </div>
 
                         {/* CONTENT: Scrollable */}
@@ -292,7 +309,7 @@ export default function DriverDashboard() {
                     {/* RIGHT PANEL: MAP */}
                     <div className="flex-1 relative bg-slate-100 dark:bg-slate-950 min-w-[30%]">
                         <MapContainer
-                            startLocation={DUMMY_DRIVER_LOC}
+                            startLocation={currentLoc}
                             pickup={ride?.pickup}
                             dropoff={ride?.dropoff}
                             routeStatus={status === 'request' ? 'request' : status}
