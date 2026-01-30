@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import {
-    Wallet, DollarSign, TrendingUp, TrendingDown, Plus, CreditCard,
-    Calendar, Filter, Download, X, Check, ArrowUpRight, ArrowDownLeft,
-    Smartphone, Building2, ChevronRight
+    TrendingUp, TrendingDown, Plus, CreditCard,
+    X, Check, ArrowUpRight, ArrowDownLeft,
+    Smartphone, Building2, ChevronRight, ArrowLeft, Download, Trash2
 } from 'lucide-react';
 
 interface Transaction {
@@ -31,9 +31,33 @@ export default function RiderWallet() {
     const [showAddMethodModal, setShowAddMethodModal] = useState(false);
     const [filter, setFilter] = useState<'all' | 'credit' | 'debit'>('all');
     const [addAmount, setAddAmount] = useState('');
-    const [selectedMethod, setSelectedMethod] = useState('');
+    const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState('');
     const [addMoneySuccess, setAddMoneySuccess] = useState(false);
+    const [showTransactionModal, setShowTransactionModal] = useState(false);
+    const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+    const [downloadingStatement, setDownloadingStatement] = useState(false);
     const [methodAdded, setMethodAdded] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [methodToDelete, setMethodToDelete] = useState<string | null>(null);
+    const [showMethodDetailModal, setShowMethodDetailModal] = useState(false);
+    const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
+    const [isEditingMethod, setIsEditingMethod] = useState(false);
+    const [showStatementEmailModal, setShowStatementEmailModal] = useState(false);
+    const [statementEmailSent, setStatementEmailSent] = useState(false);
+
+    // Add Method State
+    const [methodStep, setMethodStep] = useState<'select' | 'details'>('select');
+    const [selectedMethodType, setSelectedMethodType] = useState<'upi' | 'card' | 'bank' | null>(null);
+    const [newMethodDetails, setNewMethodDetails] = useState({
+        vpa: '',
+        cardNumber: '',
+        cardExpiry: '',
+        cardCvv: '',
+        cardName: '',
+        accountNumber: '',
+        ifsc: '',
+        holderName: ''
+    });
 
     const balance = '₹1,255';
     const totalSpent = '₹4,250';
@@ -137,7 +161,7 @@ export default function RiderWallet() {
     const quickAmounts = ['₹100', '₹200', '₹500', '₹1000'];
 
     const handleAddMoney = () => {
-        if (!addAmount || !selectedMethod) {
+        if (!addAmount || !selectedPaymentMethodId) {
             alert('Please enter amount and select payment method');
             return;
         }
@@ -146,16 +170,106 @@ export default function RiderWallet() {
             setAddMoneySuccess(false);
             setShowAddMoneyModal(false);
             setAddAmount('');
-            setSelectedMethod('');
+            setSelectedPaymentMethodId('');
         }, 2000);
     };
 
+    const handleDownloadStatement = () => {
+        setShowStatementEmailModal(true);
+        setStatementEmailSent(false);
+    };
+
+    const handleSendStatementEmail = () => {
+        setDownloadingStatement(true);
+        // Simulate sending email
+        setTimeout(() => {
+            setDownloadingStatement(false);
+            setStatementEmailSent(true);
+        }, 1500);
+    };
+
+    const handleDeleteMethod = (methodId: string) => {
+        setMethodToDelete(methodId);
+        setShowDeleteConfirm(true);
+    };
+
+    const confirmDelete = () => {
+        if (methodToDelete) {
+            setPaymentMethods(paymentMethods.filter(m => m.id !== methodToDelete));
+            setMethodToDelete(null);
+            setShowDeleteConfirm(false);
+        }
+    };
+
+    const handleMethodClick = (method: PaymentMethod) => {
+        setSelectedMethod(method);
+        setShowMethodDetailModal(true);
+        setIsEditingMethod(false);
+    };
+
+    const handleSaveMethodEdit = () => {
+        if (selectedMethod) {
+            setPaymentMethods(paymentMethods.map(m =>
+                m.id === selectedMethod.id ? selectedMethod : m
+            ));
+            setIsEditingMethod(false);
+            setShowMethodDetailModal(false);
+        }
+    };
+
+    const resetAddMethodState = () => {
+        setShowAddMethodModal(false);
+        setMethodStep('select');
+        setSelectedMethodType(null);
+        setNewMethodDetails({
+            vpa: '',
+            cardNumber: '',
+            cardExpiry: '',
+            cardCvv: '',
+            cardName: '',
+            accountNumber: '',
+            ifsc: '',
+            holderName: ''
+        });
+        setMethodAdded(false);
+    };
+
     const handleAddMethod = () => {
+        // Validation logic would go here
+        const newMethod: PaymentMethod = {
+            id: Date.now().toString(),
+            type: selectedMethodType as 'upi' | 'card' | 'bank',
+            name: '',
+            details: '',
+            icon: Smartphone,
+            primary: false
+        };
+
+        if (selectedMethodType === 'upi') {
+            newMethod.name = 'UPI ID';
+            newMethod.details = newMethodDetails.vpa;
+            newMethod.icon = Smartphone;
+        } else if (selectedMethodType === 'card') {
+            newMethod.name = newMethodDetails.cardName || 'New Card';
+            newMethod.details = `**** **** **** ${newMethodDetails.cardNumber.slice(-4)}`;
+            newMethod.icon = CreditCard;
+        } else if (selectedMethodType === 'bank') {
+            newMethod.name = newMethodDetails.holderName || 'Bank Account';
+            newMethod.details = `Account ****${newMethodDetails.accountNumber.slice(-4)}`;
+            newMethod.icon = Building2;
+        }
+
+        setPaymentMethods([...paymentMethods, newMethod]);
+
         setMethodAdded(true);
         setTimeout(() => {
-            setMethodAdded(false);
-            setShowAddMethodModal(false);
-        }, 2000);
+            resetAddMethodState();
+        }, 1500);
+    };
+
+    const handleTransactionClick = (txn: Transaction) => {
+        setSelectedTransaction(txn);
+        setShowTransactionModal(true);
     };
 
     return (
@@ -240,7 +354,8 @@ export default function RiderWallet() {
                                 return (
                                     <div
                                         key={method.id}
-                                        className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50/30 dark:hover:bg-blue-900/5 transition-colors"
+                                        onClick={() => handleMethodClick(method)}
+                                        className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50/30 dark:hover:bg-blue-900/5 transition-colors cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -259,7 +374,15 @@ export default function RiderWallet() {
                                                 </div>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">{method.details}</p>
                                             </div>
-                                            <ChevronRight size={18} className="text-slate-400" />
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDeleteMethod(method.id);
+                                                }}
+                                                className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 text-red-600 dark:text-red-400 transition-colors"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
                                         </div>
                                     </div>
                                 );
@@ -291,11 +414,12 @@ export default function RiderWallet() {
                             {filteredTransactions.map((txn) => (
                                 <div
                                     key={txn.id}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50/30 dark:hover:bg-blue-900/5 transition-colors"
+                                    onClick={() => handleTransactionClick(txn)}
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer group"
                                 >
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-start gap-3">
-                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${txn.type === 'credit'
+                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 ${txn.type === 'credit'
                                                 ? 'bg-emerald-100 dark:bg-emerald-900/30'
                                                 : 'bg-red-100 dark:bg-red-900/30'
                                                 }`}>
@@ -347,9 +471,19 @@ export default function RiderWallet() {
 
                         {/* Download Statement */}
                         <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-                            <button className="w-full px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors flex items-center justify-center gap-2">
-                                <Download size={16} />
-                                Download Statement
+                            <button
+                                onClick={handleDownloadStatement}
+                                disabled={downloadingStatement}
+                                className="w-full px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                            >
+                                {downloadingStatement ? (
+                                    <span className="animate-pulse">Downloading...</span>
+                                ) : (
+                                    <>
+                                        <Download size={16} />
+                                        Download Statement
+                                    </>
+                                )}
                             </button>
                         </div>
                     </div>
@@ -415,8 +549,8 @@ export default function RiderWallet() {
                                                 return (
                                                     <button
                                                         key={method.id}
-                                                        onClick={() => setSelectedMethod(method.id)}
-                                                        className={`w-full p-3 rounded-lg border transition-colors flex items-center gap-3 ${selectedMethod === method.id
+                                                        onClick={() => setSelectedPaymentMethodId(method.id)}
+                                                        className={`w-full p-3 rounded-lg border transition-colors flex items-center gap-3 ${selectedPaymentMethodId === method.id
                                                             ? 'border-blue-900 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10'
                                                             : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                                                             }`}
@@ -428,7 +562,7 @@ export default function RiderWallet() {
                                                             <p className="text-sm font-semibold text-slate-900 dark:text-white">{method.name}</p>
                                                             <p className="text-xs text-slate-500 dark:text-slate-400">{method.details}</p>
                                                         </div>
-                                                        {selectedMethod === method.id && (
+                                                        {selectedPaymentMethodId === method.id && (
                                                             <Check size={18} className="text-blue-600 dark:text-blue-400" />
                                                         )}
                                                     </button>
@@ -462,9 +596,22 @@ export default function RiderWallet() {
             {showAddMethodModal && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Add Payment Method</h3>
-                            <button onClick={() => setShowAddMethodModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
+                            {methodStep === 'details' && (
+                                <button
+                                    onClick={() => {
+                                        setMethodStep('select');
+                                        setSelectedMethodType(null);
+                                    }}
+                                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                                >
+                                    <ArrowLeft size={20} />
+                                </button>
+                            )}
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white flex-1">
+                                {methodStep === 'select' ? 'Add Payment Method' : `Add ${selectedMethodType?.toUpperCase()}`}
+                            </h3>
+                            <button onClick={resetAddMethodState} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
                                 <X size={20} />
                             </button>
                         </div>
@@ -479,18 +626,27 @@ export default function RiderWallet() {
                                         Payment method has been added successfully
                                     </p>
                                 </div>
-                            ) : (
+                            ) : methodStep === 'select' ? (
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-3 gap-3">
-                                        <button className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-colors text-center">
+                                        <button
+                                            onClick={() => { setSelectedMethodType('upi'); setMethodStep('details'); }}
+                                            className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-colors text-center"
+                                        >
                                             <Smartphone size={24} className="mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                                             <p className="text-xs font-medium text-slate-900 dark:text-white">UPI</p>
                                         </button>
-                                        <button className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-colors text-center">
+                                        <button
+                                            onClick={() => { setSelectedMethodType('card'); setMethodStep('details'); }}
+                                            className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-colors text-center"
+                                        >
                                             <CreditCard size={24} className="mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                                             <p className="text-xs font-medium text-slate-900 dark:text-white">Card</p>
                                         </button>
-                                        <button className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-colors text-center">
+                                        <button
+                                            onClick={() => { setSelectedMethodType('bank'); setMethodStep('details'); }}
+                                            className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-colors text-center"
+                                        >
                                             <Building2 size={24} className="mx-auto mb-2 text-blue-600 dark:text-blue-400" />
                                             <p className="text-xs font-medium text-slate-900 dark:text-white">Bank</p>
                                         </button>
@@ -498,12 +654,365 @@ export default function RiderWallet() {
                                     <p className="text-xs text-center text-slate-500 dark:text-slate-400">
                                         Select a payment method type to continue
                                     </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {selectedMethodType === 'upi' && (
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">UPI ID</label>
+                                            <input
+                                                type="text"
+                                                placeholder="example@okaxis"
+                                                value={newMethodDetails.vpa}
+                                                onChange={(e) => setNewMethodDetails({ ...newMethodDetails, vpa: e.target.value })}
+                                                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                            />
+                                        </div>
+                                    )}
+                                    {selectedMethodType === 'card' && (
+                                        <>
+                                            <div>
+                                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Card Number</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="0000 0000 0000 0000"
+                                                    value={newMethodDetails.cardNumber}
+                                                    onChange={(e) => setNewMethodDetails({ ...newMethodDetails, cardNumber: e.target.value })}
+                                                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Expiry</label>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="MM/YY"
+                                                        value={newMethodDetails.cardExpiry}
+                                                        onChange={(e) => setNewMethodDetails({ ...newMethodDetails, cardExpiry: e.target.value })}
+                                                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">CVV</label>
+                                                    <input
+                                                        type="password"
+                                                        placeholder="123"
+                                                        value={newMethodDetails.cardCvv}
+                                                        onChange={(e) => setNewMethodDetails({ ...newMethodDetails, cardCvv: e.target.value })}
+                                                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Name on Card</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="John Doe"
+                                                    value={newMethodDetails.cardName}
+                                                    onChange={(e) => setNewMethodDetails({ ...newMethodDetails, cardName: e.target.value })}
+                                                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                />
+                                            </div>
+                                        </>
+                                    )}
+                                    {selectedMethodType === 'bank' && (
+                                        <>
+                                            <div>
+                                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Account Number</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="0000000000"
+                                                    value={newMethodDetails.accountNumber}
+                                                    onChange={(e) => setNewMethodDetails({ ...newMethodDetails, accountNumber: e.target.value })}
+                                                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">IFSC Code</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="BANK0001234"
+                                                    value={newMethodDetails.ifsc}
+                                                    onChange={(e) => setNewMethodDetails({ ...newMethodDetails, ifsc: e.target.value })}
+                                                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Account Holder Name</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="John Doe"
+                                                    value={newMethodDetails.holderName}
+                                                    onChange={(e) => setNewMethodDetails({ ...newMethodDetails, holderName: e.target.value })}
+                                                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                                />
+                                            </div>
+                                        </>
+                                    )}
+
                                     <button
                                         onClick={handleAddMethod}
                                         className="w-full px-4 py-2 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-sm font-medium transition-colors"
                                     >
-                                        Continue
+                                        Verify & Save
                                     </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Transaction Detail Modal */}
+            {showTransactionModal && selectedTransaction && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-sm overflow-hidden">
+                        <div className={`p-6 text-center ${selectedTransaction.type === 'credit'
+                            ? 'bg-emerald-50 dark:bg-emerald-900/10'
+                            : 'bg-red-50 dark:bg-red-900/10'
+                            }`}>
+                            <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${selectedTransaction.type === 'credit'
+                                ? 'bg-emerald-100 dark:bg-emerald-900/30'
+                                : 'bg-red-100 dark:bg-red-900/30'
+                                }`}>
+                                {selectedTransaction.type === 'credit' ? (
+                                    <ArrowDownLeft size={32} className="text-emerald-600 dark:text-emerald-400" />
+                                ) : (
+                                    <ArrowUpRight size={32} className="text-red-600 dark:text-red-400" />
+                                )}
+                            </div>
+                            <h3 className={`text-2xl font-bold mb-1 ${selectedTransaction.type === 'credit'
+                                ? 'text-emerald-900 dark:text-emerald-400'
+                                : 'text-red-900 dark:text-red-400'
+                                }`}>
+                                {selectedTransaction.type === 'credit' ? '+' : '-'}{selectedTransaction.amount}
+                            </h3>
+                            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                                {selectedTransaction.status.toUpperCase()}
+                            </p>
+                        </div>
+
+                        <div className="p-6">
+                            <div className="space-y-4">
+                                <div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Description</p>
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{selectedTransaction.description}</p>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Date</p>
+                                        <p className="text-sm font-medium text-slate-900 dark:text-white">{selectedTransaction.date}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Time</p>
+                                        <p className="text-sm font-medium text-slate-900 dark:text-white">{selectedTransaction.time}</p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Transaction ID</p>
+                                        <p className="text-sm font-mono font-medium text-slate-900 dark:text-white">{selectedTransaction.id}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Payment Method</p>
+                                        <p className="text-sm font-medium text-slate-900 dark:text-white">{selectedTransaction.method || '-'}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => setShowTransactionModal(false)}
+                                className="w-full mt-6 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {showDeleteConfirm && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-sm p-6">
+                        <div className="text-center mb-6">
+                            <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
+                                <Trash2 size={24} className="text-red-600 dark:text-red-400" />
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Delete Payment Method?</h3>
+                            <p className="text-sm text-slate-600 dark:text-slate-400">
+                                Are you sure you want to delete this payment method? This action cannot be undone.
+                            </p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setShowDeleteConfirm(false)}
+                                className="flex-1 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDelete}
+                                className="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition-colors"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Payment Method Detail/Edit Modal */}
+            {showMethodDetailModal && selectedMethod && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-md">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Payment Method Details</h3>
+                            <button onClick={() => setShowMethodDetailModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Type</label>
+                                    <div className="px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white capitalize">
+                                        {selectedMethod.type}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Name</label>
+                                    {isEditingMethod ? (
+                                        <input
+                                            type="text"
+                                            value={selectedMethod.name}
+                                            onChange={(e) => setSelectedMethod({ ...selectedMethod, name: e.target.value })}
+                                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                        />
+                                    ) : (
+                                        <div className="px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+                                            {selectedMethod.name}
+                                        </div>
+                                    )}
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Details</label>
+                                    {isEditingMethod ? (
+                                        <input
+                                            type="text"
+                                            value={selectedMethod.details}
+                                            onChange={(e) => setSelectedMethod({ ...selectedMethod, details: e.target.value })}
+                                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                                        />
+                                    ) : (
+                                        <div className="px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+                                            {selectedMethod.details}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-800">
+                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Set as Primary</span>
+                                    <button
+                                        onClick={() => setSelectedMethod({ ...selectedMethod, primary: !selectedMethod.primary })}
+                                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${selectedMethod.primary ? 'bg-blue-900' : 'bg-slate-300 dark:bg-slate-600'}`}
+                                    >
+                                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${selectedMethod.primary ? 'translate-x-6' : 'translate-x-1'}`} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex gap-3 mt-6">
+                                {isEditingMethod ? (
+                                    <>
+                                        <button
+                                            onClick={() => setIsEditingMethod(false)}
+                                            className="flex-1 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            onClick={handleSaveMethodEdit}
+                                            className="flex-1 px-4 py-2 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-sm font-medium transition-colors"
+                                        >
+                                            Save Changes
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button
+                                            onClick={() => setShowMethodDetailModal(false)}
+                                            className="flex-1 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+                                        >
+                                            Close
+                                        </button>
+                                        <button
+                                            onClick={() => setIsEditingMethod(true)}
+                                            className="flex-1 px-4 py-2 rounded-lg bg-blue-900 dark:bg-blue-800 hover:bg-blue-950 dark:hover:bg-blue-900 text-white text-sm font-medium transition-colors"
+                                        >
+                                            Edit
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* Statement Email Modal */}
+            {showStatementEmailModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 w-full max-w-sm overflow-hidden relative">
+                        {/* Premium Gradient Background Element */}
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+
+                        <div className="p-6 relative z-10 text-center">
+                            {statementEmailSent ? (
+                                <div className="py-4">
+                                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
+                                        <Check size={32} className="text-emerald-600 dark:text-emerald-400" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Email Sent!</h3>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-8">
+                                        Your statement has been sent to your registered email address.
+                                    </p>
+                                    <button
+                                        onClick={() => setShowStatementEmailModal(false)}
+                                        className="w-full px-4 py-2.5 rounded-lg bg-blue-900 dark:bg-blue-800 text-white text-sm font-bold hover:bg-blue-950 dark:hover:bg-blue-900 transition-colors shadow-lg shadow-blue-900/20"
+                                    >
+                                        Done
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="py-2">
+                                    <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-6">
+                                        <Download size={32} className="text-blue-600 dark:text-blue-400" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Download Statement</h3>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+                                        The statement can be sent to your registered email address. Would you like to proceed?
+                                    </p>
+                                    <div className="flex flex-col gap-3">
+                                        <button
+                                            onClick={handleSendStatementEmail}
+                                            disabled={downloadingStatement}
+                                            className="w-full px-4 py-3 rounded-lg bg-blue-900 dark:bg-blue-800 text-white text-sm font-bold hover:bg-blue-950 dark:hover:bg-blue-900 transition-colors shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2"
+                                        >
+                                            {downloadingStatement ? (
+                                                <>
+                                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                                    Sending...
+                                                </>
+                                            ) : (
+                                                'Send to Email'
+                                            )}
+                                        </button>
+                                        <button
+                                            onClick={() => setShowStatementEmailModal(false)}
+                                            className="w-full px-4 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold transition-colors"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
                                 </div>
                             )}
                         </div>

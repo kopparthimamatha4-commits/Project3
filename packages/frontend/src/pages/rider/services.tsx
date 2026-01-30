@@ -11,43 +11,43 @@ const PricingModal = ({ service, onClose }: PricingModalProps) => {
     if (!service) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/50">
-            <div className="w-full bg-white rounded-t-3xl p-5 animate-in slide-in-from-bottom duration-300">
-                <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white ${service.color.replace('bg-', 'bg-opacity-100 bg-').split(' ')[0]}`}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 backdrop-blur-[2px] p-4">
+            <div className="absolute inset-0 z-0" onClick={onClose}></div>
+            <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 relative z-10 border border-slate-100">
+                <div className="flex items-center gap-4 mb-5">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white shadow-sm ${service.color.replace('bg-', 'bg-opacity-100 bg-').split(' ')[0]}`}>
                         {service.icon}
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">{service.name}</h3>
-                        <p className="text-[10px] text-slate-500">{service.sub}</p>
+                        <h3 className="text-lg font-bold text-slate-900">{service.name}</h3>
+                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{service.sub}</p>
                     </div>
                 </div>
 
-                <div className="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100">
-                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Pricing Structure</h4>
-                    <div className="space-y-2">
+                <div className="bg-slate-50 rounded-xl p-5 mb-5 border border-slate-100">
+                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Pricing Structure</h4>
+                    <div className="space-y-3">
                         {service.pricing.map((item: any, idx: number) => (
-                            <div key={idx} className="flex justify-between text-xs">
-                                <span className="text-slate-600 font-medium">{item.label}</span>
+                            <div key={idx} className="flex justify-between text-sm">
+                                <span className="text-slate-600 font-bold">{item.label}</span>
                                 <span className="text-slate-900 font-bold">{item.value}</span>
                             </div>
                         ))}
                     </div>
-                    <div className="mt-3 pt-3 border-t border-slate-200 text-[10px] text-slate-500 leading-relaxed">
+                    <div className="mt-4 pt-4 border-t border-slate-200 text-xs font-medium text-slate-500 leading-relaxed">
                         {service.helper}
                     </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                    <button onClick={onClose} className="py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition-colors">
+                    <button onClick={onClose} className="py-3.5 rounded-xl bg-slate-50 text-slate-700 font-bold text-sm hover:bg-slate-100 transition-colors border border-slate-200">
                         Cancel
                     </button>
-                    <button className="py-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200">
+                    <button className="py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-900/20 active:scale-[0.98]">
                         {service.cta}
                     </button>
                 </div>
             </div>
-            <div className="absolute inset-0 -z-10" onClick={onClose}></div>
         </div>
     );
 };
@@ -158,7 +158,7 @@ export default function ServicesPage() {
     ];
 
     return (
-        <RiderLayout showHeader={false}>
+        <RiderLayout>
             <div className="min-h-screen bg-slate-50/50 pb-24 px-3 pt-4">
                 {/* 1. App Bar */}
                 <div className="mb-6 px-1">
