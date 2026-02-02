@@ -39,9 +39,17 @@ export default function RiderPromos() {
         { code: 'NIGHTRIDE', discount: '15% OFF', desc: 'Late night rides made cheaper', max: '11 PM - 5 AM', expiry: 'Valid daily', color: 'from-indigo-500 to-indigo-600' },
     ];
 
+    const [showTermsModal, setShowTermsModal] = useState(false);
+    const [selectedRepoTerms, setSelectedRepoTerms] = useState<string | null>(null);
+
+    const handleViewTerms = (code: string) => {
+        setSelectedRepoTerms(code);
+        setShowTermsModal(true);
+    };
+
     return (
         <RiderLayout>
-            <div className="min-h-full p-4 lg:p-8 bg-slate-50">
+            <div className="min-h-full p-4 lg:p-8 bg-slate-50 relative">
                 <div className="max-w-7xl mx-auto space-y-8">
 
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -105,7 +113,12 @@ export default function RiderPromos() {
                                     </div>
 
                                     <div className="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
-                                        <button className="text-xs font-bold text-slate-400 hover:text-slate-600">Terms & Conditions</button>
+                                        <button
+                                            onClick={() => handleViewTerms(promo.code)}
+                                            className="text-xs font-bold text-slate-400 hover:text-slate-600 underline decoration-slate-300 hover:decoration-slate-500 underline-offset-2 transition-all"
+                                        >
+                                            Terms & Conditions
+                                        </button>
                                         <button
                                             onClick={() => {
                                                 setInputCode(promo.code);
@@ -122,6 +135,44 @@ export default function RiderPromos() {
                     </div>
 
                 </div>
+
+                {/* Terms Modal */}
+                {showTermsModal && (
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+                            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                <div>
+                                    <h3 className="font-bold text-lg text-slate-900">Terms & Conditions</h3>
+                                    <p className="text-xs text-slate-500 font-medium">Code: {selectedRepoTerms}</p>
+                                </div>
+                                <button
+                                    onClick={() => setShowTermsModal(false)}
+                                    className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                            <div className="p-6 max-h-[60vh] overflow-y-auto">
+                                <ul className="space-y-4 text-sm text-slate-600 list-disc pl-4">
+                                    <li>This offer is valid only for users in standard service areas.</li>
+                                    <li>The discount is capped at the maximum value specified in the promo card.</li>
+                                    <li>Cannot be clubbed with other offers or wallet promotions.</li>
+                                    <li>Rider reserves the right to modify or cancel the offer at any time.</li>
+                                    <li>Valid on select ride categories (Mini, Sedan, SUV).</li>
+                                    <li>Expiry date applies as per the promotional period.</li>
+                                </ul>
+                            </div>
+                            <div className="p-4 border-t border-slate-100 bg-slate-50">
+                                <button
+                                    onClick={() => setShowTermsModal(false)}
+                                    className="w-full bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
+                                >
+                                    I Understand
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </RiderLayout>
     );

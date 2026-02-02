@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { useRouter } from 'next/router';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
     ArrowLeft, MapPin, Clock, DollarSign, Star, Navigation, Calendar,
     User, Phone, Car, CreditCard, Download, Share2, MessageCircle,
@@ -208,6 +210,126 @@ export default function RideDetail() {
         );
     }
 
+    const handleCallDriver = () => {
+        if (ride.driver.phone) {
+            window.open(`tel:${ride.driver.phone}`);
+        }
+    };
+
+    const handleShare = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: `Ride with ${ride.driver.name}`,
+                    text: `Check out my ride from ${ride.from} to ${ride.to} on ${ride.date}.`,
+                    url: window.location.href,
+                });
+            } catch (error) {
+                console.log('Error sharing:', error);
+            }
+        } else {
+            if (typeof window !== 'undefined') {
+                navigator.clipboard.writeText(window.location.href);
+                alert('Ride link copied to clipboard!');
+            }
+        }
+    };
+
+    const handleDownloadReceipt = () => {
+        const doc = new jsPDF();
+
+        // Header - Company Branding
+        doc.setFillColor(30, 58, 138); // Blue 900
+        doc.rect(0, 0, 210, 40, 'F');
+        
+        doc.setFontSize(22);
+        doc.setTextColor(255, 255, 255);
+        doc.text('Rider', 14, 25);
+        doc.setFontSize(12);
+        doc.text('RECEIPT', 180, 25, { align: 'right' });
+
+        // Ride Info
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text(`Ride ID: ${ride.id}`, 14, 55);
+        doc.text(`Date: ${ride.date} at ${ride.time}`, 14, 60);
+        doc.text(`Driver: ${ride.driver.name}`, 14, 65);
+        doc.text(`Vehicle: ${ride.vehicle.model} (${ride.vehicle.number})`, 14, 70);
+
+        // Fare Breakdown
+        autoTable(doc, {
+            startY: 80,
+            head: [['Description', 'Amount']],
+            body: [
+                ['Base Fare', ride.baseFare],
+                ['Distance Fare', ride.distanceFare],
+                ['Time Fare', ride.timeFare],
+                ['Tax', ride.tax],
+                ['Discount', ride.discount],
+                ['Total Amount', ride.amount],
+            ],
+            theme: 'grid',
+            headStyles: { 
+                fillColor: [30, 58, 138],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold'
+            },
+            bodyStyles: {
+                textColor: [50, 50, 50]
+            },
+            alternateRowStyles: {
+                fillColor: [240, 245, 255]
+            },
+            columnStyles: {
+                0: { fontStyle: 'bold' },
+                1: { halign: 'right' },
+            },
+            foot: [['TOTAL', ride.amount]],
+            footStyles: {
+                fillColor: [255, 255, 255],
+                textColor: [30, 58, 138],
+                fontStyle: 'bold',
+                fontSize: 12,
+                halign: 'right' // This might not apply to the whole row correctly for 'TOTAL' label, but usually works
+            }
+        });
+
+        // Route Details
+        // @ts-ignore
+        const finalY = doc.lastAutoTable.finalY + 15;
+        
+        doc.setFontSize(12);
+        doc.setTextColor(30, 58, 138);
+        doc.text('Route Details', 14, finalY);
+
+        doc.setFontSize(10);
+        doc.setTextColor(60);
+        
+        doc.setDrawColor(200);
+        doc.line(18, finalY + 5, 18, finalY + 15);
+        
+        doc.circle(18, finalY + 5, 1, 'F');
+        doc.text(ride.from, 24, finalY + 5);
+        doc.setFontSize(8);
+        doc.setTextColor(100);
+        doc.text(ride.fromAddress, 24, finalY + 9);
+        
+        doc.setFontSize(10);
+        doc.setTextColor(60);
+        doc.circle(18, finalY + 15, 1, 'F');
+        doc.text(ride.to, 24, finalY + 15);
+        doc.setFontSize(8);
+        doc.setTextColor(100);
+        doc.text(ride.toAddress, 24, finalY + 19);
+
+        // Footer
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text('Thank you for riding with us!', 105, 280, { align: 'center' });
+
+        doc.save(`Receipt_${ride.id}.pdf`);
+    };
+
     const handleRatingSubmit = () => {
         if (rating === 0) {
             alert('Please select a rating');
@@ -349,7 +471,10 @@ export default function RideDetail() {
                                             )}
                                         </div>
                                         {ride.driver.phone && (
-                                            <button className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+                                            <button 
+                                                onClick={handleCallDriver}
+                                                className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                                            >
                                                 <Phone size={18} />
                                             </button>
                                         )}
@@ -407,11 +532,17 @@ export default function RideDetail() {
                                         Rate Driver
                                     </button>
                                 )}
-                                <button className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors flex items-center gap-2">
+                                <button 
+                                    onClick={handleDownloadReceipt}
+                                    className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors flex items-center gap-2"
+                                >
                                     <Download size={16} />
                                     Download Receipt
                                 </button>
-                                <button className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors flex items-center gap-2">
+                                <button 
+                                    onClick={handleShare}
+                                    className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors flex items-center gap-2"
+                                >
                                     <Share2 size={16} />
                                     Share
                                 </button>

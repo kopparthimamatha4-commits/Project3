@@ -43,7 +43,6 @@ body {
         sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    caret-color: transparent;
 }
 
 /* Smooth Animations */
@@ -295,6 +294,7 @@ body {
 
     to {
         transform: translateY(0);
+        opacity: 1;
     }
 }
 
@@ -306,6 +306,7 @@ body {
 
     to {
         transform: translateX(0);
+        opacity: 1;
     }
 }
 
@@ -317,6 +318,7 @@ body {
 
     to {
         transform: translateX(0);
+        opacity: 1;
     }
 }
 
@@ -328,6 +330,7 @@ body {
 
     to {
         transform: translateY(0);
+        opacity: 1;
     }
 }
 

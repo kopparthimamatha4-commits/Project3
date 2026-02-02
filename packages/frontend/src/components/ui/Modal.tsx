@@ -7,7 +7,7 @@ export interface ModalProps {
     /** Callback to close the modal */
     onClose: () => void;
     /** Modal title displayed in the header */
-    title?: string;
+    title?: React.ReactNode;
     /** Content of the modal */
     children?: React.ReactNode;
     /** Style variant of the modal */
@@ -22,6 +22,8 @@ export interface ModalProps {
     onConfirm?: () => void;
     /** Additional CSS classes */
     className?: string;
+    /** Whether to show the close button */
+    showCloseButton?: boolean;
 }
 
 // Hook to handle deferred unmounting for exit animations
@@ -59,7 +61,8 @@ export const Modal: React.FC<ModalProps> = ({
     confirmLabel = "Confirm",
     cancelLabel = "Cancel",
     onConfirm,
-    className = ""
+    className = "",
+    showCloseButton = true
 }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const shouldRender = useDelayUnmount(isOpen, 200); // Wait for transition duration
@@ -123,7 +126,7 @@ export const Modal: React.FC<ModalProps> = ({
         switch (size) {
             case 'sm': return 'max-w-sm';
             case 'lg': return 'max-w-4xl';
-            default: return 'max-w-xl'; // md
+            default: return 'max-w-[400px]'; // md - compact small card
         }
     };
 
@@ -175,17 +178,23 @@ export const Modal: React.FC<ModalProps> = ({
                     <div className={`flex items-center justify-between p-6 ${variant === 'fullscreen' ? 'border-b border-slate-100' : ''}`}>
                         {/* Title or Empty space for spacing if no title */}
                         <div className="flex-1">
-                            {title && <h2 className="text-xl font-bold text-slate-900">{title}</h2>}
+                            {title && (
+                                typeof title === 'string'
+                                    ? <h2 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h2>
+                                    : title
+                            )}
                         </div>
 
-                        {/* Close Button: Should always be accessible via keyboard - WCAG updated */}
-                        <button
-                            onClick={onClose}
-                            className="p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100 transition-colors ml-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                            aria-label="Close"
-                        >
-                            <X size={24} />
-                        </button>
+                        {/* Close Button */}
+                        {showCloseButton && (
+                            <button
+                                onClick={onClose}
+                                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all ml-2 focus:outline-none"
+                                aria-label="Close"
+                            >
+                                <X size={22} />
+                            </button>
+                        )}
                     </div>
                 )}
 
