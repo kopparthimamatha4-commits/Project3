@@ -41,10 +41,10 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
             <div className={`flex items-center h-16 px-4 border-b border-slate-200 dark:border-slate-800 ${collapsed ? 'justify-center' : 'justify-between'}`}>
                 {!collapsed ? (
                     <>
-                        <div className="flex items-center gap-2">
-                            <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-8 w-auto dark:brightness-0 dark:invert" />
-                            {/* Badge matching Driver Theme */}
-                            <span className="text-[10px] font-black text-white px-1.5 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: '#005f4e' }}>Driver</span>
+                        <div className="flex items-center gap-3.5">
+                            <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-9 w-auto dark:brightness-0 dark:invert transition-transform hover:scale-105" />
+                            {/* Compact Badge with reduced breadth */}
+                            <span className="text-[9px] font-black text-white px-1.5 py-[1px] rounded-[4px] uppercase tracking-widest shadow-sm" style={{ backgroundColor: '#005f4e' }}>Driver</span>
                         </div>
                         <button
                             onClick={onClose}

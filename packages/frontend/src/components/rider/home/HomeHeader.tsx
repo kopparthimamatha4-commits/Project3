@@ -159,7 +159,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                             onClick={() => setShowNotifications(!showNotifications)}
                             className="w-9 h-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors relative rounded-full"
                         >
-                            <Bell size={18} />
+                            <Bell size={18} strokeWidth={2.2} />
                             {unreadCount > 0 && (
                                 <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-slate-900"></span>
                             )}
@@ -290,7 +290,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                         {user?.photo ? (
                             <img src={user.photo} alt="Profile" className="w-full h-full object-cover" />
                         ) : (
-                            <User size={20} className="text-slate-600 dark:text-slate-300" />
+                            <User size={20} strokeWidth={2.2} className="text-slate-700 dark:text-slate-200" />
                         )}
                     </button>
                 </div>
