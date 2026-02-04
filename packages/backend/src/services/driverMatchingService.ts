@@ -142,14 +142,14 @@ export class DriverMatchingService {
                 const eta = this.calculateETA(distance);
                 const priorityScore = this.calculatePriorityScore(
                     distance,
-                    driver.rating || 4.5, // Default rating if missing
+                    driver.driverProfile?.rating || 4.5, // Default rating if missing
                     radiusKm
                 );
 
                 driversInRange.push({
                     id: (driver as any)._id.toString(), // Convert Mongo ID
                     name: driver.name,
-                    rating: driver.rating || 4.5,
+                    rating: driver.driverProfile?.rating || 4.5,
                     currentLocation: { lat, lng },
                     distanceKm: Math.round(distance * 100) / 100, // Round to 2 decimals
                     estimatedArrivalMins: eta,

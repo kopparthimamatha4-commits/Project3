@@ -3,13 +3,16 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IUser extends Document {
     role: 'rider' | 'driver' | 'admin';
-    phone: string;
     email?: string;
+    name: string;
+    phone: string;
     password?: string;
     isVerified: boolean;
     status: 'active' | 'inactive' | 'blocked';
     createdAt: Date;
     updatedAt: Date;
+    driverProfile?: any; // Populated field
+    riderProfile?: any; // Populated field
 }
 
 const UserSchema = new Schema<IUser>({
