@@ -33,9 +33,13 @@ export const HowItWorksSection: React.FC = () => {
     return (
         <section className="py-12 bg-white dark:bg-slate-950">
             <div className="max-w-7xl mx-auto px-6">
-                <div className="text-center mb-10">
-                    <h2 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">How It Works</h2>
-                    <p className="text-xl text-slate-600 dark:text-slate-400">Book your ride in 5 simple steps</p>
+                <div className="text-center mb-16">
+                    <h2 className="text-4xl font-black text-[#1E3A8A] mb-4 tracking-tighter">
+                        How It Works
+                    </h2>
+                    <p className="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">
+                        Book your ride in 5 simple steps
+                    </p>
                 </div>
 
                 <div className="relative">

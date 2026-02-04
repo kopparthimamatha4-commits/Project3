@@ -84,30 +84,45 @@ export const signup = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
+        console.log(`🔐 Login attempt for: ${email}`);
 
         if (!email || !password) {
             return res.status(400).json({ error: 'Email and password required' });
         }
 
-        const user = await userService.findUserByEmail(email);
+        const trimmedEmail = email.trim();
+        const user = await userService.findUserByEmail(trimmedEmail);
+
         if (!user) {
+            console.log(`❌ User not found: ${trimmedEmail}`);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        const isMatch = await bcrypt.compare(password, user.password || '');
+        // Handle both 'password' (new) and 'passwordHash' (legacy) fields
+        const storedHash = user.password || (user as any).passwordHash || '';
+        console.log(`🔍 Found user, verifying password. Hash exists: ${!!storedHash}`);
+
+        const isMatch = await bcrypt.compare(password, storedHash);
+
         if (!isMatch) {
+            console.log(`❌ Password mismatch for: ${trimmedEmail}`);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
+        console.log(`✅ Login successful for: ${trimmedEmail}`);
         const userObj = (user as any).toObject ? (user as any).toObject() : user;
 
+        // Use either _id (Mongoose) or id (JSON store)
+        const userId = userObj._id || userObj.id;
+
         const token = jwt.sign(
-            { id: userObj._id, email: userObj.email, role: userObj.role },
+            { id: userId, email: userObj.email, role: userObj.role },
             JWT_SECRET,
             { expiresIn: '30d' }
         );
 
-        const { password: _, ...userWithoutPassword } = userObj;
+        // Remove sensitive fields
+        const { password: _, passwordHash: __, ...userWithoutPassword } = userObj;
 
         res.json({
             user: userWithoutPassword,

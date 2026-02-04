@@ -22,95 +22,108 @@ export const ServicesSection: React.FC = () => {
             title: 'Instant Driver',
             points: ['Instant', 'Verified', 'Flexible'],
             cta: 'Book Now',
-            image: '/Instant_Driver-removebg-preview.png'
+            image: '/Instant_Driver-removebg-preview.png',
+            imgScale: 'scale-[0.85]'
         },
         {
             id: 'hourly',
             title: 'Hourly Driver',
             points: ['By the hour', 'Multi-stop', 'Errands'],
             cta: 'Hire by Hour',
-            image: '/Hourly Driver (1).png'
+            image: '/Hourly Driver (1).png',
+            imgScale: 'scale-[0.85]'
         },
         {
             id: 'outstation',
             title: 'Outstation Driver',
             points: ['Long-distance', 'Multi-day', 'Expert'],
             cta: 'Plan Trip',
-            image: '/Outstation Driver (1).png'
+            image: '/Outstation Driver (1).png',
+            imgScale: 'scale-[0.95]'
         },
         {
             id: 'night',
             title: 'Night Driver',
             points: ['Safe', 'Night-shift', '24×7'],
             cta: 'Book Night',
-            image: '/Night  Late-Hour Driver (1).png'
+            image: '/Night  Late-Hour Driver (1).png',
+            imgScale: 'scale-[0.85]'
         }
     ];
 
     return (
-        <section className="py-12 bg-[#1E3A8A] relative overflow-hidden">
-            {/* Background Decoration */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-500/20 rounded-full mix-blend-overlay filter blur-3xl opacity-50"></div>
-                <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[#152a65]/50 to-transparent opacity-80"></div>
-            </div>
-
+        <section className="py-24 bg-white relative overflow-hidden">
             <div className="container mx-auto px-6 relative z-10">
-                <div className="text-center max-w-2xl mx-auto mb-8">
-                    <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 tracking-tight">
+                <div className="text-center max-w-2xl mx-auto mb-16">
+                    <h2 className="text-4xl font-black text-[#1E3A8A] mb-4 tracking-tighter">
                         Our Services
                     </h2>
-                    <p className="text-sm text-blue-200 leading-relaxed font-light">
-                        Professional driving solutions for every need.
+                    <p className="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">
+                        Professional driving solutions tailored for your every need.
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
                     {services.map((service, index) => {
                         return (
                             <motion.div
                                 key={service.id}
                                 onClick={handleCardClick}
-                                whileHover={{ y: -4 }}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.4, delay: index * 0.05 }}
-                                className="group cursor-pointer bg-white rounded-xl overflow-hidden border border-transparent hover:shadow-xl hover:shadow-black/20 transition-all duration-300 flex flex-col h-full"
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.7, delay: index * 0.1, ease: 'easeOut' }}
+                                viewport={{ once: true }}
+                                className="group cursor-pointer bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 hover:border-blue-200/50 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-500 flex flex-col h-full"
                             >
-                                {/* Image Area - Minimal & Clean */}
-                                <div className="aspect-[4/3] w-full bg-slate-50/50 relative overflow-hidden group-hover:bg-slate-100/50 transition-colors duration-300 flex items-center justify-center p-6">
-                                    <div className="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                    <img
-                                        src={service.image}
-                                        alt={service.title}
-                                        className="w-full h-full object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-500"
-                                    />
+                                {/* Upper Illustration - Normal High-Fidelity images */}
+                                <div className="h-[210px] w-full p-8 flex items-center justify-center bg-white relative flex-shrink-0">
+                                    <div className="absolute inset-x-12 bottom-6 h-6 bg-slate-900/5 blur-2xl rounded-full scale-x-75 group-hover:scale-x-90 transition-all duration-700" />
+
+                                    {/* Identical Hover Transition - Lightened for subtle movement */}
+                                    <div className={`w-full h-full flex items-center justify-center transition-all duration-500 ease-in-out group-hover:scale-105 group-hover:-translate-y-1.5 ${service.imgScale}`}>
+                                        <img
+                                            src={service.image}
+                                            alt={service.title}
+                                            className="w-full h-full object-contain relative z-10 transition-transform duration-500"
+                                        />
+                                    </div>
                                 </div>
 
-                                <div className="p-4 flex flex-col flex-grow">
-                                    <h3 className="text-base font-bold text-slate-900 mb-3 group-hover:text-blue-700 transition-colors text-center">
-                                        {service.title}
-                                    </h3>
+                                {/* Bottom Content - Tightened for Minimal Look */}
+                                <div
+                                    className="px-6 py-6 flex flex-col flex-grow items-center text-center transition-colors duration-500"
+                                    style={{ backgroundColor: '#F0FDFF' }}
+                                >
+                                    {/* Text Content Area - Perfectly Equalized Row by Row */}
+                                    <div className="w-full flex flex-col items-center">
+                                        {/* Title Area - Reduced Height and Margin */}
+                                        <div className="h-10 flex items-center justify-center w-full mb-2">
+                                            <h3 className="text-xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight">
+                                                {service.title}
+                                            </h3>
+                                        </div>
 
-                                    {/* Labels Grid */}
-                                    <div className="flex flex-wrap justify-center gap-1.5 mb-4 flex-grow content-start">
-                                        {service.points.map((point, idx) => (
-                                            <span
-                                                key={idx}
-                                                className="px-2 py-1 rounded-md bg-slate-50 border border-slate-100 text-[10px] font-medium text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-600 group-hover:border-blue-100 transition-colors"
-                                            >
-                                                {point}
-                                            </span>
-                                        ))}
+                                        {/* Pills Area - Reduced Height and Margin */}
+                                        <div className="min-h-[50px] flex flex-wrap justify-center items-center gap-1.5 mb-4">
+                                            {service.points.map((point, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className="px-3 py-1 rounded-full bg-white text-[10px] font-bold text-[#4B70FF] shadow-[0_2px_4px_rgba(30,58,138,0.04)] border border-blue-50/40 whitespace-nowrap"
+                                                >
+                                                    {point}
+                                                </span>
+                                            ))}
+                                        </div>
                                     </div>
 
-                                    <div className="mt-auto pt-3 border-t border-slate-50">
-                                        <button className="w-full py-2 px-3 rounded-lg font-semibold text-[10px] uppercase tracking-wide transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-sm
-                                            bg-blue-50 text-[#1E3A8A] border border-blue-100/50 
-                                            group-hover:bg-[#1E3A8A] group-hover:text-white group-hover:border-[#1E3A8A]"
+                                    {/* Action Button - Longer (Wider) and Slimmer (Shorter) */}
+                                    <div className="w-full mt-auto flex justify-center">
+                                        <button className="max-w-[190px] w-full h-10 rounded-2xl font-bold text-[13px] transition-all duration-300 flex items-center justify-center gap-2.5 
+                                            bg-white text-[#1E3A8A] shadow-[0_4px_10px_rgba(30,58,138,0.05)] border border-transparent
+                                            group-hover:bg-[#1E3A8A] group-hover:text-white group-hover:shadow-[0_12px_24px_rgba(30,58,138,0.2)]"
                                         >
-                                            {service.cta}
-                                            <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                                            <span className="mb-[1px]">{service.cta}</span>
+                                            <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                                         </button>
                                     </div>
                                 </div>

@@ -229,19 +229,25 @@ const RoutingMachine: React.FC<{
     useEffect(() => {
         if (!routingControlRef.current || !start || !end) return;
 
+        // Ensure map is still mounted and has a container
+        if (!map || !map.getContainer()) return;
+
         const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
         if (!isValid(start.lat) || !isValid(start.lng) || !isValid(end.lat) || !isValid(end.lng)) return;
 
         try {
-            routingControlRef.current.setWaypoints([
-                L.latLng(start.lat, start.lng),
-                L.latLng(end.lat, end.lng)
-            ]);
+            // @ts-ignore - Avoid accessing waypoints if control is being destroyed
+            if (routingControlRef.current._map) {
+                routingControlRef.current.setWaypoints([
+                    L.latLng(start.lat, start.lng),
+                    L.latLng(end.lat, end.lng)
+                ]);
+            }
         } catch (e) {
             console.error("Error updating waypoints:", e);
         }
 
-    }, [start, end]);
+    }, [start, end, map]);
 
     return null;
 };

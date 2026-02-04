@@ -25,7 +25,9 @@ export interface PaymentMethod {
     detail: string;
 }
 
-export interface IUser extends Document {
+// --- User Interface (Base) ---
+export interface User {
+    id: string; // Plain ID for JSON store
     email: string;
     phone: string;
     password?: string;
@@ -35,7 +37,8 @@ export interface IUser extends Document {
     rating?: number;
     totalRides?: number;
     isVerified?: boolean;
-    createdAt: Date;
+    isOnline?: boolean;
+    createdAt: string | Date;
 
     // Rider specific
     savedPlaces?: SavedPlace[];
@@ -53,13 +56,13 @@ export interface IUser extends Document {
     transmission?: string;
     experience?: string;
 
-    // Driver Status & Location
-    isOnline?: boolean;
+    // Location
     currentLocation?: {
         type: 'Point';
         coordinates: number[];
     };
     walletBalance?: number;
+
     // Preferences
     preferences?: {
         language?: string;
@@ -70,6 +73,10 @@ export interface IUser extends Document {
 
     // For drivers having multiple vehicles
     vehicles?: Vehicle[];
+}
+
+export interface IUser extends User, Document {
+    _id: any;
 }
 
 // --- Schemas ---

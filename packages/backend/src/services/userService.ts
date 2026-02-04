@@ -36,13 +36,13 @@ class UserService {
             savedPlaces: [],
             paymentMethods: [],
             vehicles: [],
-            createdAt: new Date().toISOString(), // Use ISO string for JSON
+            createdAt: new Date().toISOString(),
             city: userData.city,
             vehicleType: userData.vehicleType,
             vehicleNumber: userData.vehicleNumber,
             licenseNumber: userData.licenseNumber,
             ...userData
-        };
+        } as User;
 
         // Initialize wallet for new user
         const wallets = await walletStore.read();
@@ -54,9 +54,13 @@ class UserService {
         return newUser;
     }
 
-    async findUserByEmail(email: string): Promise<User | undefined> {
+    async findUserByEmail(identifier: string): Promise<User | undefined> {
         const users = await this.readUsers();
-        return users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        const searchStr = identifier.trim().toLowerCase();
+        return users.find(u =>
+            u.email.toLowerCase() === searchStr ||
+            u.phone.replace(/\D/g, '') === searchStr.replace(/\D/g, '')
+        );
     }
 
     async findUserById(id: string): Promise<User | undefined> {
@@ -114,7 +118,7 @@ class UserService {
     // Notifications
     async getUserNotifications(userId: string): Promise<any[]> {
         const notifications = await notificationStore.read();
-        return notifications.filter(n => n.userId === userId).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        return notifications.filter((n: any) => n.userId === userId).sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
     }
 
     // Wallet Data (Transactions & Cards potentially if separated)
@@ -141,7 +145,7 @@ class UserService {
         const index = users.findIndex(u => u.id === userId);
         if (index === -1) return undefined;
 
-        users[index].savedPlaces = users[index].savedPlaces?.filter(p => p.id !== placeId);
+        users[index].savedPlaces = users[index].savedPlaces?.filter((p: SavedPlace) => p.id !== placeId);
 
         await this.writeUsers(users);
         return users[index];
@@ -165,7 +169,7 @@ class UserService {
         const index = users.findIndex(u => u.id === userId);
         if (index === -1) return undefined;
 
-        users[index].paymentMethods = users[index].paymentMethods?.filter(m => m.id !== methodId);
+        users[index].paymentMethods = users[index].paymentMethods?.filter((m: PaymentMethod) => m.id !== methodId);
 
         await this.writeUsers(users);
         return users[index];
@@ -232,7 +236,7 @@ class UserService {
         const index = users.findIndex(u => u.id === userId);
         if (index === -1) return undefined;
 
-        users[index].vehicles = users[index].vehicles?.filter(v => v.id !== vehicleId);
+        users[index].vehicles = users[index].vehicles?.filter((v: Vehicle) => v.id !== vehicleId);
 
         await this.writeUsers(users);
         return users[index];

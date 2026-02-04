@@ -66,7 +66,7 @@ export default function DriverDashboard() {
 
     // Socket Connection
     useEffect(() => {
-        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
+        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4000');
         setSocket(newSocket);
 
         newSocket.on('new-trip-available', (trip: any) => {

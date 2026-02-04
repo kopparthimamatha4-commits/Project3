@@ -40,7 +40,7 @@ io.on('connection', (socket) => {
 import { tripService } from './services/tripService';
 tripService.setSocket(io);
 
-const PORT = process.env.PORT || 4001;
+const PORT = process.env.PORT || 4000;
 
 server.listen(PORT, () => {
     console.log(`🚀 D-Drive Backend running on port ${PORT}`);
