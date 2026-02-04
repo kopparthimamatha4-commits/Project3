@@ -115,6 +115,37 @@ const MapUpdater: React.FC<{ center: [number, number], zoom: number }> = ({ cent
     return null;
 };
 
+// Component to fit map to route bounds
+const BoundsFitter: React.FC<{
+    pickup?: { lat: number; lng: number } | null;
+    dropoff?: { lat: number; lng: number } | null;
+    routeStatus: string;
+}> = ({ pickup, dropoff, routeStatus }) => {
+    const map = useMap();
+    useEffect(() => {
+        if (!map || routeStatus !== 'history' || !pickup || !dropoff) return;
+
+        const points: L.LatLngExpression[] = [
+            [pickup.lat, pickup.lng],
+            [dropoff.lat, dropoff.lng]
+        ];
+
+        try {
+            const bounds = L.latLngBounds(points);
+            map.fitBounds(bounds, {
+                padding: [30, 30],
+                maxZoom: 15,
+                animate: true,
+                duration: 1.25
+            });
+        } catch (e) {
+            console.error("BoundsFitter Error:", e);
+        }
+    }, [map, pickup, dropoff, routeStatus]);
+
+    return null;
+};
+
 // Routing Machine Component
 const RoutingMachine: React.FC<{
     start: { lat: number; lng: number };
@@ -145,9 +176,12 @@ const RoutingMachine: React.FC<{
                 }
             }),
             lineOptions: {
-                styles: [{ color, opacity: 0.8, weight: 6, className: 'animate-in fade-in duration-1000' }],
+                styles: [
+                    { color: '#ffffff', opacity: 0.4, weight: 6 }, // Outline/Glow
+                    { color, opacity: 1, weight: 3.5, className: 'animate-in fade-in duration-700' } // Main Thin Line
+                ],
                 extendToWaypoints: true,
-                missingRouteTolerance: 0
+                missingRouteTolerance: 10
             },
             show: false,
             addWaypoints: false,
@@ -195,19 +229,25 @@ const RoutingMachine: React.FC<{
     useEffect(() => {
         if (!routingControlRef.current || !start || !end) return;
 
+        // Ensure map is still mounted and has a container
+        if (!map || !map.getContainer()) return;
+
         const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
         if (!isValid(start.lat) || !isValid(start.lng) || !isValid(end.lat) || !isValid(end.lng)) return;
 
         try {
-            routingControlRef.current.setWaypoints([
-                L.latLng(start.lat, start.lng),
-                L.latLng(end.lat, end.lng)
-            ]);
+            // @ts-ignore - Avoid accessing waypoints if control is being destroyed
+            if (routingControlRef.current._map) {
+                routingControlRef.current.setWaypoints([
+                    L.latLng(start.lat, start.lng),
+                    L.latLng(end.lat, end.lng)
+                ]);
+            }
         } catch (e) {
             console.error("Error updating waypoints:", e);
         }
 
-    }, [start, end]);
+    }, [start, end, map]);
 
     return null;
 };
@@ -286,6 +326,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
             className="z-0"
         >
             <MapResizer />
+            <BoundsFitter pickup={pickup} dropoff={dropoff} routeStatus={routeStatus} />
             <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
 
             {(routeStatus === 'idle' || routeStatus === 'searching') && (

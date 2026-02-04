@@ -65,5 +65,14 @@ export const userService = {
         await RiderProfile.findOneAndDelete({ userId });
         await DriverProfile.findOneAndDelete({ userId });
         return { success: true };
+    },
+
+    // Method expected by authController (check usage in register)
+    findUserByEmail: async (email: string) => {
+        return await User.findOne({ email });
+    },
+
+    createUser: async (userData: any) => {
+        return await User.create(userData);
     }
 };

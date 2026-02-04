@@ -101,9 +101,13 @@ export default function DriverDashboard() {
 
     // Socket Connection
     useEffect(() => {
+<<<<<<< HEAD
         if (!user) return;
 
         const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
+=======
+        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4000');
+>>>>>>> f1116b92dac6115d2232fc6b438baf148c262d4b
         setSocket(newSocket);
 
         // Authenticate socket if needed

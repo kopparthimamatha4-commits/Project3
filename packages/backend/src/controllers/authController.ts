@@ -5,6 +5,7 @@ import User from '../models/User';
 import RiderProfile from '../models/RiderProfile';
 import DriverProfile from '../models/DriverProfile';
 
+
 // --- 1. Request OTP ---
 export const requestOTP = async (req: Request, res: Response) => {
     try {

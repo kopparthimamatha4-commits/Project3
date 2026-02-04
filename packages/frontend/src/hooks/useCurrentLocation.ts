@@ -1,17 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
-import { api } from '@/services/api';
-
-interface LocationState {
-    lat: number;
-    lng: number;
-    address: string;
-    name: string;
-}
-
 import { useLocation } from '@/context/LocationContext';
 import { useMemo } from 'react';
 
-interface LocationState {
+export interface LocationState {
     lat: number;
     lng: number;
     address: string;
@@ -34,8 +24,8 @@ export const useCurrentLocation = () => {
         return {
             lat: currentLocation.lat,
             lng: currentLocation.lng,
-            name: locationName,
-            address: locationAddress
+            name: locationName || '',
+            address: locationAddress || ''
         };
     }, [currentLocation, locationName, locationAddress]);
 
@@ -46,7 +36,7 @@ export const useCurrentLocation = () => {
     return {
         location,
         loading,
-        error: null, // Context handles errors differently, or we can add error state to context later
+        error: null,
         isEnabled: locationEnabled,
         detectLocation: retryLocationUpdate,
         toggleLocation

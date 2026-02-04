@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> f1116b92dac6115d2232fc6b438baf148c262d4b
 import React, { useState, useEffect } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import {
@@ -284,20 +288,33 @@ export default function RiderProfile() {
         <RiderLayout showHeader={true}>
             <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 overflow-y-auto">
                 {/* 1. Header (Sticky) */}
-                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-30">
+                <div className="px-6 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-30">
                     <div className="flex items-center justify-between w-full">
                         <div>
+<<<<<<< HEAD
                             <h1 className="text-xl font-bold text-slate-900 dark:text-white">My Profile</h1>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
                                 Manage your personal info & preferences
+=======
+                            <h1 className="text-xl font-black text-slate-900 dark:text-white leading-tight">Profile</h1>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0">
+                                Manage your account & preferences
+>>>>>>> f1116b92dac6115d2232fc6b438baf148c262d4b
                             </p>
                         </div>
                         <button
                             onClick={() => setIsEditModalOpen(true)}
+<<<<<<< HEAD
                             className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors"
                         >
                             <Edit2 size={14} />
                             <span>Edit</span>
+=======
+                            className="flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-[10px] font-bold text-slate-700 dark:text-slate-300 transition-colors uppercase tracking-wider"
+                        >
+                            <Edit2 size={12} />
+                            <span>Edit Profile</span>
+>>>>>>> f1116b92dac6115d2232fc6b438baf148c262d4b
                         </button>
                     </div>
                 </div>
@@ -310,6 +327,7 @@ export default function RiderProfile() {
                         <div className={`absolute top-0 right-0 w-64 h-64 bg-${membershipColor}-500/10 rounded-full blur-3xl -mr-16 -mt-16`}></div>
                         <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-500/5 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
 
+<<<<<<< HEAD
                         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-center md:items-start text-center md:text-left">
 
                             {/* Avatar */}
@@ -320,6 +338,24 @@ export default function RiderProfile() {
                                     ) : (
                                         <User size={32} className="text-slate-400" />
                                     )}
+=======
+                        {/* SECTION A: TOP PROFILE SUMMARY */}
+                        <div className="p-8 border-b border-slate-100 dark:border-slate-800 relative z-10">
+                            <div className="flex flex-col md:flex-row gap-8 items-center md:items-start text-center md:text-left">
+                                {/* Avatar */}
+                                <div className="relative group shrink-0">
+                                    <div className="w-28 h-28 rounded-full border-4 border-slate-50 dark:border-slate-800 shadow-lg overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                                        {imagePreview || profile.profileImage ? (
+                                            <img src={imagePreview || profile.profileImage} alt={profile.name} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User size={44} strokeWidth={2.2} className="text-slate-700 dark:text-slate-200" />
+                                        )}
+                                    </div>
+                                    <label className="absolute bottom-1 right-1 p-2 bg-slate-900 text-white rounded-full cursor-pointer hover:bg-slate-700 transition-all shadow-md active:scale-95">
+                                        <Camera size={14} />
+                                        <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
+                                    </label>
+>>>>>>> f1116b92dac6115d2232fc6b438baf148c262d4b
                                 </div>
                                 <label className="absolute bottom-0 right-0 p-1.5 bg-slate-900 text-white rounded-full cursor-pointer hover:bg-slate-700 transition-colors shadow-sm active:scale-95">
                                     <Camera size={14} />
@@ -327,6 +363,7 @@ export default function RiderProfile() {
                                 </label>
                             </div>
 
+<<<<<<< HEAD
                             {/* Info */}
                             <div className="flex-1 w-full">
                                 <div className="flex flex-col md:flex-row items-center md:items-start md:justify-between w-full">
@@ -338,6 +375,20 @@ export default function RiderProfile() {
                                             </div>
                                             <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded bg-${membershipColor}-100 dark:bg-${membershipColor}-900/30 text-${membershipColor}-700 dark:text-${membershipColor}-400 text-xs font-bold uppercase`}>
                                                 <Crown size={12} /> {profile.membershipType} Member
+=======
+                                {/* Info */}
+                                <div className="flex-1 w-full">
+                                    <div className="flex flex-col md:flex-row items-center md:items-start md:justify-between w-full mb-6">
+                                        <div>
+                                            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mb-2 capitalize">{profile.name}</h2>
+                                            <div className="flex flex-wrap gap-2 justify-center md:justify-start">
+                                                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold uppercase tracking-wide">
+                                                    <Star size={12} fill="currentColor" className="text-amber-500" /> {profile.rating} Rating
+                                                </div>
+                                                <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full bg-${membershipColor}-100 dark:bg-${membershipColor}-900/30 text-${membershipColor}-700 dark:text-${membershipColor}-400 text-xs font-bold uppercase tracking-wide`}>
+                                                    <Crown size={12} /> {profile.membershipType} Member
+                                                </div>
+>>>>>>> f1116b92dac6115d2232fc6b438baf148c262d4b
                                             </div>
                                         </div>
                                     </div>
