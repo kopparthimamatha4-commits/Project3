@@ -1,29 +1,69 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 
 interface AuthSuccessProps {
     message: string;
     subMessage?: string;
+    duration?: number; // Duration in seconds
 }
 
-export const AuthSuccess: React.FC<AuthSuccessProps> = ({ message, subMessage }) => {
+export const AuthSuccess: React.FC<AuthSuccessProps> = ({ message, subMessage, duration = 5 }) => {
+    const [showCheck, setShowCheck] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(duration);
+
+    useEffect(() => {
+        console.log('[AuthSuccess] Mounted');
+        // Delay checkmark animation slightly for better effect
+        const timer = setTimeout(() => setShowCheck(true), 200);
+        return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+        // Countdown timer
+        if (timeLeft <= 0) return;
+
+        const interval = setInterval(() => {
+            setTimeLeft((prev) => prev - 1);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [timeLeft]);
+
     return (
-        <div className="flex flex-col items-center justify-center py-10 px-4 text-center animate-in fade-in zoom-in duration-500 fill-mode-forwards">
-            <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mb-6 shadow-xl shadow-green-100 relative">
-                <div className="absolute inset-0 rounded-full border-2 border-green-100 animate-ping opacity-20 duration-1000"></div>
-                <div className="w-16 h-16 bg-gradient-to-tr from-green-400 to-emerald-600 rounded-full flex items-center justify-center shadow-inner relative z-10 transform transition-transform duration-500 hover:scale-105">
-                    <Check size={32} className="text-white stroke-[3] animate-in zoom-in duration-300 delay-150" />
+        <div className="flex flex-col items-center justify-center py-8 px-4 text-center h-full min-h-[400px]">
+            {/* Animated Success Checkmark - Clean Design */}
+            <div className="relative mb-8">
+                <div className={`transition-all duration-700 ease-out cubic-bezier(0.34, 1.56, 0.64, 1) ${showCheck ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}`}>
+                    <Check size={96} className="text-emerald-500 stroke-[3] drop-shadow-sm" strokeLinecap="round" strokeLinejoin="round" />
                 </div>
             </div>
-            <h2 className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">{message}</h2>
+
+            {/* Success message */}
+            <h2 className="text-3xl font-bold text-slate-800 mb-3 tracking-tight animate-in fade-in slide-in-from-bottom-4 duration-500 delay-300">
+                {message}
+            </h2>
+
             {subMessage && (
-                <p className="text-slate-500 font-medium text-sm animate-in fade-in slide-in-from-bottom-2 duration-700 delay-200">
+                <p className="text-slate-600 font-medium text-base animate-in fade-in slide-in-from-bottom-2 duration-700 delay-500 mb-6">
                     {subMessage}
                 </p>
             )}
-            <div className="mt-8 w-64 max-w-full">
-                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden mx-auto shadow-inner">
-                    <div className="h-full bg-emerald-500 rounded-full w-full animate-pulse origin-left"></div>
+
+            {/* Countdown Text */}
+            <p className="text-slate-500 text-sm font-medium animate-in fade-in duration-700 delay-700">
+                Redirecting in <span className="text-emerald-600 font-bold text-lg mx-1">{timeLeft}</span> seconds...
+            </p>
+
+            {/* Loading bar */}
+            <div className="mt-4 w-64 max-w-full animate-in fade-in duration-700 delay-700">
+                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                    <div
+                        className="h-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-500 rounded-full"
+                        style={{
+                            width: `${(timeLeft / duration) * 100}%`,
+                            transition: 'width 1s linear'
+                        }}
+                    ></div>
                 </div>
             </div>
         </div>

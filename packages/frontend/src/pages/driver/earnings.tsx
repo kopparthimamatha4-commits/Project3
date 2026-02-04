@@ -8,52 +8,96 @@ import {
     Gift, Star, Phone, Info, ChevronDown, MapPin, X
 } from 'lucide-react';
 
-// --- MOCK DATA BASED ON PROMPT ---
-const EARNINGS_DATA = {
-    driverId: "D123",
-    date: "2026-01-12",
+import { useEffect } from 'react';
+import { api } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+
+// --- INITIAL EMPTY STATE ---
+const INITIAL_DATA = {
+    driverId: "",
+    date: new Date().toISOString().split('T')[0],
     summary: { // Derived from prompt data
-        grossEarnings: 1250,
-        netEarnings: 1040,
-        trips: 12,
-        onlineHours: '6h 20m',
-        avgPerTrip: 103,
+        grossEarnings: 0,
+        netEarnings: 0,
+        trips: 0,
+        onlineHours: '0h 0m',
+        avgPerTrip: 0,
         currency: '₹'
     },
-    incentives: 300,
-    deductions: 210,
+    incentives: 0,
+    deductions: 0,
     wallet: {
-        available: 850,
-        pending: 190,
+        available: 0,
+        pending: 0,
         onHold: 0
     },
     quickStats: [
-        { label: 'Cash Collected', value: 450, icon: DollarSign, color: 'neutral' },
-        { label: 'Online Earnings', value: 590, icon: CreditCard, color: 'success' },
-        { label: 'Incentives', value: 300, icon: Gift, color: 'success' },
-        { label: 'Tips', value: 50, icon: Star, color: 'success' },
-        { label: 'Deductions', value: -210, icon: AlertCircle, color: 'danger' },
+        { label: 'Cash Collected', value: 0, icon: DollarSign, color: 'neutral' },
+        { label: 'Online Earnings', value: 0, icon: CreditCard, color: 'success' },
+        { label: 'Incentives', value: 0, icon: Gift, color: 'success' },
+        { label: 'Tips', value: 0, icon: Star, color: 'success' },
+        { label: 'Deductions', value: 0, icon: AlertCircle, color: 'danger' },
     ],
     chartData: [
-        { label: 'Mon', value: 1040 },
-        { label: 'Tue', value: 1200 },
-        { label: 'Wed', value: 950 },
-        { label: 'Thu', value: 1100 },
-        { label: 'Fri', value: 1400 },
-        { label: 'Sat', value: 1800 },
-        { label: 'Sun', value: 1600 },
+        { label: 'Mon', value: 0 },
+        { label: 'Tue', value: 0 },
+        { label: 'Wed', value: 0 },
+        { label: 'Thu', value: 0 },
+        { label: 'Fri', value: 0 },
+        { label: 'Sat', value: 0 },
+        { label: 'Sun', value: 0 },
     ],
-    recentTrips: [
-        { id: 'T12345', time: '10:30 AM', pickup: 'Hitech City', drop: 'Jubilee Hills', fare: 145.00, mode: 'Online', earning: 120 },
-        { id: 'T12346', time: '09:15 AM', pickup: 'Kondapur', drop: 'Madhapur', fare: 80.00, mode: 'Cash', earning: 65 },
-        { id: 'T12347', time: '08:45 AM', pickup: 'Gachibowli', drop: 'Hitech City', fare: 120.00, mode: 'Online', earning: 100 },
-    ]
+    recentTrips: []
 };
 
 export default function DriverEarnings() {
+    const [earningsData, setEarningsData] = useState(INITIAL_DATA);
     const [dateRange, setDateRange] = useState('Today');
     const [showBreakdown, setShowBreakdown] = useState(false);
     const [selectedTrip, setSelectedTrip] = useState<any>(null);
+    const { user } = useAuth();
+
+    useEffect(() => {
+        const fetchEarnings = async () => {
+            try {
+                // We use the profile endpoint as it contains the earnings summary
+                const res = await api.get('/drivers/profile');
+                if (res.success && res.data && res.data.earnings) {
+                    const e = res.data.earnings;
+                    const stats = res.data.statistics || {};
+
+                    // Transform API data to UI structure
+                    setEarningsData(prev => ({
+                        ...prev,
+                        driverId: user?.id || "",
+                        summary: {
+                            grossEarnings: e.today || 0, // Simplified mapping
+                            netEarnings: e.today || 0,
+                            trips: res.data.totalTrips || 0,
+                            onlineHours: stats.onlineHours ? `${stats.onlineHours}h` : '0h 0m',
+                            avgPerTrip: res.data.totalTrips > 0 ? Math.round((e.today || 0) / res.data.totalTrips) : 0,
+                            currency: '₹'
+                        },
+                        // Update quick stats with real values
+                        quickStats: [
+                            { label: 'Cash Collected', value: 0, icon: DollarSign, color: 'neutral' }, // TODO: Add to API
+                            { label: 'Online Earnings', value: e.today || 0, icon: CreditCard, color: 'success' },
+                            { label: 'Incentives', value: 0, icon: Gift, color: 'success' },
+                            { label: 'Tips', value: 0, icon: Star, color: 'success' },
+                            { label: 'Deductions', value: 0, icon: AlertCircle, color: 'danger' },
+                        ],
+                        // Keep arrays empty for new users
+                        recentTrips: [],
+                        chartData: prev.chartData
+                    }));
+                }
+            } catch (err) {
+                console.error("Failed to fetch earnings", err);
+            }
+        };
+
+        fetchEarnings();
+    }, [user]);
 
     return (
         <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
@@ -93,10 +137,10 @@ export default function DriverEarnings() {
                                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Wallet Balance</h3>
                             </div>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-2xl font-bold text-slate-900 dark:text-white">₹{EARNINGS_DATA.wallet.available}</span>
+                                <span className="text-2xl font-bold text-slate-900 dark:text-white">₹{earningsData.wallet.available}</span>
                                 <span className="text-xs text-slate-500">Available</span>
                             </div>
-                            <p className="text-xs text-slate-400 mt-0.5">₹{EARNINGS_DATA.wallet.pending} pending clearance</p>
+                            <p className="text-xs text-slate-400 mt-0.5">₹{earningsData.wallet.pending} pending clearance</p>
                         </div>
                         <div className="flex gap-3">
                             <button className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold rounded-lg hover:opacity-90 transition-opacity">
@@ -130,7 +174,7 @@ export default function DriverEarnings() {
                                 <DollarSign size={24} strokeWidth={2.5} />
                             </div>
                             <div>
-                                <p className="text-3xl font-bold text-slate-900 dark:text-white">₹{EARNINGS_DATA.summary.netEarnings.toLocaleString()}</p>
+                                <p className="text-3xl font-bold text-slate-900 dark:text-white">₹{earningsData.summary.netEarnings.toLocaleString()}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                     <span className="text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">+12% vs yest</span>
                                     <span className="text-xs text-slate-400">• Net Earnings</span>
@@ -147,7 +191,7 @@ export default function DriverEarnings() {
                                     </div>
                                     <span className="text-xs text-slate-500 font-medium">Trips</span>
                                 </div>
-                                <p className="text-lg font-bold text-slate-900 dark:text-white">{EARNINGS_DATA.summary.trips}</p>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">{earningsData.summary.trips}</p>
                             </div>
                             <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <div className="flex items-center gap-2 mb-1">
@@ -156,7 +200,7 @@ export default function DriverEarnings() {
                                     </div>
                                     <span className="text-xs text-slate-500 font-medium">Hours</span>
                                 </div>
-                                <p className="text-lg font-bold text-slate-900 dark:text-white">{EARNINGS_DATA.summary.onlineHours}</p>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">{earningsData.summary.onlineHours}</p>
                             </div>
                             <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                 <div className="flex items-center gap-2 mb-1">
@@ -165,7 +209,7 @@ export default function DriverEarnings() {
                                     </div>
                                     <span className="text-xs text-slate-500 font-medium">Avg/Trip</span>
                                 </div>
-                                <p className="text-lg font-bold text-slate-900 dark:text-white">₹{EARNINGS_DATA.summary.avgPerTrip}</p>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earningsData.summary.avgPerTrip}</p>
                             </div>
                         </div>
                     </div>
@@ -174,7 +218,7 @@ export default function DriverEarnings() {
                     <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Quick Stats</h2>
                         <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-                            {EARNINGS_DATA.quickStats.map((stat, idx) => (
+                            {earningsData.quickStats.map((stat, idx) => (
                                 <div key={idx} className="min-w-[140px] p-3 bg-slate-50 dark:bg-slate-800 rounded-lg flex flex-col justify-between border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
                                     <div className="flex items-center justify-between mb-3">
                                         <div className={`p-1.5 rounded-md ${stat.color === 'success' ? 'bg-emerald-100 text-emerald-600' :
@@ -225,27 +269,33 @@ export default function DriverEarnings() {
                             </button>
                         </div>
                         <div className="space-y-3">
-                            {EARNINGS_DATA.recentTrips.map((trip) => (
-                                <div key={trip.id} onClick={() => setSelectedTrip(trip)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500">
-                                            <MapPin size={14} />
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-1 text-sm font-semibold text-slate-900 dark:text-white">
-                                                <span>{trip.pickup}</span>
-                                                <ChevronRight size={12} className="text-slate-400" />
-                                                <span>{trip.drop}</span>
-                                            </div>
-                                            <p className="text-xs text-slate-500">{trip.time} • {trip.mode}</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white">₹{trip.earning}</p>
-                                        <p className="text-[10px] text-emerald-600 font-bold uppercase">Earned</p>
-                                    </div>
+                            {earningsData.recentTrips.length === 0 ? (
+                                <div className="p-4 text-center text-slate-500 text-sm bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                    No recent trips
                                 </div>
-                            ))}
+                            ) : (
+                                earningsData.recentTrips.map((trip: any) => (
+                                    <div key={trip.id} onClick={() => setSelectedTrip(trip)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500">
+                                                <MapPin size={14} />
+                                            </div>
+                                            <div>
+                                                <div className="flex items-center gap-1 text-sm font-semibold text-slate-900 dark:text-white">
+                                                    <span>{trip.pickup}</span>
+                                                    <ChevronRight size={12} className="text-slate-400" />
+                                                    <span>{trip.drop}</span>
+                                                </div>
+                                                <p className="text-xs text-slate-500">{trip.time} • {trip.mode}</p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-sm font-bold text-slate-900 dark:text-white">₹{trip.earning}</p>
+                                            <p className="text-[10px] text-emerald-600 font-bold uppercase">Earned</p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
 
@@ -285,20 +335,20 @@ export default function DriverEarnings() {
                             <button onClick={() => setShowBreakdown(false)} className="p-2 hover:bg-slate-100 rounded-full"><X size={20} /></button>
                         </div>
                         <div className="space-y-4">
-                            <BreakdownItem label="Gross Earnings" value={`₹${EARNINGS_DATA.summary.grossEarnings}`} isBold />
+                            <BreakdownItem label="Gross Earnings" value={`₹${earningsData.summary.grossEarnings}`} isBold />
                             <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
-                            <BreakdownItem label="Base Fare" value="₹850.00" />
-                            <BreakdownItem label="Distance Fare" value="₹400.00" />
-                            <BreakdownItem label="Surge Pricing" value="₹150.00" />
+                            <BreakdownItem label="Base Fare" value="₹0.00" />
+                            <BreakdownItem label="Distance Fare" value="₹0.00" />
+                            <BreakdownItem label="Surge Pricing" value="₹0.00" />
                             <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
-                            <BreakdownItem label="Platform Fee" value="-₹210.00" color="text-red-500" />
-                            <BreakdownItem label="Tax (GST)" value="-₹40.00" color="text-red-500" />
+                            <BreakdownItem label="Platform Fee" value="-₹0.00" color="text-red-500" />
+                            <BreakdownItem label="Tax (GST)" value="-₹0.00" color="text-red-500" />
                             <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
-                            <BreakdownItem label="Incentives" value="+₹300.00" color="text-emerald-500" />
-                            <BreakdownItem label="Tips" value="+₹50.00" color="text-emerald-500" />
+                            <BreakdownItem label="Incentives" value="+₹0.00" color="text-emerald-500" />
+                            <BreakdownItem label="Tips" value="+₹0.00" color="text-emerald-500" />
                             <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
                                 <span className="text-lg font-bold">Net Earnings</span>
-                                <span className="text-2xl font-bold text-emerald-600">₹{EARNINGS_DATA.summary.netEarnings}</span>
+                                <span className="text-2xl font-bold text-emerald-600">₹{earningsData.summary.netEarnings}</span>
                             </div>
                         </div>
                     </div>
@@ -315,7 +365,7 @@ export default function DriverEarnings() {
                         </div>
                         <div className="space-y-3 text-sm">
                             <div className="flex justify-between"><span className="text-slate-500">Trip ID</span><span className="font-mono">{selectedTrip.id}</span></div>
-                            <div className="flex justify-between"><span className="text-slate-500">Date</span><span>{EARNINGS_DATA.date}</span></div>
+                            <div className="flex justify-between"><span className="text-slate-500">Date</span><span>{earningsData.date}</span></div>
                             <div className="flex justify-between"><span className="text-slate-500">Time</span><span>{selectedTrip.time}</span></div>
                             <div className="p-3 bg-slate-50 rounded-lg mt-2">
                                 <p className="font-bold mb-1">Fare Breakdown</p>

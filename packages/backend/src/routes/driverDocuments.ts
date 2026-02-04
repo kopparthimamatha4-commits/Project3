@@ -1,185 +1,72 @@
-import { Router, Request, Response } from 'express';
-import path from 'path';
-import fs from 'fs';
-import multer from 'multer';
+import { Router } from 'express';
+import { Request, Response } from 'express';
+import User from '../models/User';
+import DriverProfile from '../models/DriverProfile';
+import Document from '../models/Document';
+import { protect } from '../middleware/authMiddleware';
+import { upload } from '../config/cloudinary';
 
 const router = Router();
 
-// Configure multer for file uploads
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        const uploadDir = path.join(__dirname, '../../uploads/documents');
-        if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-        }
-        cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
-    }
-});
-
-const upload = multer({
-    storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
-    fileFilter: (req, file, cb) => {
-        const allowedTypes = /jpeg|jpg|png|pdf/;
-        const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-        const mimetype = allowedTypes.test(file.mimetype);
-
-        if (mimetype && extname) {
-            return cb(null, true);
-        } else {
-            cb(new Error('Only JPG, PNG, and PDF files are allowed'));
-        }
-    }
-});
-
-// Get driver documents
-router.get('/documents/:driverId', (req: Request, res: Response) => {
+// Get all driver documents
+router.get('/:userId', protect, async (req: Request, res: Response) => {
     try {
-        const dataPath = path.join(__dirname, '../../data/driverDocuments.json');
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        res.json({
-            success: true,
-            data: data
-        });
+        const { userId } = req.params;
+        const documents = await Document.find({ ownerType: 'driver', ownerId: userId });
+        res.json({ success: true, data: documents });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Failed to fetch driver documents'
-        });
+        res.status(500).json({ error: 'Failed to fetch documents' });
     }
 });
 
-// Get verification status
-router.get('/verification-status/:driverId', (req: Request, res: Response) => {
+// Upload driver document
+router.post('/:userId/upload', protect, upload.single('document'), async (req: Request, res: Response) => {
     try {
-        const dataPath = path.join(__dirname, '../../data/driverDocuments.json');
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        res.json({
-            success: true,
-            data: {
-                verificationStatus: data.verificationStatus,
-                canAcceptRides: data.canAcceptRides,
-                verificationChecklist: data.verificationChecklist,
-                pendingDocuments: data.pendingDocuments,
-                expiringDocuments: data.expiringDocuments
-            }
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Failed to fetch verification status'
-        });
-    }
-});
-
-// Upload document
-router.post('/documents/upload', upload.single('document'), (req: Request, res: Response) => {
-    try {
-        const { driverId, documentType, side } = req.body;
+        const { userId } = req.params;
+        const { type, expiryDate } = req.body;
 
         if (!req.file) {
-            return res.status(400).json({
-                success: false,
-                message: 'No file uploaded'
-            });
+            return res.status(400).json({ error: 'No file uploaded' });
         }
 
-        const dataPath = path.join(__dirname, '../../data/driverDocuments.json');
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        // Update document data
-        const uploadData = {
-            uploaded: true,
-            fileName: req.file.filename,
-            uploadedAt: new Date().toISOString(),
+        const document = await Document.create({
+            ownerType: 'driver',
+            ownerId: userId,
+            type,
+            url: (req.file as any).path || `/uploads/${req.file.filename}`,
             status: 'pending',
-            rejectionReason: null
-        };
-
-        // Update based on document type
-        if (documentType === 'aadhaar' || documentType === 'drivingLicense') {
-            data.documents[documentType][side] = uploadData;
-            data.documents[documentType].overallStatus = 'pending';
-        } else if (documentType === 'pan') {
-            data.documents.pan.front = uploadData;
-            data.documents.pan.overallStatus = 'pending';
-        }
-
-        // Save updated data
-        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
-
-        res.json({
-            success: true,
-            message: 'Document uploaded successfully',
-            data: {
-                fileName: req.file.filename,
-                status: 'pending'
-            }
+            expiryDate: expiryDate ? new Date(expiryDate) : undefined
         });
+
+        // Add document ID to DriverProfile
+        await DriverProfile.findOneAndUpdate(
+            { userId },
+            { $push: { documents: document._id } }
+        );
+
+        res.json({ success: true, data: document });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Failed to upload document'
-        });
+        console.error('Upload error:', error);
+        res.status(500).json({ error: 'Failed to upload document' });
     }
 });
 
-// Update document status (Admin only)
-router.put('/documents/verify', (req: Request, res: Response) => {
+// Delete driver document
+router.delete('/:userId/:documentId', protect, async (req: Request, res: Response) => {
     try {
-        const { driverId, documentType, side, status, rejectionReason } = req.body;
+        const { userId, documentId } = req.params;
 
-        const dataPath = path.join(__dirname, '../../data/driverDocuments.json');
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+        await Document.findByIdAndDelete(documentId);
 
-        // Update document status
-        if (documentType === 'aadhaar' || documentType === 'drivingLicense') {
-            data.documents[documentType][side].status = status;
-            data.documents[documentType][side].rejectionReason = rejectionReason;
+        // Remove from DriverProfile
+        await DriverProfile.findOneAndUpdate(
+            { userId },
+            { $pull: { documents: documentId } }
+        );
 
-            // Check if both sides are verified
-            if (data.documents[documentType].front.status === 'verified' &&
-                data.documents[documentType].back.status === 'verified') {
-                data.documents[documentType].overallStatus = 'verified';
-            }
-        } else if (documentType === 'pan') {
-            data.documents.pan.front.status = status;
-            data.documents.pan.front.rejectionReason = rejectionReason;
-            data.documents.pan.overallStatus = status;
-        }
-
-        // Update verification checklist
-        data.verificationChecklist.aadhaarVerified = data.documents.aadhaar.overallStatus === 'verified';
-        data.verificationChecklist.panVerified = data.documents.pan.overallStatus === 'verified';
-        data.verificationChecklist.licenseVerified = data.documents.drivingLicense.overallStatus === 'verified';
-
-        data.verificationChecklist.allDocumentsVerified =
-            data.verificationChecklist.aadhaarVerified &&
-            data.verificationChecklist.panVerified &&
-            data.verificationChecklist.licenseVerified;
-
-        data.canAcceptRides = data.verificationChecklist.allDocumentsVerified;
-        data.verificationStatus = data.canAcceptRides ? 'complete' : 'incomplete';
-
-        // Save updated data
-        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
-
-        res.json({
-            success: true,
-            message: 'Document status updated',
-            data: data
-        });
+        res.json({ success: true, message: 'Document deleted' });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Failed to update document status'
-        });
+        res.status(500).json({ error: 'Failed to delete document' });
     }
 });
 

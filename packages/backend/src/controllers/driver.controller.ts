@@ -1,5 +1,16 @@
+
 import { Request, Response } from 'express';
 import { tripService } from '../services/tripService';
+import User from '../models/User';
+import DriverProfile from '../models/DriverProfile';
+import Trip from '../models/Trip';
+import Earning from '../models/Earning';
+import Document from '../models/Document';
+
+// Helper to get User ID
+const getUserId = (req: Request): string | null => {
+    return (req as any).user?.id || null;
+};
 
 export const getNearbyDrivers = async (req: Request, res: Response) => {
     try {
@@ -15,52 +26,206 @@ export const getNearbyDrivers = async (req: Request, res: Response) => {
     }
 };
 
-import { userService } from '../services/userService';
-
 export const getDriverProfile = async (req: Request, res: Response) => {
     try {
-        const userId = (req as any).user?.id;
+        const userId = getUserId(req);
         if (!userId) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
 
-        const user = await userService.findUserById(userId);
-        if (!user) {
+        const user = await User.findById(userId);
+        if (!user || user.role !== 'driver') {
             return res.status(404).json({ error: 'Driver not found' });
         }
 
-        // map to expected format or return user
-        // We preserve the existing structure for frontend compatibility, but inject real user data
-        const driverProfile = {
-            id: (user as any)._id,
-            name: user.name,
+        let driverProfile = await DriverProfile.findOne({ userId });
+
+        if (!driverProfile) {
+            // Auto-create if missing (e.g. legacy user or signup glitch)
+            console.log(`[Driver] Creating profile for ${userId}`);
+            try {
+                driverProfile = await DriverProfile.create({
+                    userId: user._id,
+                    name: user.role === 'driver' ? 'New Driver' : 'User',
+                    experienceYears: 0,
+                    transmissionExpertise: 'both',
+                    rating: 5.0,
+                    totalRatings: 0,
+                    isOnline: false,
+                    joinedAt: new Date(),
+                    documents: []
+                });
+            } catch (createError) {
+                console.error("Failed to create driver profile:", createError);
+                return res.status(500).json({ error: 'Failed to create driver profile' });
+            }
+        } else {
+            // Safe populate
+            try {
+                await driverProfile.populate('documents');
+            } catch (e) {
+                console.error("Populate documents failed", e);
+            }
+        }
+
+        // Calculate stats
+        const totalTrips = await Trip.countDocuments({ driver: userId, status: 'completed' });
+
+        // Calculate earnings (Today, Week, Month)
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const startOfWeek = new Date();
+        startOfWeek.setDate(today.getDate() - today.getDay());
+        startOfWeek.setHours(0, 0, 0, 0);
+
+        const startOfMonth = new Date();
+        startOfMonth.setDate(1);
+        startOfMonth.setHours(0, 0, 0, 0);
+
+        const earningsToday = await Earning.aggregate([
+            { $match: { driverId: user._id, date: { $gte: today } } },
+            { $group: { _id: null, total: { $sum: '$amount' } } }
+        ]);
+
+        const earningsWeek = await Earning.aggregate([
+            { $match: { driverId: user._id, date: { $gte: startOfWeek } } },
+            { $group: { _id: null, total: { $sum: '$amount' } } }
+        ]);
+
+        const earningsMonth = await Earning.aggregate([
+            { $match: { driverId: user._id, date: { $gte: startOfMonth } } },
+            { $group: { _id: null, total: { $sum: '$amount' } } }
+        ]);
+
+        const response = {
+            id: user._id,
+            name: driverProfile.name,
             email: user.email,
             phone: user.phone,
-            rating: user.rating || 5.0,
-            totalTrips: 0, // TODO: Fetch from TripService
-            vehicleType: user.vehicleType || 'Sedan',
-            vehicleModel: user.vehicleModel || 'Unknown',
-            vehicleNumber: user.vehicleNumber || 'Unknown',
-            licenseNumber: user.licenseNumber || '',
-            experience: user.experience || '',
-            currentLocation: { lat: 17.4435, lng: 78.3772 }, // TODO: Real location
-            status: (user as any).isOnline ? 'online' : 'offline',
+            rating: driverProfile.rating || 5.0,
+            totalRatings: driverProfile.totalRatings || 0,
+            totalTrips,
+            licenseNumber: '',
+            experience: driverProfile.experienceYears?.toString() || '',
+            transmissionExpertise: driverProfile.transmissionExpertise || 'both',
+            currentLocation: driverProfile.currentLocation?.coordinates
+                ? { lat: driverProfile.currentLocation.coordinates[1], lng: driverProfile.currentLocation.coordinates[0] }
+                : { lat: 17.4435, lng: 78.3772 },
+            status: driverProfile.isOnline ? 'online' : 'offline',
             earnings: {
-                today: 0,
-                week: 0,
-                month: 0
+                today: earningsToday[0]?.total || 0,
+                week: earningsWeek[0]?.total || 0,
+                month: earningsMonth[0]?.total || 0
             },
             verification: {
-                isVerified: true,
-                documentsSubmitted: true,
+                isVerified: user.isVerified || false,
+                documentsSubmitted: (driverProfile.documents?.length || 0) > 0,
                 profileComplete: 80
             },
-            city: user.city
+            city: '',
+            documents: driverProfile.documents || [],
+            joinedDate: driverProfile.joinedAt,
+            membershipType: 'standard',
+            bankDetails: driverProfile.bankDetails || {
+                accountHolderName: '',
+                accountNumber: '',
+                bankName: '',
+                ifscCode: '',
+                branch: ''
+            },
+            emergencyContact: driverProfile.emergencyContact || {
+                name: '',
+                phone: '',
+                relationship: ''
+            }
         };
 
-        res.json(driverProfile);
+        res.json(response);
     } catch (error) {
-        console.error("Get Driver Profile Error", error);
+        console.error('Error fetching driver profile:', error);
         res.status(500).json({ error: 'Failed to fetch driver profile' });
+    }
+};
+
+export const getTripHistory = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const trips = await Trip.find({ driver: userId }).sort({ createdAt: -1 });
+        res.json({ success: true, data: trips });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch trip history' });
+    }
+};
+
+export const getDriverStatus = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const profile = await DriverProfile.findOne({ userId });
+        res.json({ success: true, data: { isOnline: profile?.isOnline || false } });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch driver status' });
+    }
+};
+
+export const updateDriverStatus = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const { isOnline } = req.body;
+        await DriverProfile.findOneAndUpdate({ userId }, { isOnline });
+        res.json({ success: true, message: 'Status updated' });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to update driver status' });
+    }
+};
+
+export const uploadDriverDocument = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        if (!req.file) {
+            return res.status(400).json({ error: 'No file uploaded' });
+        }
+
+        // Cloudinary puts URL in req.file.path
+        const fileUrl = req.file.path;
+
+        // Add to Driver Profile (Optional: update documents array)
+        // const { type } = req.body;
+        // const newDoc = await Document.create({ ownerid: userId, type: type, url: fileUrl });
+        // Update Driver Profile
+        await DriverProfile.findOneAndUpdate(
+            { userId },
+            { $push: { documents: { url: fileUrl, status: 'pending' } } }
+        );
+
+        res.json({ success: true, message: 'Document uploaded successfully', data: { url: fileUrl } });
+    } catch (error) {
+        console.error("Upload Driver Doc Error", error);
+        res.status(500).json({ error: 'Failed to upload document' });
+    }
+};
+
+// Also map updateDriverProfile if needed
+export const updateDriverProfile = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        // Update DriverProfile
+        const updates = req.body;
+        // Exclude sensitive fields manually if needed
+        await DriverProfile.findOneAndUpdate({ userId }, updates);
+
+        res.json({ success: true, message: 'Profile updated' });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed' });
     }
 };

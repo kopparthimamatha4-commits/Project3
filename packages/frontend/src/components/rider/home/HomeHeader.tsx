@@ -24,9 +24,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     variant = 'default'
 }) => {
     const router = useRouter();
-    const { user } = useAuth() || {};
+    const { user, profile } = useAuth() || {};
     const { theme, setTheme } = useTheme();
-    const { locationEnabled, setLocationEnabled, retryLocationUpdate } = useLocation();
+    const { locationEnabled, setLocationEnabled, retryLocationUpdate, locationName } = useLocation();
 
     // Notification State
     const [showNotifications, setShowNotifications] = useState(false);
@@ -37,32 +37,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         { id: 3, title: 'Welcome to D-Drive', message: 'Please verify your profile details to start booking rides.', time: '1d ago', read: true },
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
-
-    const [locationName, setLocationName] = useState<string>("Locating...");
-
-    useEffect(() => {
-        if (locationEnabled && locationEnabled !== undefined) {
-            // Mock fetch for now, matching the existing API structure
-            const fetchLocation = async () => {
-                try {
-                    // In a real app we would pass lat/lng
-                    // const { lat, lng } = currentLocation;
-                    const response = await api.get('/map/reverse');
-                    if (response.data.success) {
-                        // Extract city from mock: "Near Hitech City, Hyderabad" -> "Hyderabad" or full string
-                        const address = response.data.data.address;
-                        const city = address.split(',').pop()?.trim() || address;
-                        setLocationName(city);
-                    }
-                } catch (err) {
-                    setLocationName("Hyderabad"); // Fallback
-                }
-            };
-            fetchLocation();
-        } else {
-            setLocationName("Location Disabled");
-        }
-    }, [locationEnabled, retryLocationUpdate]);
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -104,6 +78,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
+    // Get user name from profile
+    const userName = profile?.name || user?.name || 'Guest';
+
     return (
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
             <div className="w-full px-6 h-16 flex items-center justify-between">
@@ -115,12 +92,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                         className="flex flex-col items-start gap-1 cursor-pointer"
                         onClick={() => router.push('/rider/dashboard')}
                     >
-                        <AnimatedName name={user?.name || "Sandeep Kumar"} color="#1e3a8a" />
+                        <AnimatedName name={userName} color="#1e3a8a" />
 
                         {/* Location - Single line, small */}
                         <div className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 leading-none pl-0.5">
                             <MapPin size={10} className="text-slate-400" />
-                            <span className="uppercase tracking-wider truncate max-w-[120px]">{locationName}</span>
+                            <span className="truncate max-w-[120px]">{locationName}</span>
                         </div>
                     </div>
                 </div>

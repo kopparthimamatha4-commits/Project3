@@ -6,6 +6,7 @@ import {
     Wallet, CheckCircle, XCircle
 } from 'lucide-react';
 import { api } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 
 interface Trip {
     id: string;
@@ -67,142 +68,33 @@ const StatCard: React.FC<{
 };
 
 export default function TripHistory() {
+    const { user } = useAuth();
     const [trips, setTrips] = useState<Trip[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<'all' | 'completed' | 'cancelled'>('all');
     const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
-        fetchTripHistory();
-    }, []);
+        if (user) {
+            fetchTripHistory();
+        }
+    }, [user]);
 
     const fetchTripHistory = async () => {
         try {
-            const data = await api.get('/drivers/trips/DRV-001/history');
+            const data = await api.get(`/drivers/trips/history/${user?.id}`);
             if (data.success) {
-                setTrips(data.data);
+                setTrips(data.data || []);
             }
         } catch (error) {
             console.error('Failed to fetch trip history:', error);
-            setTrips(getDummyTrips());
+            setTrips([]);
         } finally {
             setLoading(false);
         }
     };
 
-    const getDummyTrips = (): Trip[] => [
-        {
-            id: 'TRP-1234',
-            date: new Date().toISOString(),
-            time: '09:30 AM',
-            pickup: 'Hitech City, Hyderabad',
-            dropoff: 'Jubilee Hills, Hyderabad',
-            distance: '8.5 km',
-            duration: '22 min',
-            fare: 285,
-            status: 'completed',
-            rating: 5,
-            passenger: { name: 'Rajesh Kumar', phone: '+91 98765 43210' },
-            paymentMethod: 'Cash'
-        },
-        {
-            id: 'TRP-1233',
-            date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '02:15 PM',
-            pickup: 'Banjara Hills, Hyderabad',
-            dropoff: 'Gachibowli, Hyderabad',
-            distance: '12.3 km',
-            duration: '35 min',
-            fare: 420,
-            status: 'completed',
-            rating: 4,
-            passenger: { name: 'Priya Sharma', phone: '+91 98765 43211' },
-            paymentMethod: 'UPI'
-        },
-        {
-            id: 'TRP-1232',
-            date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '06:45 PM',
-            pickup: 'Secunderabad Railway Station',
-            dropoff: 'Kondapur, Hyderabad',
-            distance: '15.7 km',
-            duration: '42 min',
-            fare: 550,
-            status: 'completed',
-            rating: 5,
-            passenger: { name: 'Amit Patel', phone: '+91 98765 43212' },
-            paymentMethod: 'Card'
-        },
-        {
-            id: 'TRP-1231',
-            date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '11:20 AM',
-            pickup: 'Madhapur, Hyderabad',
-            dropoff: 'Kukatpally, Hyderabad',
-            distance: '10.2 km',
-            duration: '28 min',
-            fare: 350,
-            status: 'cancelled',
-            passenger: { name: 'Sneha Reddy', phone: '+91 98765 43213' },
-            paymentMethod: 'Cash'
-        },
-        {
-            id: 'TRP-1230',
-            date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '08:00 AM',
-            pickup: 'Begumpet, Hyderabad',
-            dropoff: 'Shamshabad Airport, Hyderabad',
-            distance: '28.5 km',
-            duration: '55 min',
-            fare: 850,
-            status: 'completed',
-            rating: 5,
-            passenger: { name: 'Vikram Singh', phone: '+91 98765 43214' },
-            paymentMethod: 'UPI'
-        },
-        {
-            id: 'TRP-1229',
-            date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '03:30 PM',
-            pickup: 'Ameerpet, Hyderabad',
-            dropoff: 'LB Nagar, Hyderabad',
-            distance: '18.4 km',
-            duration: '48 min',
-            fare: 620,
-            status: 'completed',
-            rating: 4,
-            passenger: { name: 'Deepak Verma', phone: '+91 98765 43215' },
-            paymentMethod: 'Cash'
-        },
-        {
-            id: 'TRP-1228',
-            date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '07:15 PM',
-            pickup: 'Dilsukhnagar, Hyderabad',
-            dropoff: 'Miyapur, Hyderabad',
-            distance: '22.1 km',
-            duration: '52 min',
-            fare: 720,
-            status: 'completed',
-            rating: 5,
-            passenger: { name: 'Anita Desai', phone: '+91 98765 43216' },
-            paymentMethod: 'Card'
-        },
-        {
-            id: 'TRP-1227',
-            date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-            time: '10:45 AM',
-            pickup: 'Uppal, Hyderabad',
-            dropoff: 'Financial District, Hyderabad',
-            distance: '16.8 km',
-            duration: '40 min',
-            fare: 580,
-            status: 'completed',
-            rating: 4,
-            passenger: { name: 'Rahul Mehta', phone: '+91 98765 43217' },
-            paymentMethod: 'UPI'
-        }
-    ];
+
 
     const handleViewDetails = (tripId: string) => {
         window.location.href = `/driver/trips/${tripId}`;

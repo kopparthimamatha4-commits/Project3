@@ -24,7 +24,15 @@ export const api = {
         const res = await fetch(`${API_BASE_URL}${url}`, {
             headers: getHeaders()
         });
-        if (!res.ok) throw new Error(await res.text() || 'API Error');
+        if (!res.ok) {
+            const text = await res.text();
+            try {
+                const json = JSON.parse(text);
+                throw new Error(json.error || json.message || text);
+            } catch (e) {
+                throw new Error(text || 'API Error');
+            }
+        }
         return res.json();
     },
     post: async (url: string, data: any) => {
@@ -34,7 +42,15 @@ export const api = {
             headers: getHeaders(isFormData),
             body: isFormData ? data : JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(await res.text() || 'API Error');
+        if (!res.ok) {
+            const text = await res.text();
+            try {
+                const json = JSON.parse(text);
+                throw new Error(json.error || json.message || text);
+            } catch (e) {
+                throw new Error(text || 'API Error');
+            }
+        }
         return res.json();
     },
     put: async (url: string, data: any) => {
@@ -44,7 +60,15 @@ export const api = {
             headers: getHeaders(isFormData),
             body: isFormData ? data : JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(await res.text() || 'API Error');
+        if (!res.ok) {
+            const text = await res.text();
+            try {
+                const json = JSON.parse(text);
+                throw new Error(json.error || json.message || text);
+            } catch (e) {
+                throw new Error(text || 'API Error');
+            }
+        }
         return res.json();
     },
     delete: async (url: string) => {
@@ -52,7 +76,15 @@ export const api = {
             method: 'DELETE',
             headers: getHeaders()
         });
-        if (!res.ok) throw new Error(await res.text() || 'API Error');
+        if (!res.ok) {
+            const text = await res.text();
+            try {
+                const json = JSON.parse(text);
+                throw new Error(json.error || json.message || text);
+            } catch (e) {
+                throw new Error(text || 'API Error');
+            }
+        }
         return res.json();
     }
 };

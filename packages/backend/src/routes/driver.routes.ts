@@ -1,18 +1,40 @@
 import { Router } from 'express';
-import { getNearbyDrivers, getDriverProfile } from '../controllers/driver.controller';
-import { getTripHistory, updateDriverStatus, getDriverStatus } from '../controllers/driver.controller.new';
-import { authenticateToken } from '../middleware/authMiddleware';
+import {
+    getNearbyDrivers,
+    getDriverProfile,
+    getTripHistory,
+    updateDriverStatus,
+    getDriverStatus,
+    uploadDriverDocument
+} from '../controllers/driver.controller';
+import { protect, authorize } from '../middleware/authMiddleware';
 
 const router = Router();
 
+// Public route (for riders to find drivers)
 router.get('/nearby', getNearbyDrivers);
-router.get('/profile', authenticateToken, getDriverProfile);
+
+// Protected driver routes
+router.use(protect);
+router.use(authorize('driver'));
+
+// Profile
+router.get('/profile', getDriverProfile);
+router.put('/profile', getDriverProfile); // TODO: Add updateDriverProfile
 
 // Trip History
-router.get('/trips/:driverId/history', getTripHistory);
+router.get('/trips/history', getTripHistory);
 
 // Driver Status (Online/Offline)
-router.get('/status/:driverId', getDriverStatus);
-router.put('/status/:driverId', updateDriverStatus);
+router.get('/status', getDriverStatus);
+router.put('/status', updateDriverStatus);
+
+// Location update
+router.put('/location', updateDriverStatus); // TODO: Add updateDriverLocation
+
+import { upload } from '../config/cloudinary';
+// ...
+// Documents
+router.post('/documents/upload', upload.single('document'), uploadDriverDocument);
 
 export default router;

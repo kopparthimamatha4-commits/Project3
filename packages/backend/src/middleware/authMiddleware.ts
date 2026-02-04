@@ -1,36 +1,37 @@
-import { Request, Response, NextFunction } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_key_123';
 
 export interface AuthRequest extends Request {
     user?: any;
 }
 
-export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+export const protect = (req: AuthRequest, res: Response, next: NextFunction) => {
+    let token;
+
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+        token = req.headers.authorization.split(' ')[1];
+    }
 
     if (!token) {
-        return res.status(401).json({ error: 'Access denied' });
+        res.status(401).json({ success: false, message: 'Not authorized to access this route' });
+        return;
     }
 
     try {
-        const verified = jwt.verify(token, JWT_SECRET);
-        req.user = verified;
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallbacksecret');
+        req.user = decoded;
         next();
-    } catch (error) {
-        res.status(401).json({ error: 'Invalid token' });
+    } catch (err) {
+        res.status(401).json({ success: false, message: 'Not authorized - Invalid Token' });
     }
 };
 
-export const authorizeRole = (roles: string[]) => {
+export const authorize = (...roles: string[]) => {
     return (req: AuthRequest, res: Response, next: NextFunction) => {
         if (!req.user || !roles.includes(req.user.role)) {
-            return res.status(403).json({ error: 'Forbidden: Insufficient privileges' });
+            res.status(403).json({ success: false, message: `User role ${req.user?.role} is not authorized` });
+            return;
         }
         next();
     };
 };
-
-export const requireAdmin = authorizeRole(['admin']);

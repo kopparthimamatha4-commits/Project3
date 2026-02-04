@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import multer from 'multer';
-import path from 'path';
-import { authenticateToken } from '../middleware/authMiddleware';
+import { upload } from '../config/cloudinary'; // Use Cloudinary config
+import { protect } from '../middleware/authMiddleware';
+
 import {
     getUserProfile,
     updateUserProfile,
@@ -22,18 +22,6 @@ import {
 
 const router = Router();
 
-// Configure Multer
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, path.join(process.cwd(), 'uploads'));
-    },
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
-    }
-});
-
-const upload = multer({ storage: storage });
 const vehicleUploads = upload.fields([
     { name: 'rc', maxCount: 1 },
     { name: 'image', maxCount: 1 }
@@ -41,7 +29,7 @@ const vehicleUploads = upload.fields([
 const profileUpload = upload.single('profileImage');
 
 // Apply auth middleware to all user routes
-router.use(authenticateToken);
+router.use(protect);
 
 // Profile
 router.get('/:userId/profile', getUserProfile);

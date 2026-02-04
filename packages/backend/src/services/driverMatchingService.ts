@@ -1,16 +1,23 @@
 /**
  * Geospatial Driver Matching Service
  * Implements efficient priority-based driver selection algorithm
+ * Updated to work with Mongoose Models
  */
 
-import { Driver } from '../models/Trip';
+import { IUser } from '../models/User';
 
 export interface Location {
     lat: number;
     lng: number;
 }
 
-export interface DriverMatch extends Driver {
+export interface DriverMatch {
+    // Adapter for simplified driver info passed to frontend
+    id: string;
+    name: string;
+    rating: number;
+    currentLocation?: Location;
+
     distanceKm: number;
     estimatedArrivalMins: number;
     priorityScore: number;
@@ -101,7 +108,7 @@ export class DriverMatchingService {
      */
     static findNearbyDrivers(
         pickupLocation: Location,
-        availableDrivers: Driver[],
+        availableDrivers: IUser[],
         radiusKm: number = this.DEFAULT_RADIUS_KM,
         maxResults: number = this.MAX_DRIVERS_TO_NOTIFY
     ): DriverMatch[] {
@@ -111,9 +118,9 @@ export class DriverMatchingService {
 
         // Step 1: Filter drivers without location data
         const driversWithLocation = availableDrivers.filter(
-            driver => driver.currentLocation &&
-                driver.currentLocation.lat &&
-                driver.currentLocation.lng
+            driver => driver.driverProfile?.currentLocation &&
+                driver.driverProfile.currentLocation.coordinates &&
+                driver.driverProfile.currentLocation.coordinates.length === 2
         );
 
         console.log(`✅ Drivers with valid location: ${driversWithLocation.length}`);
@@ -123,10 +130,11 @@ export class DriverMatchingService {
         const driversInRange: DriverMatch[] = [];
 
         for (const driver of driversWithLocation) {
+            const [lng, lat] = driver.driverProfile!.currentLocation!.coordinates;
             // Safe to use non-null assertion since we filtered for valid locations
             const distance = this.calculateDistance(
                 pickupLocation,
-                driver.currentLocation!
+                { lat, lng }
             );
 
             // Only include drivers within radius
@@ -134,12 +142,15 @@ export class DriverMatchingService {
                 const eta = this.calculateETA(distance);
                 const priorityScore = this.calculatePriorityScore(
                     distance,
-                    driver.rating,
+                    driver.rating || 4.5, // Default rating if missing
                     radiusKm
                 );
 
                 driversInRange.push({
-                    ...driver,
+                    id: (driver as any)._id.toString(), // Convert Mongo ID
+                    name: driver.name,
+                    rating: driver.rating || 4.5,
+                    currentLocation: { lat, lng },
                     distanceKm: Math.round(distance * 100) / 100, // Round to 2 decimals
                     estimatedArrivalMins: eta,
                     priorityScore
@@ -182,113 +193,10 @@ export class DriverMatchingService {
     }
 
     /**
-     * Quick check if any drivers are available within radius
-     * Optimized for fast response
-     */
-    static hasNearbyDrivers(
-        pickupLocation: Location,
-        availableDrivers: Driver[],
-        radiusKm: number = this.DEFAULT_RADIUS_KM
-    ): boolean {
-        for (const driver of availableDrivers) {
-            if (!driver.currentLocation) continue;
-
-            const distance = this.calculateDistance(
-                pickupLocation,
-                driver.currentLocation
-            );
-
-            if (distance <= radiusKm) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Get statistics about driver distribution
-     */
-    static getDriverDistributionStats(
-        pickupLocation: Location,
-        availableDrivers: Driver[]
-    ): {
-        total: number;
-        within1km: number;
-        within3km: number;
-        within5km: number;
-        within10km: number;
-        avgDistance: number;
-    } {
-        let within1km = 0;
-        let within3km = 0;
-        let within5km = 0;
-        let within10km = 0;
-        let totalDistance = 0;
-        let validDrivers = 0;
-
-        for (const driver of availableDrivers) {
-            if (!driver.currentLocation) continue;
-
-            const distance = this.calculateDistance(
-                pickupLocation,
-                driver.currentLocation
-            );
-
-            validDrivers++;
-            totalDistance += distance;
-
-            if (distance <= 1) within1km++;
-            if (distance <= 3) within3km++;
-            if (distance <= 5) within5km++;
-            if (distance <= 10) within10km++;
-        }
-
-        return {
-            total: validDrivers,
-            within1km,
-            within3km,
-            within5km,
-            within10km,
-            avgDistance: validDrivers > 0 ? totalDistance / validDrivers : 0
-        };
-    }
-
-    /**
      * Convert degrees to radians
      */
     private static toRadians(degrees: number): number {
         return degrees * (Math.PI / 180);
-    }
-
-    /**
-     * Convert radians to degrees
-     */
-    private static toDegrees(radians: number): number {
-        return radians * (180 / Math.PI);
-    }
-
-    /**
-     * Calculate bounding box for efficient pre-filtering
-     * Useful for database queries with geospatial indexes
-     */
-    static getBoundingBox(
-        center: Location,
-        radiusKm: number
-    ): {
-        minLat: number;
-        maxLat: number;
-        minLng: number;
-        maxLng: number;
-    } {
-        const latDelta = radiusKm / 111; // 1 degree latitude ≈ 111km
-        const lngDelta = radiusKm / (111 * Math.cos(this.toRadians(center.lat)));
-
-        return {
-            minLat: center.lat - latDelta,
-            maxLat: center.lat + latDelta,
-            minLng: center.lng - lngDelta,
-            maxLng: center.lng + lngDelta
-        };
     }
 }
 

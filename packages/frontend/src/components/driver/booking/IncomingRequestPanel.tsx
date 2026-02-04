@@ -61,6 +61,11 @@ export const IncomingRequestPanel: React.FC<IncomingRequestPanelProps> = ({
                             {ride.vehicleType}
                         </span>
                     )}
+                    {(ride as any).transmission && (
+                        <span className="px-2.5 py-1 rounded text-[10px] font-bold tracking-wider uppercase bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+                            {(ride as any).transmission}
+                        </span>
+                    )}
                 </div>
                 <div className="flex items-center gap-2">
                     <Clock size={16} className={timeLeft < 10 ? 'text-red-500' : 'text-emerald-600'} />

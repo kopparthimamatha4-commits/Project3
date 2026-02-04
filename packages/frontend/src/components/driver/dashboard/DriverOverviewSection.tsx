@@ -18,24 +18,25 @@ interface DriverOverviewSectionProps {
     hours: number;
     rating: number;
     busyArea?: string;
+    recentRides?: any[];
 }
 
 // --- Data ---
 const EARNINGS_DATA = {
     today: [
-        { time: '6am', amount: 0 }, { time: '9am', amount: 150 }, { time: '12pm', amount: 320 },
-        { time: '3pm', amount: 480 }, { time: '6pm', amount: 650 }, { time: '9pm', amount: 850 }
+        { time: '6am', amount: 0 }, { time: '9am', amount: 0 }, { time: '12pm', amount: 0 },
+        { time: '3pm', amount: 0 }, { time: '6pm', amount: 0 }, { time: '9pm', amount: 0 }
     ],
     yesterday: [
-        { time: '6am', amount: 20 }, { time: '9am', amount: 200 }, { time: '12pm', amount: 450 },
-        { time: '3pm', amount: 600 }, { time: '6pm', amount: 900 }, { time: '9pm', amount: 1200 }
+        { time: '6am', amount: 0 }, { time: '9am', amount: 0 }, { time: '12pm', amount: 0 },
+        { time: '3pm', amount: 0 }, { time: '6pm', amount: 0 }, { time: '9pm', amount: 0 }
     ],
     week: [
-        { time: 'Mon', amount: 850 }, { time: 'Tue', amount: 920 }, { time: 'Wed', amount: 780 },
-        { time: 'Thu', amount: 1100 }, { time: 'Fri', amount: 1250 }, { time: 'Sat', amount: 850 }, { time: 'Sun', amount: 0 }
+        { time: 'Mon', amount: 0 }, { time: 'Tue', amount: 0 }, { time: 'Wed', amount: 0 },
+        { time: 'Thu', amount: 0 }, { time: 'Fri', amount: 0 }, { time: 'Sat', amount: 0 }, { time: 'Sun', amount: 0 }
     ],
     month: [
-        { time: 'W1', amount: 4500 }, { time: 'W2', amount: 5200 }, { time: 'W3', amount: 4800 }, { time: 'W4', amount: 1200 }
+        { time: 'W1', amount: 0 }, { time: 'W2', amount: 0 }, { time: 'W3', amount: 0 }, { time: 'W4', amount: 0 }
     ]
 };
 
@@ -47,27 +48,6 @@ const TRIPS_DATA = [
 const HOURS_DATA = [
     { name: 'Online', value: 6, fill: '#3b82f6' },
     { name: 'Offline', value: 18, fill: '#e2e8f0' }
-];
-
-const RECENT_RIDES = [
-    {
-        id: 1001,
-        time: '10:30 AM',
-        from: 'Kondapur',
-        to: 'Hitech City',
-        fare: 145,
-        pickup: { lat: 17.4622, lng: 78.3568, name: 'Kondapur' },
-        dropoff: { lat: 17.4435, lng: 78.3772, name: 'Hitech City' }
-    },
-    {
-        id: 1002,
-        time: '09:15 AM',
-        from: 'Jubilee Hills',
-        to: 'Banjara Hills',
-        fare: 210,
-        pickup: { lat: 17.4326, lng: 78.4071, name: 'Jubilee Hills' },
-        dropoff: { lat: 17.4123, lng: 78.4382, name: 'Banjara Hills' }
-    }
 ];
 
 // --- Components ---
@@ -307,14 +287,15 @@ const ChartTypeBtn = ({ active, icon: Icon, onClick }: { active: boolean, icon: 
 );
 
 export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
-    earnings, trips, hours, rating, busyArea = "Hitech City"
+    earnings, trips, hours, rating, busyArea = "Hitech City", recentRides = []
 }) => {
     const router = useRouter();
 
     // State
     const [earningsPeriod, setEarningsPeriod] = useState<'today' | 'yesterday' | 'week' | 'month'>('today');
-    const [selectedRide, setSelectedRide] = useState(RECENT_RIDES[0]);
+    const [selectedRide, setSelectedRide] = useState(recentRides[0] || null);
     const [chartType, setChartType] = useState<'area' | 'bar' | 'line' | 'cumulative'>('area');
+
 
     // Chart Data Preparation
     const currentData = EARNINGS_DATA[earningsPeriod];
@@ -362,7 +343,7 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                                 <div className="mt-1 flex flex-col">
                                     <div className="flex items-baseline gap-3">
                                         <h1 className="text-4xl lg:text-5xl font-medium text-slate-900 dark:text-white tracking-tight">
-                                            ₹{chartType === 'cumulative' && earningsPeriod === 'today' ? '3,850' : earnings.today}
+                                            ₹{earningsPeriod === 'week' ? earnings.week : earnings.today}
                                         </h1>
                                     </div>
                                     <div className="mt-2 inline-flex items-center gap-1.5 self-start px-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/20">
@@ -391,9 +372,9 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                     </div>
 
                     {/* RIGHT COLUMN: Chart Area (40-50%) */}
-                    <div className="flex-[1.2] min-h-[160px] relative">
-                        <div className="absolute inset-0">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={100} minHeight={100}>
+                    <div className="flex-[1.2] min-h-[160px] relative w-full overflow-hidden min-w-0">
+                        <div className="absolute inset-0" style={{ width: '100%', height: '100%' }}>
+                            <ResponsiveContainer width="100%" height="100%">
                                 {chartType === 'bar' ? (
                                     <BarChart data={chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.3} />
@@ -486,63 +467,73 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                     </button>
                 </div>
 
-                <div className="flex flex-col lg:flex-row justify-between items-stretch relative z-10 pr-6">
-                    {/* List (Left) - 45% */}
-                    <div className="flex flex-col gap-2 w-full lg:w-[45%]">
-                        {RECENT_RIDES.map((ride) => (
-                            <div
-                                key={ride.id}
-                                onClick={() => setSelectedRide(ride)}
-                                className={`
-                                    flex items-center gap-4 p-3 rounded-xl cursor-pointer transition-all border
-                                    ${selectedRide.id === ride.id
-                                        ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                                        : 'bg-transparent border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                                    }
-                                `}
-                            >
-                                <div className="flex flex-col items-center gap-1 min-w-[50px]">
-                                    <span className="text-[10px] font-medium text-slate-400">{ride.time}</span>
-                                    <span className="text-[10px] font-medium text-slate-300">#{ride.id}</span>
-                                </div>
-
-                                <div className="flex-1 flex flex-col gap-2 relative">
-                                    {/* Line connecting dots */}
-                                    <div className="absolute left-[3px] top-2 bottom-2 w-0.5 bg-slate-100 dark:bg-slate-800"></div>
-
-                                    <div className="flex items-center gap-2 relative z-10">
-                                        <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-sm border border-white dark:border-slate-900"></div>
-                                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">{ride.from}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 relative z-10">
-                                        <div className="w-2 h-2 rounded-full bg-red-500 shadow-sm border border-white dark:border-slate-900"></div>
-                                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">{ride.to}</span>
-                                    </div>
-                                </div>
-
-                                <div className="text-right">
-                                    <span className="text-sm font-semibold text-slate-900 dark:text-white">₹{ride.fare}</span>
-                                </div>
-                            </div>
-                        ))}
+                {(!recentRides || recentRides.length === 0) ? (
+                    <div className="p-12 text-center border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-xl">
+                        <p className="text-slate-400 text-sm font-medium">No recent rides yet</p>
                     </div>
+                ) : (
+                    <div className="flex flex-col lg:flex-row justify-between items-stretch relative z-10 pr-6">
+                        {/* List (Left) - 45% */}
+                        <div className="flex flex-col gap-2 w-full lg:w-[45%]">
+                            {recentRides.map((ride) => (
+                                <div
+                                    key={ride.id}
+                                    onClick={() => setSelectedRide(ride)}
+                                    className={`
+                                    flex items-center gap-4 p-3 rounded-xl cursor-pointer transition-all border
+                                    ${selectedRide?.id === ride.id
+                                            ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                                            : 'bg-transparent border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                                        }
+                                `}
+                                >
+                                    <div className="flex flex-col items-center gap-1 min-w-[50px]">
+                                        <span className="text-[10px] font-medium text-slate-400">{ride.time}</span>
+                                        <span className="text-[10px] font-medium text-slate-300">#{ride.id}</span>
+                                    </div>
 
-                    {/* Dynamic Map Preview (Right) - 28% with gap */}
-                    <div className="w-full lg:w-[28%] bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden relative mr-4 md:mr-0 min-h-[160px]">
-                        <RouteMap
-                            pickup={selectedRide.pickup}
-                            dropoff={selectedRide.dropoff}
-                            stops={[]}
-                            driverLocation={{ lat: selectedRide.pickup.lat - 0.002, lng: selectedRide.pickup.lng - 0.002 }}
-                            minimal={true}
-                        />
-                        <div className="absolute top-2 right-2 flex flex-col items-end gap-1 z-[400] pointer-events-none">
-                            <span className="bg-white/90 dark:bg-black/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-medium text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-700">
-                                {selectedRide.pickup.name} → {selectedRide.dropoff.name}
-                            </span>
+                                    <div className="flex-1 flex flex-col gap-2 relative">
+                                        {/* Line connecting dots */}
+                                        <div className="absolute left-[3px] top-2 bottom-2 w-0.5 bg-slate-100 dark:bg-slate-800"></div>
+
+                                        <div className="flex items-center gap-2 relative z-10">
+                                            <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-sm border border-white dark:border-slate-900"></div>
+                                            <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">{ride.from}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 relative z-10">
+                                            <div className="w-2 h-2 rounded-full bg-red-500 shadow-sm border border-white dark:border-slate-900"></div>
+                                            <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">{ride.to}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="text-right">
+                                        <span className="text-sm font-semibold text-slate-900 dark:text-white">₹{ride.fare}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Dynamic Map Preview (Right) - 28% with gap */}
+                        <div className="w-full lg:w-[28%] bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden relative mr-4 md:mr-0 min-h-[160px]">
+                            {selectedRide && (
+                                <>
+                                    <RouteMap
+                                        pickup={selectedRide.pickup}
+                                        dropoff={selectedRide.dropoff}
+                                        stops={[]}
+                                        driverLocation={{ lat: (selectedRide.pickup?.lat || 0) - 0.002, lng: (selectedRide.pickup?.lng || 0) - 0.002 }}
+                                        minimal={true}
+                                    />
+                                    <div className="absolute top-2 right-2 flex flex-col items-end gap-1 z-[400] pointer-events-none">
+                                        <span className="bg-white/90 dark:bg-black/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-medium text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-700">
+                                            {selectedRide.pickup?.name} → {selectedRide.dropoff?.name}
+                                        </span>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
-                </div>
+                )}
             </div>
 
             {/* --- PERFORMANCE SECTION --- */}

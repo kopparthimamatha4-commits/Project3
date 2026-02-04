@@ -29,7 +29,16 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
         setSidebarOpen(!sidebarOpen);
     };
 
-    if (!isClient) return null;
+    if (!isClient) {
+        return (
+            <div className="h-screen w-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-10 h-10 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin"></div>
+                    <p className="text-sm font-medium text-slate-500 animate-pulse">Loading Driver App...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex transition-colors duration-300">

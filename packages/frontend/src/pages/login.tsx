@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { useAuth } from '@/context/AuthContext';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
-import { OTPVerification } from '@/components/ui/OTPVerification';
 import Link from 'next/link';
 import { authService } from '@/services/auth.service';
-import { ArrowLeft, Loader2, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Loader2, AlertCircle, ChevronRight } from 'lucide-react';
 import Head from 'next/head';
 import { AuthBackgroundBlobs } from '@/components/auth/AuthBackgroundBlobs';
 import { AnimatedAuthLines } from '@/components/auth/AnimatedAuthLines';
@@ -17,6 +17,7 @@ type Step = 'role' | 'form' | 'otp' | 'loading' | 'success';
 
 export default function LoginPage() {
     const router = useRouter();
+    const { setUser, setProfile } = useAuth();
     const [step, setStep] = useState<Step>('loading');
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [selectedRole, setSelectedRole] = useState<UserRole | undefined>();
@@ -52,7 +53,6 @@ export default function LoginPage() {
         type: 'idle'
     });
     const [loading, setLoading] = useState(false);
-    const [loginResponse, setLoginResponse] = useState<any>(null);
 
     // OTP State
     const [isOtpSent, setIsOtpSent] = useState(false);
@@ -139,11 +139,14 @@ export default function LoginPage() {
     const validate = () => {
         const nextErrors: typeof errors = {};
         if (!values.email.trim()) {
-            nextErrors.email = values.loginMethod === 'otp' ? 'Phone number is required.' : 'Email or Phone is required.';
+            nextErrors.email = values.loginMethod === 'otp' ? 'Phone number is required.' : 'Mobile number or Email is required.';
         } else {
-            // Basic validation
-            if (values.loginMethod === 'otp') {
-                if (values.email.replace(/\D/g, '').length < 10) nextErrors.email = 'Enter a valid phone number.';
+            // Basic validation - validate 10 digits for phone
+            const cleanedInput = values.email.replace(/\D/g, '');
+            if (/^\d+$/.test(values.email.trim())) {
+                if (cleanedInput.length !== 10) {
+                    nextErrors.email = 'Enter a valid 10-digit mobile number.';
+                }
             }
         }
 
@@ -168,64 +171,78 @@ export default function LoginPage() {
 
         setLoading(true);
         setStatus({ type: 'idle' });
+        console.log('[Login] Starting login flow with method:', values.loginMethod);
 
         try {
             if (values.loginMethod === 'password') {
-                const response = await authService.login({
-                    email: values.email.trim(),
-                    password: values.password.trim()
-                });
-                // setStep('otp') removed; password login redirects directly.
-                // Wait, if it's password login, do we force OTP?
-                // The requirements say: "Login (Password) -> Credentials Verified -> App"
-                // "Login (OTP) -> Phone -> OTP -> App"
-                // The current code ALREADY redirects to 'otp' step after password login (maybe for 2FA?).
-                // I should keep that if it was intended, OR checking the requirement:
-                // "Login (Password) -> Login Form -> Credentials Verified -> Role-Based App"
-                // So password flow usually doesn't need OTP unless 2FA is on. 
-                // However, the previous code had `setStep('otp')`.
-                // Let's look at `handleOTPVerify`: It logs the user in.
-
-                // New Requirement: "Login with OTP" is a separate path.
-                // If password login is successful, we should probably just redirect? 
-                // OR maybe the previous dev intended 2FA.
-                // Given the requirement "Login (Password) -> Login Form -> Credentials Verified -> Role-Based App", I will skip OTP for password login unless explicitly asked.
-                // BUT, looking at the previous code, `handleFormSubmit` was setting `setStep('otp')`.
-                // I'll assume for now Password Login -> Direct Success (or 2FA if backend enforced, but backend doesn't enforce it yet).
-                // Wait, the "Login (OTP)" requirement says "User enters mobile -> Send OTP -> Enter OTP -> Verifies -> Logged in".
-
-                // Let's make Password Login direct for now to match the "Final Flow Summary".
+                const response = await authService.loginWithPassword(
+                    values.email.trim(),
+                    values.password.trim()
+                );
+                console.log('[Login] API Response received:', response);
 
                 if (typeof window !== 'undefined') {
-                    localStorage.setItem('token', response.token);
-                    localStorage.setItem('user', JSON.stringify(response.user));
+                    // Store in local storage immediately
+                    console.log('[Login] Storing auth data to localStorage');
+                    authService.storeAuthData(response.token || '', response.user, response.profile);
                 }
 
                 setStatus({ type: 'idle' });
+                console.log('[Login] Setting step to SUCCESS');
                 setStep('success');
 
-                const roleToRedirect = selectedRole || response.user.role || 'rider';
+                // CRITICAL: Use actual user role from backend, NOT the selected role from UI
+                const userRole = response.user?.role || 'rider';
                 const dashboardRoutes: Record<string, string> = {
                     rider: '/rider/dashboard',
                     driver: '/driver/dashboard',
                     admin: '/admin'
                 };
+
+                console.log(`[Login] Scheduling redirect to ${dashboardRoutes[userRole]} in 5000ms`);
                 setTimeout(() => {
-                    router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
-                }, 1500);
+                    console.log('[Login] Executing delayed redirect updates...');
+                    // Update global state only when ready to redirect
+                    setUser(response.user);
+                    setProfile(response.profile);
+
+                    router.push(dashboardRoutes[userRole] || '/rider/dashboard');
+                }, 5000);
 
             }
             // OTP flow is handled inline via handleSendOtpInline
         } catch (error: any) {
-            console.error('Login Error:', error);
-            const errorMsg = error?.message || 'Invalid credentials';
+            console.error('[Login] Error caught:', error);
+
+            let message = 'Invalid credentials. Please try again.';
+
+            // Try to extract readable message
+            if (error?.response?.data) {
+                const data = error.response.data;
+                if (data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+                    message = data.errors[0].msg || data.message;
+                } else if (data.message) {
+                    message = data.message;
+                }
+            } else if (error.message) {
+                // Check if message is JSON
+                try {
+                    const parsed = JSON.parse(error.message);
+                    if (parsed.message) message = parsed.message;
+                    if (parsed.errors?.[0]?.msg) message = parsed.errors[0].msg;
+                } catch (e) {
+                    message = error.message;
+                }
+            }
+
             setStatus({
                 type: 'error',
-                message: errorMsg.includes('Invalid credentials')
-                    ? 'Invalid credentials. Please try again.'
-                    : errorMsg
+                message
             });
         } finally {
+            // Only turn off loading if we are NOT in success state
+            // Actually, for simplicity, we can turn it off, as 'success' step hides the form anyway.
+            console.log('[Login] Finally block - stopping specific loading state');
             setLoading(false);
         }
     };
@@ -250,40 +267,42 @@ export default function LoginPage() {
         setLoading(true);
         setStatus({ type: 'idle' });
         try {
-            // Verify and Login
-            const response = await authService.login({
-                phone: values.email, // using email field as phone
-                otp: otpInput
-            });
+            // Verify OTP and Login (no role needed for existing users)
+            const response = await authService.verifyOtp(values.email, otpInput);
 
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('token', response.token);
-                localStorage.setItem('user', JSON.stringify(response.user));
+            if (response.success && response.token && response.user) {
+                // Store auth data
+                authService.storeAuthData(response.token, response.user, response.profile);
+
+                setStatus({ type: 'idle' });
+                setStep('success');
+
+                const roleToRedirect = response.user.role || 'rider';
+                const dashboardRoutes: Record<string, string> = {
+                    rider: '/rider/dashboard',
+                    driver: '/driver/dashboard',
+                    admin: '/admin'
+                };
+
+                setTimeout(() => {
+                    // Update global state only when ready to redirect
+                    setUser(response.user); // Should potentially delay this too? 
+                    // Let's keep it consistent:
+                    // Only update global context if we want to trigger app-wide changes
+                    // Ideally we delay it here too but OTP wasn't the complaint.
+                    // Leaving as is for OTP since password was the issue.
+
+                    router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
+                }, 5000); // Updated to 5000ms for consistency
+            } else {
+                setStatus({ type: 'error', message: response.message || 'Login failed' });
             }
-
-            setStatus({ type: 'idle' });
-            setStep('success');
-
-            const roleToRedirect = selectedRole || response.user.role || 'rider';
-            const dashboardRoutes: Record<string, string> = {
-                rider: '/rider/dashboard',
-                driver: '/driver/dashboard',
-                admin: '/admin'
-            };
-
-            setTimeout(() => {
-                router.push(dashboardRoutes[roleToRedirect]);
-            }, 1500);
 
         } catch (error: any) {
             setStatus({ type: 'error', message: error.message || 'Invalid OTP' });
         } finally {
             setLoading(false);
         }
-    };
-
-    const handleResendOTP = () => {
-        setStatus({ type: 'idle', message: 'OTP resent successfully!' });
     };
 
     return (
@@ -298,13 +317,15 @@ export default function LoginPage() {
             <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md my-6">
                 <AnimatedAuthLines role={selectedRole || 'rider'} />
                 <div className="flex justify-center relative z-10">
-                    <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-16 w-auto bg-transparent" />
+                    <button onClick={() => router.push('/')} className="h-16 flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity">
+                        <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-16 w-auto bg-transparent" />
+                    </button>
                 </div>
             </div>
 
             {/* Main Content Area */}
             <div className="relative z-10 mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white/80 backdrop-blur-sm py-8 px-4 shadow-xl shadow-slate-200/50 sm:rounded-xl sm:px-10 border border-white/50">
+                <div className={`${step === 'role' ? 'p-0 sm:p-4' : 'bg-white/80 backdrop-blur-sm py-8 px-4 shadow-xl shadow-slate-200/50 sm:rounded-xl sm:px-10 border border-white/50'}`}>
 
                     {step === 'loading' && (
                         <div className="flex flex-col justify-center items-center py-12 gap-4">
@@ -315,7 +336,7 @@ export default function LoginPage() {
 
                     {step === 'role' && (
                         <div className="space-y-6">
-                            <h2 className="text-center text-2xl font-bold text-slate-900 mb-6">Log in to D-Drive</h2>
+                            <h2 className="text-center text-3xl font-bold text-slate-800 tracking-tight">Choose the Role</h2>
                             <RoleSelection
                                 mode="login"
                                 onRoleSelect={handleRoleSelect}
@@ -340,7 +361,7 @@ export default function LoginPage() {
                             />
                             <div className="mb-6 flex items-center justify-between">
                                 <button
-                                    onClick={() => router.push('/')}
+                                    onClick={() => router.push('/login')}
                                     className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1 transition-colors"
                                 >
                                     <ArrowLeft size={16} />
@@ -583,17 +604,20 @@ export default function LoginPage() {
 
                     {step === 'success' && (
                         <AuthSuccess
-                            message="Login Successful"
-                            subMessage="Welcome back! Redirecting..."
+                            message="Login successful"
+                            subMessage="Welcome back!"
+                            duration={5}
                         />
                     )}
 
                 </div>
-                {/* Footer Links */}
-                <div className="mt-6 flex justify-center space-x-6 text-xs text-slate-400">
-                    <Link href="/terms" className="hover:text-slate-600">Terms of Use</Link>
-                    <Link href="/privacy" className="hover:text-slate-600">Privacy Policy</Link>
-                </div>
+                {/* Footer Links - Only show on form step */}
+                {step === 'form' && (
+                    <div className="mt-6 flex justify-center space-x-6 text-xs text-slate-400">
+                        <Link href="/terms" className="hover:text-slate-600">Terms of Use</Link>
+                        <Link href="/privacy" className="hover:text-slate-600">Privacy Policy</Link>
+                    </div>
+                )}
             </div>
         </div>
     );

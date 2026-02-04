@@ -38,13 +38,68 @@ export const searchPlaces = (req: Request, res: Response) => {
     }
 };
 
-export const getReverseGeocode = (req: Request, res: Response) => {
-    // Mock reverse geocode - simplified
-    res.json({
-        success: true,
-        data: {
-            name: "Current Location",
-            address: "Near Hitech City, Hyderabad"
+export const getReverseGeocode = async (req: Request, res: Response) => {
+    try {
+        const { lat, lng } = req.query;
+
+        if (!lat || !lng) {
+            return res.status(400).json({ success: false, message: "Latitude and Longitude are required" });
         }
-    });
+
+        const latVal = parseFloat(lat as string);
+        const lngVal = parseFloat(lng as string);
+
+        // Try using OpenStreetMap Nominatim (Free, no key required for low usage)
+        // User-Agent is required by valid usage policy
+        try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latVal}&lon=${lngVal}`, {
+                headers: {
+                    'User-Agent': 'DeepVibeApp/1.0'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data && data.display_name) {
+                    const address = data.address;
+                    const cityName = address.city || address.town || address.village || address.suburb || address.county || "Unknown City";
+                    return res.json({
+                        success: true,
+                        data: {
+                            name: cityName,
+                            address: data.display_name,
+                            full: data
+                        }
+                    });
+                }
+            }
+        } catch (fetchError) {
+            console.warn("Geocoding fetch failed, falling back to mock logic", fetchError);
+        }
+
+        // Fallback Mock Logic (if external API fails or is blocked)
+        let mockAddress = "Unknown Location";
+        let mockName = "Pinned Location";
+
+        // Simple rough check for Hyderabad context (since previous data was hyd)
+        if (latVal > 17.0 && latVal < 18.0 && lngVal > 78.0 && lngVal < 79.0) {
+            mockAddress = `Near Hitech City, Hyderabad (${latVal.toFixed(4)}, ${lngVal.toFixed(4)})`;
+            mockName = "Hyderabad Area";
+        } else {
+            mockAddress = `Location at ${latVal.toFixed(4)}, ${lngVal.toFixed(4)}`;
+            mockName = "Current Location";
+        }
+
+        res.json({
+            success: true,
+            data: {
+                name: mockName,
+                address: mockAddress
+            }
+        });
+
+    } catch (error) {
+        console.error("Geocoding error", error);
+        res.status(500).json({ success: false, message: "Reverse geocoding failed" });
+    }
 };

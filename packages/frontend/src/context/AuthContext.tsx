@@ -1,35 +1,124 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authService } from '@/services/auth.service';
+import { useRouter } from 'next/router';
 
-const AuthContext = createContext<any>(null);
+interface AuthContextType {
+    user: any;
+    profile: any;
+    loading: boolean;
+    setUser: (user: any) => void;
+    setProfile: (profile: any) => void;
+    logout: () => void;
+    refreshUser: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<any>(null);
+    const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const router = useRouter();
 
-    React.useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
+    useEffect(() => {
+        const loadUser = async () => {
             try {
-                setUser(JSON.parse(storedUser));
-            } catch (e) {
-                console.error("Failed to parse user from localStorage", e);
+                // Check if token exists
+                const token = authService.getToken();
+                if (!token) {
+                    setLoading(false);
+                    return;
+                }
+
+                // Try to get from localStorage first
+                const storedUser = authService.getStoredUser();
+                const storedProfile = localStorage.getItem('profile');
+
+                if (storedUser) {
+                    setUser(storedUser);
+                    if (storedProfile) {
+                        try {
+                            setProfile(JSON.parse(storedProfile));
+                        } catch (e) {
+                            console.error('Failed to parse profile:', e);
+                        }
+                    }
+                    setLoading(false);
+
+                    // Fetch fresh data in background
+                    try {
+                        const response = await authService.getCurrentUser();
+                        if (response.success && response.user) {
+                            setUser(response.user);
+                            setProfile(response.profile);
+                            authService.storeAuthData(token, response.user, response.profile);
+                        }
+                    } catch (error) {
+                        console.error('Background user fetch failed:', error);
+                    }
+                } else {
+                    // Fetch from backend
+                    try {
+                        const response = await authService.getCurrentUser();
+                        if (response.success && response.user) {
+                            setUser(response.user);
+                            setProfile(response.profile);
+                            authService.storeAuthData(token, response.user, response.profile);
+                        } else {
+                            // Invalid token, clear and redirect
+                            authService.logout();
+                        }
+                    } catch (error) {
+                        console.error('User fetch failed:', error);
+                        authService.logout();
+                    }
+                    setLoading(false);
+                }
+            } catch (error) {
+                console.error('Auth initialization error:', error);
+                setLoading(false);
             }
-        }
-        setLoading(false);
+        };
+
+        loadUser();
     }, []);
 
     const logout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        authService.logout();
         setUser(null);
+        setProfile(null);
+        router.push('/login');
+    };
+
+    const refreshUser = async () => {
+        try {
+            const response = await authService.getCurrentUser();
+            if (response.success && response.user) {
+                setUser(response.user);
+                setProfile(response.profile);
+                authService.storeAuthData(
+                    authService.getToken() || '',
+                    response.user,
+                    response.profile
+                );
+            }
+        } catch (error) {
+            console.error('Failed to refresh user:', error);
+        }
     };
 
     return (
-        <AuthContext.Provider value={{ user, setUser, logout, loading }}>
+        <AuthContext.Provider value={{ user, profile, setUser, setProfile, logout, loading, refreshUser }}>
             {children}
         </AuthContext.Provider>
     );
 };
 
-// Alias for compatibility
-export const useAuth = () => useContext(AuthContext);
+// Hook to use auth context
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+    if (!context) {
+        throw new Error('useAuth must be used within AuthProvider');
+    }
+    return context;
+};

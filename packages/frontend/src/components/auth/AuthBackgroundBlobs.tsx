@@ -27,11 +27,11 @@ const AuthBackgroundBlobsComponent: React.FC<AuthBackgroundBlobsProps> = ({ role
                     b3: 'bg-indigo-300/40'
                 };
             default:
-                // Mixed/Default state (soft slate/blue mix)
+                // Mixed/Default state - Vibrant mix representing all roles
                 return {
-                    b1: 'bg-slate-300/50',
-                    b2: 'bg-blue-200/40',
-                    b3: 'bg-indigo-200/40'
+                    b1: 'bg-blue-300/40',
+                    b2: 'bg-emerald-300/40',
+                    b3: 'bg-indigo-300/40'
                 };
         }
     };

@@ -524,8 +524,9 @@ export default function AdminFinancialsPage() {
                                         exit={{ opacity: 0, y: -10 }}
                                         transition={{ duration: 0.3 }}
                                         className="h-full w-full absolute inset-0"
+                                        style={{ width: '100%', height: '100%' }}
                                     >
-                                        <ResponsiveContainer width="100%" height="100%">
+                                        <ResponsiveContainer width="99%" height="100%">
                                             <AreaChart data={getChartData()} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                                 <defs>
                                                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -607,8 +608,9 @@ export default function AdminFinancialsPage() {
                                         exit={{ opacity: 0, scale: 0.9 }}
                                         transition={{ duration: 0.3 }}
                                         className="h-full w-full absolute inset-0 flex items-center justify-center"
+                                        style={{ width: '100%', height: '100%' }}
                                     >
-                                        <ResponsiveContainer width="100%" height="100%">
+                                        <ResponsiveContainer width="99%" height="100%">
                                             <PieChart>
                                                 <Pie
                                                     data={getPieData()}

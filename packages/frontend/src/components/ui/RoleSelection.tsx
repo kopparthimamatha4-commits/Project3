@@ -16,6 +16,7 @@ const roles = [
         label: 'Rider',
         description: 'Book rides and travel comfortably',
         icon: User,
+        image: '/Rider-Selection.png',
         activeClass: 'border-blue-600 bg-blue-50',
         iconBg: 'bg-blue-100',
         iconColor: 'text-blue-600',
@@ -26,6 +27,7 @@ const roles = [
         label: 'Driver',
         description: 'Drive and earn money',
         icon: Car,
+        image: '/Driver-selection.png',
         activeClass: 'border-emerald-600 bg-emerald-50',
         iconBg: 'bg-emerald-100',
         iconColor: 'text-emerald-600',
@@ -40,42 +42,36 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
 }) => {
     return (
         <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-500">
-            <h2 className="text-2xl font-bold mb-2 text-center text-slate-800">
-                {mode === 'login' ? 'Welcome Back' : 'Get Started'}
-            </h2>
-            <p className="text-sm mb-8 text-center text-slate-500">
-                Select your role to continue
-            </p>
-
-            <div className="grid grid-cols-1 gap-4 mb-8">
+            <div className="grid grid-cols-2 gap-4 mb-8">
                 {roles.map((role) => {
-                    const Icon = role.icon;
                     const isSelected = selectedRole === role.id;
 
                     return (
                         <button
                             key={role.id}
                             onClick={() => onRoleSelect(role.id)}
-                            className={`relative p-5 rounded-xl border-2 text-left transition-all duration-200 group flex items-center gap-4 ${isSelected
-                                    ? `${role.activeClass} shadow-md`
-                                    : 'border-slate-100 bg-white hover:border-slate-300 hover:shadow-sm'
+                            className={`relative p-4 rounded-2xl border-2 transition-all duration-300 group flex flex-col items-center justify-center gap-3 bg-white 
+                                ${isSelected
+                                    ? `${role.activeClass} shadow-lg scale-105 ring-0`
+                                    : `border-slate-200 hover:scale-105 hover:shadow-lg ${role.id === 'driver' ? 'hover:bg-green-50 hover:border-emerald-800' : 'hover:bg-blue-50 hover:border-blue-800'}`
                                 }`}
                         >
-                            <div className={`p-3 rounded-lg ${role.iconBg} shadow-sm transition-colors`}>
-                                <Icon size={24} className={role.iconColor} />
+                            <div className={`relative w-24 h-24 mb-2 transition-transform duration-300 ${isSelected ? 'scale-110' : 'group-hover:scale-110'}`}>
+                                <img
+                                    src={role.image}
+                                    alt={role.label}
+                                    className="w-full h-full object-contain drop-shadow-md"
+                                />
                             </div>
 
-                            <div className="flex-1">
+                            <div className="text-center">
                                 <h3 className={`font-bold text-lg ${isSelected ? 'text-slate-900' : 'text-slate-700'}`}>
                                     {role.label}
                                 </h3>
-                                <p className={`text-sm ${isSelected ? 'text-slate-600' : 'text-slate-500'}`}>
-                                    {role.description}
-                                </p>
                             </div>
 
                             {isSelected && (
-                                <div className={`absolute top-4 right-4 w-6 h-6 rounded-full flex items-center justify-center ${role.checkBg} text-white animate-in zoom-in duration-300`}>
+                                <div className={`absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center ${role.checkBg} text-white animate-in zoom-in duration-300 shadow-sm`}>
                                     <Check size={14} strokeWidth={3} />
                                 </div>
                             )}
@@ -87,8 +83,8 @@ export const RoleSelection: React.FC<RoleSelectionProps> = ({
             <Button
                 disabled={!selectedRole}
                 onClick={() => selectedRole && onRoleSelect(selectedRole)}
-                className="w-full py-4 text-base font-semibold shadow-lg shadow-blue-500/20"
-                variant={selectedRole === 'driver' ? 'success' : 'primary'}
+                variant="primary"
+                className={`w-full py-3.5 text-base font-bold tracking-wide shadow-lg hover:shadow-xl transition-all rounded-xl ${selectedRole === 'driver' ? 'shadow-emerald-500/25 bg-emerald-600 hover:bg-emerald-700' : 'shadow-blue-500/25'}`}
             >
                 Continue
             </Button>

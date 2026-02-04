@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import { Search, Filter, Calendar, MapPin, IndianRupee, Clock, Star, Download, ChevronRight, User, Car, Info, X } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/services/api';
 
 const SimpleTripModal = ({ trip, onClose }: { trip: Trip; onClose: () => void }) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
@@ -162,142 +164,7 @@ interface Trip {
     paymentMethod: string;
 }
 
-const DUMMY_TRIPS: Trip[] = [
-    {
-        id: 'TRP001',
-        riderId: 'R001',
-        riderName: 'Rahul Sharma',
-        pickup: 'Hitech City',
-        dropoff: 'Jubilee Hills',
-        date: '2025-12-18',
-        time: '14:30',
-        fare: 285,
-        fareBreakdown: {
-            base: 60,
-            distance: 180,
-            platformFee: 45,
-            tips: 30
-        },
-        distance: '5.2 km',
-        duration: '18 mins',
-        status: 'completed',
-        category: 'Comfort',
-        rating: 5,
-        riderRating: 4.8,
-        paymentMethod: 'Cash'
-    },
-    {
-        id: 'TRP002',
-        riderId: 'R002',
-        riderName: 'Priya Reddy',
-        pickup: 'Gachibowli',
-        dropoff: 'Banjara Hills',
-        date: '2025-12-18',
-        time: '12:15',
-        fare: 320,
-        fareBreakdown: {
-            base: 80,
-            distance: 200,
-            platformFee: 50,
-            tips: 50
-        },
-        distance: '6.8 km',
-        duration: '22 mins',
-        status: 'completed',
-        category: 'Premier',
-        rating: 4,
-        riderRating: 4.9,
-        paymentMethod: 'UPI'
-    },
-    {
-        id: 'TRP003',
-        riderId: 'R003',
-        riderName: 'Amit Kumar',
-        pickup: 'Secunderabad Station',
-        dropoff: 'RGIA Airport',
-        date: '2025-12-17',
-        time: '18:45',
-        fare: 850,
-        fareBreakdown: {
-            base: 200,
-            distance: 600,
-            platformFee: 150,
-            tips: 100
-        },
-        distance: '28.5 km',
-        duration: '45 mins',
-        status: 'completed',
-        category: 'Premier',
-        rating: 5,
-        riderRating: 4.7,
-        paymentMethod: 'Card'
-    },
-    {
-        id: 'TRP004',
-        riderId: 'R004',
-        riderName: 'Sneha Patel',
-        pickup: 'Madhapur',
-        dropoff: 'Kondapur',
-        date: '2025-12-17',
-        time: '10:20',
-        fare: 180,
-        fareBreakdown: {
-            base: 40,
-            distance: 120,
-            platformFee: 30,
-            tips: 0
-        },
-        distance: '3.5 km',
-        duration: '12 mins',
-        status: 'cancelled',
-        category: 'Mini',
-        paymentMethod: 'Cash'
-    },
-    {
-        id: 'TRP005',
-        riderId: 'R005',
-        riderName: 'Vikram Singh',
-        pickup: 'Miyapur',
-        dropoff: 'Lingampally',
-        date: '2025-12-16',
-        time: '09:00',
-        fare: 210,
-        fareBreakdown: {
-            base: 50,
-            distance: 130,
-            platformFee: 40,
-            tips: 10
-        },
-        distance: '4.2 km',
-        duration: '15 mins',
-        status: 'completed',
-        category: 'Mini',
-        riderRating: 4.5,
-        paymentMethod: 'UPI'
-    },
-    {
-        id: 'TRP006',
-        riderId: 'R006',
-        riderName: 'Anjali Gupta',
-        pickup: 'Begumpet',
-        dropoff: 'Ameerpet',
-        date: '2025-12-16',
-        time: '11:30',
-        fare: 150,
-        fareBreakdown: {
-            base: 40,
-            distance: 90,
-            platformFee: 30,
-            tips: 5
-        },
-        distance: '2.8 km',
-        duration: '10 mins',
-        status: 'completed',
-        category: 'Comfort',
-        riderRating: 4.9,
-        paymentMethod: 'Cash'
-    }
-];
+// const DUMMY_TRIPS: Trip[] = []; // Removed dummy data
 
 const TripSkeleton = () => (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 animate-pulse">
@@ -322,16 +189,33 @@ const TripSkeleton = () => (
 );
 
 export default function DriverHistory() {
-    const [trips, setTrips] = useState<Trip[]>(DUMMY_TRIPS);
+    const { user } = useAuth();
+    const [trips, setTrips] = useState<Trip[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterStatus, setFilterStatus] = useState<'all' | 'completed' | 'cancelled'>('all');
     const [isLoading, setIsLoading] = useState(true);
     const [selectedTrip, setSelectedTrip] = useState<Trip | null>(null);
 
-    React.useEffect(() => {
-        const timer = setTimeout(() => setIsLoading(false), 1500);
-        return () => clearTimeout(timer);
-    }, []);
+    useEffect(() => {
+        if (!user) return;
+        const fetchTrips = async () => {
+            setIsLoading(true);
+            try {
+                // Ensure this endpoint exists in backend driver.routes.ts
+                const res = await api.get(`/drivers/trips/history/${user.id}`);
+                if (res.success) {
+                    setTrips(res.data || []);
+                }
+            } catch (err) {
+                console.error("Failed to fetch history", err);
+                // Fallback to empty
+                setTrips([]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        fetchTrips();
+    }, [user]);
 
     const filteredTrips = trips.filter(trip => {
         const matchesSearch =

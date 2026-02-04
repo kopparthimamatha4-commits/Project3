@@ -1,4 +1,6 @@
 import express from 'express';
+import { protect, authorize } from '../middleware/authMiddleware';
+import { upload } from '../config/cloudinary';
 import {
     // Dashboard
     getDashboardData,
@@ -34,39 +36,62 @@ import {
     getSettings
 } from '../controllers/rider.controller';
 
+import {
+    getUserVehicles,
+    addVehicle,
+    updateVehicle,
+    removeVehicle
+} from '../controllers/vehicleController';
+
 const router = express.Router();
 
+// Apply authentication and role authorization to all routes
+router.use(protect);
+router.use(authorize('rider'));
+
+const vehicleUploads = upload.fields([
+    { name: 'rcFront', maxCount: 1 },
+    { name: 'rcBack', maxCount: 1 },
+    { name: 'image', maxCount: 1 }
+]);
+
 // ==================== DASHBOARD ROUTES ====================
-router.get('/dashboard/:userId', getDashboardData);
+router.get('/dashboard', getDashboardData);
 
 // ==================== NOTIFICATION ROUTES ====================
-router.get('/notifications/:userId', getNotifications);
+router.get('/notifications', getNotifications);
 router.put('/notifications/:id/read', markNotificationAsRead);
 router.delete('/notifications/:id', deleteNotification);
 
 // ==================== RIDE ROUTES ====================
-router.get('/rides/:userId', getRides);
-router.get('/rides/detail/:id', getRideById);
+router.get('/rides', getRides);
+router.get('/rides/:id', getRideById);
 router.post('/rides/:id/rate', rateRide);
 router.post('/rides/:id/cancel', cancelRide);
 
 // ==================== PROFILE ROUTES ====================
-router.get('/profile/:userId', getProfile);
-router.put('/profile/:userId', updateProfile);
-router.post('/profile/:userId/places', addSavedPlace);
-router.put('/profile/:userId/places/:placeId', updateSavedPlace);
-router.delete('/profile/:userId/places/:placeId', deleteSavedPlace);
+router.get('/profile', getProfile);
+router.put('/profile', updateProfile);
+router.post('/profile/places', addSavedPlace);
+router.put('/profile/places/:placeId', updateSavedPlace);
+router.delete('/profile/places/:placeId', deleteSavedPlace);
+
+// ==================== VEHICLE ROUTES ====================
+router.get('/vehicles', getUserVehicles);
+router.post('/vehicles', vehicleUploads, addVehicle);
+router.put('/vehicles/:vehicleId', vehicleUploads, updateVehicle);
+router.delete('/vehicles/:vehicleId', removeVehicle);
 
 // ==================== WALLET ROUTES ====================
-router.get('/wallet/:userId', getWallet);
-router.post('/wallet/:userId/add-money', addMoneyToWallet);
+router.get('/wallet', getWallet);
+router.post('/wallet/add-money', addMoneyToWallet);
 
 // ==================== SUPPORT ROUTES ====================
-router.post('/support/:userId/tickets', submitSupportTicket);
-router.get('/support/:userId/tickets', getSupportTickets);
+router.post('/support/tickets', submitSupportTicket);
+router.get('/support/tickets', getSupportTickets);
 
 // ==================== SETTINGS ROUTES ====================
-router.get('/settings/:userId', getSettings);
-router.put('/settings/:userId', updateSettings);
+router.get('/settings', getSettings);
+router.put('/settings', updateSettings);
 
 export default router;

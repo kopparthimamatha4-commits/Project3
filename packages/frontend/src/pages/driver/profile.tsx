@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/api';
 
+import { useAuth } from '@/context/AuthContext';
+
 // --- Interfaces ---
 interface DriverProfile {
     id: string;
@@ -35,8 +37,7 @@ interface DriverProfile {
     joinedDate: string;
     documents: {
         drivingLicense: { status: string; expiryDate: string };
-        vehicleRegistration: { status: string; expiryDate: string };
-        insurance: { status: string; expiryDate: string };
+        pcc: { status: string; expiryDate: string };
     };
     earnings: {
         today: number;
@@ -68,6 +69,7 @@ interface DriverProfile {
 
 // --- Main Component ---
 export default function DriverProfile() {
+    const { user } = useAuth(); // Get auth user for fallbacks
     const [profile, setProfile] = useState<DriverProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [imagePreview, setImagePreview] = useState<string>('');
@@ -79,23 +81,85 @@ export default function DriverProfile() {
 
     useEffect(() => {
         fetchProfile();
-    }, []);
+    }, [user]);
 
     const fetchProfile = async () => {
         try {
-            const res = await api.get('/driver/profile/DRV-001');
-            if (res.success) {
-                setProfile(res.data);
-                if (res.data.profileImage) {
-                    setImagePreview(res.data.profileImage);
+            // Using corrected endpoint
+            const res = await api.get('/drivers/profile');
+            const data = res.success ? res.data : null;
+
+            if (data) {
+                // Documents array -> Object mapping
+                const docs = data.documents || [];
+                const pcc = docs.find((d: any) => d.type === 'pcc');
+                const license = docs.find((d: any) => d.type === 'license');
+
+                setProfile({
+                    ...data,
+                    name: data.name || user?.name || "Driver", // Ensure we use the name from the API response or auth
+                    email: data.email || user?.email || "",
+                    phone: data.phone || user?.phone || "",
+                    // Fix Address
+                    address: data.address || {
+                        street: '',
+                        city: data.city || 'Hyderabad',
+                        state: 'Telangana',
+                        pincode: '',
+                        country: 'India'
+                    },
+                    // Documents
+                    documents: {
+                        drivingLicense: license ? { status: license.status, expiryDate: license.expiryDate ? new Date(license.expiryDate).toLocaleDateString() : 'N/A' } : { status: 'Missing', expiryDate: '' },
+                        pcc: pcc ? { status: pcc.status, expiryDate: pcc.expiryDate ? new Date(pcc.expiryDate).toLocaleDateString() : 'N/A' } : { status: 'Missing', expiryDate: '' }
+                    },
+                    // Defaults for missing backend fields
+                    earnings: data.earnings || { today: 0, week: 0, month: 0, total: 0 },
+                    statistics: {
+                        acceptanceRate: data.statistics?.acceptanceRate || 100, // Default to 100 for new
+                        completionRate: data.statistics?.completionRate || 100,
+                        cancellationRate: data.statistics?.cancellationRate || 0,
+                        onlineHours: data.statistics?.onlineHours || 0,
+                        averageRating: data.rating || 5
+                    },
+                    membership: {
+                        type: data.membershipType || 'standard',
+                        commission: 10,
+                        benefits: []
+                    },
+                    // Empty defaults if missing
+                    emergencyContact: data.emergencyContact || { name: '', relationship: '', phone: '' },
+                    bankDetails: data.bankDetails || { bankName: '', accountHolderName: '', accountNumber: '', ifscCode: '', branch: '' }
+                });
+
+                if (data.profileImage) {
+                    setImagePreview(data.profileImage);
                 }
             } else {
-                console.error("API success:false", res);
+                throw new Error("No data returned");
             }
         } catch (err) {
-            console.error('Failed to fetch profile:', err);
-            // Use mock if fails
-
+            console.error('Failed to fetch profile, using fallbacks:', err);
+            // Fallback for new users or API errors to prevent "Page Unavailable"
+            setProfile({
+                id: user?.id || "",
+                name: user?.name || "Driver",
+                email: user?.email || "",
+                phone: user?.phone || "",
+                alternatePhone: "",
+                profileImage: "",
+                address: { street: "", city: "Hyderabad", state: "Telangana", pincode: "", country: "India" },
+                emergencyContact: { name: "", relationship: "", phone: "" },
+                membershipType: 'standard',
+                rating: 5.0,
+                totalTrips: 0,
+                joinedDate: new Date().toISOString(),
+                documents: { drivingLicense: { status: 'Missing', expiryDate: '' }, pcc: { status: 'Missing', expiryDate: '' } },
+                earnings: { today: 0, week: 0, month: 0, total: 0 },
+                statistics: { acceptanceRate: 100, completionRate: 100, cancellationRate: 0, onlineHours: 0, averageRating: 5 },
+                membership: { type: 'standard', commission: 10, benefits: [], validUntil: '' },
+                bankDetails: { accountHolderName: "", accountNumber: "", ifscCode: "", bankName: "", branch: "" }
+            });
         } finally {
             setLoading(false);
         }
@@ -234,7 +298,7 @@ export default function DriverProfile() {
                         <div className="space-y-4 relative z-10">
                             <InfoRow icon={Mail} label="Email" value={profile.email} />
                             <InfoRow icon={Phone} label="Phone" value={profile.phone} />
-                            <InfoRow icon={Smartphone} label="Alt Phone" value={profile.alternatePhone} />
+                            <InfoRow icon={Smartphone} label="Alt Phone" value={profile.alternatePhone || 'N/A'} />
                             <InfoRow icon={Home} label="Address" value={`${profile.address.street}, ${profile.address.city}, ${profile.address.state}`} />
                         </div>
                     </div>
@@ -297,10 +361,9 @@ export default function DriverProfile() {
                             Verified Documents
                         </h3>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 relative z-10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
                         <DocItem label="Driving License" doc={profile.documents.drivingLicense} />
-                        <DocItem label="Vehicle Reg" doc={profile.documents.vehicleRegistration} />
-                        <DocItem label="Insurance Policy" doc={profile.documents.insurance} />
+                        <DocItem label="Police Verification" doc={profile.documents.pcc} />
                     </div>
                 </div>
 
@@ -592,7 +655,7 @@ const DocItem = ({ label, doc }: any) => (
                 {doc?.status || 'Missing'}
             </span>
         </div>
-        <p className="text-[10px] text-slate-400">Exp: {doc?.expiryDate ? new Date(doc.expiryDate).toLocaleDateString() : 'N/A'}</p>
+        <p className="text-[10px] text-slate-400">Exp: {doc?.expiryDate || 'N/A'}</p>
     </div>
 );
 

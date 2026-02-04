@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { userService } from '../services/userService';
-import { User } from '../models/User';
+import User from '../models/User';
 
 export const listUsers = async (req: Request, res: Response) => {
     try {
@@ -61,7 +61,7 @@ export const verifyUser = async (req: Request, res: Response) => {
 
         res.json({
             message: `User ${status ? 'verified' : 'unverified'} successfully`,
-            user: { id: updatedUser.id, isVerified: updatedUser.isVerified }
+            user: { id: (updatedUser as any)._id, isVerified: updatedUser.isVerified }
         });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });

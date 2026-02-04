@@ -164,34 +164,7 @@ export default function RiderSettings() {
                     {/* Main Card */}
                     <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 relative overflow-hidden">
 
-                        {/* Profile Section */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-700 dark:text-blue-400 border-2 border-white dark:border-slate-800 shadow-sm font-bold text-xl relative">
-                                        {profile.name.split(' ').map(n => n[0]).join('')}
-                                        <div className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></div>
-                                    </div>
-                                    <div>
-                                        <h2 className="text-lg font-bold text-slate-900 dark:text-white">{profile.name}</h2>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">{profile.phone}</p>
-                                        <div className="flex items-center gap-2 mt-2">
-                                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400 flex items-center gap-1">
-                                                ★ 4.8 Rating
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        router.push('/rider/profile');
-                                    }}
-                                    className="px-4 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 text-xs font-bold transition-colors"
-                                >
-                                    Edit Profile
-                                </button>
-                            </div>
-                        </div>
+
 
                         {/* App Preferences */}
                         <SettingsSection title="App Preferences">

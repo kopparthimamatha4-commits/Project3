@@ -13,15 +13,13 @@ import { LocationPermission } from '@/components/shared/LocationPermission';
 import { io } from 'socket.io-client';
 import { api } from '@/services/api';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
+import { useAuth } from '@/context/AuthContext';
 
 // --- Types ---
 type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav' | 'arrived_pickup' | 'otp_verification' | 'in_progress' | 'completed';
 
 // --- Dummy Data ---
-const DRIVER_PHASE2_DATA = {
-    earnings_today: 850,
-    rides_today: 4
-};
+
 
 const DUMMY_DRIVER_LOC = { lat: 17.4400, lng: 78.3800, name: "Madhapur, Hyderabad" }; // Nearby
 
@@ -32,42 +30,84 @@ export default function DriverDashboard() {
     const [leftPanelWidth, setLeftPanelWidth] = useState(35); // Initial %
 
     // --- State ---
-    const [status, setStatus] = useState<DriverStatus>('online');
+    // --- State ---
+    const [status, setStatus] = useState<DriverStatus>('offline');
     const [ride, setRide] = useState<any>(null);
     const [isQueueModeOn, setIsQueueModeOn] = useState(false);
 
     // Location Hook
     const { location: realLocation, isEnabled: isLocationEnabled, toggleLocation: toggleLocationTracking, loading: locLoading } = useCurrentLocation();
+    const { user, loading: authLoading } = useAuth();
 
     // Socket & Data
     const [socket, setSocket] = useState<any>(null);
-    const [showLocationPermission, setShowLocationPermission] = useState(false);
     const [currentDriver, setCurrentDriver] = useState<any>(null);
+    const [profileLoading, setProfileLoading] = useState(true);
 
-    // Fetch Driver Profile
+    // Role-based access protection
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (!token) {
-            router.replace('/login');
-            return;
+        if (!authLoading && user) {
+            // If user is not a driver, redirect to their correct dashboard
+            if (user.role !== 'driver') {
+                console.warn(`User role ${user.role} attempted to access driver dashboard. Redirecting...`);
+                router.push(user.role === 'rider' ? '/rider/dashboard' : '/');
+            }
         }
+    }, [user, authLoading, router]);
 
-        const fetchProfile = async () => {
+    // Fetch Driver Profile & Status
+    useEffect(() => {
+        if (!user) return; // Wait for user to be loaded
+        if (user.role !== 'driver') return; // Don't fetch if not a driver
+
+        const fetchInitData = async () => {
             try {
-                const res = await api.get('/drivers/profile');
-                setCurrentDriver(res);
+                // Fetch Profile
+                // Use plural 'drivers' to hit the MongoDB controller
+                const profileRes = await api.get('/drivers/profile');
+                if (profileRes.success) {
+                    setCurrentDriver(profileRes.data);
+                }
+
+                // Fetch Status
+                // Fetch Status
+                const statusRes = await api.get('/drivers/status');
+                if (statusRes.success) {
+                    const isOnline = statusRes.data.isOnline;
+                    if (isOnline) setStatus('online');
+                    else setStatus('offline');
+                }
             } catch (error) {
-                console.error("Failed to fetch driver profile", error);
-                router.replace('/login');
+                console.error("Failed to fetch driver data", error);
+            } finally {
+                setProfileLoading(false);
             }
         };
-        fetchProfile();
-    }, []);
+
+        fetchInitData();
+    }, [user]);
+
+    // Safety timeout
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (profileLoading) {
+                setProfileLoading(false);
+            }
+        }, 3000);
+        return () => clearTimeout(timer);
+    }, [profileLoading]);
+
+    const isLoading = authLoading || profileLoading;
 
     // Socket Connection
     useEffect(() => {
+        if (!user) return;
+
         const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
         setSocket(newSocket);
+
+        // Authenticate socket if needed
+        newSocket.emit('join-driver-room', user.id);
 
         newSocket.on('new-trip-available', (trip: any) => {
             if (status !== 'online') return;
@@ -88,6 +128,7 @@ export default function DriverDashboard() {
                 otp: trip.otp,
                 type: 'Rapid',
                 vehicleType: 'Auto',
+                transmission: 'Automatic', // Added transmission
                 notes: 'Please come to the main gate.',
                 ...trip
             };
@@ -99,21 +140,38 @@ export default function DriverDashboard() {
         return () => {
             newSocket.disconnect();
         };
-    }, [status]);
+    }, [status, user]);
 
 
     // --- Handlers ---
-    const handleGoOnline = () => {
-        setStatus('online');
+    const handleGoOnline = async () => {
+        if (!user) return;
+        try {
+            const res = await api.put('/drivers/status', { status: 'online' });
+            if (res.success) {
+                setStatus('online');
+            }
+        } catch (err) {
+            console.error("Failed to go online", err);
+        }
     };
 
-    const handleGoOffline = () => {
-        setStatus('offline');
-        setRide(null);
+    const handleGoOffline = async () => {
+        if (!user) return;
+        try {
+            const res = await api.put('/drivers/status', { status: 'offline' });
+            if (res.success) {
+                setStatus('offline');
+                setRide(null);
+            }
+        } catch (err) {
+            console.error("Failed to go offline", err);
+        }
     };
 
     const handleAcceptRide = async () => {
         if (!ride) return;
+        // Call API to accept
         setStatus('pickup_nav');
     };
 
@@ -152,6 +210,7 @@ export default function DriverDashboard() {
             otp: "4521",
             type: "Ride Mini",
             vehicleType: "Sedan",
+            transmission: "Manual", // Added transmission
             notes: "I have luggage."
         };
         setRide(mockRide);
@@ -177,7 +236,7 @@ export default function DriverDashboard() {
 
     return (
         <div
-            className="hidden md:block max-w-[1600px] mx-auto p-4 lg:p-6 h-[calc(100vh-64px)] overflow-y-auto bg-slate-50 dark:bg-slate-950"
+            className="hidden md:block max-w-[1600px] mx-auto p-4 lg:p-6 h-[calc(100vh-64px)] overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-opacity duration-300"
             onMouseMove={(e) => {
                 if (isResizingRef.current && containerRef.current) {
                     const container = containerRef.current.getBoundingClientRect();
@@ -190,6 +249,7 @@ export default function DriverDashboard() {
             onMouseUp={() => { isResizingRef.current = false; }}
             onMouseLeave={() => { isResizingRef.current = false; }}
         >
+
             <div
                 ref={containerRef}
                 className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm min-h-full flex flex-col"
@@ -321,11 +381,14 @@ export default function DriverDashboard() {
                 {/* --- BOTTOM: OVERVIEW SECTION --- */}
                 <div className="p-4 pt-0 bg-transparent">
                     <DriverOverviewSection
-                        earnings={{ today: DRIVER_PHASE2_DATA.earnings_today, week: 8500 }}
-                        trips={DRIVER_PHASE2_DATA.rides_today}
-                        hours={6}
-                        rating={4.8}
-                        busyArea="Hitech City"
+                        earnings={{
+                            today: currentDriver?.earnings?.today || 0,
+                            week: currentDriver?.earnings?.week || 0
+                        }}
+                        trips={currentDriver?.totalTrips || 0}
+                        hours={currentDriver?.statistics?.onlineHours || 0}
+                        rating={currentDriver?.rating || 5.0}
+                        busyArea={currentDriver?.city || "Hitech City"}
                     />
                 </div>
 

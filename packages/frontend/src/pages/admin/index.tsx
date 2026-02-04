@@ -122,8 +122,8 @@ const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, bgC
 
 const EnhancedChart = ({ data }: { data: any[] }) => {
     return (
-        <div className="h-[320px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+        <div className="h-[320px] w-full" style={{ width: '100%', height: '320px' }}>
+            <ResponsiveContainer width="99%" height="100%">
                 <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <defs>
                         <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">

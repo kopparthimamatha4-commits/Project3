@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { tripService } from '../services/tripService';
+import mongoose from 'mongoose';
 
 export const acceptDriver = async (req: Request, res: Response) => {
     try {
@@ -38,7 +39,7 @@ export const createTrip = async (req: Request, res: Response) => {
         const { riderId, pickup, dropoff, vehicleType, fare, distance, duration, paymentMethod } = req.body;
 
         const trip = await tripService.createTrip({
-            riderId: riderId || '1',
+            rider: riderId ? new mongoose.Types.ObjectId(riderId) : new mongoose.Types.ObjectId('111111111111111111111111'),
             pickup,
             dropoff,
             vehicleType,
@@ -199,7 +200,7 @@ export const generateInvoice = async (req: Request, res: Response) => {
 
         // Header
         doc.fontSize(20).text('INVOICE', { align: 'right' });
-        doc.fontSize(10).text(`Invoice ID: INV-${trip.id.substring(0, 8).toUpperCase()}`, { align: 'right' });
+        doc.fontSize(10).text(`Invoice ID: INV-${(trip as any)._id.toString().substring(0, 8).toUpperCase()}`, { align: 'right' });
         doc.text(`Date: ${new Date().toLocaleDateString()}`, { align: 'right' });
         doc.moveDown();
 
@@ -277,14 +278,15 @@ export const exportTrips = async (req: Request, res: Response) => {
                     const dateObj = new Date(trip.createdAt);
                     const pickupAddr = trip.pickup?.address || 'N/A';
                     const dropoffAddr = trip.dropoff?.address || 'N/A';
+                    const driver = trip.driver as any;
                     return [
-                        trip.id,
+                        (trip as any)._id,
                         dateObj.toLocaleDateString(),
                         dateObj.toLocaleTimeString(),
                         `"${pickupAddr.replace(/"/g, '""')}"`,
                         `"${dropoffAddr.replace(/"/g, '""')}"`,
                         trip.vehicleType,
-                        trip.driver ? `"${trip.driver.name}"` : '"N/A"',
+                        driver ? `"${driver.name}"` : '"N/A"',
                         trip.status,
                         (trip.fare || 0).toFixed(2)
                     ].join(',');

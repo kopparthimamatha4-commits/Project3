@@ -1,37 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
+import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { RoleSelection, UserRole } from '@/components/ui/RoleSelection';
-import { OTPVerification } from '@/components/ui/OTPVerification';
 import Link from 'next/link';
 import { authService } from '@/services/auth.service';
-import { ArrowLeft, Loader2, AlertCircle, ChevronDown, ChevronRight, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, AlertCircle, ChevronRight, CheckCircle, ChevronDown } from 'lucide-react';
 import Head from 'next/head';
 import { AuthBackgroundBlobs } from '@/components/auth/AuthBackgroundBlobs';
 import { AnimatedAuthLines } from '@/components/auth/AnimatedAuthLines';
 import { TypingTitle } from '@/components/ui/TypingTitle';
 import { AuthSuccess } from '@/components/auth/AuthSuccess';
 
-const VEHICLE_MODELS = {
-    '2w': [
-        'Access 125', 'Activa 6G', 'Apache RTR', 'Avenger', 'Burgman',
-        'Dio', 'Fascino', 'Jupiter', 'Ola S1', 'Pulsar 150',
-        'Royal Enfield Classic', 'Splendor Plus', 'Unicorn'
-    ],
-    '4w': [
-        'Alto 800', 'Baleno', 'Brezza', 'City', 'Creta',
-        'Ertiga', 'Fortuner', 'Grand i10', 'Innova Crysta', 'Kwid',
-        'Nexon', 'Scorpio', 'Swift', 'Thar', 'Verna', 'Wagon R', 'XUV700'
-    ]
-};
-
-type VehicleCategory = '2w' | '4w';
-
-type Step = 'role' | 'form' | 'otp' | 'loading' | 'success';
+type Step = 'role' | 'form' | 'success' | 'loading';
 
 export default function SignupPage() {
     const router = useRouter();
+    const { setUser, setProfile } = useAuth();
     const [step, setStep] = useState<Step>('loading');
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [selectedRole, setSelectedRole] = useState<UserRole | undefined>();
@@ -39,11 +25,32 @@ export default function SignupPage() {
     useEffect(() => {
         if (!router.isReady) return;
 
+        // Auto-redirect if already logged in
+        const token = localStorage.getItem('token');
+        const userStr = localStorage.getItem('user');
+        if (token && userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                const role = user.role || 'rider';
+                const dashboardRoutes = {
+                    rider: '/rider/dashboard',
+                    driver: '/driver/dashboard',
+                    admin: '/admin'
+                };
+                // @ts-ignore
+                if (dashboardRoutes[role]) {
+                    // @ts-ignore
+                    router.replace(dashboardRoutes[role]);
+                    return;
+                }
+            } catch (e) {
+                console.error("Error parsing user for redirect", e);
+            }
+        }
+
         if (router.query.role) {
             const role = router.query.role as UserRole;
-            // Validate role
             if (['rider', 'driver', 'admin'].includes(role)) {
-                // Only update if different to prevent re-renders
                 if (selectedRole !== role) {
                     setSelectedRole(role);
                 }
@@ -65,15 +72,6 @@ export default function SignupPage() {
         gender: '',
         password: '',
         confirmPassword: '',
-        city: '',
-        vehicleCategory: '4w' as VehicleCategory,
-        vehicleType: 'Car',
-        vehicleModel: '',
-        vehicleNumber: '',
-        fuelType: 'Petrol',
-        transmission: 'Manual',
-        licenseNumber: '',
-        experience: '',
         acceptTerms: false
     });
     const [errors, setErrors] = useState<{
@@ -83,15 +81,6 @@ export default function SignupPage() {
         gender?: string;
         password?: string;
         confirmPassword?: string;
-        city?: string;
-        vehicleCategory?: string;
-        vehicleType?: string;
-        vehicleModel?: string;
-        vehicleNumber?: string;
-        fuelType?: string;
-        transmission?: string;
-        licenseNumber?: string;
-        experience?: string;
         acceptTerms?: string;
     }>({});
     const [status, setStatus] = useState<{ type: 'idle' | 'success' | 'error'; message?: string }>({
@@ -144,13 +133,21 @@ export default function SignupPage() {
         setIsVerifyingPhone(true);
         setStatus({ type: 'idle' });
         try {
-            await authService.verifyOtp(values.phone, otpInput);
-            setIsOtpVerified(true);
-            setShowOtpInput(false);
-            setErrors((prev) => ({ ...prev, phone: undefined }));
-        } catch (error) {
-            console.error(error);
-            setStatus({ type: 'error', message: 'Invalid OTP. Please try again.' });
+            // Verify OTP with role for new user creation
+            const response = await authService.verifyOtp(values.phone, otpInput, selectedRole);
+
+            if (response.success && response.token) {
+                // Store token and user data
+                authService.storeAuthData(response.token, response.user, response.profile);
+                setIsOtpVerified(true);
+                setShowOtpInput(false);
+                setErrors((prev) => ({ ...prev, phone: undefined }));
+            } else {
+                setStatus({ type: 'error', message: response.message || 'Verification failed' });
+            }
+        } catch (error: any) {
+            console.error('OTP Verification Error:', error);
+            setStatus({ type: 'error', message: error?.message || 'Invalid OTP. Please try again.' });
         } finally {
             setIsVerifyingPhone(false);
         }
@@ -187,6 +184,7 @@ export default function SignupPage() {
                 };
         }
     };
+
     useEffect(() => {
         if (!router.isReady) return;
         const role = router.query.role as UserRole;
@@ -219,7 +217,6 @@ export default function SignupPage() {
     const validate = () => {
         const nextErrors: typeof errors = {};
 
-        // Strict Name: Only letters and spaces
         if (!values.fullName.trim()) {
             nextErrors.fullName = 'Full name is required.';
         } else if (!/^[a-zA-Z\s]+$/.test(values.fullName)) {
@@ -232,7 +229,6 @@ export default function SignupPage() {
             nextErrors.email = 'Enter a valid email address.';
         }
 
-        // Strict Phone: 10 digits
         if (!values.phone.trim()) {
             nextErrors.phone = 'Phone number is required.';
         } else if (!/^\d{10}$/.test(values.phone.replace(/\D/g, ''))) {
@@ -241,7 +237,6 @@ export default function SignupPage() {
             nextErrors.phone = 'Please verify your phone number.';
         }
 
-        // Gender Check
         if (!values.gender) {
             nextErrors.gender = 'Please select a gender.';
         }
@@ -253,23 +248,6 @@ export default function SignupPage() {
         }
         if (values.password !== values.confirmPassword) {
             nextErrors.confirmPassword = 'Passwords do not match.';
-        }
-
-        if (selectedRole === 'rider') {
-            // Strict Vehicle Number: alphanumeric
-            if (!values.vehicleNumber.trim()) {
-                nextErrors.vehicleNumber = 'Vehicle number is required.';
-            } else if (!/^[A-Z0-9]+$/i.test(values.vehicleNumber.replace(/\s/g, ''))) {
-                nextErrors.vehicleNumber = 'Invalid format (Use uppercase & numbers).';
-            }
-
-            if (!values.vehicleModel?.trim()) nextErrors.vehicleModel = 'Vehicle model is required.';
-        }
-
-        if (selectedRole === 'driver') {
-            if (!values.city.trim()) nextErrors.city = 'City is required for drivers.';
-            if (!values.licenseNumber?.trim()) nextErrors.licenseNumber = 'Driving license number is required.';
-            if (!values.experience?.trim()) nextErrors.experience = 'Experience is required.';
         }
 
         if (!values.acceptTerms) {
@@ -288,54 +266,62 @@ export default function SignupPage() {
             return;
         }
 
+        if (!selectedRole) {
+            setStatus({ type: 'error', message: 'Please select a role' });
+            return;
+        }
+
         setLoading(true);
         setStatus({ type: 'idle' });
 
         try {
-            const response = await authService.signup({
-                name: values.fullName.trim(),
+            const response = await authService.completeSignup({
+                fullName: values.fullName.trim(),
                 email: values.email.trim(),
                 phone: values.phone.trim(),
                 password: values.password.trim(),
                 role: selectedRole,
-                city: values.city.trim(),
                 gender: values.gender,
-                vehicleCategory: selectedRole === 'rider' ? values.vehicleCategory : undefined,
-                vehicleType: selectedRole === 'rider' ? values.vehicleType : undefined,
-                vehicleNumber: selectedRole === 'rider' ? values.vehicleNumber.trim().toUpperCase() : undefined,
-                transmission: selectedRole === 'rider' ? values.transmission : undefined,
-                vehicleModel: selectedRole === 'rider' ? values.vehicleModel.trim() : undefined,
-                fuelType: selectedRole === 'rider' ? values.fuelType : undefined,
-                licenseNumber: selectedRole === 'driver' ? values.licenseNumber?.trim() : undefined,
-                experience: selectedRole === 'driver' ? values.experience : undefined,
             });
 
-            try {
-                if (typeof window !== 'undefined') {
-                    localStorage.setItem('token', response.token);
-                    localStorage.setItem('user', JSON.stringify(response.user));
+            if (response.success) {
+                // Update local storage with fresh profile data (name, email etc)
+                // Use token from response (new signup) or existing token (legacy flow)
+                const token = response.token || localStorage.getItem('token');
+
+                if (token && response.user) {
+                    authService.storeAuthData(token, response.user, response.profile);
                 }
-            } catch (storageError) {
-                console.warn('Failed to save to localStorage:', storageError);
+
+                setStep('success');
+
+                setTimeout(() => {
+                    // Update global state only when ready to redirect
+                    if (response.user) {
+                        setUser(response.user);
+                        setProfile(response.profile);
+                    }
+
+                    const role = selectedRole;
+                    const dashboardRoutes = {
+                        rider: '/rider/dashboard',
+                        driver: '/driver/dashboard',
+                        admin: '/admin'
+                    } as const;
+
+                    if (role && dashboardRoutes[role as keyof typeof dashboardRoutes]) {
+                        router.push(dashboardRoutes[role as keyof typeof dashboardRoutes]);
+                    } else {
+                        router.push('/rider/dashboard');
+                    }
+                }, 5000);
+
+            } else {
+                setStatus({
+                    type: 'error',
+                    message: response.message || 'Signup failed. Please try again.'
+                });
             }
-
-            setStep('success');
-
-            setTimeout(() => {
-                const role = selectedRole || response.user.role || 'rider';
-                const dashboardRoutes = {
-                    rider: '/rider/dashboard',
-                    driver: '/driver/dashboard',
-                    admin: '/admin'
-                } as const;
-
-                if (role && dashboardRoutes[role as keyof typeof dashboardRoutes]) {
-                    router.push(dashboardRoutes[role as keyof typeof dashboardRoutes]);
-                } else {
-                    router.push('/rider/dashboard');
-                }
-            }, 1500);
-
         } catch (error: any) {
             let errorMessage = error?.message || 'Signup failed. Please try again.';
             if (errorMessage.includes('User already exists')) {
@@ -357,198 +343,25 @@ export default function SignupPage() {
         }
     };
 
-    const handleResendOTP = () => {
-        setStatus({ type: 'idle', message: 'OTP resent successfully!' });
-    };
-
-    const getRoleSpecificFields = () => {
-        if (selectedRole === 'driver') {
-            return (
-                <div className="space-y-4">
-                    <FormField
-                        name="city"
-                        label="Driving City"
-                        placeholder="Hyderabad"
-                        value={values.city}
-                        onChange={handleChange}
-                        error={errors.city}
-                        required
-                        className={`${theme.focus}`}
-                    />
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                            name="licenseNumber"
-                            label="Driving License Number"
-                            placeholder="DL-1234567890"
-                            value={values.licenseNumber || ''}
-                            onChange={handleChange}
-                            error={errors.licenseNumber}
-                            required
-                            className={`${theme.focus}`}
-                        />
-                        <FormField
-                            name="experience"
-                            label="Experience (Years)"
-                            placeholder="e.g. 5"
-                            type="number"
-                            value={values.experience || ''}
-                            onChange={handleChange}
-                            error={errors.experience}
-                            required
-                            className={`${theme.focus}`}
-                        />
-                    </div>
-                </div>
-            );
-        }
-
-        // Rider now provides vehicle info for drivers to drive
-        if (selectedRole === 'rider') {
-            const availableModels = values.vehicleCategory ? VEHICLE_MODELS[values.vehicleCategory] : [];
-
-            return (
-                <div className="space-y-4">
-                    <FormField
-                        name="city"
-                        label="City (Optional)"
-                        placeholder="Hyderabad"
-                        value={values.city}
-                        onChange={handleChange}
-                        className={`${theme.focus}`}
-                    />
-                    <div className="p-4 bg-slate-50/50 rounded-lg border border-slate-100 space-y-4">
-                        <h4 className="text-sm font-semibold text-slate-700">Your Vehicle Details <span className="font-normal text-slate-500">(for driver to drive)</span></h4>
-
-                        {/* Vehicle Category Selection */}
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-slate-700">Vehicle Category <span className="text-red-500">*</span></label>
-                            <div className="flex gap-4 mt-1">
-                                {[
-                                    { value: '2w', label: 'Two-Wheeler' },
-                                    { value: '4w', label: 'Four-Wheeler' }
-                                ].map((cat) => (
-                                    <label key={cat.value} className="flex items-center gap-2 cursor-pointer group">
-                                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${values.vehicleCategory === cat.value ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white'}`}>
-                                            {values.vehicleCategory === cat.value && <div className="w-2 h-2 rounded-full bg-blue-500" />}
-                                        </div>
-                                        <input
-                                            type="radio"
-                                            name="vehicleCategory"
-                                            value={cat.value}
-                                            checked={values.vehicleCategory === cat.value}
-                                            onChange={handleChange}
-                                            className="hidden"
-                                        />
-                                        <span className={`text-sm ${values.vehicleCategory === cat.value ? 'text-slate-900 font-medium' : 'text-slate-600 group-hover:text-slate-800'}`}>{cat.label}</span>
-                                    </label>
-                                ))}
-                            </div>
-                            {errors.vehicleCategory && <p className="text-red-500 text-xs mt-1">{errors.vehicleCategory}</p>}
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            {/* Dynamic Model Dropdown */}
-                            <div className="space-y-1">
-                                <label className="text-sm font-medium text-slate-700">Vehicle Model <span className="text-red-500">*</span></label>
-                                <select
-                                    name="vehicleModel"
-                                    value={values.vehicleModel}
-                                    onChange={handleChange}
-                                    className={`w-full h-11 rounded-lg px-3 bg-white border border-slate-300 outline-none transition-all ${theme.focus} text-sm text-slate-900 focus:border-transparent focus:ring-2`}
-                                    disabled={!values.vehicleCategory}
-                                >
-                                    <option value="" disabled>Select Model</option>
-                                    {availableModels.map((model) => (
-                                        <option key={model} value={model}>{model}</option>
-                                    ))}
-                                </select>
-                                {errors.vehicleModel && <p className="text-red-500 text-xs mt-1">{errors.vehicleModel}</p>}
-                            </div>
-
-                            <FormField
-                                name="vehicleNumber"
-                                label="Vehicle Number"
-                                placeholder="TS09AB1234"
-                                value={values.vehicleNumber}
-                                onChange={handleChange}
-                                error={errors.vehicleNumber}
-                                required
-                                className={`${theme.focus}`}
-                            />
-                            <div className="space-y-1">
-                                <label className="text-sm font-medium text-slate-700">Fuel Type <span className="text-red-500">*</span></label>
-                                <select
-                                    name="fuelType"
-                                    value={values.fuelType}
-                                    onChange={handleChange}
-                                    className={`w-full h-11 rounded-lg px-3 bg-white border border-slate-300 outline-none transition-all ${theme.focus} text-sm text-slate-900 focus:border-transparent focus:ring-2`}
-                                >
-                                    <option value="Petrol">Petrol</option>
-                                    <option value="Diesel">Diesel</option>
-                                    <option value="CNG">CNG</option>
-                                    <option value="EV">Electric (EV)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-slate-700">Transmission <span className="text-red-500">*</span></label>
-                            <div className="flex gap-4 mt-1">
-                                {['Manual', 'Automatic'].map((type) => (
-                                    <label key={type} className="flex items-center gap-2 cursor-pointer group">
-                                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${values.transmission === type ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white'}`}>
-                                            {values.transmission === type && <div className="w-2 h-2 rounded-full bg-blue-500" />}
-                                        </div>
-                                        <input
-                                            type="radio"
-                                            name="transmission"
-                                            value={type}
-                                            checked={values.transmission === type}
-                                            onChange={handleChange}
-                                            className="hidden"
-                                        />
-                                        <span className={`text-sm ${values.transmission === type ? 'text-slate-900 font-medium' : 'text-slate-600 group-hover:text-slate-800'}`}>{type}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )
-        }
-
-        // Admin or other
-        return (
-            <FormField
-                name="city"
-                label="City (Optional)"
-                placeholder="Hyderabad"
-                value={values.city}
-                onChange={handleChange}
-                className={`${theme.focus}`}
-            />
-        );
-    };
-
     return (
-        <div className={`min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 transition-colors duration-300 relative ${step === 'role' ? 'bg-gradient-auth-mixed' : theme.bgClass}`}>
+        <div className={`min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 transition-colors duration-300 relative overflow-x-hidden ${step === 'role' ? 'bg-gradient-auth-mixed' : theme.bgClass}`}>
             <Head>
                 <title>Sign Up | D-Drive</title>
             </Head>
 
             <AuthBackgroundBlobs role={selectedRole} />
 
-            {/* Header Area */}
             <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md my-6">
                 <AnimatedAuthLines role={selectedRole || 'rider'} />
-                <div className="flex justify-center relative z-10">
-                    <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-16 w-auto bg-transparent" />
+                <div className="flex justify-center relative z-10 w-full">
+                    <button onClick={() => router.push('/')} className="h-16 flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity">
+                        <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-16 w-auto bg-transparent object-contain" />
+                    </button>
                 </div>
             </div>
 
-            {/* Main Card */}
             <div className={`relative z-10 mt-8 sm:mx-auto sm:w-full ${step === 'form' ? 'sm:max-w-xl' : 'sm:max-w-md'}`}>
-                <div className="bg-white/80 backdrop-blur-sm py-8 px-4 shadow-xl shadow-slate-200/50 sm:rounded-xl sm:px-10 border border-white/50">
+                <div className={`${step === 'role' ? 'p-0 sm:p-4' : 'bg-white/80 backdrop-blur-sm py-8 px-4 shadow-xl shadow-slate-200/50 sm:rounded-xl sm:px-10 border border-white/50'}`}>
 
                     {step === 'loading' && (
                         <div className="flex flex-col justify-center items-center py-12 gap-4">
@@ -559,16 +372,15 @@ export default function SignupPage() {
 
                     {step === 'role' && (
                         <div className="space-y-6">
-                            <h2 className="text-center text-3xl font-bold text-slate-800">
-                                Join D-Drive
+                            <h2 className="text-center text-3xl font-bold text-slate-800 tracking-tight">
+                                Choose the role
                             </h2>
-                            <p className="text-center text-slate-600 mb-6">Choose how you want to use D-Drive</p>
                             <RoleSelection
                                 mode="signup"
                                 onRoleSelect={handleRoleSelect}
                                 selectedRole={selectedRole}
                             />
-                            <div className="mt-6 text-center">
+                            <div className="mt-4 text-center">
                                 <p className="text-sm text-slate-600">
                                     Already have an account?{' '}
                                     <Link href="/login" className="font-medium text-blue-600 hover:text-blue-500">
@@ -587,7 +399,7 @@ export default function SignupPage() {
                             />
                             <div className="mb-6 flex items-center justify-between">
                                 <button
-                                    onClick={() => router.push('/')}
+                                    onClick={() => router.push('/signup')}
                                     className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1 transition-colors"
                                 >
                                     <ArrowLeft size={16} />
@@ -771,31 +583,27 @@ export default function SignupPage() {
                                             </label>
                                         ))}
                                     </div>
-                                    {errors.gender && <p className="text-red-500 text-xs">{errors.gender}</p>}
+                                    {errors.gender && <p className="text-red-500 text-xs mt-1">{errors.gender}</p>}
                                 </div>
-
-                                {getRoleSpecificFields()}
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <FormField
                                         name="password"
                                         type="password"
                                         label="Password"
-                                        placeholder="Create a password"
+                                        placeholder="Min. 6 characters"
                                         value={values.password}
                                         onChange={handleChange}
                                         error={errors.password}
-                                        helperText="At least 6 characters"
                                         autoComplete="new-password"
                                         required
                                         className={`${theme.focus}`}
                                     />
-
                                     <FormField
                                         name="confirmPassword"
                                         type="password"
                                         label="Confirm Password"
-                                        placeholder="Re-enter password"
+                                        placeholder="Retype password"
                                         value={values.confirmPassword}
                                         onChange={handleChange}
                                         error={errors.confirmPassword}
@@ -805,8 +613,9 @@ export default function SignupPage() {
                                     />
                                 </div>
 
+                                {/* Terms Checkbox */}
                                 <div className="flex items-start gap-3 pt-2">
-                                    <div className="flex h-6 items-center">
+                                    <div className="flex items-center h-5">
                                         <input
                                             id="acceptTerms"
                                             name="acceptTerms"
@@ -816,75 +625,61 @@ export default function SignupPage() {
                                             className={`h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer`}
                                         />
                                     </div>
-                                    <div className="text-sm leading-6">
-                                        <label htmlFor="acceptTerms" className="font-medium text-slate-700 cursor-pointer select-none">
-                                            I accept the <Link href="/terms" className={`hover:underline ${theme.link}`}>Terms and Conditions</Link> <span className="text-red-500">*</span>
+                                    <div className="text-sm">
+                                        <label htmlFor="acceptTerms" className="font-medium text-slate-700 cursor-pointer">
+                                            I agree to the{' '}
+                                            <a href="#" className={`${theme.link} font-semibold hover:underline`}>
+                                                Terms of Service
+                                            </a>{' '}
+                                            and{' '}
+                                            <a href="#" className={`${theme.link} font-semibold hover:underline`}>
+                                                Privacy Policy
+                                            </a>
                                         </label>
                                         {errors.acceptTerms && <p className="text-red-500 text-xs mt-1">{errors.acceptTerms}</p>}
                                     </div>
                                 </div>
 
-                                {status.type === 'error' && (
-                                    <div className="p-3 rounded-lg bg-red-50 text-red-600 text-sm flex items-center gap-2 border border-red-100">
-                                        <AlertCircle size={16} />
-                                        {status.message}
+                                {status.message && (
+                                    <div className={`p-4 rounded-lg flex items-start gap-2.5 animate-in fade-in slide-in-from-bottom-2 ${status.type === 'error' ? 'bg-red-50 text-red-900 border border-red-100' : 'bg-emerald-50 text-emerald-900 border border-emerald-100'}`}>
+                                        <AlertCircle size={18} className={`shrink-0 mt-0.5 ${status.type === 'error' ? 'text-red-600' : 'text-emerald-600'}`} />
+                                        <p className="text-sm font-medium leading-tight">{status.message}</p>
                                     </div>
                                 )}
 
                                 <Button
                                     type="submit"
-                                    variant={theme.btnVariant}
-                                    className={`w-full h-11 text-base font-semibold shadow-lg ${theme.btnClass} mt-2`}
                                     disabled={loading}
+                                    className={`w-full py-2.5 text-base shadow-lg hover:shadow-xl transition-all ${theme.btnClass}`}
+                                    variant={theme.btnVariant}
                                 >
-                                    Create Account
+                                    {loading ? (
+                                        <>
+                                            <Loader2 size={18} className="animate-spin mr-2" />
+                                            Creating Account...
+                                        </>
+                                    ) : (
+                                        'Create Account'
+                                    )}
                                 </Button>
-                            </form>
 
-                            <div className="mt-6">
-                                <div className="relative">
-                                    <div className="absolute inset-0 flex items-center">
-                                        <div className="w-full border-t border-slate-200" />
-                                    </div>
-                                    <div className="relative flex justify-center text-sm">
-                                        <span className="bg-white px-2 text-slate-500">Or continue with</span>
-                                    </div>
-                                </div>
-
-                                <div className="mt-6 grid grid-cols-2 gap-3">
-                                    <button
-                                        type="button"
-                                        className="inline-flex w-full justify-center items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all"
-                                    >
-                                        <img className="h-5 w-5 mr-2" src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" />
-                                        Google
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="inline-flex w-full justify-center items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all"
-                                    >
-                                        <img className="h-5 w-5 mr-2" src="https://www.svgrepo.com/show/475647/facebook-color.svg" alt="Facebook" />
-                                        Facebook
-                                    </button>
-                                </div>
                                 <div className="mt-6 text-center">
                                     <p className="text-sm text-slate-600">
                                         Already have an account?{' '}
-                                        <Link href={`/login?role=${selectedRole || 'rider'}`} className={`font-medium hover:underline ${theme.link}`}>
-                                            Log in
+                                        <Link href="/login" className={`font-medium transition-colors ${theme.link}`}>
+                                            Login
                                         </Link>
                                     </p>
                                 </div>
-                            </div>
+                            </form>
                         </div>
                     )}
 
-
-
                     {step === 'success' && (
                         <AuthSuccess
-                            message="Account Created!"
-                            subMessage="Redirecting to your dashboard..."
+                            message="Signup successful"
+                            subMessage="Welcome to D-Drive!"
+                            duration={5}
                         />
                     )}
                 </div>

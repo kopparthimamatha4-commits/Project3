@@ -1,194 +1,435 @@
 import { Request, Response } from 'express';
-import { userService } from '../services/userService';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import * as authService from '../services/authService';
+import User from '../models/User';
+import RiderProfile from '../models/RiderProfile';
+import DriverProfile from '../models/DriverProfile';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_key_123';
-
-export const signup = async (req: Request, res: Response) => {
-    try {
-        const {
-            name, email, phone, password, role,
-            gender, city,
-            // Driver specific
-            licenseNumber, experience,
-            // Rider Vehicle specific
-            vehicleCategory, vehicleType, vehicleModel, vehicleNumber, fuelType, transmission
-        } = req.body;
-
-        if (!name || !email || !password || !phone || !gender) {
-            return res.status(400).json({ error: 'Missing required fields (Name, Email, Password, Phone, Gender)' });
-        }
-
-        // Role-specific validation
-        if (role === 'driver') {
-            if (!city || !licenseNumber || !experience) {
-                return res.status(400).json({ error: 'Drivers must provide City, License Number, and Experience.' });
-            }
-        } else if (role === 'rider') {
-            // Riders now own the vehicle - check simplified validation if needed, or stick to strict
-            if (!vehicleNumber || !vehicleModel || !vehicleCategory) {
-                // Allow signup without it if not strictly required by UI rules? 
-                // UI required them, so keep strict.
-                return res.status(400).json({ error: 'Riders must provide Vehicle Model, Number and Category.' });
-            }
-        }
-
-        const existingUser = await userService.findUserByEmail(email);
-        if (existingUser) {
-            return res.status(400).json({ error: 'User already exists' });
-        }
-
-        const passwordHash = await bcrypt.hash(password, 10);
-
-        const newUser = await userService.createUser({
-            name,
-            email,
-            phone,
-            password: passwordHash,
-            role: role || 'rider',
-            gender,
-            city,
-            licenseNumber,
-            experience,
-            vehicleCategory,
-            vehicleType,
-            vehicleModel,
-            vehicleNumber,
-            fuelType,
-            transmission
-        });
-
-        // Convert to Object to safe-guard against Mongoose Document serialization issues
-        const userObj = (newUser as any).toObject ? (newUser as any).toObject() : newUser;
-
-        const token = jwt.sign(
-            { id: userObj._id, email: userObj.email, role: userObj.role },
-            JWT_SECRET,
-            { expiresIn: '30d' }
-        );
-
-        const { password: _, ...userWithoutPassword } = userObj;
-
-        res.status(201).json({
-            user: userWithoutPassword,
-            token
-        });
-
-    } catch (error) {
-        console.error('Signup Error:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-export const login = async (req: Request, res: Response) => {
-    try {
-        const { email, password } = req.body;
-
-        if (!email || !password) {
-            return res.status(400).json({ error: 'Email and password required' });
-        }
-
-        const user = await userService.findUserByEmail(email);
-        if (!user) {
-            return res.status(401).json({ error: 'Invalid credentials' });
-        }
-
-        const isMatch = await bcrypt.compare(password, user.password || '');
-        if (!isMatch) {
-            return res.status(401).json({ error: 'Invalid credentials' });
-        }
-
-        const userObj = (user as any).toObject ? (user as any).toObject() : user;
-
-        const token = jwt.sign(
-            { id: userObj._id, email: userObj.email, role: userObj.role },
-            JWT_SECRET,
-            { expiresIn: '30d' }
-        );
-
-        const { password: _, ...userWithoutPassword } = userObj;
-
-        res.json({
-            user: userWithoutPassword,
-            token
-        });
-
-    } catch (error) {
-        console.error('Login Error:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-export const sendOtp = async (req: Request, res: Response) => {
+// --- 1. Request OTP ---
+export const requestOTP = async (req: Request, res: Response) => {
     try {
         const { phone } = req.body;
         if (!phone) {
-            return res.status(400).json({ error: 'Phone number is required' });
+            res.status(400).json({ success: false, message: 'Phone number is required' });
+            return;
         }
 
-        const otp = '123456';
-        console.log(`[OTP] Sending ${otp} to ${phone}`);
+        const otp = await authService.generateOTP(phone);
 
-        res.json({ message: 'OTP sent successfully', otp });
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to send OTP' });
+        // In production, integrate SMS API here (Twilio/Msg91)
+        console.log(`[DEV OTP] for ${phone}: ${otp}`);
+
+        res.status(200).json({
+            success: true,
+            message: 'OTP sent successfully',
+            // DEV ONLY: Return OTP in response for easy testing
+            dev_otp: otp
+        });
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: error.message });
     }
 };
 
-export const verifyOtp = async (req: Request, res: Response) => {
+// --- 2. Verify OTP & Login/Signup ---
+export const verifyOTP = async (req: Request, res: Response) => {
     try {
-        const { phone, otp } = req.body;
-        if (!phone || !otp) {
-            return res.status(400).json({ error: 'Phone and OTP are required' });
+        const { phone, otp, role } = req.body;
+
+        const isValid = await authService.verifyOTP(phone, otp);
+        if (!isValid) {
+            return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
         }
 
-        if (otp === '123456') {
-            const users = await userService.getUsers({ search: phone });
-            const user = users.find(u => u.phone === phone);
-
-            if (user) {
-                const userObj = (user as any).toObject ? (user as any).toObject() : user;
-
-                const token = jwt.sign(
-                    { id: userObj._id, email: userObj.email, role: userObj.role },
-                    JWT_SECRET,
-                    { expiresIn: '30d' }
-                );
-                const { password: _, ...userWithoutPassword } = userObj;
-                return res.json({ message: 'OTP verified', user: userWithoutPassword, token });
-            }
-
-            return res.json({ message: 'OTP verified successfully' });
-        }
-
-        res.status(400).json({ error: 'Invalid OTP' });
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to verify OTP' });
-    }
-};
-
-export const resetPassword = async (req: Request, res: Response) => {
-    try {
-        const { phone, newPassword, otp } = req.body;
-
-        if (otp !== '123456') {
-            return res.status(400).json({ error: 'Invalid OTP' });
-        }
-
-        const users = await userService.getUsers({ search: phone });
-        const user = users.find(u => u.phone === phone);
+        // Check if user exists
+        let user = await User.findOne({ phone });
 
         if (!user) {
-            return res.status(404).json({ error: 'User not found' });
+            // New user - need role to create account
+            if (!role) {
+                return res.status(200).json({
+                    success: true,
+                    isNewUser: true,
+                    message: 'User does not exist. Please complete signup.'
+                });
+            }
+
+            // Create new user
+            user = await User.create({
+                phone,
+                role,
+                isVerified: true,
+                status: 'active'
+            });
+
+            // Create corresponding profile
+            if (role === 'rider') {
+                await RiderProfile.create({
+                    userId: user._id,
+                    name: 'New Rider', // Placeholder, will be updated
+                    joinedAt: new Date()
+                });
+            } else if (role === 'driver') {
+                await DriverProfile.create({
+                    userId: user._id,
+                    name: 'New Driver', // Placeholder, will be updated
+                    experienceYears: 0,
+                    transmissionExpertise: 'both',
+                    rating: 5.0,
+                    totalRatings: 0,
+                    isOnline: false,
+                    joinedAt: new Date()
+                });
+            }
+        } else {
+            // User exists, but check if they are switching roles (e.g. Rider -> Driver)
+            if (role && user.role !== role) {
+                console.log(`[Auth] User ${user.phone} switching role from ${user.role} to ${role}`);
+                user.role = role;
+                await user.save();
+
+                // Ensure profile exists for the new role
+                if (role === 'rider') {
+                    const profileExists = await RiderProfile.findOne({ userId: user._id });
+                    if (!profileExists) {
+                        await RiderProfile.create({
+                            userId: user._id,
+                            name: 'New Rider',
+                            joinedAt: new Date()
+                        });
+                    }
+                } else if (role === 'driver') {
+                    const profileExists = await DriverProfile.findOne({ userId: user._id });
+                    if (!profileExists) {
+                        await DriverProfile.create({
+                            userId: user._id,
+                            name: 'New Driver',
+                            experienceYears: 0,
+                            transmissionExpertise: 'both',
+                            rating: 5.0,
+                            totalRatings: 0,
+                            isOnline: false,
+                            joinedAt: new Date()
+                        });
+                    }
+                }
+            }
         }
 
-        const passwordHash = await bcrypt.hash(newPassword, 10);
-        await userService.updateUser((user as any)._id, { password: passwordHash });
+        // Generate Token
+        const token = authService.generateToken(user._id.toString(), user.role);
 
-        res.json({ message: 'Password reset successfully' });
+        // Get profile data
+        let profileData = null;
+        if (user.role === 'rider') {
+            profileData = await RiderProfile.findOne({ userId: user._id });
+        } else if (user.role === 'driver') {
+            profileData = await DriverProfile.findOne({ userId: user._id });
+        }
 
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+        res.status(200).json({
+            success: true,
+            token,
+            user: {
+                id: user._id,
+                phone: user.phone,
+                email: user.email,
+                role: user.role,
+                isVerified: user.isVerified,
+                status: user.status,
+                name: profileData?.name
+            },
+            profile: profileData,
+            isNewUser: !user.createdAt || (Date.now() - new Date(user.createdAt).getTime() < 60000), // Created in last minute
+            message: 'Authentication successful'
+        });
+
+    } catch (error: any) {
+        console.error('Verify OTP Error:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// --- 2b. Login with Password ---
+export const login = async (req: Request, res: Response) => {
+    try {
+        const { identifier, password } = req.body;
+
+        console.log('🔐 Login attempt:', { identifier, passwordLength: password?.length });
+
+        // Normalize phone number: if it's 10 digits, add +91
+        let normalizedIdentifier = identifier;
+        if (/^\d{10}$/.test(identifier)) {
+            normalizedIdentifier = `+91${identifier}`;
+            console.log('📱 Normalized phone:', normalizedIdentifier);
+        }
+
+        // Find user by email OR phone (check both formats)
+        const user = await User.findOne({
+            $or: [
+                { email: identifier },
+                { email: normalizedIdentifier },
+                { phone: identifier },
+                { phone: normalizedIdentifier }
+            ]
+        }).select('+password'); // CRITICAL: password has select:false in schema
+
+        console.log('👤 User found:', user ? `Yes (${user.phone}, role: ${user.role})` : 'No');
+
+        if (!user) {
+            return res.status(401).json({ success: false, message: 'Invalid credentials' });
+        }
+
+        // Verify password
+        console.log('🔍 Debug:', {
+            hasPassword: !!user.password,
+            passwordLength: user.password?.length,
+            inputPassword: password,
+            inputPasswordLength: password.length
+        });
+
+        const isMatch = await bcrypt.compare(password, user.password || '');
+        console.log('🔑 Password match:', isMatch);
+
+        if (!isMatch) {
+            return res.status(401).json({ success: false, message: 'Invalid credentials' });
+        }
+
+        // Generate Token
+        const token = authService.generateToken(user._id.toString(), user.role);
+
+        // Get profile data
+        let profileData = null;
+        if (user.role === 'rider') {
+            profileData = await RiderProfile.findOne({ userId: user._id });
+        } else if (user.role === 'driver') {
+            profileData = await DriverProfile.findOne({ userId: user._id });
+        }
+
+        res.status(200).json({
+            success: true,
+            token,
+            user: {
+                id: user._id,
+                phone: user.phone,
+                email: user.email,
+                role: user.role,
+                isVerified: user.isVerified,
+                status: user.status,
+                name: profileData?.name
+            },
+            profile: profileData,
+            message: 'Login successful'
+        });
+
+    } catch (error: any) {
+        console.error('Login Error:', error);
+        res.status(500).json({ success: false, message: 'Login failed' });
+    }
+};
+
+// --- 2c. Register New User (Direct) ---
+export const register = async (req: Request, res: Response) => {
+    try {
+        const { fullName, email, phone, password, role, gender } = req.body;
+
+        // Check if user exists
+        const existingUser = await User.findOne({
+            $or: [{ phone }, { email }]
+        });
+
+        if (existingUser) {
+            return res.status(400).json({ success: false, message: 'User already exists' });
+        }
+
+        // Hash password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Create User
+        const newUser = await User.create({
+            phone,
+            email,
+            password: hashedPassword,
+            role,
+            isVerified: true, // Auto-verify for now or implementation specific
+            status: 'active'
+        });
+
+        // Create Profile
+        let profile: any = null; // Explicit type ANY to solve TS issues for now
+        if (role === 'rider') {
+            profile = await RiderProfile.create({
+                userId: newUser._id,
+                name: fullName,
+                // email: email, // Removed as it's not in RiderProfile schema
+                preferences: {
+                    language: 'en',
+                    notificationEnabled: true
+                },
+                joinedAt: new Date()
+            });
+        } else if (role === 'driver') {
+            profile = await DriverProfile.create({
+                userId: newUser._id,
+                name: fullName,
+                // gender: gender, // Removed as it's not in DriverProfile schema
+                experienceYears: 0,
+                rating: 5.0,
+                totalRatings: 0,
+                isOnline: false,
+                joinedAt: new Date()
+            });
+        }
+
+        // Generate Token
+        const token = authService.generateToken(newUser._id.toString(), role);
+
+        res.status(201).json({
+            success: true,
+            message: 'User registered successfully',
+            token,
+            user: {
+                id: newUser._id,
+                phone: newUser.phone,
+                email: newUser.email,
+                role: newUser.role,
+                isVerified: newUser.isVerified,
+                status: newUser.status,
+                name: profile?.name
+            },
+            profile
+        });
+
+    } catch (error: any) {
+        console.error('Register Error:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// --- 3. Complete Signup Profile ---
+export const completeSignup = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user?.id;
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Unauthorized' });
+        }
+
+        const { fullName, email, gender, password } = req.body;
+
+        // Update User
+        const updateData: any = {};
+        if (email) updateData.email = email;
+        if (password) {
+            updateData.password = await bcrypt.hash(password, 10);
+        }
+
+        const user = await User.findByIdAndUpdate(userId, updateData, { new: true });
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        // Update Profile
+        let updatedProfile = null;
+        if (user.role === 'rider') {
+            updatedProfile = await RiderProfile.findOneAndUpdate(
+                { userId },
+                {
+                    name: fullName,
+                    preferences: {
+                        language: 'en',
+                        notificationEnabled: true
+                    }
+                },
+                { upsert: true, new: true } // Return new doc
+            );
+        } else if (user.role === 'driver') {
+            updatedProfile = await DriverProfile.findOneAndUpdate(
+                { userId },
+                {
+                    name: fullName
+                },
+                { upsert: true, new: true } // Return new doc
+            );
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Profile completed successfully',
+            user: {
+                id: user._id,
+                phone: user.phone,
+                email: user.email,
+                role: user.role,
+                name: updatedProfile?.name
+            },
+            profile: updatedProfile
+        });
+
+    } catch (error: any) {
+        console.error('Complete Signup Error:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// --- 4. Update Profile (General) ---
+export const updateProfile = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user?.id;
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Unauthorized' });
+        }
+
+        const updates = req.body;
+
+        const user = await User.findByIdAndUpdate(userId, updates, { new: true }).select('-password');
+
+        res.status(200).json({
+            success: true,
+            user,
+            message: 'Profile updated successfully'
+        });
+
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// --- 5. Get Current User ---
+export const getCurrentUser = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user?.id;
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Unauthorized' });
+        }
+
+        const user = await User.findById(userId).select('-password');
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        let profile = null;
+        if (user.role === 'rider') {
+            profile = await RiderProfile.findOne({ userId }).populate('vehicles savedLocations');
+        } else if (user.role === 'driver') {
+            profile = await DriverProfile.findOne({ userId }).populate('documents');
+        }
+
+        res.status(200).json({
+            success: true,
+            user: {
+                id: user._id,
+                phone: user.phone,
+                email: user.email,
+                role: user.role,
+                isVerified: user.isVerified,
+                status: user.status,
+                name: profile?.name
+            },
+            profile
+        });
+
+    } catch (error: any) {
+        console.error('Get Current User Error:', error);
+        res.status(500).json({ success: false, message: error.message });
     }
 };

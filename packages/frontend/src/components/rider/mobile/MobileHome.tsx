@@ -7,9 +7,20 @@ interface MobileHomeProps {
     onModeSelect: (mode: string) => void;
     onLocationSelect: (location: any) => void;
     recentLocations?: any[];
+    currentLocation?: string;
+    onToggleLocation?: () => void;
+    isLocationEnabled?: boolean;
 }
 
-export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, onModeSelect, onLocationSelect, recentLocations = [] }) => {
+export const MobileHome: React.FC<MobileHomeProps> = ({
+    onWhereToClick,
+    onModeSelect,
+    onLocationSelect,
+    recentLocations = [],
+    currentLocation = "Locating...",
+    onToggleLocation,
+    isLocationEnabled = false
+}) => {
 
     const topPlaces = [
         { name: 'Hitech City', address: 'Madhapur', lat: 17.4435, lng: 78.3772, image: '/rider-app-assets/Hitech-City.png' },
@@ -30,6 +41,25 @@ export const MobileHome: React.FC<MobileHomeProps> = ({ onWhereToClick, onModeSe
 
             {/* Top Config: Search Bar Replaces Header */}
             <div className="p-4 sticky top-0 bg-white z-10 pb-2">
+                {/* Location Indicator + Toggle */}
+                <div className="flex items-center justify-between mb-2 px-1">
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <IconlyLocation size={12} className={isLocationEnabled ? "text-blue-500" : "text-slate-400"} />
+                        <span className="text-[10px] font-bold text-slate-800 truncate">{currentLocation}</span>
+                    </div>
+                    {onToggleLocation && (
+                        <button
+                            onClick={onToggleLocation}
+                            className={`text-[9px] font-bold px-2 py-0.5 rounded-full border transition-colors ${isLocationEnabled
+                                    ? 'bg-blue-50 text-blue-600 border-blue-100'
+                                    : 'bg-slate-50 text-slate-500 border-slate-100'
+                                }`}
+                        >
+                            {isLocationEnabled ? "ON" : "OFF"}
+                        </button>
+                    )}
+                </div>
+
                 <button
                     onClick={onWhereToClick}
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg h-9 px-3 flex items-center gap-3 transition-colors hover:bg-slate-100"

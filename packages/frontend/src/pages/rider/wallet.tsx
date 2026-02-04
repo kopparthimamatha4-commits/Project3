@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import {
     TrendingUp, TrendingDown, Plus, CreditCard,
     X, Check, ArrowUpRight, ArrowDownLeft,
     Smartphone, Building2, ChevronRight, ArrowLeft, Download, Trash2
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/services/api';
 
 interface Transaction {
     id: string;
@@ -27,6 +29,12 @@ interface PaymentMethod {
 }
 
 export default function RiderWallet() {
+    const { user } = useAuth();
+    const [balance, setBalance] = useState('₹0');
+    const [formattedTransactions, setFormattedTransactions] = useState<Transaction[]>([]);
+    const [totalAdded, setTotalAdded] = useState('₹0');
+    const [totalSpent, setTotalSpent] = useState('₹0');
+
     const [showAddMoneyModal, setShowAddMoneyModal] = useState(false);
     const [showAddMethodModal, setShowAddMethodModal] = useState(false);
     const [filter, setFilter] = useState<'all' | 'credit' | 'debit'>('all');
@@ -59,73 +67,6 @@ export default function RiderWallet() {
         holderName: ''
     });
 
-    const balance = '₹1,255';
-    const totalSpent = '₹4,250';
-    const totalAdded = '₹5,500';
-
-    const transactions: Transaction[] = [
-        {
-            id: 'TXN-001',
-            type: 'debit',
-            amount: '₹245',
-            description: 'Ride to Jubilee Hills',
-            date: 'Dec 22, 2025',
-            time: '5:30 PM',
-            status: 'success',
-            method: 'Wallet'
-        },
-        {
-            id: 'TXN-002',
-            type: 'credit',
-            amount: '₹500',
-            description: 'Wallet Recharge',
-            date: 'Dec 21, 2025',
-            time: '2:30 PM',
-            status: 'success',
-            method: 'UPI'
-        },
-        {
-            id: 'TXN-003',
-            type: 'debit',
-            amount: '₹320',
-            description: 'Ride to Gachibowli',
-            date: 'Dec 20, 2025',
-            time: '6:45 PM',
-            status: 'success',
-            method: 'Wallet'
-        },
-        {
-            id: 'TXN-004',
-            type: 'credit',
-            amount: '₹1000',
-            description: 'Wallet Recharge',
-            date: 'Dec 19, 2025',
-            time: '10:00 AM',
-            status: 'success',
-            method: 'Card'
-        },
-        {
-            id: 'TXN-005',
-            type: 'debit',
-            amount: '₹180',
-            description: 'Ride to Kukatpally',
-            date: 'Dec 18, 2025',
-            time: '2:15 PM',
-            status: 'success',
-            method: 'Wallet'
-        },
-        {
-            id: 'TXN-006',
-            type: 'credit',
-            amount: '₹50',
-            description: 'Cashback - 50 Rides Achievement',
-            date: 'Dec 17, 2025',
-            time: '4:00 PM',
-            status: 'success',
-            method: 'Cashback'
-        }
-    ];
-
     const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
         {
             id: '1',
@@ -142,37 +83,76 @@ export default function RiderWallet() {
             details: '**** **** **** 1234',
             icon: CreditCard,
             primary: false
-        },
-        {
-            id: '3',
-            type: 'bank',
-            name: 'HDFC Bank',
-            details: 'Account ****5678',
-            icon: Building2,
-            primary: false
         }
     ]);
 
-    const filteredTransactions = transactions.filter(txn => {
+    const filteredTransactions = formattedTransactions.filter(txn => {
         if (filter === 'all') return true;
         return txn.type === filter;
     });
 
     const quickAmounts = ['₹100', '₹200', '₹500', '₹1000'];
 
-    const handleAddMoney = () => {
+    useEffect(() => {
+        if (user?.id) {
+            fetchWallet();
+        }
+    }, [user]);
+
+    const fetchWallet = async () => {
+        try {
+            const res = await api.get(`/rider/wallet/${user?.id}`);
+            if (res.success) {
+                setBalance(`₹${res.data.balance || 0}`);
+                setTotalAdded(`₹${res.data.totalAdded || 0}`);
+                setTotalSpent(`₹${res.data.totalSpent || 0}`);
+
+                // Map API transactions to UI format
+                const txns = (res.data.transactions || []).map((t: any) => ({
+                    id: t.id,
+                    type: t.type,
+                    amount: `₹${t.amount}`,
+                    description: t.description,
+                    date: t.date,
+                    time: t.time,
+                    status: t.status,
+                    method: t.method
+                }));
+                setFormattedTransactions(txns);
+            }
+        } catch (err) {
+            console.error('Failed to fetch wallet', err);
+        }
+    };
+
+    const handleAddMoney = async () => {
         if (!addAmount || !selectedPaymentMethodId) {
             alert('Please enter amount and select payment method');
             return;
         }
-        setAddMoneySuccess(true);
-        setTimeout(() => {
-            setAddMoneySuccess(false);
-            setShowAddMoneyModal(false);
-            setAddAmount('');
-            setSelectedPaymentMethodId('');
-        }, 2000);
+
+        try {
+            const res = await api.post(`/rider/wallet/${user?.id}/add-money`, {
+                amount: Number(addAmount),
+                method: paymentMethods.find(p => p.id === selectedPaymentMethodId)?.name || 'Wallet'
+            });
+
+            if (res.success) {
+                setAddMoneySuccess(true);
+                fetchWallet(); // Refresh
+                setTimeout(() => {
+                    setAddMoneySuccess(false);
+                    setShowAddMoneyModal(false);
+                    setAddAmount('');
+                    setSelectedPaymentMethodId('');
+                }, 2000);
+            }
+        } catch (err) {
+            alert('Failed to add money');
+        }
     };
+
+    // ... (rest of component, replacing `transactions` reference with `formattedTransactions`)
 
     const handleDownloadStatement = () => {
         setShowStatementEmailModal(true);

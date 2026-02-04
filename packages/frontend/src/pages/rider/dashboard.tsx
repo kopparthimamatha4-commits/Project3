@@ -56,7 +56,7 @@ export default function RiderDashboard() {
         }
 
         if (user?.id) {
-            api.get(`/rider/profile/${user.id}`).then(res => {
+            api.get('/rider/profile').then(res => {
                 if (res.success) {
                     setRiderProfile(res.data);
                     if (res.data.savedPlaces) setSavedPlaces(res.data.savedPlaces);
@@ -92,9 +92,19 @@ export default function RiderDashboard() {
 
     const handleMobileBack = () => setView('booking');
 
-    const handleMobileFindDrivers = (data: any) => {
-        setBookingData(data);
-        setView('finding');
+    const handleMobileFindDrivers = async (data: any) => {
+        try {
+            const res = await api.post('/bookings/create', {
+                ...data,
+                userId: user?.id
+            });
+            if (res.success) {
+                setBookingData(res.booking);
+                setView('finding');
+            }
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     // New Handlers
@@ -113,34 +123,50 @@ export default function RiderDashboard() {
         setView('location_input');
     };
 
-    const handleMobileDriverCancel = () => setView('booking');
-    const handleMobileEndRide = () => setView('payment');
+    const handleMobileDriverCancel = async () => {
+        if (bookingData?.id) {
+            await api.post(`/bookings/${bookingData.id}/cancel`, {});
+        }
+        setView('booking');
+    };
+
+    const handleMobileEndRide = async () => {
+        if (bookingData?.id) {
+            await api.post(`/bookings/${bookingData.id}/complete`, {});
+        }
+        setView('payment');
+    };
+
     const handleMobilePaymentComplete = () => setView('rating');
     const handleMobileRatingSubmit = () => setView('booking');
 
-    // Simulate finding a driver
+    // Poll for driver assignment
     useEffect(() => {
-        if (view === 'finding') {
-            const timer = setTimeout(() => {
-                const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
-                setOtp(randomOtp);
-                setAssignedDriver({
-                    id: 'd_123',
-                    name: 'Rajesh Kumar',
-                    rating: 4.8,
-                    carModel: 'Toyota Etios',
-                    plateNumber: 'TS09 EA 4521',
-                    phoneNumber: '+919876543210',
-                    type: 'mini',
-                    image: 'https://randomuser.me/api/portraits/men/32.jpg',
-                    lat: 17.390,
-                    lng: 78.490
-                });
-                setView('driver');
+        let interval: NodeJS.Timeout;
+        if (view === 'finding' && bookingData?.id) {
+            interval = setInterval(async () => {
+                try {
+                    const res = await api.get(`/bookings/${bookingData.id}/status`);
+                    if (res) {
+                        if (res.status === 'assigned' && res.driver) {
+                            setAssignedDriver(res.driver);
+                            setOtp(res.otp || '1234');
+                            setView('driver');
+                            clearInterval(interval);
+                        } else if (res.status === 'cancelled') {
+                            setView('booking');
+                            clearInterval(interval);
+                        }
+                    }
+                } catch (e) {
+                    console.error("Polling error", e);
+                }
             }, 3000);
-            return () => clearTimeout(timer);
         }
-    }, [view]);
+        return () => {
+            if (interval) clearInterval(interval);
+        };
+    }, [view, bookingData]);
 
     // Drivers for map
     const drivers = useMemo(() => {
@@ -190,10 +216,7 @@ export default function RiderDashboard() {
                                     <>
                                         <div className="flex-1">
                                             <DesktopBookingFlow
-                                                onFindDrivers={(data) => {
-                                                    setBookingData(data);
-                                                    setView('finding');
-                                                }}
+                                                onFindDrivers={handleMobileFindDrivers}
                                                 destFromParent={selectedDestination}
                                                 currentLocationName={realLocation?.name}
                                             />

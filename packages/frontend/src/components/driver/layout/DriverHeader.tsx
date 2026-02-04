@@ -18,41 +18,17 @@ interface DriverHeaderProps {
 
 export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfileClick, sidebarOpen }) => {
     const router = useRouter();
-    const { user } = useAuth() || {};
+    const { user, profile } = useAuth();
     const { theme, setTheme } = useTheme();
-    const { locationEnabled, setLocationEnabled, retryLocationUpdate } = useLocation();
+    const { locationEnabled, setLocationEnabled, retryLocationUpdate, locationName } = useLocation();
 
     // Notification State
     const [showNotifications, setShowNotifications] = useState(false);
     const notificationRef = useRef<HTMLDivElement>(null);
     const [notifications, setNotifications] = useState([
-        { id: 1, title: 'Document Verified', message: 'Your Driving License has been verified successfully.', time: '2h ago', read: false },
-        { id: 2, title: 'High Demand', message: 'Surge pricing is active in Hitech City.', time: '4h ago', read: false },
+        { id: 1, title: 'Welcome to D-Drive', message: 'Complete your profile to start accepting rides.', time: 'Just now', read: false }
     ]);
     const [selectedNotification, setSelectedNotification] = useState<{ id: number, title: string, message: string, time: string, read: boolean } | null>(null);
-    const [locationName, setLocationName] = useState<string>("Locating...");
-
-    useEffect(() => {
-        if (locationEnabled && locationEnabled !== undefined) {
-            const fetchLocation = async () => {
-                try {
-                    const response = await api.get('/maps/reverse');
-                    if (response.success) { // api.get usually unwraps or returns structured response
-                        const address = response.data.address;
-                        const city = address.split(',')[1]?.trim() || "Hyderabad"; // Extract city properly
-                        setLocationName(city);
-                    }
-                } catch (err) {
-                    setLocationName("Hyderabad");
-                }
-            };
-            fetchLocation();
-        } else {
-            setLocationName("Location Disabled");
-        }
-    }, [locationEnabled, retryLocationUpdate]);
-
-
 
     // Click outside handler for notifications
     useEffect(() => {
@@ -113,12 +89,12 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                             className="flex flex-col items-start gap-1 cursor-pointer"
                             onClick={() => router.push('/driver/dashboard')}
                         >
-                            <AnimatedName name={user?.name || "Rajesh Kumar"} color="#005f4e" />
+                            <AnimatedName name={profile?.name || user?.name || "Driver"} color="#005f4e" />
 
                             {/* Location - Single line, small */}
                             <div className="flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-none pl-0.5">
                                 <MapPin size={10} className="text-slate-400" />
-                                <span className="uppercase tracking-wider truncate max-w-[120px]">{locationName}</span>
+                                <span className="truncate max-w-[120px]">{locationName}</span>
                             </div>
                         </div>
                     </div>

@@ -5,6 +5,9 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+import connectDB from './config/db';
+connectDB();
+
 const server = createServer(app);
 const io = new Server(server, {
     cors: {
@@ -48,5 +51,3 @@ server.listen(PORT, () => {
 });
 
 export { io };
-
-// Trigger restart for vehicle routes update
