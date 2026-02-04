@@ -1,54 +1,49 @@
-
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IUser extends Document {
-    role: 'rider' | 'driver' | 'admin';
-    email?: string;
-    name: string;
-    phone: string;
-    password?: string;
-    isVerified: boolean;
-    status: 'active' | 'inactive' | 'blocked';
-    createdAt: Date;
-    updatedAt: Date;
-    driverProfile?: any; // Populated field
-    riderProfile?: any; // Populated field
+  role: 'rider' | 'driver' | 'admin';
+  name: string;
+  email: string;
+  phone: string;
+  password?: string;
+  isVerified: boolean;
+  status: 'active' | 'inactive' | 'blocked';
+  createdAt: Date;
+  updatedAt: Date;
+  // Populated fields
+  driverProfile?: any;
+  riderProfile?: any;
 }
 
 const UserSchema = new Schema<IUser>({
-    role: {
-        type: String,
-        enum: ['rider', 'driver', 'admin'],
-        required: true
-    },
-    phone: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true
-    },
-    email: {
-        type: String,
-        unique: true,
-        sparse: true, // Allow null/undefined to be unique (if multiple nulls)
-        lowercase: true,
-        trim: true
-    },
-    password: {
-        type: String,
-        select: false // Don't return by default
-    },
-    isVerified: {
-        type: Boolean,
-        default: false
-    },
-    status: {
-        type: String,
-        enum: ['active', 'inactive', 'blocked'],
-        default: 'active'
-    },
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  phone: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
+  isVerified: { type: Boolean, default: false },
+  status: { type: String, enum: ['active', 'inactive', 'blocked'], default: 'active' }
 }, {
-    timestamps: true
+  timestamps: true
 });
+
+// Virtual population for Profiles (since they reference User, not vice-versa)
+UserSchema.virtual('riderProfile', {
+  ref: 'RiderProfile',
+  localField: '_id',
+  foreignField: 'userId',
+  justOne: true
+});
+
+UserSchema.virtual('driverProfile', {
+  ref: 'DriverProfile',
+  localField: '_id',
+  foreignField: 'userId',
+  justOne: true
+});
+
+// Ensure virtuals are included in toJSON/toObject
+UserSchema.set('toObject', { virtuals: true });
+UserSchema.set('toJSON', { virtuals: true });
 
 export default mongoose.model<IUser>('User', UserSchema);

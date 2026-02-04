@@ -127,7 +127,7 @@ export const bookingService = {
      * Driver: Accept booking
      */
     acceptBooking: async (bookingId: string): Promise<{ success: boolean; booking: Booking }> => {
-        return await api.put(`/driver/bookings/${bookingId}/accept`);
+        return await api.put(`/driver/bookings/${bookingId}/accept`, {});
     },
 
     /**
@@ -141,7 +141,7 @@ export const bookingService = {
      * Driver: Complete trip
      */
     completeTrip: async (bookingId: string): Promise<{ success: boolean; booking: Booking }> => {
-        return await api.put(`/driver/bookings/${bookingId}/complete`);
+        return await api.put(`/driver/bookings/${bookingId}/complete`, {});
     },
 
     /**

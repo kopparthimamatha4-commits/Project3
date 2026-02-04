@@ -49,7 +49,7 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({
                             // Check role if specified
                             if (allowedRoles && !allowedRoles.includes(response.user.role)) {
                                 // Redirect to appropriate dashboard
-                                const dashboardRoutes = {
+                                const dashboardRoutes: Record<string, string> = {
                                     rider: '/rider/dashboard',
                                     driver: '/driver/dashboard',
                                     admin: '/admin'
@@ -71,7 +71,7 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({
                     // Check role if specified
                     if (allowedRoles && !allowedRoles.includes(user.role)) {
                         // Redirect to appropriate dashboard
-                        const dashboardRoutes = {
+                        const dashboardRoutes: Record<string, string> = {
                             rider: '/rider/dashboard',
                             driver: '/driver/dashboard',
                             admin: '/admin'

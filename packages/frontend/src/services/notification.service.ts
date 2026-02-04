@@ -40,14 +40,14 @@ export const notificationService = {
      * Mark notification as read
      */
     markAsRead: async (notificationId: string): Promise<{ success: boolean }> => {
-        return await api.put(`/notifications/${notificationId}/read`);
+        return await api.put(`/notifications/${notificationId}/read`, {});
     },
 
     /**
      * Mark all notifications as read
      */
     markAllAsRead: async (): Promise<{ success: boolean; message: string }> => {
-        return await api.put('/notifications/read-all');
+        return await api.put('/notifications/read-all', {});
     },
 
     /**
@@ -82,6 +82,6 @@ export const notificationService = {
      * Unsubscribe from push notifications
      */
     unsubscribeFromPush: async (): Promise<{ success: boolean; message: string }> => {
-        return await api.post('/notifications/unsubscribe');
+        return await api.post('/notifications/unsubscribe', {});
     }
 };

@@ -31,7 +31,7 @@ type IconProps = {
 
 // --- Standardized Wrapper ---
 // Wraps Lucide icons to ensure strict consistency with the requested API ID
-const LucideWrapper = (IconComponent: React.ElementType, props: IconProps) => {
+const LucideWrapper = (IconComponent: any, props: IconProps) => {
     const { size = 24, color = "currentColor", className = "", style, opacity, strokeWidth = 1.75 } = props;
     return (
         <IconComponent
