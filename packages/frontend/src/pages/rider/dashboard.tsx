@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { MapContainer } from '@/components/map/MapContainer';
@@ -395,3 +396,14 @@ export default function RiderDashboard() {
 RiderDashboard.getLayout = function getLayout(page: React.ReactElement) {
     return <RiderLayout showBottomNav={false}>{page}</RiderLayout>;
 };
+=======
+import React from 'react';
+
+export default function RiderDashboard() {
+    return (
+        <div className="p-4">
+            <h1 className="text-2xl font-bold">Rider Dashboard</h1>
+        </div>
+    );
+}
+>>>>>>> origin/feature/all-ui-updates

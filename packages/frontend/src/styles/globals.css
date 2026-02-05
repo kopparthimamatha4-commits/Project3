@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 @import "tailwindcss";
 @variant dark (&:where(.dark, .dark *));
 
@@ -383,3 +384,8 @@ nextjs-portal,
 .animate-shake {
     animation: shake 0.2s ease-in-out 0s 2;
 }
+=======
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+>>>>>>> origin/feature/all-ui-updates

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 
 export default function IncomingRequests() {
@@ -11,3 +12,14 @@ export default function IncomingRequests() {
 IncomingRequests.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout>{page}</DriverLayout>;
 };
+=======
+import React from 'react';
+
+export default function IncomingRequests() {
+    return (
+        <div className="p-4">
+            <h1 className="text-2xl font-bold">Incoming Requests</h1>
+        </div>
+    );
+}
+>>>>>>> origin/feature/all-ui-updates

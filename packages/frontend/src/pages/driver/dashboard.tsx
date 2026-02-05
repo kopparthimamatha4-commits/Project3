@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { ChevronRight, Phone, X, MapPin, Loader2, Info, Search, RotateCw, Power } from 'lucide-react';
@@ -400,3 +401,14 @@ export default function DriverDashboard() {
 DriverDashboard.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };
+=======
+import React from 'react';
+
+export default function DriverDashboard() {
+    return (
+        <div className="p-4">
+            <h1 className="text-2xl font-bold">Driver Dashboard</h1>
+        </div>
+    );
+}
+>>>>>>> origin/feature/all-ui-updates

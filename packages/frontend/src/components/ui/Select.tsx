@@ -1,9 +1,13 @@
 import React from 'react';
+<<<<<<< HEAD
 import { LucideIcon, ChevronDown } from 'lucide-react';
+=======
+>>>>>>> origin/feature/all-ui-updates
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     label?: string;
     options: { value: string; label: string }[];
+<<<<<<< HEAD
     icon?: LucideIcon;
     error?: string;
 }
@@ -36,6 +40,22 @@ export const Select: React.FC<SelectProps> = ({ label, options, icon: Icon, erro
                 <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={20} />
             </div>
             {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
+=======
+}
+
+export const Select: React.FC<SelectProps> = ({ label, options, className = '', ...props }) => {
+    return (
+        <div className="flex flex-col gap-1">
+            {label && <label className="text-sm font-medium text-gray-700">{label}</label>}
+            <select
+                className={`px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${className}`}
+                {...props}
+            >
+                {options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+            </select>
+>>>>>>> origin/feature/all-ui-updates
         </div>
     );
 };

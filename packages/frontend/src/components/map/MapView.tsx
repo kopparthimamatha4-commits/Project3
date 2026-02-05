@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
@@ -102,3 +103,14 @@ const MapView: React.FC<MapViewProps> = ({
 };
 
 export default MapView;
+=======
+import React from 'react';
+
+export const MapView: React.FC = () => {
+    return (
+        <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500">
+            Map View Placeholder
+        </div>
+    );
+};
+>>>>>>> origin/feature/all-ui-updates

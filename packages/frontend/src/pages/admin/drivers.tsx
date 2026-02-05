@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useRef } from 'react';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
@@ -799,4 +800,14 @@ export default function AdminDriversPage() {
             </div>
         </AdminLayout>
     );
+=======
+import React from 'react';
+
+export default function AdminDrivers() {
+    return (
+        <div className="p-4">
+            <h1 className="text-2xl font-bold">Manage Drivers</h1>
+        </div>
+    );
+>>>>>>> origin/feature/all-ui-updates
 }

@@ -1,5 +1,6 @@
 import { api } from './api';
 
+<<<<<<< HEAD
 export interface AuthResponse {
     success: boolean;
     token?: string;
@@ -149,4 +150,9 @@ export const authService = {
     resetPassword: (data: any) => {
         throw new Error('Password reset not implemented - use OTP login');
     }
+=======
+export const authService = {
+    login: (credentials: any) => api.post('/auth/login', credentials),
+    signup: (data: any) => api.post('/auth/signup', data),
+>>>>>>> origin/feature/all-ui-updates
 };

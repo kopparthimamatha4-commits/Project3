@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 import React, { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
@@ -682,4 +683,14 @@ export default function AdminUsersPage() {
             </div>
         </AdminLayout>
     );
+=======
+import React from 'react';
+
+export default function AdminUsers() {
+    return (
+        <div className="p-4">
+            <h1 className="text-2xl font-bold">Manage Users</h1>
+        </div>
+    );
+>>>>>>> origin/feature/all-ui-updates
 }

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -382,3 +383,14 @@ export default function RiderBookPage() {
 RiderBookPage.getLayout = function getLayout(page: React.ReactElement) {
     return <RiderLayout disableScroll={true} showBottomNav={false} showHeader={false}>{page}</RiderLayout>;
 };
+=======
+import React from 'react';
+
+export default function BookRide() {
+    return (
+        <div className="p-4">
+            <h1 className="text-2xl font-bold">Book a Ride</h1>
+        </div>
+    );
+}
+>>>>>>> origin/feature/all-ui-updates

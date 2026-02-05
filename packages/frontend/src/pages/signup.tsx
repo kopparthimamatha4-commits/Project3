@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { FormField } from '@/components/ui/FormField';
@@ -684,6 +685,14 @@ export default function SignupPage() {
                     )}
                 </div>
             </div>
+=======
+import React from 'react';
+
+export default function SignupPage() {
+    return (
+        <div className="min-h-screen flex items-center justify-center">
+            <h1 className="text-2xl">Signup Page</h1>
+>>>>>>> origin/feature/all-ui-updates
         </div>
     );
 }
