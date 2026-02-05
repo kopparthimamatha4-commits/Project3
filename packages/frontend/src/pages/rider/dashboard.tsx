@@ -1,10 +1,10 @@
-<<<<<<< HEAD
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RiderLayout } from '@/components/rider/layout/RiderLayout';
+import { OnboardingStatusCard } from '@/components/rider/dashboard/OnboardingStatusCard';
 import { MapContainer } from '@/components/map/MapContainer';
 import { TopPlaces } from '@/components/rider/home/TopPlaces';
 import { TopServices } from '@/components/rider/home/TopServices';
-import { DesktopBookingFlow, DesktopSearching, DesktopDriverMatched } from '@/components/rider/home/DesktopComponents';
+import { DesktopBookingFlow, DesktopSearching, DesktopDriverMatched, DesktopDriverArrived, DesktopRideInProgress, DesktopPayment, DesktopPaymentWaiting, DesktopRating } from '@/components/rider/home/DesktopComponents';
 import { ChatPanel } from '@/components/rider/booking/ChatPanel';
 import { CallChoiceModal } from '@/components/rider/booking/CallChoiceModal';
 import { MobileHome } from '@/components/rider/mobile/MobileHome';
@@ -30,8 +30,12 @@ export default function RiderDashboard() {
     const isResizingRef = useRef(false);
     const [leftPanelWidth, setLeftPanelWidth] = useState(40); // Initial percent
 
+    // Onboarding State (Mocked for UI Demo)
+    const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
+    const [onboardingStep, setOnboardingStep] = useState(1);
+
     // Extended view state to support new mobile steps
-    const [view, setView] = useState<'booking' | 'location_input' | 'finding' | 'driver' | 'chat' | 'payment' | 'rating' | 'hourly_setup' | 'outstation_setup' | 'safe_intro'>('booking');
+    const [view, setView] = useState<'booking' | 'location_input' | 'finding' | 'driver' | 'driver_arrived' | 'ride_in_progress' | 'chat' | 'payment' | 'waiting_payment' | 'rating' | 'hourly_setup' | 'outstation_setup' | 'safe_intro'>('booking');
     const [rideMode, setRideMode] = useState<'daily' | 'hourly' | 'outstation' | 'safe'>('daily');
 
     const [bookingData, setBookingData] = useState<any>(null);
@@ -94,17 +98,25 @@ export default function RiderDashboard() {
     const handleMobileBack = () => setView('booking');
 
     const handleMobileFindDrivers = async (data: any) => {
+        // Immediate transition for UI responsiveness
+        setView('finding');
+
         try {
             const res = await api.post('/bookings/create', {
                 ...data,
-                userId: user?.id
+                userId: user?.id || 'demo-user'
             });
             if (res.success) {
                 setBookingData(res.booking);
-                setView('finding');
+            } else {
+                // Fallback for demo/testing if API fails logic
+                console.warn("API returned false success, using mock");
+                setBookingData({ id: 'mock-id-' + Date.now(), ...data });
             }
         } catch (err) {
-            console.error(err);
+            console.error("Booking API failed, using mock data for demo", err);
+            // Fallback for demo so user sees the screen
+            setBookingData({ id: 'mock-id-' + Date.now(), ...data });
         }
     };
 
@@ -125,14 +137,14 @@ export default function RiderDashboard() {
     };
 
     const handleMobileDriverCancel = async () => {
-        if (bookingData?.id) {
+        if (bookingData?.id && !bookingData.id.toString().startsWith('mock')) {
             await api.post(`/bookings/${bookingData.id}/cancel`, {});
         }
         setView('booking');
     };
 
     const handleMobileEndRide = async () => {
-        if (bookingData?.id) {
+        if (bookingData?.id && !bookingData.id.toString().startsWith('mock')) {
             await api.post(`/bookings/${bookingData.id}/complete`, {});
         }
         setView('payment');
@@ -145,6 +157,23 @@ export default function RiderDashboard() {
     useEffect(() => {
         let interval: NodeJS.Timeout;
         if (view === 'finding' && bookingData?.id) {
+            // If it's a mock booking, simulate a match after 3 seconds for demo
+            if (bookingData.id.toString().startsWith('mock')) {
+                interval = setTimeout(() => {
+                    setAssignedDriver({
+                        name: "Raju",
+                        image: "https://randomuser.me/api/portraits/men/32.jpg",
+                        rating: 4.8,
+                        carModel: "Honda City",
+                        plateNumber: "TS09 AB 1234",
+                        phoneNumber: "9876543210"
+                    });
+                    setOtp("4821");
+                    setView('driver');
+                }, 6000) as unknown as NodeJS.Timeout;
+                return () => clearTimeout(interval);
+            }
+
             interval = setInterval(async () => {
                 try {
                     const res = await api.get(`/bookings/${bookingData.id}/status`);
@@ -168,6 +197,29 @@ export default function RiderDashboard() {
             if (interval) clearInterval(interval);
         };
     }, [view, bookingData]);
+
+    // Simulated Arrived & In-Progress Logic (Demo Only)
+    useEffect(() => {
+        let timer: NodeJS.Timeout;
+        if (view === 'driver') {
+            timer = setTimeout(() => {
+                setView('driver_arrived');
+            }, 4000);
+        } else if (view === 'driver_arrived') {
+            timer = setTimeout(() => {
+                setView('ride_in_progress');
+            }, 5000);
+        } else if (view === 'ride_in_progress') {
+            timer = setTimeout(() => {
+                setView('payment');
+            }, 6000);
+        } else if (view === 'waiting_payment') {
+            timer = setTimeout(() => {
+                setView('rating');
+            }, 4000);
+        }
+        return () => clearTimeout(timer);
+    }, [view]);
 
     // Drivers for map
     const drivers = useMemo(() => {
@@ -201,6 +253,13 @@ export default function RiderDashboard() {
                     ref={containerRef}
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-full flex flex-col"
                 >
+                    {/* Onboarding Status Card */}
+                    <OnboardingStatusCard
+                        currentStep={onboardingStep}
+                        isOnboardingCompleted={isOnboardingCompleted}
+                        onAction={() => router.push('/rider/onboarding')}
+                    />
+
                     {/* SPLIT PANE CONTAINER */}
                     <div className="flex-1 flex overflow-hidden min-h-[450px]">
                         {/* LEFT PANEL: Booking Flow */}
@@ -226,7 +285,10 @@ export default function RiderDashboard() {
                                 )}
 
                                 {view === 'finding' && (
-                                    <DesktopSearching />
+                                    <DesktopSearching onCancel={() => {
+                                        setBookingData(null);
+                                        setView('booking');
+                                    }} />
                                 )}
 
                                 {(view === 'driver' || view === 'chat') && assignedDriver && (
@@ -235,6 +297,45 @@ export default function RiderDashboard() {
                                         onCall={() => setIsCallModalOpen(true)}
                                         onMessage={() => setView(view === 'chat' ? 'driver' : 'chat')}
                                         onCancel={() => setView('booking')}
+                                    />
+                                )}
+
+                                {view === 'driver_arrived' && (
+                                    <DesktopDriverArrived
+                                        onCall={() => setIsCallModalOpen(true)}
+                                        onMessage={() => setView('chat')} // Or separate chat view
+                                        onCancel={() => setView('booking')}
+                                    />
+                                )}
+
+                                {view === 'ride_in_progress' && assignedDriver && (
+                                    <DesktopRideInProgress
+                                        driver={assignedDriver}
+                                        dropoff={bookingData?.dropoff || "Destination"}
+                                        onCall={() => setIsCallModalOpen(true)}
+                                        onMessage={() => setView('chat')}
+                                        onHelp={() => console.log('Safety Triggered')}
+                                    />
+                                )}
+
+                                {view === 'payment' && (
+                                    <DesktopPayment
+                                        amount="₹245"
+                                        onPay={() => {
+                                            setView('waiting_payment');
+                                        }}
+                                    />
+                                )}
+
+                                {view === 'waiting_payment' && (
+                                    <DesktopPaymentWaiting />
+                                )}
+
+                                {view === 'rating' && (
+                                    <DesktopRating
+                                        onSubmit={() => {
+                                            setView('booking');
+                                        }}
                                     />
                                 )}
                             </div>
@@ -396,14 +497,3 @@ export default function RiderDashboard() {
 RiderDashboard.getLayout = function getLayout(page: React.ReactElement) {
     return <RiderLayout showBottomNav={false}>{page}</RiderLayout>;
 };
-=======
-import React from 'react';
-
-export default function RiderDashboard() {
-    return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold">Rider Dashboard</h1>
-        </div>
-    );
-}
->>>>>>> origin/feature/all-ui-updates

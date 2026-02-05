@@ -391,67 +391,103 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
 
     // --- PHASE 2: CONFIRMATION (Pricing & Finalize) ---
     if (phase === 'confirm') {
-        // Mock data for Phase 2
-        const ride = { name: 'Mini', price: '₹240', time: '3 min' };
+        const rides = [
+            { id: 'mini', name: 'Mini', desc: 'Comfy hatchbacks', price: '₹240', time: '3 min', icon: <FaCar className="text-[10px]" /> },
+            { id: 'sedan', name: 'Sedan', desc: 'Spacious sedans', price: '₹350', time: '5 min', icon: <FaCar className="text-[10px]" /> },
+            { id: 'bike', name: 'Bike', desc: 'Fastest ride', price: '₹120', time: '2 min', icon: <FaMotorcycle className="text-[10px]" /> },
+            { id: 'auto', name: 'Auto', desc: 'Affordable auto', price: '₹150', time: '4 min', icon: <FaCar className="text-[10px]" /> },
+        ];
+
+        // Ensure vehicleType matches one of the options, defaulting to 'mini' if mismatch
+        const selectedRideId = rides.find(r => r.id === vehicleType) ? vehicleType : 'mini';
 
         return (
-            <div className="flex flex-col h-full">
-                <div className="flex items-center gap-2 mb-4">
-                    <button onClick={() => setPhase('search')} className="p-2 -ml-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
-                        <FaChevronDown className="rotate-90" size={14} />
-                    </button>
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">Confirm Ride</h2>
+            <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-4 duration-300">
+
+                {/* Minimal Header */}
+                <div className="mb-3">
+                    <h2 className="text-base font-semibold text-slate-800 dark:text-white leading-tight">Confirm your booking</h2>
+                    <p className="text-[10px] text-slate-400">Choose a vehicle to continue</p>
                 </div>
 
-                <div className="flex-1 space-y-4">
-                    {/* Route Summary */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700 flex gap-4">
-                        <div className="flex flex-col items-center pt-1.5 gap-1">
-                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                            <div className="w-0.5 h-6 bg-slate-200 dark:bg-slate-600"></div>
-                            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                        </div>
-                        <div className="flex-1 space-y-3">
-                            <div>
-                                <div className="text-[10px] uppercase font-bold text-slate-400">Pickup</div>
-                                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">{pickup}</div>
-                            </div>
-                            <div>
-                                <div className="text-[10px] uppercase font-bold text-slate-400">Dropoff</div>
-                                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">{dropoff}</div>
-                            </div>
-                            {isScheduled && scheduleTime && (
-                                <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                                    <div className="text-[10px] uppercase font-bold text-blue-500 flex items-center gap-1"><FaCalendarAlt /> Scheduled For</div>
-                                    <div className="text-xs font-bold text-slate-900 dark:text-white">{new Date(scheduleTime).toLocaleString()}</div>
+                {/* Vertical Ride List - Compact & Scrollable */}
+                <div className="flex-1 overflow-y-auto no-scrollbar space-y-2 mb-3 pr-1">
+                    {rides.map((ride) => {
+                        const isSelected = selectedRideId === ride.id;
+                        return (
+                            <button
+                                key={ride.id}
+                                onClick={() => setVehicleType(ride.id)}
+                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border transition-all duration-200 group
+                                    ${isSelected
+                                        ? 'bg-blue-50/50 dark:bg-blue-900/10 border-blue-500 shadow-sm ring-1 ring-blue-500/20'
+                                        : 'bg-white dark:bg-slate-800/40 border-slate-100 dark:border-slate-700 hover:border-blue-200 dark:hover:border-slate-600'
+                                    }
+                                `}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors
+                                        ${isSelected ? 'bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400' : 'bg-slate-50 dark:bg-slate-700'}
+                                    `}>
+                                        {ride.icon}
+                                    </div>
+                                    <div className="text-left">
+                                        <div className={`text-xs font-semibold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-slate-700 dark:text-slate-200'}`}>
+                                            {ride.name}
+                                        </div>
+                                        <div className="text-[9px] text-slate-400 font-medium flex items-center gap-1.5">
+                                            <span>{ride.desc}</span>
+                                            <span className="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
+                                            <span>{ride.time}</span>
+                                        </div>
+                                    </div>
                                 </div>
-                            )}
+                                <div className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
+                                    {ride.price}
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Compact Route Summary */}
+                <div className="bg-slate-50 dark:bg-slate-800/30 rounded-lg p-3 border border-slate-100 dark:border-slate-800/50 mb-4">
+                    <div className="flex items-start gap-2.5 mb-2 relative">
+                        {/* Connecting Line */}
+                        <div className="absolute left-[3.5px] top-2 bottom-2 w-[1px] bg-slate-200 dark:bg-slate-700"></div>
+
+                        <div className="w-2 h-2 rounded-full bg-blue-500 mt-1 shrink-0 z-10 ring-2 ring-white dark:ring-slate-900"></div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] font-medium text-slate-500 uppercase leading-none mb-0.5">Pickup</p>
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{pickup}</p>
                         </div>
                     </div>
-
-                    {/* Quick Ride Preview */}
-                    <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center text-lg">
-                                <FaCar />
-                            </div>
-                            <div>
-                                <div className="text-sm font-bold">{vehicleType.charAt(0).toUpperCase() + vehicleType.slice(1)} • <span className="text-slate-500 font-normal">{ride.time}</span></div>
-                                <div className="text-[10px] text-slate-500">{driverType === 'premium' ? 'Top Rated Driver' : 'Standard Driver'}</div>
-                            </div>
+                    <div className="flex items-start gap-2.5">
+                        <div className="w-2 h-2 rounded-full bg-red-500 mt-1 shrink-0 z-10 ring-2 ring-white dark:ring-slate-900"></div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] font-medium text-slate-500 uppercase leading-none mb-0.5">Dropoff</p>
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{dropoff}</p>
                         </div>
-                        <div className="text-lg font-bold">{ride.price}</div>
                     </div>
                 </div>
 
-                <button
-                    onClick={() => onFindDrivers({ pickup, dropoff, rideType: vehicleType, scheduled: isScheduled ? scheduleTime : null })}
-                    className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-xl font-bold text-base shadow-xl transition-all mt-4"
-                >
-                    Confirm Booking
-                </button>
+                {/* Action Buttons */}
+                <div className="mt-auto space-y-2">
+                    <button
+                        onClick={() => onFindDrivers({ pickup, dropoff, rideType: selectedRideId, scheduled: isScheduled ? scheduleTime : null })}
+                        className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-2.5 rounded-lg font-semibold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
+                    >
+                        Confirm Booking
+                    </button>
+                    <button
+                        onClick={() => setPhase('search')}
+                        className="w-full py-2 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
+                    >
+                        Edit locations
+                    </button>
+                </div>
             </div>
-        )
+        );
     }
 
     return null;
@@ -461,22 +497,35 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
  * DesktopSearching
  * Shows the searching animation in the panel
  */
-export const DesktopSearching = () => {
+export const DesktopSearching = ({ onCancel }: { onCancel: () => void }) => {
     return (
-        <div className="flex flex-col items-center justify-center h-full">
-            <div className="relative mb-8">
-                <div className="absolute inset-0 bg-blue-50 dark:bg-blue-900/20 rounded-full animate-ping opacity-75 duration-1000"></div>
-                <div className="absolute inset-0 bg-blue-100 dark:bg-blue-800/10 rounded-full animate-ping opacity-50 delay-150 duration-1000"></div>
-                <div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center relative z-10 shadow-lg border border-blue-100 dark:border-blue-900/30">
-                    <FaCar size={28} className="text-blue-600 dark:text-blue-400 animate-bounce" />
+        <div className="flex flex-col h-full animate-in fade-in duration-500">
+            <div className="flex-1 flex flex-col items-center justify-center -mt-8">
+                {/* Soft Radar Animation */}
+                <div className="relative w-48 h-48 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-blue-500/5 dark:bg-blue-400/5 rounded-full animate-ping duration-[3000ms]"></div>
+                    <div className="absolute inset-8 bg-blue-500/10 dark:bg-blue-400/10 rounded-full animate-ping duration-[3000ms] delay-300"></div>
+                    <div className="absolute inset-16 bg-blue-500/20 dark:bg-blue-400/20 rounded-full animate-pulse duration-[2000ms]"></div>
+
+                    <div className="relative z-10 w-16 h-16 bg-white dark:bg-slate-800 rounded-full shadow-sm flex items-center justify-center border border-slate-100 dark:border-slate-700">
+                        <FaCar className="text-blue-600 dark:text-blue-400 text-xl" />
+                    </div>
                 </div>
+
+                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-4 tracking-tight">
+                    Finding nearby drivers...
+                </h3>
+                <p className="text-[10px] text-slate-400 mt-1">Connecting to the network</p>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Finding nearby drivers</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 text-center max-w-[240px] leading-relaxed">
-                Connecting you with the best rated drivers in your area...
-            </p>
-            <div className="mt-8 w-32 h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-blue-600 w-1/2 rounded-full"></div>
+
+            {/* Bottom Cancel Action */}
+            <div className="mt-auto pb-2">
+                <button
+                    onClick={onCancel}
+                    className="w-full py-3 text-xs font-medium text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
+                >
+                    Cancel Request
+                </button>
             </div>
         </div>
     );
@@ -491,68 +540,424 @@ export const DesktopDriverMatched = ({ driver, onCall, onMessage, onCancel }: an
     const otp = "4821";
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-4 duration-300">
 
-            {/* Header with OTP */}
-            <div className="flex items-center justify-between mb-6">
-                <div>
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">Driver Arriving</h2>
-                    <p className="text-xs font-bold text-green-600 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded-md inline-block mt-1">
-                        5 min away
-                    </p>
-                </div>
-                <div className="text-center bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">OTP</div>
-                    <div className="text-xl font-bold text-slate-900 dark:text-white leading-none tracking-widest">{otp}</div>
-                </div>
+            {/* Header: Status */}
+            <div className="mb-4">
+                <h2 className="text-base font-bold text-slate-800 dark:text-white leading-tight">Driver Arriving</h2>
+                <p className="text-[10px] text-green-600 font-medium">Arriving in 5 mins</p>
             </div>
 
-            {/* Driver Card */}
-            <div className="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-5 shadow-sm mb-6 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 dark:bg-blue-900/10 rounded-bl-full -mr-4 -mt-4 z-0"></div>
-
-                <div className="flex items-center gap-4 mb-5 relative z-10">
-                    <div className="relative">
-                        <img src={driver.image || "https://randomuser.me/api/portraits/men/32.jpg"} className="w-16 h-16 rounded-full object-cover border-4 border-slate-50 dark:border-slate-700 shadow-sm" />
-                        <div className="absolute -bottom-1 -right-1 bg-black text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-md">
-                            {driver.rating} <FaStar size={8} className="text-yellow-400" />
+            {/* Main Driver Card */}
+            <div className="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/50 rounded-xl p-4 shadow-sm mb-4">
+                <div className="flex items-center gap-4">
+                    {/* Driver Image */}
+                    <div className="relative shrink-0">
+                        <img
+                            src={driver.image || "https://randomuser.me/api/portraits/men/32.jpg"}
+                            className="w-12 h-12 rounded-full object-cover border border-slate-100 dark:border-slate-600 shadow-sm"
+                            alt="Driver"
+                        />
+                        <div className="absolute -bottom-1 -right-1 bg-white dark:bg-slate-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-slate-50 dark:border-slate-600">
+                            {driver.rating} <FaStar className="text-yellow-400 text-[8px]" />
                         </div>
                     </div>
-                    <div>
-                        <h3 className="font-bold text-slate-900 dark:text-white text-lg">{driver.name}</h3>
-                        <p className="text-sm text-slate-500 font-medium">{driver.carModel}</p>
-                        <div className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/50 px-2 py-0.5 rounded mt-1 inline-block">
-                            {driver.plateNumber}
+
+                    {/* Driver Details */}
+                    <div className="flex-1 min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{driver.name}</h3>
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded font-medium">
+                                {driver.carModel}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-mono">
+                                {driver.plateNumber}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Minimal OTP Box */}
+                    <div className="flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg h-12 w-14 shadow-sm">
+                        <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-0.5">OTP</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white leading-none tracking-widest">{otp}</span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Actions Grid */}
+            <div className="grid grid-cols-4 gap-2">
+                <button
+                    onClick={onMessage}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaCommentAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Message</span>
+                </button>
+
+                <button
+                    onClick={onCall}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaPhoneAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Call</span>
+                </button>
+
+                <button
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaShieldAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Help</span>
+                </button>
+
+                <button
+                    onClick={onCancel}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaTimes size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300 group-hover:text-red-500">Cancel</span>
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * DesktopDriverArrived
+ * OTP Focused Screen
+ */
+export const DesktopDriverArrived = ({ onCall, onMessage, onCancel, otp = "4 8 2 1" }: any) => {
+    return (
+        <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+            {/* Minimal Header */}
+            <div className="mb-8 text-center mt-4">
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-1">Your driver has arrived</h2>
+                <p className="text-xs text-slate-500">Please meet at the pickup point</p>
+            </div>
+
+            {/* OTP Focus */}
+            <div className="flex-1 flex flex-col items-center justify-start py-4">
+                <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 mb-4 shadow-sm w-full max-w-[240px] flex flex-col items-center">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Share OTP</span>
+                    <div className="text-4xl font-bold text-slate-900 dark:text-white tracking-[0.2em]">{otp}</div>
+                </div>
+                <p className="text-xs text-slate-400 animate-pulse">Share this code with your driver to start</p>
+            </div>
+
+            {/* Action Row */}
+            <div className="mt-auto grid grid-cols-4 gap-2">
+                <button
+                    onClick={onCall}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-green-50 dark:hover:bg-green-900/10 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaPhoneAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Call</span>
+                </button>
+
+                <button
+                    onClick={onMessage}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaCommentAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Message</span>
+                </button>
+
+                <button
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaShieldAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Help</span>
+                </button>
+
+                <button
+                    onClick={onCancel}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaTimes size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300 group-hover:text-red-500">Cancel</span>
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * DesktopRideInProgress
+ * Screen during the trip
+ */
+export const DesktopRideInProgress = ({ driver, onCall, onMessage, onHelp, dropoff = "Destination" }: any) => {
+    return (
+        <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+            {/* Header: Status */}
+            <div className="mb-4">
+                <div className="flex items-center gap-2 mb-1">
+                    <span className="relative flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                    </span>
+                    <h2 className="text-base font-bold text-slate-800 dark:text-white leading-tight">Ride in Progress</h2>
+                </div>
+                <p className="text-[10px] text-slate-500 font-medium truncate">Heading to {dropoff}</p>
+            </div>
+
+            {/* Main Driver Card (No OTP) */}
+            <div className="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/50 rounded-xl p-4 shadow-sm mb-4">
+                <div className="flex items-center gap-4">
+                    {/* Driver Image */}
+                    <div className="relative shrink-0">
+                        <img
+                            src={driver.image || "https://randomuser.me/api/portraits/men/32.jpg"}
+                            className="w-12 h-12 rounded-full object-cover border border-slate-100 dark:border-slate-600 shadow-sm"
+                            alt="Driver"
+                        />
+                        <div className="absolute -bottom-1 -right-1 bg-white dark:bg-slate-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm border border-slate-50 dark:border-slate-600">
+                            {driver.rating} <FaStar className="text-yellow-400 text-[8px]" />
+                        </div>
+                    </div>
+
+                    {/* Driver Details */}
+                    <div className="flex-1 min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{driver.name}</h3>
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded font-medium">
+                                {driver.carModel}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-mono">
+                                {driver.plateNumber}
+                            </span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div className="grid grid-cols-2 gap-3 relative z-10">
-                    <button onClick={onCall} className="flex items-center justify-center gap-2 py-3 rounded-xl bg-green-50 text-green-700 font-bold text-xs border border-green-100 hover:bg-green-100 transition-colors">
-                        <FaPhoneAlt size={12} /> Call
-                    </button>
-                    <button onClick={onMessage} className="flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs border border-blue-100 hover:bg-blue-100 transition-colors">
-                        <FaCommentAlt size={12} /> Message
-                    </button>
+            {/* ETA / Route Info Minimal */}
+            <div className="flex-1 flex flex-col items-center justify-center">
+                <div className="relative w-32 h-32 flex items-center justify-center">
+                    <svg className="absolute w-full h-full transform -rotate-90">
+                        <circle
+                            cx="64"
+                            cy="64"
+                            r="56"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="transparent"
+                            className="text-slate-100 dark:text-slate-800"
+                        />
+                        <circle
+                            cx="64"
+                            cy="64"
+                            r="56"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="transparent"
+                            strokeDasharray="351.86"
+                            strokeDashoffset="100"
+                            className="text-blue-500 animate-[spin_3s_linear_infinite]"
+                        />
+                    </svg>
+                    <div className="absolute flex flex-col items-center">
+                        <span className="text-xl font-bold text-slate-900 dark:text-white">12</span>
+                        <span className="text-[9px] text-slate-400 font-bold uppercase">mins</span>
+                    </div>
                 </div>
             </div>
 
-            {/* Ride Details / Safety */}
-            <div className="space-y-3 mb-6">
-                <div className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer border border-transparent hover:border-slate-100 dark:hover:border-slate-700">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                        <FaShieldAlt className="text-blue-600 dark:text-blue-400" size={14} />
+            {/* Action Grid (3 cols) */}
+            <div className="mt-auto grid grid-cols-3 gap-3">
+                <button
+                    onClick={onCall}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-green-50 dark:hover:bg-green-900/10 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaPhoneAlt size={10} />
                     </div>
-                    <div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white">Safety Toolkit</h4>
-                        <p className="text-xs text-slate-500">Share trip details, SOS, and more</p>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Call</span>
+                </button>
+
+                <button
+                    onClick={onMessage}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaCommentAlt size={10} />
                     </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Message</span>
+                </button>
+
+                <button
+                    onClick={onHelp}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all group"
+                >
+                    <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <FaShieldAlt size={10} />
+                    </div>
+                    <span className="text-[9px] font-medium text-slate-600 dark:text-slate-300">Help</span>
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * DesktopPayment
+ * Payment & Summary Screen
+ */
+export const DesktopPayment = ({ amount = "₹245", onPay }: any) => {
+    const [method, setMethod] = React.useState('upi');
+
+    return (
+        <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+            {/* Header */}
+            <div className="mb-6 text-center mt-4">
+                <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <FaMapMarkerAlt size={20} />
                 </div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-1">You've arrived</h2>
+                <p className="text-xs text-slate-500">Payment pending</p>
             </div>
 
-            <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
-                <button onClick={onCancel} className="w-full flex items-center justify-center gap-2 py-4 rounded-xl text-red-500 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors font-bold text-sm">
-                    <FaTimes /> Cancel Ride
+            {/* Amount */}
+            <div className="text-center mb-8">
+                <div className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{amount}</div>
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Total Amount</p>
+            </div>
+
+            {/* Payment Methods */}
+            <div className="space-y-2 mb-4">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1 mb-2">Select Payment Method</p>
+
+                <button
+                    onClick={() => setMethod('upi')}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${method === 'upi' ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 ring-1 ring-blue-500/20' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 hover:border-blue-300'}`}
+                >
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-blue-600 shadow-sm border border-slate-100 dark:border-slate-600">
+                            <FaCreditCard size={12} />
+                        </div>
+                        <div className="text-left">
+                            <h4 className="text-xs font-bold text-slate-800 dark:text-white">UPI</h4>
+                            <p className="text-[9px] text-slate-500">GPay, PhonePe, Paytm</p>
+                        </div>
+                    </div>
+                    {method === 'upi' && <div className="w-2.5 h-2.5 rounded-full bg-blue-600"></div>}
+                </button>
+
+                <button
+                    onClick={() => setMethod('cash')}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${method === 'cash' ? 'bg-green-50 dark:bg-green-900/20 border-green-500 ring-1 ring-green-500/20' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 hover:border-green-300'}`}
+                >
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-green-600 shadow-sm border border-slate-100 dark:border-slate-600">
+                            <span className="text-[10px] font-bold">₹</span>
+                        </div>
+                        <div className="text-left">
+                            <h4 className="text-xs font-bold text-slate-800 dark:text-white">Cash</h4>
+                            <p className="text-[9px] text-slate-500">Pay directly to driver</p>
+                        </div>
+                    </div>
+                    {method === 'cash' && <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>}
+                </button>
+            </div>
+
+            {/* Pay Button */}
+            <div className="mt-auto">
+                <button
+                    onClick={onPay}
+                    className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
+                >
+                    Pay Driver {amount}
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * DesktopPaymentWaiting
+ * Waiting for driver to confirm payment
+ */
+export const DesktopPaymentWaiting = () => {
+    return (
+        <div className="flex flex-col h-full items-center justify-center animate-in fade-in duration-500">
+            <div className="relative w-24 h-24 mb-6">
+                <div className="absolute inset-0 border-4 border-slate-100 dark:border-slate-800 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-blue-500 rounded-full border-t-transparent animate-spin"></div>
+            </div>
+            <h3 className="text-base font-bold text-slate-800 dark:text-white mb-1">Waiting for driver confirmation</h3>
+            <p className="text-[10px] text-slate-400">Please wait while driver confirms the payment</p>
+        </div>
+    );
+}
+
+/**
+ * DesktopRating
+ * Rating & Feedback Screen
+ */
+export const DesktopRating = ({ onSubmit }: { onSubmit: () => void }) => {
+    const [rating, setRating] = React.useState(0);
+    const [feedback, setFeedback] = React.useState('');
+
+    return (
+        <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-4 duration-300">
+
+            {/* Header */}
+            <div className="mb-8 text-center mt-6">
+                <div className="flex justify-center mb-3">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" className="w-16 h-16 rounded-full border-4 border-white dark:border-slate-800 shadow-md" />
+                </div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-1">Rate your experience</h2>
+                <p className="text-xs text-slate-500">How was your ride with Raju?</p>
+            </div>
+
+            {/* Star Sector */}
+            <div className="flex justify-center gap-2 mb-6">
+                {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                        key={star}
+                        onClick={() => setRating(star)}
+                        className={`text-3xl transition-all hover:scale-110 active:scale-95 ${rating >= star ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700'}`}
+                    >
+                        <FaStar />
+                    </button>
+                ))}
+            </div>
+
+            {/* Feedback Textarea */}
+            <div className="mb-4">
+                <textarea
+                    placeholder="Write your feedback (Optional)"
+                    className="w-full h-24 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-300 outline-none focus:border-blue-500/50 resize-none transition-all placeholder:text-slate-400"
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                ></textarea>
+            </div>
+
+            {/* Submit Button */}
+            <div className="mt-auto">
+                <button
+                    onClick={onSubmit}
+                    disabled={rating === 0}
+                    className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
+                >
+                    Submit & Finish
                 </button>
             </div>
         </div>

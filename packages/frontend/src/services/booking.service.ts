@@ -1,6 +1,5 @@
 import { api } from './api';
 
-<<<<<<< HEAD
 export interface Location {
     lat: number;
     lng: number;
@@ -165,9 +164,4 @@ export const bookingService = {
     }> => {
         return await api.post('/bookings/estimate', data);
     }
-=======
-export const bookingService = {
-    create: (data: any) => api.post('/bookings', data),
-    get: (id: string) => api.get(`/bookings/${id}`),
->>>>>>> origin/feature/all-ui-updates
 };

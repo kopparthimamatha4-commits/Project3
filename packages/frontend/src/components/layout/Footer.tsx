@@ -1,5 +1,4 @@
 import React from 'react';
-<<<<<<< HEAD
 import Link from 'next/link';
 
 export const Footer: React.FC = () => {
@@ -64,13 +63,6 @@ export const Footer: React.FC = () => {
                     </div>
                 </div>
             </div>
-=======
-
-export const Footer: React.FC = () => {
-    return (
-        <footer className="bg-gray-50 border-t border-gray-200 py-8 text-center text-gray-500">
-            <p>&copy; {new Date().getFullYear()} D-Drive. All rights reserved.</p>
->>>>>>> origin/feature/all-ui-updates
         </footer>
     );
 };

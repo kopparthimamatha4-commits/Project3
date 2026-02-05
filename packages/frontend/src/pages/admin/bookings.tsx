@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { useState, useMemo } from 'react';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
@@ -513,14 +512,3 @@ export default function AdminBookingsPage() {
     );
 }
 
-=======
-import React from 'react';
-
-export default function AdminBookings() {
-    return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold">Manage Bookings</h1>
-        </div>
-    );
-}
->>>>>>> origin/feature/all-ui-updates

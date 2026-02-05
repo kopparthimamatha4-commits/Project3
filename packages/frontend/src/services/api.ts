@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000/api';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4001/api';
 
 const getHeaders = (isFormData: boolean = false) => {
     const headers: any = {};
@@ -86,21 +85,6 @@ export const api = {
                 throw new Error(text || 'API Error');
             }
         }
-=======
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-
-export const api = {
-    get: async (url: string) => {
-        const res = await fetch(`${API_BASE_URL}${url}`);
-        return res.json();
-    },
-    post: async (url: string, data: any) => {
-        const res = await fetch(`${API_BASE_URL}${url}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
->>>>>>> origin/feature/all-ui-updates
         return res.json();
     }
 };

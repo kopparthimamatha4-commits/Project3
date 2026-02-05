@@ -1,5 +1,4 @@
 import '@/styles/globals.css';
-<<<<<<< HEAD
 import 'leaflet/dist/leaflet.css';
 import type { AppProps } from 'next/app';
 import Head from 'next/head';
@@ -45,15 +44,3 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
     );
 }
 
-=======
-import type { AppProps } from 'next/app';
-import AppShell from '@/components/layout/AppShell';
-
-export default function App({ Component, pageProps }: AppProps) {
-    return (
-        <AppShell>
-            <Component {...pageProps} />
-        </AppShell>
-    );
-}
->>>>>>> origin/feature/all-ui-updates

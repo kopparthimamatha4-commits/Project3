@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '@/services/auth.service';
 import { useRouter } from 'next/router';
@@ -110,23 +109,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return (
         <AuthContext.Provider value={{ user, profile, setUser, setProfile, logout, loading, refreshUser }}>
-=======
-import React, { createContext, useContext, useState } from 'react';
-
-const AuthContext = createContext<any>(null);
-
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState(null);
-
-    return (
-        <AuthContext.Provider value={{ user, setUser }}>
->>>>>>> origin/feature/all-ui-updates
             {children}
         </AuthContext.Provider>
     );
 };
 
-<<<<<<< HEAD
 // Hook to use auth context
 export const useAuth = () => {
     const context = useContext(AuthContext);
@@ -135,6 +122,3 @@ export const useAuth = () => {
     }
     return context;
 };
-=======
-export const useAuthContext = () => useContext(AuthContext);
->>>>>>> origin/feature/all-ui-updates

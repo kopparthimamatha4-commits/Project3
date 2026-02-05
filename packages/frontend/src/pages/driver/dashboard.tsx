@@ -1,7 +1,6 @@
-<<<<<<< HEAD
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
-import { ChevronRight, Phone, X, MapPin, Loader2, Info, Search, RotateCw, Power } from 'lucide-react';
+import { ChevronRight, Phone, X, MapPin, Search, RotateCw, Power } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import { MapContainer } from '@/components/map/MapContainer';
@@ -9,15 +8,16 @@ import { IncomingRequestPanel } from '@/components/driver/booking/IncomingReques
 import { DriverTripControls } from '@/components/driver/booking/DriverTripControls';
 import { RideCompletionSummary } from '@/components/driver/booking/RideCompletionSummary';
 import { DriverOverviewSection } from '@/components/driver/dashboard/DriverOverviewSection';
-import WiFiLoader from '@/components/common/WiFiLoader';
+import { DriverOnboardingStatusCard } from '@/components/driver/dashboard/DriverOnboardingStatusCard';
 import { LocationPermission } from '@/components/shared/LocationPermission';
 import { io } from 'socket.io-client';
 import { api } from '@/services/api';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useAuth } from '@/context/AuthContext';
+import { DriverOnlineIdle, DriverIncomingRequest, DriverPickupNavigation, DriverOTPVerification, DriverRideInProgress, DriverArrivedDestination, DriverPaymentConfirmation, DriverRideCompleted } from '@/components/driver/home/DriverComponents';
 
 // --- Types ---
-type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav' | 'arrived_pickup' | 'otp_verification' | 'in_progress' | 'completed';
+type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav' | 'arrived_pickup' | 'otp_verification' | 'in_progress' | 'arrived_destination' | 'payment' | 'completed';
 
 // --- Dummy Data ---
 
@@ -31,10 +31,13 @@ export default function DriverDashboard() {
     const [leftPanelWidth, setLeftPanelWidth] = useState(35); // Initial %
 
     // --- State ---
-    // --- State ---
     const [status, setStatus] = useState<DriverStatus>('offline');
     const [ride, setRide] = useState<any>(null);
     const [isQueueModeOn, setIsQueueModeOn] = useState(false);
+
+    // Onboarding State (Mocked)
+    const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
+    const [onboardingStep, setOnboardingStep] = useState(1);
 
     // Location Hook
     const { location: realLocation, isEnabled: isLocationEnabled, toggleLocation: toggleLocationTracking, loading: locLoading } = useCurrentLocation();
@@ -71,7 +74,6 @@ export default function DriverDashboard() {
                 }
 
                 // Fetch Status
-                // Fetch Status
                 const statusRes = await api.get('/drivers/status');
                 if (statusRes.success) {
                     const isOnline = statusRes.data.isOnline;
@@ -104,7 +106,7 @@ export default function DriverDashboard() {
     useEffect(() => {
         if (!user) return;
 
-        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4000');
+        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
         setSocket(newSocket);
 
         // Authenticate socket if needed
@@ -181,6 +183,12 @@ export default function DriverDashboard() {
         setRide(null);
     };
 
+    const handleCancelRide = () => {
+        // In a real app, this might involve an API call to cancel the active trip
+        setStatus('online');
+        setRide(null);
+    };
+
     const handleDevSimulateRequest = () => {
         if (status !== 'online') {
             alert("Go online first!");
@@ -191,7 +199,7 @@ export default function DriverDashboard() {
             passenger: {
                 name: "Rahul Sharma",
                 rating: 4.8,
-                image: "/rider-app-assets/user-avatar.png",
+                image: "https://randomuser.me/api/portraits/men/32.jpg",
                 isVerified: true
             },
             pickup: {
@@ -255,6 +263,13 @@ export default function DriverDashboard() {
                 ref={containerRef}
                 className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm min-h-full flex flex-col"
             >
+                {/* Onboarding Status Card */}
+                <DriverOnboardingStatusCard
+                    currentStep={onboardingStep}
+                    isOnboardingCompleted={isOnboardingCompleted}
+                    onAction={() => router.push('/driver/onboarding')}
+                />
+
                 {/* --- SPLIT VIEW AREA --- */}
                 <div className="flex-1 flex overflow-hidden min-h-[450px] border-b border-slate-100 dark:border-slate-800">
 
@@ -263,100 +278,94 @@ export default function DriverDashboard() {
                         className="flex flex-col relative z-20 bg-white dark:bg-slate-900 overflow-hidden border-r border-slate-100 dark:border-slate-800"
                         style={{ width: `${leftPanelWidth}%`, minWidth: '320px' }}
                     >
-                        {/* Background Decor (Matching Rider App) */}
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-emerald-400/5 rounded-full blur-3xl -ml-24 -mt-24 pointer-events-none"></div>
 
-                        {/* HEADER: Minimal Status */}
-                        <div className="flex items-center justify-between p-3 border-b border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm z-30 sticky top-0">
-                            <div className="flex items-center gap-2">
-                                {status !== 'offline' && (
-                                    <span className="relative flex h-2.5 w-2.5">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                                    </span>
-                                )}
-                                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    {status === 'offline' ? 'Offline' : 'Online'}
-                                </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-
-
-
-                                {/* Power Button (Toggle Offline) */}
-                                <button
-                                    onClick={status === 'offline' ? handleGoOnline : handleGoOffline}
-                                    className={`p-1.5 rounded-full transition-colors ${status === 'offline' ? 'bg-slate-100 hover:bg-slate-200 text-slate-500' : 'bg-red-50 hover:bg-red-100 text-red-500'}`}
-                                >
-                                    <Power size={14} />
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* CONTENT: Scrollable */}
-                        <div className="flex-1 overflow-y-auto relative z-10 p-0">
-
-                            {/* OFFLINE STATE */}
-                            {status === 'offline' && (
-                                <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-400">
-                                    <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-3">
-                                        <MapPin size={24} className="opacity-20" />
-                                    </div>
-                                    <h3 className="text-sm font-bold text-slate-600 dark:text-slate-300">Offline</h3>
-                                    <Button onClick={handleGoOnline} size="sm" className="mt-4 bg-emerald-600 hover:bg-emerald-700">Go Online</Button>
+                        {/* OFFLINE STATE (Use DriverOnlineIdle but with offline status if needed, or custom) */}
+                        {status === 'offline' && (
+                            <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-400">
+                                <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-3">
+                                    <MapPin size={24} className="opacity-20" />
                                 </div>
-                            )}
+                                <h3 className="text-sm font-bold text-slate-600 dark:text-slate-300">You are Offline</h3>
+                                <p className="text-xs text-slate-400 mb-4">Go online to start receiving requests</p>
+                                <Button onClick={handleGoOnline} size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20 shadow-lg">Go Online</Button>
+                            </div>
+                        )}
 
-                            {/* ONLINE (SEARCHING) STATE */}
-                            {status === 'online' && !ride && (
-                                <div className="h-full flex flex-col items-center justify-center p-6 relative overflow-hidden">
-                                    <div className="absolute inset-0 bg-gradient-to-t from-emerald-50/30 via-transparent to-transparent dark:from-emerald-900/10 z-0"></div>
+                        {/* ONLINE (IDLE) STATE - New Component */}
+                        {status === 'online' && !ride && (
+                            // Wrap with onclick to simulate request for dev
+                            <div className="h-full cursor-pointer" onClick={handleDevSimulateRequest} title="Click to simulate request">
+                                <DriverOnlineIdle onGoOffline={handleGoOffline} />
+                            </div>
+                        )}
 
-                                    {/* New WiFi Loader */}
-                                    <div className="relative z-10 cursor-pointer p-8 transition-transform hover:scale-105 active:scale-95" onClick={handleDevSimulateRequest}>
-                                        <WiFiLoader text="finding requests..." />
-                                    </div>
-                                </div>
-                            )}
+                        {/* INCOMING REQUEST - New Component */}
+                        {status === 'request' && ride && (
+                            <DriverIncomingRequest
+                                request={ride}
+                                onAccept={handleAcceptRide}
+                                onReject={handleRejectRide}
+                            />
+                        )}
 
-                            {/* INCOMING REQUEST */}
-                            {status === 'request' && ride && (
-                                <IncomingRequestPanel
-                                    ride={ride}
-                                    onAccept={handleAcceptRide}
-                                    onDecline={handleRejectRide}
-                                />
-                            )}
+                        {/* ACTIVE TRIP - Keep existing controls for now */}
 
-                            {/* ACTIVE TRIP */}
-                            {(status === 'pickup_nav' || status === 'arrived_pickup' || status === 'otp_verification' || status === 'in_progress') && ride && (
-                                <DriverTripControls
-                                    status={status}
-                                    passengerName={ride.passenger.name}
-                                    passengerRating={ride.passenger.rating}
-                                    pickupLocation={ride.pickup.address}
-                                    dropoffLocation={ride.dropoff.address}
-                                    fare={ride.fare}
-                                    otpCode={ride.otp}
-                                    onArrive={handleConfirmArrival}
-                                    onInitiateOtp={handleInitiateOtp}
-                                    onVerifyOtp={handleVerifyOtp}
-                                    onStartTrip={() => { }}
-                                    onCompleteTrip={handleCompleteTrip}
-                                    onContact={handleContact}
-                                    onEmergency={() => alert("SOS")}
-                                />
-                            )}
+                        {/* NAVIGATE TO PICKUP - New Component */}
+                        {status === 'pickup_nav' && ride && (
+                            <DriverPickupNavigation
+                                ride={ride}
+                                onNavigate={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${ride.pickup.address}`, '_blank')}
+                                onCall={handleContact}
+                                onMessage={() => { }}
+                                onCancel={handleCancelRide}
+                                onArrive={handleConfirmArrival}
+                            />
+                        )}
 
-                            {/* COMPLETED */}
-                            {status === 'completed' && ride && (
-                                <RideCompletionSummary
-                                    ride={ride}
-                                    onClose={handleCloseSummary}
-                                />
-                            )}
-                        </div>
+                        {/* OTP VERIFICATION - New Component */}
+                        {(status === 'otp_verification' || status === 'arrived_pickup') && ride && (
+                            <DriverOTPVerification
+                                onVerify={handleVerifyOtp}
+                                onCancel={handleCancelRide}
+                            />
+                        )}
+
+                        {/* ACTIVE TRIP - In Progress */}
+                        {status === 'in_progress' && ride && (
+                            <DriverRideInProgress
+                                ride={ride}
+                                onCall={handleContact}
+                                onHelp={() => { }}
+                                onComplete={() => setStatus('arrived_destination')}
+                            />
+                        )}
+
+                        {/* ARRIVED DESTINATION */}
+                        {status === 'arrived_destination' && ride && (
+                            <DriverArrivedDestination
+                                ride={ride}
+                                onProceedToPayment={() => setStatus('payment')}
+                            />
+                        )}
+
+                        {/* PAYMENT CONFIRMATION */}
+                        {status === 'payment' && ride && (
+                            <DriverPaymentConfirmation
+                                ride={ride}
+                                onConfirm={() => setStatus('completed')}
+                            />
+                        )}
+
+                        {/* RIDE COMPLETED */}
+                        {status === 'completed' && (
+                            <DriverRideCompleted
+                                onGoOnline={() => {
+                                    setStatus('online');
+                                    setRide(null);
+                                }}
+                            />
+                        )}
+
                     </div>
 
                     {/* DRAGGABLE DIVIDER */}
@@ -401,14 +410,3 @@ export default function DriverDashboard() {
 DriverDashboard.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };
-=======
-import React from 'react';
-
-export default function DriverDashboard() {
-    return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold">Driver Dashboard</h1>
-        </div>
-    );
-}
->>>>>>> origin/feature/all-ui-updates

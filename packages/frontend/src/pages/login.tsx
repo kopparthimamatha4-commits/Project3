@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/context/AuthContext';
@@ -620,14 +619,6 @@ export default function LoginPage() {
                     </div>
                 )}
             </div>
-=======
-import React from 'react';
-
-export default function LoginPage() {
-    return (
-        <div className="min-h-screen flex items-center justify-center">
-            <h1 className="text-2xl">Login Page</h1>
->>>>>>> origin/feature/all-ui-updates
         </div>
     );
 }
