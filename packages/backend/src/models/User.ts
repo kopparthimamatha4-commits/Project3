@@ -17,9 +17,9 @@ export interface IUser extends Document {
 
 const UserSchema = new Schema<IUser>({
   name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
+  email: { type: String, required: true, unique: true, sparse: true, lowercase: true },
   phone: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  password: { type: String, required: true, select: false },
   role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
   isVerified: { type: Boolean, default: false },
   status: { type: String, enum: ['active', 'inactive', 'blocked'], default: 'active' }
