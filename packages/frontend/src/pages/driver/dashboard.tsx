@@ -103,7 +103,7 @@ export default function DriverDashboard() {
     useEffect(() => {
         if (!user) return;
 
-        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
+        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4000');
         setSocket(newSocket);
 
         // Authenticate socket if needed
