@@ -5,7 +5,6 @@ import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import Link from 'next/link';
-import DDriveLogo from '@/utils/ddrive-logo.svg';
 
 export const AdminHeader: React.FC = () => {
     const [showNotifications, setShowNotifications] = React.useState(false);
@@ -144,17 +143,6 @@ export const AdminHeader: React.FC = () => {
         <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 px-8 flex items-center justify-between transition-all">
             <DocsModal />
 
-            {/* Logo */}
-            <div className="flex items-center gap-2 mr-6">
-                <Link href="/" className="flex items-center gap-2">
-                    <img
-                        src="/logo.png"
-                        alt="D-Drive"
-                        className="w-10 h-10 object-contain"
-                    />
-                </Link>
-            </div>
-
             {/* Left: Search Bar (Global) */}
             <div className="flex-1 max-w-xl hidden md:block">
                 <div className="relative group">
@@ -176,28 +164,28 @@ export const AdminHeader: React.FC = () => {
                 {/* Theme Toggle */}
                 <button
                     onClick={toggleTheme}
-                    className="w-10 h-10 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="w-9 h-9 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
-                    <ThemeToggleIcon isDark={theme === 'dark'} />
+                    <ThemeToggleIcon isDark={theme === 'dark'} size={20} />
                 </button>
 
                 {/* Quick Help */}
                 <button
                     onClick={() => setShowDocs(true)}
-                    className="p-2.5 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors relative"
+                    className="w-9 h-9 flex items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors relative"
                 >
-                    <HelpCircle className="w-5 h-5" />
+                    <HelpCircle className="w-[18px] h-[18px]" />
                 </button>
 
                 {/* Notifications */}
                 <div className="relative">
                     <button
                         onClick={() => setShowNotifications(!showNotifications)}
-                        className={`p-2.5 rounded-full transition-colors relative ${showNotifications ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200'}`}
+                        className={`w-9 h-9 flex items-center justify-center rounded-full transition-colors relative ${showNotifications ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200'}`}
                     >
-                        <Bell className="w-5 h-5" />
+                        <Bell className="w-[18px] h-[18px]" />
                         {hasUnread && (
-                            <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
+                            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
                         )}
                     </button>
 

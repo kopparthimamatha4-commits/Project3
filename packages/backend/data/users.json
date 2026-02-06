@@ -89,28 +89,30 @@
     "name": "hi",
     "email": "hi@gmail.com",
     "phone": "1234567890",
-    "passwordHash": "$2b$10$Bvtrfs6QRZdbM/sNQzC5IuY1PNKJsD50aKX6WOyiuatAFsFqO6M8S",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
     "role": "admin",
     "rating": 5,
     "walletBalance": 0,
     "savedPlaces": [],
     "paymentMethods": [],
     "vehicles": [],
-    "createdAt": "2025-12-22T09:55:38.142Z"
+    "createdAt": "2025-12-22T09:55:38.142Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
   },
   {
     "id": "402100ab-959a-4c88-9254-f7076513cbc6",
     "name": "kkkkkkkk",
     "email": "kak@26gmail.com",
     "phone": "7484775954",
-    "passwordHash": "$2b$10$DgxRSHKHBpPRMKnutZF0HO5JMXck1YfHk2iRlmU6JiP4A9albZar6",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
     "role": "admin",
     "rating": 5,
     "walletBalance": 0,
     "savedPlaces": [],
     "paymentMethods": [],
     "vehicles": [],
-    "createdAt": "2025-12-22T10:07:15.338Z"
+    "createdAt": "2025-12-22T10:07:15.338Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
   },
   {
     "id": "bd8a30de-d3a3-4836-8950-7664441f2f41",
@@ -131,28 +133,30 @@
     "name": "vivek",
     "email": "vivek262002@gmail.com",
     "phone": "9390997955",
-    "passwordHash": "$2b$10$xnZo3eK8c.UmA1GdAjSYSOpT4QiWuq3pDU0OGfPtfR1BNsdaReSI.",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
     "role": "admin",
     "rating": 5,
     "walletBalance": 0,
     "savedPlaces": [],
     "paymentMethods": [],
     "vehicles": [],
-    "createdAt": "2025-12-23T05:24:44.993Z"
+    "createdAt": "2025-12-23T05:24:44.993Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
   },
   {
     "id": "8473cec0-47fe-45da-bb66-517be1876521",
     "name": "vivek",
     "email": "vivek@gmail.com",
     "phone": "9390997955",
-    "passwordHash": "$2b$10$.NPmXn65WLZImUdtYDmb/e8n8mg51q77lM2xQlt6nq7yZ8KYkBuja",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
     "role": "admin",
     "rating": 5,
     "walletBalance": 0,
     "savedPlaces": [],
     "paymentMethods": [],
     "vehicles": [],
-    "createdAt": "2025-12-23T11:46:49.168Z"
+    "createdAt": "2025-12-23T11:46:49.168Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
   },
   {
     "id": "fd0d2697-e988-4426-a351-4502d29d6d6f",
@@ -187,14 +191,15 @@
     "name": "driver",
     "email": "driver@gmail.com",
     "phone": "9218439758",
-    "passwordHash": "$2b$10$YPDinwixMXIn9zkSOkK3CuJbiWglukEg3YctdTLLIUNoMqyCluffO",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
     "role": "admin",
     "rating": 5,
     "walletBalance": 0,
     "savedPlaces": [],
     "paymentMethods": [],
     "vehicles": [],
-    "createdAt": "2026-01-05T05:16:48.105Z"
+    "createdAt": "2026-01-05T05:16:48.105Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
   },
   {
     "id": "614f121b-b8e4-4d16-a70e-d118569951ea",
@@ -245,5 +250,53 @@
     "licenseNumber": "173894632",
     "gender": "Male",
     "experience": "1"
+  },
+  {
+    "id": "3128944b-a7f6-47b0-9251-5bd203527df1",
+    "name": "kancharla",
+    "email": "kancharla26@gmil.com",
+    "phone": "9876543678",
+    "password": "$2b$10$Oqn6/QtbeYcJjxMA/ZeHhOD2CQumFTXicdpdLMvyWYlHvm1jylZPK",
+    "role": "driver",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2026-02-05T06:02:10.264Z",
+    "city": "hyderabed",
+    "licenseNumber": "78394756",
+    "gender": "Male",
+    "experience": "2"
+  },
+  {
+    "id": "admin-master-id",
+    "name": "System Admin",
+    "email": "admin@ddrive.com",
+    "phone": "0000000000",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
+    "role": "admin",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2026-02-06T10:02:53.753Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
+  },
+  {
+    "id": "admin-request-id",
+    "name": "DDrive Admin",
+    "email": "ddriveadmin",
+    "phone": "9999999999",
+    "passwordHash": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G",
+    "role": "admin",
+    "rating": 5,
+    "walletBalance": 0,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2026-02-06T10:25:30.119Z",
+    "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
   }
 ]
