@@ -40,7 +40,7 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
                 {!collapsed ? (
                     <>
                         <div className="flex items-center gap-3.5">
-                            <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-9 w-auto dark:brightness-0 dark:invert transition-transform hover:scale-105" />
+                            <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-11 w-auto dark:brightness-0 dark:invert transition-transform hover:scale-105" />
                             {/* Compact Badge with reduced breadth */}
                             <span className="text-[9px] font-black text-white px-1.5 py-[1px] rounded-[4px] uppercase tracking-widest shadow-sm" style={{ backgroundColor: activeColor }}>Rider</span>
                         </div>

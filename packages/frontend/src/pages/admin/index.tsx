@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+import Head from 'next/head';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     TrendingUp,
@@ -122,9 +123,17 @@ const StatCard = ({ title, value, trend, trendValue, icon: Icon, colorClass, bgC
 
 const EnhancedChart = ({ data }: { data: any[] }) => {
     return (
-        <div className="h-[320px] w-full" style={{ width: '100%', height: '320px' }}>
-            <ResponsiveContainer width="99%" height="100%">
-                <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+        <div className="h-[320px] w-full outline-none focus:outline-none" style={{ outline: 'none' }}>
+            <style dangerouslySetInnerHTML={{
+                __html: `
+                .recharts-wrapper:focus, 
+                .recharts-surface:focus,
+                .recharts-container:focus {
+                    outline: none !important;
+                }
+            `}} />
+            <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }} style={{ outline: 'none' }} tabIndex={-1}>
                     <defs>
                         <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
@@ -442,6 +451,9 @@ export default function AdminDashboard() {
 
     return (
         <AdminLayout>
+            <Head>
+                <title>Admin Dashboard | D-Drive</title>
+            </Head>
             <div className="space-y-8 relative">
 
                 {selectedCard && (
@@ -467,7 +479,7 @@ export default function AdminDashboard() {
 
                 {/* 1. Header Section */}
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard Overview</h1>
+                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Admin Dashboard</h1>
                     <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome back, Admin. Here's what's happening with your platform today.</p>
                 </div>
 

@@ -20,7 +20,7 @@ export const Header: React.FC = () => {
                 <img
                     src="/logo.png"
                     alt="D-Drive Home"
-                    className="h-12 w-auto object-contain"
+                    className="h-14 w-auto object-contain"
                 />
             </Link>
 

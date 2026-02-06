@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
-    ArrowLeft, DollarSign, MapPin, FileText, Check, AlertCircle, Info,
+    ArrowLeft, IndianRupee, MapPin, FileText, Check, AlertCircle, Info,
     Calendar, Clock, Trash2
 } from 'lucide-react';
 
@@ -657,7 +657,7 @@ D-Drive Team`,
 
     const getNotificationIcon = (type: string) => {
         switch (type) {
-            case 'earnings': return DollarSign;
+            case 'earnings': return IndianRupee;
             case 'trip': return MapPin;
             case 'document': return FileText;
             case 'success': return Check;

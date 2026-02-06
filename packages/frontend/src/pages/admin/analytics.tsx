@@ -4,20 +4,22 @@ import { Car, Users, Wallet, XCircle, BarChart3, Map } from 'lucide-react';
 import { StatsCard } from '@/components/shared/StatsCard';
 import { FadeIn } from '@/components/shared/FadeIn';
 
+import { AdminLayout } from '@/components/admin/layout/AdminLayout';
+
 export default function AdminAnalyticsDashboard() {
     const [timeRange, setTimeRange] = React.useState<'weekly' | 'monthly'>('monthly');
 
     return (
-        <div className="bg-slate-50 min-h-screen py-8 px-4 md:px-8 font-sans">
+        <AdminLayout>
             <Head>
                 <title>Analytics Dashboard | Admin Portal</title>
             </Head>
 
-            <div className="max-w-7xl mx-auto space-y-8">
+            <div className="space-y-8">
                 {/* Header */}
                 <FadeIn>
                     <div className="flex flex-col gap-1">
-                        <h1 className="text-2xl font-bold text-slate-900">Analytics Dashboard</h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Analytics Dashboard</h1>
                         <p className="text-slate-500">Real-time platform insights and performance metrics</p>
                     </div>
                 </FadeIn>
@@ -70,15 +72,15 @@ export default function AdminAnalyticsDashboard() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Main Chart Placeholder */}
                     <FadeIn delay={300} className="lg:col-span-2">
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 h-96 flex flex-col">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-6 h-96 flex flex-col">
                             <div className="flex items-center justify-between mb-6">
-                                <h3 className="font-bold text-slate-900 text-lg">Revenue Growth</h3>
+                                <h3 className="font-bold text-slate-900 dark:text-white text-lg">Revenue Growth</h3>
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setTimeRange('weekly')}
                                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${timeRange === 'weekly'
-                                                ? 'bg-[#1A3A86] text-white'
-                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                            ? 'bg-[#1A3A86] text-white'
+                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
                                             }`}
                                     >
                                         Weekly
@@ -86,8 +88,8 @@ export default function AdminAnalyticsDashboard() {
                                     <button
                                         onClick={() => setTimeRange('monthly')}
                                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${timeRange === 'monthly'
-                                                ? 'bg-[#1A3A86] text-white'
-                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                            ? 'bg-[#1A3A86] text-white'
+                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
                                             }`}
                                     >
                                         Monthly
@@ -96,8 +98,8 @@ export default function AdminAnalyticsDashboard() {
                             </div>
 
                             {/* Visual Placeholder for Chart */}
-                            <div className="flex-1 bg-slate-50 border border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center p-4">
-                                <BarChart3 size={48} className="text-slate-300 mb-2" />
+                            <div className="flex-1 bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl flex flex-col items-center justify-center p-4">
+                                <BarChart3 size={48} className="text-slate-300 dark:text-slate-700 mb-2" />
                                 <p className="text-slate-400 font-medium">{timeRange === 'weekly' ? 'Weekly' : 'Monthly'} Revenue Chart Placeholder</p>
                                 <p className="text-xs text-slate-400 mt-1">Implement Chart.js or Recharts here</p>
                             </div>
@@ -106,11 +108,11 @@ export default function AdminAnalyticsDashboard() {
 
                     {/* Secondary Placeholder */}
                     <FadeIn delay={350}>
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 h-96 flex flex-col">
-                            <h3 className="font-bold text-slate-900 text-lg mb-6">Ride Status</h3>
-                            <div className="flex-1 bg-slate-50 border border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-6 h-96 flex flex-col">
+                            <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-6">Ride Status</h3>
+                            <div className="flex-1 bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
                                 {/* Simple donut representation */}
-                                <div className="w-40 h-40 rounded-full border-[16px] border-slate-200 border-t-[#1A3A86] border-r-[#20B59A] flex items-center justify-center">
+                                <div className="w-40 h-40 rounded-full border-[16px] border-slate-200 dark:border-slate-800 border-t-[#1A3A86] border-r-[#20B59A] flex items-center justify-center">
                                     <span className="text-xs text-slate-400 font-medium text-center">Distribution<br />Chart</span>
                                 </div>
                             </div>
@@ -120,9 +122,9 @@ export default function AdminAnalyticsDashboard() {
 
                 {/* Heatmap Section */}
                 <FadeIn delay={400}>
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 h-[500px] flex flex-col">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-6 h-[500px] flex flex-col">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="font-bold text-slate-900 text-lg">City-wise Demand Heatmap</h3>
+                            <h3 className="font-bold text-slate-900 dark:text-white text-lg">City-wise Demand Heatmap</h3>
                             <div className="flex items-center gap-2 text-sm text-slate-500">
                                 <Map size={16} />
                                 <span>Live View</span>
@@ -130,7 +132,7 @@ export default function AdminAnalyticsDashboard() {
                         </div>
 
                         {/* Map Placeholder */}
-                        <div className="flex-1 bg-[#E5E9F2] rounded-xl relative overflow-hidden group">
+                        <div className="flex-1 bg-[#E5E9F2] dark:bg-slate-950 rounded-xl relative overflow-hidden group">
                             {/* Abstract Map Background Simulation */}
                             <div className="absolute inset-0 opacity-30">
                                 <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-blue-300 rounded-full blur-3xl"></div>
@@ -151,8 +153,8 @@ export default function AdminAnalyticsDashboard() {
                             <div className="absolute top-1/2 right-1/3 w-3 h-3 bg-[#1A3A86]/70 rounded-full shadow-[0_0_20px_rgba(26,58,134,0.5)]"></div>
 
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <div className="bg-white/80 backdrop-blur-sm px-6 py-3 rounded-full shadow-sm border border-slate-200">
-                                    <p className="text-slate-600 font-bold flex items-center gap-2">
+                                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-6 py-3 rounded-full shadow-sm border border-slate-200 dark:border-slate-700">
+                                    <p className="text-slate-600 dark:text-slate-300 font-bold flex items-center gap-2">
                                         <Map size={18} className="text-[#1A3A86]" /> Interactive Heatmap Integration
                                     </p>
                                 </div>
@@ -161,6 +163,6 @@ export default function AdminAnalyticsDashboard() {
                     </div>
                 </FadeIn>
             </div>
-        </div>
+        </AdminLayout>
     );
 }

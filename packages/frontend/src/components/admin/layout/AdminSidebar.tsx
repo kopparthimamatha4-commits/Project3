@@ -14,6 +14,7 @@ import {
     PanelLeft,
 } from 'lucide-react';
 import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
+import { useAuth } from '@/context/AuthContext';
 
 interface AdminSidebarProps {
     isOpen?: boolean;
@@ -22,6 +23,7 @@ interface AdminSidebarProps {
 
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, toggleSidebar }) => {
     const router = useRouter();
+    const { logout } = useAuth();
 
     const menuItems = [
         { icon: LayoutDashboard, label: 'Overview', href: '/admin' },
@@ -40,7 +42,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, toggl
             <div className={`h-16 flex items-center ${isOpen ? 'justify-between px-6' : 'justify-center'} border-b border-slate-200 dark:border-slate-800`}>
                 {isOpen && (
                     <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
-                        <img src="/logo.png" alt="D-Drive" className="h-8 w-auto object-contain dark:brightness-0 dark:invert" />
+                        <img src="/logo.png" alt="D-Drive" className="h-12 w-auto object-contain dark:brightness-0 dark:invert" />
                     </div>
                 )}
 
@@ -81,7 +83,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, toggl
             {/* Logout Footer */}
             <div className="p-4 border-t border-slate-100 dark:border-slate-800">
                 <button
-                    onClick={() => router.push('/login')}
+                    onClick={() => {
+                        logout();
+                        router.push('/admin/login');
+                    }}
                     className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-400 transition-all group whitespace-nowrap ${!isOpen ? 'justify-center' : ''}`}
                 >
                     <LogoutDoorIcon className={`shrink-0 w-6 h-6 text-slate-400 group-hover:text-red-600`} />

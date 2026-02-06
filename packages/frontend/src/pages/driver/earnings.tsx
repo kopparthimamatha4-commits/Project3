@@ -4,7 +4,7 @@ import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
     Wallet, TrendingUp, Calendar, CreditCard, ChevronRight,
     ArrowUpRight, ArrowDownLeft, Clock, AlertCircle, Building2,
-    DollarSign, Download, PieChart, BarChart2, HelpCircle, Filter,
+    IndianRupee, Download, PieChart, BarChart2, HelpCircle, Filter,
     Gift, Star, Phone, Info, ChevronDown, MapPin, X
 } from 'lucide-react';
 
@@ -32,11 +32,11 @@ const INITIAL_DATA = {
         onHold: 0
     },
     quickStats: [
-        { label: 'Cash Collected', value: 0, icon: DollarSign, color: 'neutral' },
-        { label: 'Online Earnings', value: 0, icon: CreditCard, color: 'success' },
-        { label: 'Incentives', value: 0, icon: Gift, color: 'success' },
-        { label: 'Tips', value: 0, icon: Star, color: 'success' },
-        { label: 'Deductions', value: 0, icon: AlertCircle, color: 'danger' },
+        { label: 'Cash Collected', value: 450, icon: IndianRupee, color: 'neutral' },
+        { label: 'Online Earnings', value: 590, icon: CreditCard, color: 'success' },
+        { label: 'Incentives', value: 300, icon: Gift, color: 'success' },
+        { label: 'Tips', value: 50, icon: Star, color: 'success' },
+        { label: 'Deductions', value: -210, icon: AlertCircle, color: 'danger' },
     ],
     chartData: [
         { label: 'Mon', value: 0 },
@@ -171,7 +171,7 @@ export default function DriverEarnings() {
 
                         <div className="flex items-center gap-4">
                             <div className="w-14 h-14 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-                                <DollarSign size={24} strokeWidth={2.5} />
+                                <IndianRupee size={24} strokeWidth={2.5} />
                             </div>
                             <div>
                                 <p className="text-3xl font-bold text-slate-900 dark:text-white">₹{earningsData.summary.netEarnings.toLocaleString()}</p>

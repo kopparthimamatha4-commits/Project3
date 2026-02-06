@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
             <AuthBackgroundBlobs />
 
             <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md my-6 flex justify-center">
-                <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-16 w-auto bg-transparent" />
+                <img src="/ddrive-logo-H.png" alt="D-Drive" className="h-20 w-auto bg-transparent" />
             </div>
 
             <div className="relative z-10 mt-8 sm:mx-auto sm:w-full sm:max-w-md">

@@ -364,6 +364,14 @@ nextjs-portal,
     z-index: -9999 !important;
 }
 
+/* Disable Recharts focus ring */
+.recharts-wrapper:focus,
+.recharts-surface:focus,
+.recharts-container:focus,
+.recharts-wrapper *:focus {
+    outline: none !important;
+}
+
 @keyframes shake {
 
     0%,

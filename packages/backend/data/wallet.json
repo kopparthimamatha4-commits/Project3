@@ -332,5 +332,11 @@
     "balance": 0,
     "cards": [],
     "transactions": []
+  },
+  {
+    "userId": "3128944b-a7f6-47b0-9251-5bd203527df1",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
   }
 ]
