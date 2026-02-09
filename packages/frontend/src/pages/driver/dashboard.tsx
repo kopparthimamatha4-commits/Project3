@@ -243,6 +243,24 @@ export default function DriverDashboard() {
     // Determine Map Center
     const currentLoc = realLocation ? { lat: realLocation.lat, lng: realLocation.lng, name: realLocation.name } : DUMMY_DRIVER_LOC;
 
+    // Map Driver Status to Map Visual Status
+    const getMapStatus = (s: DriverStatus): any => {
+        switch (s) {
+            case 'offline':
+            case 'online':
+            case 'searching': return 'idle'; // State 1: Only Driver Icon
+            case 'request': return 'driver_accepted'; // State 2: Request (Driver -> Pickup Route)
+            case 'pickup_nav': return 'driver_en_route'; // State 4: En Route (Driver -> Pickup)
+            case 'arrived_pickup': return 'driver_arrived'; // State 5: Arrived
+            case 'otp_verification': return 'driver_arrived'; // State 6: OTP (Static at Pickup)
+            case 'in_progress': return 'ride_in_progress'; // State 7: In Progress (Driver -> Dropoff Route)
+            case 'arrived_destination': return 'arrived_dest'; // State 8: Arrived Dropoff
+            case 'payment': return 'payment_pending'; // State 9: Payment (Static Destination)
+            case 'completed': return 'idle'; // State 10: Complete (Reset)
+            default: return 'idle';
+        }
+    };
+
     return (
         <div
             className="hidden md:block max-w-[1600px] mx-auto p-4 lg:p-6 h-[calc(100vh-64px)] overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-opacity duration-300"
@@ -380,9 +398,10 @@ export default function DriverDashboard() {
                     <div className="flex-1 relative bg-slate-100 dark:bg-slate-950 min-w-[30%]">
                         <MapContainer
                             startLocation={currentLoc}
+                            driverLocation={currentLoc}
                             pickup={ride?.pickup}
                             dropoff={ride?.dropoff}
-                            routeStatus={status === 'request' ? 'request' : status}
+                            routeStatus={getMapStatus(status)}
                             className="h-full w-full"
                         />
                     </div>

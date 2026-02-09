@@ -75,6 +75,33 @@ export default function RiderDashboard() {
         { name: 'Apollo Hospital', address: 'Film Nagar', lat: 17.4123, lng: 78.4382 }
     ];
 
+    // Map State Logic
+    const mapStatus = useMemo(() => {
+        if (view === 'location_input') return 'location_input';
+        if (view === 'booking') return bookingData?.dropoff ? 'preview' : 'idle';
+        if (view === 'finding') return 'finding';
+        // Mock State Transition for Demo
+        if (view === 'driver') return 'driver_accepted';
+        if (view === 'driver_arrived') return 'driver_arrived';
+        if (view === 'ride_in_progress') return 'ride_in_progress';
+        if (view === 'payment' || view === 'waiting_payment') return 'payment_pending';
+        if (view === 'rating') return 'completed';
+        return 'idle';
+    }, [view, bookingData]);
+
+    const nearbyDriversList = useMemo(() => {
+        if (view === 'finding' || (view === 'booking' && bookingData?.pickup)) {
+            const baseLat = bookingData?.pickup?.coords?.lat || realLocation?.lat || 17.3850;
+            const baseLng = bookingData?.pickup?.coords?.lng || realLocation?.lng || 78.4867;
+            return [
+                { lat: baseLat + 0.002, lng: baseLng + 0.002 },
+                { lat: baseLat - 0.0025, lng: baseLng + 0.001 },
+                { lat: baseLat + 0.001, lng: baseLng - 0.003 },
+            ];
+        }
+        return [];
+    }, [view, realLocation, bookingData]);
+
     const handleMobileWhereTo = () => {
         setRideMode('daily'); // Default to daily on simple search
         setSelectedDestination(null);
@@ -97,37 +124,93 @@ export default function RiderDashboard() {
 
     const handleMobileBack = () => setView('booking');
 
+    // Mock Coordinates for Demo
+    const MOCK_COORDS: Record<string, { lat: number; lng: number }> = {
+        "Inorbit Mall": { lat: 17.4330, lng: 78.3894 }, // Actual Inorbit
+        "Inorbit Mall, Madhapur": { lat: 17.4330, lng: 78.3894 },
+        "Apollo Hospital": { lat: 17.4150, lng: 78.4116 },
+        "Apollo Hospital, Jubilee Hills": { lat: 17.4150, lng: 78.4116 },
+        "Raidurg Metro Station": { lat: 17.4418, lng: 78.3813 },
+        "Ikea Store": { lat: 17.4382, lng: 78.3752 },
+        "Ikea Hyderabad": { lat: 17.4382, lng: 78.3752 },
+        "Charminar, Old City": { lat: 17.3616, lng: 78.4747 },
+        "Gachibowli Stadium": { lat: 17.4455, lng: 78.3489 },
+        "Home": { lat: 17.4062, lng: 78.4691 }, // Birla Mandir area
+        "Office": { lat: 17.4435, lng: 78.3772 }, // Hitech City
+        "Gym": { lat: 17.4239, lng: 78.3370 },
+        "Current Location": { lat: 17.3850, lng: 78.4867 }, // Charminar area generic
+    };
+
+    const getCoords = (name: string) => {
+        if (!name) return null;
+        // Simple fuzzy match or default
+        const keys = Object.keys(MOCK_COORDS);
+        const match = keys.find(k => name.includes(k) || k.includes(name));
+        return match ? MOCK_COORDS[match] : { lat: 17.4 + (Math.random() * 0.1), lng: 78.4 + (Math.random() * 0.1) };
+    };
+
     const handleMobileFindDrivers = async (data: any) => {
         // Immediate transition for UI responsiveness
         setView('finding');
 
+        const pickupCoords = data.pickup === "Current Location" && realLocation
+            ? { lat: realLocation.lat, lng: realLocation.lng }
+            : getCoords(data.pickup);
+
+        const dropoffCoords = getCoords(data.dropoff);
+
+        const formattedData = {
+            id: 'mock-id-' + Date.now(),
+            ...data,
+            pickup: { name: data.pickup, coords: pickupCoords },
+            dropoff: { name: data.dropoff, coords: dropoffCoords }
+        };
+
         try {
-            const res = await api.post('/bookings/create', {
-                ...data,
-                userId: user?.id || 'demo-user'
-            });
-            if (res.success) {
-                setBookingData(res.booking);
-            } else {
-                // Fallback for demo/testing if API fails logic
-                console.warn("API returned false success, using mock");
-                setBookingData({ id: 'mock-id-' + Date.now(), ...data });
-            }
+            // Mock API call
+            await new Promise(r => setTimeout(r, 1000));
+
+            setBookingData(formattedData);
+
+            // Auto-transition to driver found for demo
+            setTimeout(() => {
+                if (pickupCoords) {
+                    setAssignedDriver({
+                        id: 'd1',
+                        name: "Raju Yadav",
+                        rating: "4.8",
+                        carModel: "Swift Dzire",
+                        plateNumber: "TS09 AB 1234",
+                        image: "https://randomuser.me/api/portraits/men/32.jpg",
+                        location: { lat: pickupCoords.lat - 0.005, lng: pickupCoords.lng - 0.005, name: "Driver Loc" },
+                        phone: "+91 98765 43210"
+                    });
+                    setView('driver');
+                }
+            }, 3000);
+
         } catch (err) {
             console.error("Booking API failed, using mock data for demo", err);
-            // Fallback for demo so user sees the screen
-            setBookingData({ id: 'mock-id-' + Date.now(), ...data });
+            setBookingData(formattedData);
         }
     };
 
     // New Handlers
     const handleHourlyBook = (pkg: string, vehicle: string) => {
-        setBookingData({ type: 'hourly', package: pkg, vehicle });
+        const coords = getCoords("Current Location");
+        setBookingData({ type: 'hourly', package: pkg, vehicle, pickup: { name: "Current Location", coords } });
         setView('finding');
     };
 
     const handleOutstationBook = (details: any) => {
-        setBookingData({ type: 'outstation', ...details });
+        const fromCoords = getCoords(details.pickup || "Current Location");
+        const toCoords = getCoords(details.dropoff || "Outstation");
+        setBookingData({
+            type: 'outstation',
+            ...details,
+            pickup: { name: details.pickup, coords: fromCoords },
+            dropoff: { name: details.dropoff, coords: toCoords }
+        });
         setView('finding');
     };
 
@@ -156,24 +239,7 @@ export default function RiderDashboard() {
     // Poll for driver assignment
     useEffect(() => {
         let interval: NodeJS.Timeout;
-        if (view === 'finding' && bookingData?.id) {
-            // If it's a mock booking, simulate a match after 3 seconds for demo
-            if (bookingData.id.toString().startsWith('mock')) {
-                interval = setTimeout(() => {
-                    setAssignedDriver({
-                        name: "Raju",
-                        image: "https://randomuser.me/api/portraits/men/32.jpg",
-                        rating: 4.8,
-                        carModel: "Honda City",
-                        plateNumber: "TS09 AB 1234",
-                        phoneNumber: "9876543210"
-                    });
-                    setOtp("4821");
-                    setView('driver');
-                }, 6000) as unknown as NodeJS.Timeout;
-                return () => clearTimeout(interval);
-            }
-
+        if (view === 'finding' && bookingData?.id && !bookingData.id.toString().startsWith('mock')) {
             interval = setInterval(async () => {
                 try {
                     const res = await api.get(`/bookings/${bookingData.id}/status`);
@@ -204,19 +270,19 @@ export default function RiderDashboard() {
         if (view === 'driver') {
             timer = setTimeout(() => {
                 setView('driver_arrived');
-            }, 4000);
+            }, 10000);
         } else if (view === 'driver_arrived') {
             timer = setTimeout(() => {
                 setView('ride_in_progress');
-            }, 5000);
+            }, 10000);
         } else if (view === 'ride_in_progress') {
             timer = setTimeout(() => {
                 setView('payment');
-            }, 6000);
+            }, 10000);
         } else if (view === 'waiting_payment') {
             timer = setTimeout(() => {
                 setView('rating');
-            }, 4000);
+            }, 10000);
         }
         return () => clearTimeout(timer);
     }, [view]);
@@ -311,7 +377,7 @@ export default function RiderDashboard() {
                                 {view === 'ride_in_progress' && assignedDriver && (
                                     <DesktopRideInProgress
                                         driver={assignedDriver}
-                                        dropoff={bookingData?.dropoff || "Destination"}
+                                        dropoff={typeof bookingData?.dropoff === 'object' ? bookingData.dropoff.name : (bookingData?.dropoff || "Destination")}
                                         onCall={() => setIsCallModalOpen(true)}
                                         onMessage={() => setView('chat')}
                                         onHelp={() => console.log('Safety Triggered')}
@@ -352,15 +418,15 @@ export default function RiderDashboard() {
                         {/* RIGHT PANEL: Map */}
                         <div className="flex-1 relative bg-slate-50 dark:bg-slate-950 min-w-[40%]">
                             <MapContainer
-                                startLocation={startLoc}
-                                pickup={bookingData?.pickup?.coords}
+                                startLocation={realLocation ? { lat: realLocation.lat, lng: realLocation.lng, name: realLocation.name } : undefined}
+                                pickup={bookingData?.pickup?.coords || (realLocation ? { lat: realLocation.lat, lng: realLocation.lng, name: realLocation.name || "Current Location" } : null)}
                                 dropoff={bookingData?.dropoff?.coords}
-                                nearbyDrivers={[]}
-                                routeStatus={view === 'driver' ? 'driver_found' : view === 'finding' ? 'searching' : 'idle'}
+                                nearbyDrivers={nearbyDriversList}
+                                driverLocation={assignedDriver?.location}
+                                routeStatus={mapStatus}
                                 className="h-full w-full"
                                 theme="rider"
-                            />
-                        </div>
+                            />                        </div>
                     </div>
 
                     {/* Top Places Section - Row 4 */}

@@ -1,5 +1,6 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
+import { MapRouteStatus } from './InteractiveMap';
 
 const InteractiveMap = dynamic(() => import('./InteractiveMap'), {
     ssr: false,
@@ -11,7 +12,8 @@ interface MapContainerProps {
     startLocation?: { lat: number; lng: number; name?: string };
     pickup?: { lat: number; lng: number; name?: string } | null;
     dropoff?: { lat: number; lng: number; name?: string } | null;
-    routeStatus?: any;
+    driverLocation?: { lat: number; lng: number; name?: string } | null;
+    routeStatus?: MapRouteStatus;
     className?: string;
     showZoomControls?: boolean;
     nearbyDrivers?: { lat: number; lng: number }[];
@@ -26,7 +28,8 @@ export const MapContainer: React.FC<MapContainerProps> = ({
     className,
     showZoomControls = false,
     nearbyDrivers = [],
-    theme = 'driver'
+    theme = 'driver',
+    driverLocation // Pass through
 }) => {
     // Default to Hyderabad
     const center: [number, number] = startLocation
@@ -37,10 +40,10 @@ export const MapContainer: React.FC<MapContainerProps> = ({
         <div className={className}>
             <InteractiveMap
                 center={center}
-                zoom={14}
+                zoom={18}
                 pickup={pickup}
                 dropoff={dropoff}
-                driverLocation={startLocation}
+                driverLocation={driverLocation}
                 routeStatus={routeStatus}
                 showSurge={false}
                 nearbyDrivers={nearbyDrivers}

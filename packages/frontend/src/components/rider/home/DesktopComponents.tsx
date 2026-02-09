@@ -15,12 +15,23 @@ interface DesktopBookingFlowProps {
     onFindDrivers: (data: any) => void;
     destFromParent?: any;
     currentLocationName?: string;
+    onLocationChange?: (pickup: string, dropoff: string) => void;
+    // Ignored props preservation to prevent breaking parent usage if not strict
+    view?: any;
+    user?: any;
+    bookingData?: any;
+    setBookingData?: any;
+    otp?: any;
+    assignedDriver?: any;
+    onViewChange?: any;
+    onCallDriver?: any;
 }
 
 export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     onFindDrivers,
     destFromParent,
-    currentLocationName = "Current Location"
+    currentLocationName = "Current Location",
+    onLocationChange
 }) => {
     // Phase 1: Search & Config
     // Phase 2: Confirmation
@@ -30,6 +41,16 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     const [pickup, setPickup] = useState(currentLocationName);
     const [dropoff, setDropoff] = useState('');
     const [stops, setStops] = useState<string[]>([]);
+
+    // Sync to parent for map updates
+    useEffect(() => {
+        if (onLocationChange) {
+            const timer = setTimeout(() => {
+                onLocationChange(pickup, dropoff);
+            }, 500); // 500ms debounce to avoid rapid re-renders/geocoding
+            return () => clearTimeout(timer);
+        }
+    }, [pickup, dropoff, onLocationChange]);
 
     // UI State
     const [activeInput, setActiveInput] = useState<'pickup' | 'dropoff' | number | null>(null);
@@ -392,14 +413,14 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     // --- PHASE 2: CONFIRMATION (Pricing & Finalize) ---
     if (phase === 'confirm') {
         const rides = [
-            { id: 'mini', name: 'Mini', desc: 'Comfy hatchbacks', price: '₹240', time: '3 min', icon: <FaCar className="text-[10px]" /> },
-            { id: 'sedan', name: 'Sedan', desc: 'Spacious sedans', price: '₹350', time: '5 min', icon: <FaCar className="text-[10px]" /> },
-            { id: 'bike', name: 'Bike', desc: 'Fastest ride', price: '₹120', time: '2 min', icon: <FaMotorcycle className="text-[10px]" /> },
-            { id: 'auto', name: 'Auto', desc: 'Affordable auto', price: '₹150', time: '4 min', icon: <FaCar className="text-[10px]" /> },
+            { id: 'standard_bike', name: 'Standard Driver', desc: 'Two Wheeler Expert', price: '₹140', time: '5 min', icon: <FaMotorcycle className="text-[10px]" /> },
+            { id: 'standard_car', name: 'Standard Driver', desc: 'Four Wheeler Expert', price: '₹200', time: '8 min', icon: <FaCar className="text-[10px]" /> },
+            { id: 'premium_bike', name: 'Premium Driver', desc: 'Top Rated Two Wheeler', price: '₹180', time: '4 min', icon: <FaMotorcycle className="text-[10px]" /> }, // Removed yellow color to keep consistent style unless requested
+            { id: 'premium_car', name: 'Premium Driver', desc: 'Top Rated Four Wheeler', price: '₹350', time: '6 min', icon: <FaCar className="text-[10px]" /> },
         ];
 
-        // Ensure vehicleType matches one of the options, defaulting to 'mini' if mismatch
-        const selectedRideId = rides.find(r => r.id === vehicleType) ? vehicleType : 'mini';
+        // Ensure vehicleType matches one of the options, defaulting to 'standard_bike' if mismatch
+        const selectedRideId = rides.find(r => r.id === vehicleType) ? vehicleType : 'standard_bike';
 
         return (
             <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-4 duration-300">
@@ -459,14 +480,18 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                         <div className="w-2 h-2 rounded-full bg-blue-500 mt-1 shrink-0 z-10 ring-2 ring-white dark:ring-slate-900"></div>
                         <div className="flex-1 min-w-0">
                             <p className="text-[10px] font-medium text-slate-500 uppercase leading-none mb-0.5">Pickup</p>
-                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{pickup}</p>
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                                {typeof pickup === 'object' ? (pickup as any).name : pickup}
+                            </p>
                         </div>
                     </div>
                     <div className="flex items-start gap-2.5">
                         <div className="w-2 h-2 rounded-full bg-red-500 mt-1 shrink-0 z-10 ring-2 ring-white dark:ring-slate-900"></div>
                         <div className="flex-1 min-w-0">
                             <p className="text-[10px] font-medium text-slate-500 uppercase leading-none mb-0.5">Dropoff</p>
-                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{dropoff}</p>
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                                {typeof dropoff === 'object' ? (dropoff as any).name : dropoff}
+                            </p>
                         </div>
                     </div>
                 </div>
