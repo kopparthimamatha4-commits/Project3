@@ -131,7 +131,7 @@ export default function TripDetailPage() {
                     <Info size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
                     <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Trip not found</h3>
                     <button
-                        onClick={() => router.push('/driver/trips')}
+                        onClick={() => router.push('/driver/trip-history')}
                         className="px-4 py-2 rounded-lg bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white font-semibold text-sm transition-colors"
                     >
                         Back to Trip History
@@ -147,7 +147,7 @@ export default function TripDetailPage() {
             <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                     <button
-                        onClick={() => router.push('/driver/trips')}
+                        onClick={() => router.push('/driver/trip-history')}
                         className="flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
                     >
                         <ArrowLeft size={20} />

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { Button } from '@/components/ui/Button';
 import { Gift, Zap, ChevronRight, CheckCircle, Clock } from 'lucide-react';
 
 const ACTIVE_QUESTS = [

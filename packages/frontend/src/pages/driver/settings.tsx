@@ -1,6 +1,7 @@
-
 import React, { useState } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
+import { useTheme } from '@/context/ThemeContext';
+import { useLanguage } from '@/context/LanguageContext';
 import {
     Settings as SettingsIcon, User, Bell, Lock, Globe, Moon, Sun, Volume2,
     MapPin, CreditCard, Shield, HelpCircle, LogOut, ChevronRight, Check,
@@ -24,7 +25,7 @@ interface PrivacySettings {
 
 export default function DriverSettings() {
     // Theme state
-    const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
+    const { theme, setTheme } = useTheme();
 
     // Notification settings
     const [notifications, setNotifications] = useState<NotificationSettings>({
@@ -43,8 +44,8 @@ export default function DriverSettings() {
         analytics: true
     });
 
-    // Language
-    const [language, setLanguage] = useState('en');
+    // Global Language
+    const { language, setLanguage, t } = useLanguage();
 
     // Modal states
     const [showNotificationModal, setShowNotificationModal] = useState(false);
@@ -111,9 +112,9 @@ export default function DriverSettings() {
             <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
                 {/* Header */}
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">Settings</h1>
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t('settings.title')}</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Manage your account and app preferences
+                        {t('settings.subtitle')}
                     </p>
                 </div>
 
@@ -168,7 +169,7 @@ export default function DriverSettings() {
 
                         {/* Preferences Section */}
                         <div className="p-6 border-b border-slate-100 dark:border-slate-800 relative z-10">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Preferences</h2>
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">{t('settings.preferences')}</h2>
                             <div className="space-y-2">
                                 <button
                                     onClick={() => setShowNotificationModal(true)}
@@ -180,8 +181,8 @@ export default function DriverSettings() {
                                                 <Bell size={18} className="text-emerald-600 dark:text-emerald-400" />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Notifications</p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400">Manage notification preferences</p>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('settings.notifications')}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">{t('settings.notifications_desc')}</p>
                                             </div>
                                         </div>
                                         <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
@@ -202,8 +203,8 @@ export default function DriverSettings() {
                                                 )}
                                             </div>
                                             <div>
-                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Appearance</p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400">Choose your theme preference</p>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('settings.appearance')}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">{t('settings.appearance_desc')}</p>
                                             </div>
                                         </div>
                                         <ChevronRight size={18} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
@@ -220,7 +221,7 @@ export default function DriverSettings() {
                                                 <Globe size={18} className="text-indigo-600 dark:text-indigo-400" />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Language</p>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('settings.language')}</p>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">
                                                     {languages.find(l => l.code === language)?.native}
                                                 </p>
@@ -451,7 +452,7 @@ export default function DriverSettings() {
                                 <button
                                     key={lang.code}
                                     onClick={() => {
-                                        setLanguage(lang.code);
+                                        setLanguage(lang.code as any);
                                         setShowLanguageModal(false);
                                     }}
                                     className={`w-full p-4 rounded-lg border transition-colors text-left ${language === lang.code

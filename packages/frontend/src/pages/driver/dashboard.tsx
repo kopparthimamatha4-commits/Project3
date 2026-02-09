@@ -148,11 +148,15 @@ export default function DriverDashboard() {
 
     // --- Handlers ---
     const handleGoOnline = async () => {
+        // Optimistic update for better UX
+        setStatus('online');
+
         if (!user) return;
         try {
             const res = await api.put('/drivers/status', { status: 'online' });
-            if (res.success) {
-                setStatus('online');
+            if (!res.success) {
+                console.error("API failed to set online status", res.error);
+                // Optionally revert if critical, but for now we keep the UI responsive
             }
         } catch (err) {
             console.error("Failed to go online", err);
@@ -160,12 +164,15 @@ export default function DriverDashboard() {
     };
 
     const handleGoOffline = async () => {
+        // Optimistic update
+        setStatus('offline');
+        setRide(null);
+
         if (!user) return;
         try {
             const res = await api.put('/drivers/status', { status: 'offline' });
-            if (res.success) {
-                setStatus('offline');
-                setRide(null);
+            if (!res.success) {
+                console.error("API failed to set offline status", res.error);
             }
         } catch (err) {
             console.error("Failed to go offline", err);

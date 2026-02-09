@@ -5,6 +5,7 @@ import Head from 'next/head';
 import { AppShell } from '@/components/layout/AppShell';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import { LocationProvider } from '@/context/LocationContext';
 import { Inter } from 'next/font/google';
 import type { NextPage } from 'next';
@@ -26,19 +27,21 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
     return (
         <AuthProvider>
             <ThemeProvider>
-                <LocationProvider>
-                    <Head>
-                        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
-                    </Head>
-                    <style jsx global>{`
-                        html {
-                            font-family: ${inter.style.fontFamily};
-                        }
-                    `}</style>
-                    <AppShell>
-                        {getLayout(<Component {...pageProps} />)}
-                    </AppShell>
-                </LocationProvider>
+                <LanguageProvider>
+                    <LocationProvider>
+                        <Head>
+                            <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+                        </Head>
+                        <style jsx global>{`
+                            html {
+                                font-family: ${inter.style.fontFamily};
+                            }
+                        `}</style>
+                        <AppShell>
+                            {getLayout(<Component {...pageProps} />)}
+                        </AppShell>
+                    </LocationProvider>
+                </LanguageProvider>
             </ThemeProvider>
         </AuthProvider>
     );

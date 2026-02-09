@@ -100,19 +100,38 @@ async function seedDatabase() {
         const hashedPassword = await bcrypt.hash('password123', 10);
 
         // ========== PHASE 1: CREATE DRIVERS ==========
-        console.log('👨‍✈️ Creating 20 Drivers...');
+        console.log('👨‍✈️ Creating Drivers...');
         const drivers = [];
         const driverProfiles = [];
 
+        const mainDrivers = [
+            { name: 'Abhinav Sharma', email: 'abhinav@ddrive.com', phone: '+919876543210', experience: 8, trans: 'both' },
+            { name: 'Basheer Khan', email: 'basheer@ddrive.com', phone: '+918765432109', experience: 5, trans: 'manual' }
+        ];
+
         for (let i = 0; i < 20; i++) {
-            const name = random(indianNames.male);
-            const phone = randomPhone();
+            let name, email, phone, experience, transmission;
+
+            if (i < mainDrivers.length) {
+                name = mainDrivers[i].name;
+                email = mainDrivers[i].email;
+                phone = mainDrivers[i].phone;
+                experience = mainDrivers[i].experience;
+                transmission = mainDrivers[i].trans;
+            } else {
+                name = random(indianNames.male);
+                email = `driver${i + 1}@ddrive.com`;
+                phone = randomPhone();
+                experience = Math.floor(Math.random() * 13) + 2;
+                transmission = random(['manual', 'automatic', 'both']);
+            }
 
             // Create User
             const driverUser = await User.create({
+                name,
                 role: 'driver',
                 phone,
-                email: `driver${i + 1}@ddrive.com`,
+                email,
                 password: hashedPassword,
                 isVerified: true,
                 status: 'active'
@@ -120,14 +139,14 @@ async function seedDatabase() {
 
             drivers.push(driverUser);
 
-            // Create Documents (License + PCC)
+            // Create Documents (License + PCC + Aadhaar)
             const licenseDoc = await Document.create({
                 ownerType: 'driver',
                 ownerId: driverUser._id,
                 type: 'DL',
                 url: cloudinaryUrl('driver', driverUser._id.toString(), 'license'),
-                status: Math.random() > 0.2 ? 'verified' : 'pending',
-                expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000 * 5), // 5 years
+                status: 'verified',
+                expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000 * 5),
                 metadata: { number: `DL${Math.floor(Math.random() * 1000000)}` }
             });
 
@@ -136,27 +155,52 @@ async function seedDatabase() {
                 ownerId: driverUser._id,
                 type: 'PCC',
                 url: cloudinaryUrl('driver', driverUser._id.toString(), 'pcc'),
-                status: Math.random() > 0.3 ? 'verified' : 'pending',
+                status: 'verified',
                 expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000 * 3)
+            });
+
+            const aadharDoc = await Document.create({
+                ownerType: 'driver',
+                ownerId: driverUser._id,
+                type: 'AADHAR',
+                url: cloudinaryUrl('driver', driverUser._id.toString(), 'aadhar'),
+                status: 'verified',
+                metadata: { number: `${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}` }
             });
 
             // Create Driver Profile
             const loc = random(allLocations);
-            const profile = await DriverProfile.create({
+            const profile = await (DriverProfile as any).create({
                 userId: driverUser._id,
                 name,
-                profileImage: cloudinaryUrl('driver', driverUser._id.toString(), 'profile'),
-                experienceYears: Math.floor(Math.random() * 13) + 2, // 2-15 years
-                transmissionExpertise: random(['manual', 'automatic', 'both']),
-                rating: 3.5 + Math.random() * 1.5, // 3.5 - 5.0
-                totalRatings: Math.floor(Math.random() * 500) + 50,
-                isOnline: Math.random() > 0.5,
-                documents: [licenseDoc._id, pccDoc._id],
+                profileImage: i === 0
+                    ? 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=400&h=400&fit=crop' // Abhinav
+                    : i === 1
+                        ? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop' // Basheer
+                        : cloudinaryUrl('driver', driverUser._id.toString(), 'profile'),
+                experienceYears: experience,
+                transmissionExpertise: transmission,
+                rating: i < 2 ? 4.9 : 3.5 + Math.random() * 1.5,
+                totalRatings: Math.floor(Math.random() * 500) + 100,
+                isOnline: i < 2 ? true : Math.random() > 0.5,
+                onboardingStatus: 'verified',
+                documents: [licenseDoc._id, pccDoc._id, aadharDoc._id],
                 currentLocation: {
                     type: 'Point',
                     coordinates: [loc.lng, loc.lat],
                     heading: Math.floor(Math.random() * 360),
                     updatedAt: new Date()
+                },
+                bankDetails: {
+                    bankName: random(['HDFC Bank', 'ICICI Bank', 'SBI', 'Axis Bank']),
+                    accountHolderName: name,
+                    accountNumber: `XXXXXX${Math.floor(1000 + Math.random() * 9000)}`,
+                    ifscCode: 'BANK0123456'
+                },
+                preferences: {
+                    language: 'en',
+                    notifications: true,
+                    theme: 'dark'
                 },
                 joinedAt: randomPastDate(365)
             });
@@ -178,6 +222,7 @@ async function seedDatabase() {
 
             // Create User
             const riderUser = await User.create({
+                name,
                 role: 'rider',
                 phone,
                 email: `rider${i + 1}@ddrive.com`,
@@ -273,9 +318,14 @@ async function seedDatabase() {
         const bookings = [];
         const earnings = [];
 
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 70; i++) {
             const rider = random(riders);
-            const driver = random(drivers);
+            let driver;
+
+            if (i < 10) driver = drivers[0]; // Driver 1 gets first 10
+            else if (i < 20) driver = drivers[1]; // Driver 2 gets next 10
+            else driver = random(drivers);
+
             const vehicle = random(allVehicles.filter(v => v.riderId.equals(rider._id)));
 
             if (!vehicle) continue;

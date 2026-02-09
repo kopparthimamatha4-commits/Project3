@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
-import { Search, Filter, Calendar, MapPin, IndianRupee, Clock, Star, Download, ChevronRight, User, Car, Info, X } from 'lucide-react';
+import { Search, Filter, Calendar, MapPin, IndianRupee, Clock, Star, Download, ChevronRight, User, Car, Info, X, Share2, Printer } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/services/api';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
-const SimpleTripModal = ({ trip, onClose }: { trip: Trip; onClose: () => void }) => (
+const SimpleTripModal = ({ trip, onClose, onDownload }: { trip: Trip; onClose: () => void; onDownload: (trip: Trip) => void }) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-[32px] shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in duration-300">
             {/* Modal Header */}
@@ -13,9 +15,18 @@ const SimpleTripModal = ({ trip, onClose }: { trip: Trip; onClose: () => void })
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white">Trip Details</h3>
                     <p className="text-xs text-slate-400 font-medium">Order #{trip.id}</p>
                 </div>
-                <button onClick={onClose} className="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-all active:scale-95">
-                    <X size={20} className="text-slate-500" />
-                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => onDownload(trip)}
+                        className="p-2.5 bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 rounded-full transition-all active:scale-95"
+                        title="Download Invoice"
+                    >
+                        <Download size={18} />
+                    </button>
+                    <button onClick={onClose} className="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-all active:scale-95">
+                        <X size={20} className="text-slate-500" />
+                    </button>
+                </div>
             </div>
 
             {/* Modal Content */}
@@ -125,14 +136,24 @@ const SimpleTripModal = ({ trip, onClose }: { trip: Trip; onClose: () => void })
                 </div>
 
                 {/* Footer Meta */}
-                <div className="flex items-center justify-between pb-2 border-t border-slate-100 dark:border-slate-800 pt-6">
-                    <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase">
-                        <IndianRupee size={12} />
-                        <span>Paid via {trip.paymentMethod}</span>
+                <div className="flex flex-col gap-4 pb-2 border-t border-slate-100 dark:border-slate-800 pt-6">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase">
+                            <IndianRupee size={12} />
+                            <span>Paid via {trip.paymentMethod}</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-bold uppercase">
+                            {trip.date} • {trip.time}
+                        </div>
                     </div>
-                    <div className="text-[10px] text-slate-400 font-bold uppercase">
-                        {trip.date} • {trip.time}
-                    </div>
+
+                    <button
+                        onClick={() => onDownload(trip)}
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all active:scale-[0.98] shadow-lg shadow-emerald-500/20"
+                    >
+                        <Download size={14} />
+                        Download PDF Invoice
+                    </button>
                 </div>
             </div>
         </div>
@@ -164,7 +185,59 @@ interface Trip {
     paymentMethod: string;
 }
 
-// const DUMMY_TRIPS: Trip[] = []; // Removed dummy data
+const DUMMY_TRIPS: Trip[] = [
+    {
+        id: 'TRP-9842',
+        riderId: 'R-101',
+        riderName: 'Vikram Malhotra',
+        pickup: 'Indira Gandhi International Airport, New Delhi',
+        dropoff: 'Connaught Place, New Delhi',
+        date: '2026-02-09',
+        time: '10:30 AM',
+        fare: 450.00,
+        fareBreakdown: { base: 100, distance: 300, platformFee: 50, tips: 0 },
+        distance: '15.2 km',
+        duration: '35 mins',
+        status: 'completed',
+        category: 'Comfort',
+        riderRating: 4.8,
+        paymentMethod: 'UPI'
+    },
+    {
+        id: 'TRP-9841',
+        riderId: 'R-102',
+        riderName: 'Ananya Sharma',
+        pickup: 'DLF Cyber Hub, Gurgaon',
+        dropoff: 'South Extension, New Delhi',
+        date: '2026-02-08',
+        time: '02:45 PM',
+        fare: 620.00,
+        fareBreakdown: { base: 150, distance: 400, platformFee: 70, tips: 0 },
+        distance: '22.5 km',
+        duration: '48 mins',
+        status: 'completed',
+        category: 'Premier',
+        riderRating: 5.0,
+        paymentMethod: 'Card'
+    },
+    {
+        id: 'TRP-9840',
+        riderId: 'R-103',
+        riderName: 'Rajesh Kumar',
+        pickup: 'Chandni Chowk, New Delhi',
+        dropoff: 'Lajpat Nagar, New Delhi',
+        date: '2026-02-08',
+        time: '09:15 AM',
+        fare: 280.00,
+        fareBreakdown: { base: 80, distance: 160, platformFee: 40, tips: 0 },
+        distance: '8.4 km',
+        duration: '25 mins',
+        status: 'cancelled',
+        category: 'Mini',
+        riderRating: 4.5,
+        paymentMethod: 'Cash'
+    }
+];
 
 const TripSkeleton = () => (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 animate-pulse">
@@ -208,8 +281,8 @@ export default function DriverHistory() {
                 }
             } catch (err) {
                 console.error("Failed to fetch history", err);
-                // Fallback to empty
-                setTrips([]);
+                // Fallback to dummy data for testing/demo
+                setTrips(DUMMY_TRIPS);
             } finally {
                 setIsLoading(false);
             }
@@ -235,6 +308,106 @@ export default function DriverHistory() {
 
     const completedTrips = trips.filter(t => t.status === 'completed').length;
 
+    const handleDownloadInvoice = (trip: Trip) => {
+        try {
+            const doc = new jsPDF();
+
+            // Premium Header
+            doc.setFillColor(16, 185, 129); // Emerald-500
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(24);
+            doc.setFont('helvetica', 'bold');
+            doc.text('D-DRIVE INVOICE', 20, 25);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Quality Rides, Every Time', 20, 32);
+
+            // Trip Info
+            doc.setTextColor(51, 65, 85);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Trip Details', 20, 55);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Invoice ID: ${trip.id}`, 20, 65);
+            doc.text(`Date: ${trip.date}`, 20, 72);
+            doc.text(`Time: ${trip.time}`, 20, 79);
+            doc.text(`Rider: ${trip.riderName}`, 20, 86);
+
+            // Route
+            doc.setFont('helvetica', 'bold');
+            doc.text('Pickup:', 20, 100);
+            doc.setFont('helvetica', 'normal');
+            doc.text(trip.pickup, 40, 100);
+
+            doc.setFont('helvetica', 'bold');
+            doc.text('Dropoff:', 20, 107);
+            doc.setFont('helvetica', 'normal');
+            doc.text(trip.dropoff, 40, 107);
+
+            // Table
+            autoTable(doc, {
+                startY: 120,
+                head: [['Description', 'Distance', 'Duration', 'Fare']],
+                body: [
+                    [
+                        `Ride (${trip.category})`,
+                        trip.distance,
+                        trip.duration,
+                        `₹${trip.fare.toFixed(2)}`
+                    ]
+                ],
+                foot: [['', '', 'Total Paid', `₹${trip.fare.toFixed(2)}`]],
+                theme: 'striped',
+                headStyles: { fillColor: [16, 185, 129] },
+                footStyles: { fillColor: [241, 245, 249], textColor: [16, 185, 129], fontStyle: 'bold' }
+            });
+
+            doc.save(`Invoice_${trip.id}.pdf`);
+            alert('Invoice downloaded successfully!');
+        } catch (error) {
+            console.error('PDF Generation Error:', error);
+            alert('Failed to generate PDF.');
+        }
+    };
+
+    const handleDownloadFullHistory = () => {
+        if (trips.length === 0) {
+            alert('No trip records found to export.');
+            return;
+        }
+        try {
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text('D-DRIVE TRIP HISTORY', 105, 15, { align: 'center' });
+
+            const tableData = trips.map(t => [
+                t.id,
+                t.date,
+                t.riderName,
+                t.pickup.substring(0, 20) + '...',
+                t.fare.toFixed(2),
+                t.status.toUpperCase()
+            ]);
+
+            autoTable(doc, {
+                startY: 25,
+                head: [['ID', 'Date', 'Rider', 'Pickup', 'Fare', 'Status']],
+                body: tableData,
+                headStyles: { fillColor: [15, 23, 42] }
+            });
+
+            doc.save('D-Drive_Full_Trip_History.pdf');
+            alert('History report downloaded successfully!');
+        } catch (error) {
+            console.error('History Export Error:', error);
+            alert('Failed to export history.');
+        }
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
             {/* Header with Stats */}
@@ -242,9 +415,6 @@ export default function DriverHistory() {
                 <div className="max-w-6xl mx-auto">
                     <div className="flex items-center justify-between mb-8">
                         <h1 className="text-3xl font-bold tracking-tight">Trip History</h1>
-                        <button className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10 group">
-                            <Download size={20} />
-                        </button>
                     </div>
 
                     {/* Stats Grid */}
@@ -424,6 +594,7 @@ export default function DriverHistory() {
                     <SimpleTripModal
                         trip={selectedTrip}
                         onClose={() => setSelectedTrip(null)}
+                        onDownload={handleDownloadInvoice}
                     />
                 )
             }

@@ -21,7 +21,7 @@
     "framer-motion": "^12.23.25",
     "google-map-react": "^2.2.5",
     "jspdf": "^3.0.4",
-    "jspdf-autotable": "^5.0.2",
+    "jspdf-autotable": "^5.0.7",
     "leaflet-routing-machine": "^3.2.12",
     "next": "^16.0.6",
     "react": "^19.2.0",

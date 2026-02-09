@@ -30,6 +30,12 @@ export interface IDriverProfile extends Document {
         updatedAt?: Date;
     };
     joinedAt: Date;
+    onboardingStatus: 'pending' | 'documents_submitted' | 'under_review' | 'verified' | 'rejected';
+    preferences?: {
+        language: string;
+        notifications: boolean;
+        theme: 'light' | 'dark' | 'system';
+    };
 }
 
 const DriverProfileSchema = new Schema<IDriverProfile>({
@@ -98,6 +104,16 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
     joinedAt: {
         type: Date,
         default: Date.now
+    },
+    onboardingStatus: {
+        type: String,
+        enum: ['pending', 'documents_submitted', 'under_review', 'verified', 'rejected'],
+        default: 'pending'
+    },
+    preferences: {
+        language: { type: String, default: 'en' },
+        notifications: { type: Boolean, default: true },
+        theme: { type: String, enum: ['light', 'dark', 'system'], default: 'system' }
     }
 }, {
     timestamps: true,

@@ -113,6 +113,8 @@ export const getDriverProfile = async (req: Request, res: Response) => {
                 ? { lat: driverProfile.currentLocation.coordinates[1], lng: driverProfile.currentLocation.coordinates[0] }
                 : { lat: 17.4435, lng: 78.3772 },
             status: driverProfile.isOnline ? 'online' : 'offline',
+            onboardingStatus: (driverProfile as any).onboardingStatus || 'pending',
+            preferences: (driverProfile as any).preferences || { language: 'en', notifications: true, theme: 'dark' },
             earnings: {
                 today: earningsToday[0]?.total || 0,
                 week: earningsWeek[0]?.total || 0,
@@ -121,14 +123,15 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             verification: {
                 isVerified: user.isVerified || false,
                 documentsSubmitted: (driverProfile.documents?.length || 0) > 0,
-                profileComplete: 80
+                onboardingStatus: (driverProfile as any).onboardingStatus || 'pending',
+                profileComplete: (driverProfile as any).onboardingStatus === 'verified' ? 100 : 80
             },
-            city: '',
+            city: 'Hyderabad',
             documents: driverProfile.documents || [],
             joinedDate: driverProfile.joinedAt,
             membershipType: 'standard',
             bankDetails: driverProfile.bankDetails || {
-                accountHolderName: '',
+                accountHolderName: driverProfile.name,
                 accountNumber: '',
                 bankName: '',
                 ifscCode: '',
@@ -141,21 +144,54 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             }
         };
 
-        res.json(response);
+        res.json({ success: true, data: response });
     } catch (error) {
         console.error('Error fetching driver profile:', error);
         res.status(500).json({ error: 'Failed to fetch driver profile' });
     }
 };
 
+import Booking from '../models/Booking';
+
 export const getTripHistory = async (req: Request, res: Response) => {
     try {
         const userId = getUserId(req);
         if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-        const trips = await Trip.find({ driver: userId }).sort({ createdAt: -1 });
-        res.json({ success: true, data: trips });
+        const bookings = await Booking.find({ driverId: userId })
+            .populate('riderId', 'name profileImage rating')
+            .sort({ createdAt: -1 });
+
+        const formattedHistory = bookings.map(b => {
+            const dateObj = new Date(b.startTime || b.createdAt);
+            return {
+                id: b.tripId || b._id.toString().substring(0, 8),
+                riderId: b.riderId?._id || '',
+                riderName: (b.riderId as any)?.name || 'Guest User',
+                riderAvatar: (b.riderId as any)?.profileImage || '',
+                pickup: b.startLocation.address,
+                dropoff: b.endLocation.address,
+                date: dateObj.toISOString().split('T')[0],
+                time: dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                fare: b.fare,
+                fareBreakdown: {
+                    base: Math.round(b.fare * 0.2),
+                    distance: Math.round(b.fare * 0.7),
+                    platformFee: Math.round(b.fare * 0.1),
+                    tips: 0
+                },
+                distance: `${b.distance} km`,
+                duration: `${b.duration} mins`,
+                status: b.status === 'completed' ? 'completed' : 'cancelled',
+                category: 'Comfort', // Default
+                riderRating: (b.riderId as any)?.rating || 5.0,
+                paymentMethod: b.paymentMethod.toUpperCase()
+            };
+        });
+
+        res.json({ success: true, data: formattedHistory });
     } catch (error) {
+        console.error('History Error:', error);
         res.status(500).json({ error: 'Failed to fetch trip history' });
     }
 };
@@ -177,9 +213,11 @@ export const updateDriverStatus = async (req: Request, res: Response) => {
         const userId = getUserId(req);
         if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-        const { isOnline } = req.body;
-        await DriverProfile.findOneAndUpdate({ userId }, { isOnline });
-        res.json({ success: true, message: 'Status updated' });
+        const { isOnline, status } = req.body;
+        const onlineStatus = isOnline !== undefined ? isOnline : (status === 'online');
+
+        await DriverProfile.findOneAndUpdate({ userId }, { isOnline: onlineStatus });
+        res.json({ success: true, message: `Status updated to ${onlineStatus ? 'online' : 'offline'}` });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update driver status' });
     }
