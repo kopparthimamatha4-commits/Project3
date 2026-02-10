@@ -2,68 +2,183 @@ import { Request, Response } from 'express';
 import { tripService } from '../services/tripService';
 import mongoose from 'mongoose';
 
-export const acceptDriver = async (req: Request, res: Response) => {
-    try {
-        const tripId = req.params.tripId;
-        const trip = await tripService.acceptDriver(tripId);
+// --- PRICING LOGIC ---
 
-        if (!trip) {
-            return res.status(404).json({ error: 'Trip not found' });
+const VEHICLE_RATES: Record<string, { base: number, perKm: number, perMin: number, label: string, desc: string }> = {
+    'basic': { base: 30, perKm: 12, perMin: 1.5, label: 'Basic', desc: 'Cheapest, slower' },
+    'standard': { base: 50, perKm: 18, perMin: 2, label: 'Standard', desc: 'Balanced' },
+    'priority': { base: 80, perKm: 25, perMin: 3, label: 'Priority', desc: 'Faster assignment' },
+    'premium': { base: 120, perKm: 35, perMin: 5, label: 'Premium', desc: 'Long distance / night' }
+};
+
+const getMultipliers = () => {
+    const now = new Date();
+    const hour = now.getHours();
+    let timeMultiplier = 1.0;
+
+    // Night Charge (10 PM - 6 AM)
+    if (hour >= 22 || hour < 6) timeMultiplier = 1.5;
+    // Rush Hour (8-11 AM, 5-8 PM)
+    else if ((hour >= 8 && hour <= 11) || (hour >= 17 && hour <= 20)) timeMultiplier = 1.2;
+
+    // Traffic (Simulated for MVP)
+    const trafficMultiplier = 1.0 + (Math.random() * 0.2); // 1.0 - 1.2
+
+    // Weather (Simulated)
+    const weatherMultiplier = 1.0;
+
+    return { timeMultiplier, trafficMultiplier, weatherMultiplier };
+};
+
+const deg2rad = (deg: number) => {
+    return deg * (Math.PI / 180);
+};
+
+const getDistanceFromLatLonInKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Radius of the earth in km
+    const dLat = deg2rad(lat2 - lat1);
+    const dLon = deg2rad(lon2 - lon1);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const d = R * c; // Distance in km
+    return d;
+};
+
+// --- RIDE LIFECYCLE CONTROLLERS ---
+
+export const createTrip = async (req: Request, res: Response) => {
+    try {
+        const { riderId, rider, pickup, dropoff, vehicleType, distance, ...rest } = req.body;
+
+        // --- 1. Re-Calculate Pricing (Security) ---
+        let dist = parseFloat(distance) || 5;
+
+        // Fallback distance calc if needed
+        if ((!dist || dist < 0.1) && pickup?.lat && dropoff?.lat) {
+            const straight = getDistanceFromLatLonInKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+            dist = straight * 1.4;
+            if (dist < 1) dist = 1;
         }
 
-        res.json(trip);
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+        const durMin = (dist / 25) * 60 + 5;
+        const { timeMultiplier, trafficMultiplier, weatherMultiplier } = getMultipliers();
+        const totalMultiplier = timeMultiplier * trafficMultiplier * weatherMultiplier;
+
+        const rates = VEHICLE_RATES[vehicleType] || VEHICLE_RATES['standard_bike'];
+
+        const baseFare = rates.base;
+        const distanceFare = dist * rates.perKm;
+        const timeFare = durMin * rates.perMin;
+        const subtotal = baseFare + distanceFare + timeFare;
+        const finalPrice = Math.round(subtotal * totalMultiplier);
+
+        const fareDetails = {
+            baseFare,
+            distanceFare: Math.round(distanceFare),
+            timeFare: Math.round(timeFare),
+            waitingFare: 0,
+            surgeMultiplier: parseFloat(totalMultiplier.toFixed(2)),
+            trafficLevel: trafficMultiplier > 1.1 ? 'moderate' : 'low',
+            weatherCondition: 'clear',
+            totalAmount: finalPrice
+        };
+
+        const tripData = {
+            rider: rider || riderId,
+            pickup,
+            dropoff,
+            vehicleType,
+            distance: dist,
+            duration: Math.round(durMin),
+            fare: finalPrice,
+            fareDetails, // Store the breakdown
+            ...rest
+        };
+
+        if (!tripData.rider) {
+            return res.status(400).json({ error: 'Rider ID is required' });
+        }
+
+        const trip = await tripService.requestRide(tripData);
+        res.status(201).json(trip);
+    } catch (error: any) {
+        console.error("Create Trip Error:", error);
+        res.status(500).json({ error: error.message || 'Internal server error' });
     }
 };
 
 export const driverAcceptTrip = async (req: Request, res: Response) => {
     try {
-        const tripId = req.params.tripId;
-        const driverInfo = req.body; // Expect driver object in body
-
-        const trip = await tripService.driverAcceptTrip(tripId, driverInfo);
-
-        if (!trip) {
-            return res.status(404).json({ error: 'Trip not found or already assigned' });
-        }
-
+        const { tripId } = req.params;
+        const { driverId, driverInfo } = req.body;
+        const trip = await tripService.acceptRide(tripId, driverId, driverInfo);
         res.json(trip);
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
     }
 };
 
-export const createTrip = async (req: Request, res: Response) => {
+export const driverArrived = async (req: Request, res: Response) => {
     try {
-        const { riderId, pickup, dropoff, vehicleType, fare, distance, duration, paymentMethod } = req.body;
-
-        const trip = await tripService.createTrip({
-            rider: riderId ? new mongoose.Types.ObjectId(riderId) : new mongoose.Types.ObjectId('111111111111111111111111'),
-            pickup,
-            dropoff,
-            vehicleType,
-            fare,
-            distance,
-            duration,
-            paymentMethod
-        });
-
-        res.status(201).json(trip);
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+        const { tripId } = req.params;
+        const trip = await tripService.driverArrived(tripId);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
     }
 };
+
+export const startRide = async (req: Request, res: Response) => {
+    try {
+        const { tripId } = req.params;
+        const { otp } = req.body;
+        const trip = await tripService.startRide(tripId, otp);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(400).json({ error: error.message || 'Invalid Request' });
+    }
+};
+
+export const arrivedAtDestination = async (req: Request, res: Response) => {
+    try {
+        const { tripId } = req.params;
+        const trip = await tripService.arrivedAtDestination(tripId);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+};
+
+export const initiatePayment = async (req: Request, res: Response) => {
+    try {
+        const { tripId } = req.params;
+        const { amount, method } = req.body;
+        const trip = await tripService.initiatePayment(tripId, amount, method);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+};
+
+export const confirmPayment = async (req: Request, res: Response) => {
+    try {
+        const { tripId } = req.params;
+        const trip = await tripService.confirmPayment(tripId);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+};
+
+// --- QUERY & HELPERS ---
 
 export const getTripById = async (req: Request, res: Response) => {
     try {
-        const tripId = req.params.tripId;
-        const trip = await tripService.getTripById(tripId);
-
-        if (!trip) {
-            return res.status(404).json({ error: 'Trip not found' });
-        }
-
+        const trip = await tripService.getTripById(req.params.tripId);
+        if (!trip) return res.status(404).json({ error: 'Trip not found' });
         res.json(trip);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
@@ -72,27 +187,8 @@ export const getTripById = async (req: Request, res: Response) => {
 
 export const getRiderTrips = async (req: Request, res: Response) => {
     try {
-        const riderId = req.params.riderId || '1';
-        const trips = await tripService.getTripsByRider(riderId);
-
+        const trips = await tripService.getTripsByRider(req.params.riderId || '1');
         res.json(trips);
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-export const updateTripStatus = async (req: Request, res: Response) => {
-    try {
-        const tripId = req.params.tripId;
-        const { status, otp } = req.body;
-
-        const trip = await tripService.updateTripStatus(tripId, status, otp);
-
-        if (!trip) {
-            return res.status(404).json({ error: 'Trip not found' });
-        }
-
-        res.json(trip);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }
@@ -100,13 +196,7 @@ export const updateTripStatus = async (req: Request, res: Response) => {
 
 export const cancelTrip = async (req: Request, res: Response) => {
     try {
-        const tripId = req.params.tripId;
-        const trip = await tripService.cancelTrip(tripId);
-
-        if (!trip) {
-            return res.status(404).json({ error: 'Trip not found' });
-        }
-
+        const trip = await tripService.cancelTrip(req.params.tripId);
         res.json(trip);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
@@ -115,19 +205,8 @@ export const cancelTrip = async (req: Request, res: Response) => {
 
 export const rateTrip = async (req: Request, res: Response) => {
     try {
-        const tripId = req.params.tripId;
         const { rating } = req.body;
-
-        if (!rating || rating < 1 || rating > 5) {
-            return res.status(400).json({ error: 'Rating must be between 1 and 5' });
-        }
-
-        const trip = await tripService.rateTrip(tripId, rating);
-
-        if (!trip) {
-            return res.status(404).json({ error: 'Trip not found' });
-        }
-
+        const trip = await tripService.rateTrip(req.params.tripId, rating);
         res.json(trip);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
@@ -150,6 +229,16 @@ export const getNearbyDrivers = async (req: Request, res: Response) => {
         res.json(drivers);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const getSystemState = async (req: Request, res: Response) => {
+    try {
+        const { userId } = req.params;
+        const state = await tripService.getSystemState(userId);
+        res.json(state);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message });
     }
 };
 
@@ -441,5 +530,99 @@ export const exportTrips = async (req: Request, res: Response) => {
     } catch (error) {
         console.error('Export error:', error);
         res.status(500).json({ error: 'Export failed' });
+    }
+};
+
+
+
+
+
+
+/* const getMultipliers = () => {
+    const now = new Date();
+    const hour = now.getHours();
+    let timeMultiplier = 1.0;
+
+    // Night Charge (10 PM - 6 AM)
+    if (hour >= 22 || hour < 6) timeMultiplier = 1.5;
+    // Rush Hour (8-11 AM, 5-8 PM)
+    else if ((hour >= 8 && hour <= 11) || (hour >= 17 && hour <= 20)) timeMultiplier = 1.2;
+
+    // Traffic (Simulated for MVP)
+    const trafficMultiplier = 1.0 + (Math.random() * 0.2); // 1.0 - 1.2
+
+    // Weather (Simulated)
+    const weatherMultiplier = 1.0;
+
+    return { timeMultiplier, trafficMultiplier, weatherMultiplier };
+}; */
+
+export const getEstimate = async (req: Request, res: Response) => {
+    try {
+        const { pickupCoords, dropoffCoords } = req.body;
+        let distanceVal = 5;
+
+        if (pickupCoords && dropoffCoords && pickupCoords.lat && dropoffCoords.lat) {
+            const straightDist = getDistanceFromLatLonInKm(
+                pickupCoords.lat, pickupCoords.lng,
+                dropoffCoords.lat, dropoffCoords.lng
+            );
+            distanceVal = straightDist * 1.4; // 40% buffer for road
+            if (distanceVal < 1) distanceVal = 1;
+        }
+
+        const durationVal = Math.round((distanceVal / 25) * 60 + 5); // 25km/h avg
+
+        res.json({
+            distance: `${distanceVal.toFixed(1)} km`,
+            duration: `${durationVal} mins`,
+            rawDistance: distanceVal,
+            rawDuration: durationVal
+        });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed' });
+    }
+};
+
+export const getQuote = async (req: Request, res: Response) => {
+    try {
+        const { distance } = req.body;
+        const distKm = parseFloat(distance) || 5;
+        // Estimate duration if not provided
+        const durMin = (distKm / 25) * 60 + 5;
+
+        const { timeMultiplier, trafficMultiplier, weatherMultiplier } = getMultipliers();
+        const totalMultiplier = timeMultiplier * trafficMultiplier * weatherMultiplier;
+
+        const quotes = Object.keys(VEHICLE_RATES).map(type => {
+            const rates = VEHICLE_RATES[type];
+            const baseFare = rates.base;
+            const distanceFare = distKm * rates.perKm;
+            const timeFare = durMin * rates.perMin;
+
+            const subtotal = baseFare + distanceFare + timeFare;
+            const finalPrice = Math.round(subtotal * totalMultiplier);
+
+            return {
+                id: type,
+                name: rates.label,
+                price: finalPrice,
+                time: `${Math.round(durMin)} min`,
+                desc: rates.desc,
+                fareDetails: {
+                    baseFare,
+                    distanceFare: Math.round(distanceFare),
+                    timeFare: Math.round(timeFare),
+                    surgeMultiplier: parseFloat(totalMultiplier.toFixed(2)),
+                    trafficLevel: trafficMultiplier > 1.1 ? 'moderate' : 'low',
+                    totalAmount: finalPrice
+                }
+            };
+        });
+
+        res.json({ quotes });
+    } catch (error) {
+        console.error("Quote Error:", error);
+        res.status(500).json({ error: 'Failed to get quotes' });
     }
 };

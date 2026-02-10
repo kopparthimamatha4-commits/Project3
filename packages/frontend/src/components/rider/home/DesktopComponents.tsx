@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     FaLocationArrow, FaCar, FaMotorcycle, FaChevronDown,
     FaCreditCard, FaStar, FaPhoneAlt, FaCommentAlt,
@@ -16,6 +16,9 @@ interface DesktopBookingFlowProps {
     destFromParent?: any;
     currentLocationName?: string;
     onLocationChange?: (pickup: string, dropoff: string) => void;
+    onPhaseChange?: (phase: 'search' | 'confirm') => void;
+    estimate?: { distance: string; duration: string; rawDistance?: number; rawDuration?: number } | null;
+    fares?: any[];
     // Ignored props preservation to prevent breaking parent usage if not strict
     view?: any;
     user?: any;
@@ -30,12 +33,19 @@ interface DesktopBookingFlowProps {
 export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     onFindDrivers,
     destFromParent,
-    currentLocationName = "Current Location",
-    onLocationChange
+    currentLocationName = 'Current Location',
+    onLocationChange,
+    onPhaseChange,
+    estimate,
+    fares = []
 }) => {
     // Phase 1: Search & Config
     // Phase 2: Confirmation
     const [phase, setPhase] = useState<'search' | 'confirm'>('search');
+
+    useEffect(() => {
+        if (onPhaseChange) onPhaseChange(phase);
+    }, [phase, onPhaseChange]);
 
     // Inputs
     const [pickup, setPickup] = useState(currentLocationName);
@@ -43,14 +53,19 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     const [stops, setStops] = useState<string[]>([]);
 
     // Sync to parent for map updates
+    const onLocationChangeRef = React.useRef(onLocationChange);
     useEffect(() => {
-        if (onLocationChange) {
-            const timer = setTimeout(() => {
-                onLocationChange(pickup, dropoff);
-            }, 500); // 500ms debounce to avoid rapid re-renders/geocoding
-            return () => clearTimeout(timer);
-        }
-    }, [pickup, dropoff, onLocationChange]);
+        onLocationChangeRef.current = onLocationChange;
+    }, [onLocationChange]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (onLocationChangeRef.current) {
+                onLocationChangeRef.current(pickup, dropoff);
+            }
+        }, 200); // 200ms debounce for faster response
+        return () => clearTimeout(timer);
+    }, [pickup, dropoff]);
 
     // UI State
     const [activeInput, setActiveInput] = useState<'pickup' | 'dropoff' | number | null>(null);
@@ -397,6 +412,20 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                         </div>
                     )}
 
+                    {/* Estimated Route Info - Phase 1 Specific */}
+                    {estimate && (
+                        <div className="flex items-center gap-3 px-1 mb-4 animate-in fade-in slide-in-from-left-4">
+                            <div className="flex items-center gap-1.5 bg-blue-50/50 dark:bg-blue-900/10 px-2 py-1 rounded-md border border-blue-100/50 dark:border-blue-800/50">
+                                <FaExchangeAlt className="text-blue-500" size={8} />
+                                <span className="text-[10px] font-bold text-blue-700 dark:text-blue-400">{estimate.distance}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-emerald-900/10 px-2 py-1 rounded-md border border-emerald-100/50 dark:border-emerald-800/50">
+                                <FaClock className="text-emerald-500" size={8} />
+                                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">{estimate.duration}</span>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Final CTA - Compact */}
                     <button
                         onClick={handleSearchClick}
@@ -412,15 +441,24 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
 
     // --- PHASE 2: CONFIRMATION (Pricing & Finalize) ---
     if (phase === 'confirm') {
-        const rides = [
-            { id: 'standard_bike', name: 'Standard Driver', desc: 'Two Wheeler Expert', price: '₹140', time: '5 min', icon: <FaMotorcycle className="text-[10px]" /> },
-            { id: 'standard_car', name: 'Standard Driver', desc: 'Four Wheeler Expert', price: '₹200', time: '8 min', icon: <FaCar className="text-[10px]" /> },
-            { id: 'premium_bike', name: 'Premium Driver', desc: 'Top Rated Two Wheeler', price: '₹180', time: '4 min', icon: <FaMotorcycle className="text-[10px]" /> }, // Removed yellow color to keep consistent style unless requested
-            { id: 'premium_car', name: 'Premium Driver', desc: 'Top Rated Four Wheeler', price: '₹350', time: '6 min', icon: <FaCar className="text-[10px]" /> },
+        const rideOptions = fares.length > 0 ? fares : [
+            { id: 'basic', name: 'Basic', desc: 'Cheapest, slower', price: '₹140', time: '15 min', icon: <FaCar className="text-[10px]" /> },
+            { id: 'standard', name: 'Standard', desc: 'Balanced', price: '₹200', time: '10 min', icon: <FaCar className="text-[10px]" /> },
+            { id: 'priority', name: 'Priority', desc: 'Faster assignment', price: '₹250', time: '5 min', icon: <FaClock className="text-[10px]" /> },
+            { id: 'premium', name: 'Premium', desc: 'Long distance / night', price: '₹350', time: '8 min', icon: <FaStar className="text-[10px]" /> },
         ];
 
-        // Ensure vehicleType matches one of the options, defaulting to 'standard_bike' if mismatch
-        const selectedRideId = rides.find(r => r.id === vehicleType) ? vehicleType : 'standard_bike';
+        // Helper to get matching icon if backend doesn't provide it
+        const getIconForRide = (id: string | undefined) => {
+            if (!id) return <FaCar className="text-[10px]" />;
+            if (id === 'priority') return <FaClock className="text-[10px]" />;
+            if (id === 'premium') return <FaStar className="text-[10px]" />;
+            if (id.includes('bike')) return <FaMotorcycle className="text-[10px]" />;
+            return <FaCar className="text-[10px]" />;
+        };
+
+        // Ensure vehicleType matches one of the options
+        const selectedRideId = rideOptions.find(r => r.id === vehicleType) ? vehicleType : (rideOptions[1]?.id || 'standard');
 
         return (
             <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-4 duration-300">
@@ -428,17 +466,20 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                 {/* Minimal Header */}
                 <div className="mb-3">
                     <h2 className="text-base font-semibold text-slate-800 dark:text-white leading-tight">Confirm your booking</h2>
-                    <p className="text-[10px] text-slate-400">Choose a vehicle to continue</p>
+                    <p className="text-[10px] text-slate-400">
+                        {estimate ? `${estimate.distance} trip • ${estimate.duration}` : 'Choose a vehicle to continue'}
+                    </p>
                 </div>
 
                 {/* Vertical Ride List - Compact & Scrollable */}
                 <div className="flex-1 overflow-y-auto no-scrollbar space-y-2 mb-3 pr-1">
-                    {rides.map((ride) => {
+                    {rideOptions.map((ride, index) => {
                         const isSelected = selectedRideId === ride.id;
+                        const displayPrice = typeof ride.price === 'number' ? `₹${ride.price}` : ride.price;
                         return (
                             <button
-                                key={ride.id}
-                                onClick={() => setVehicleType(ride.id)}
+                                key={ride.id || index}
+                                onClick={() => setVehicleType(ride.id || '')}
                                 className={`w-full flex items-center justify-between p-2.5 rounded-lg border transition-all duration-200 group
                                     ${isSelected
                                         ? 'bg-blue-50/50 dark:bg-blue-900/10 border-blue-500 shadow-sm ring-1 ring-blue-500/20'
@@ -450,21 +491,21 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors
                                         ${isSelected ? 'bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400' : 'bg-slate-50 dark:bg-slate-700'}
                                     `}>
-                                        {ride.icon}
+                                        {ride.icon || getIconForRide(ride.id)}
                                     </div>
                                     <div className="text-left">
                                         <div className={`text-xs font-semibold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-slate-700 dark:text-slate-200'}`}>
                                             {ride.name}
                                         </div>
                                         <div className="text-[9px] text-slate-400 font-medium flex items-center gap-1.5">
-                                            <span>{ride.desc}</span>
+                                            <span>{ride.desc || ((ride.id || '').includes('bike') ? 'Two Wheeler' : 'Four Wheeler')}</span>
                                             <span className="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
                                             <span>{ride.time}</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
-                                    {ride.price}
+                                    {displayPrice}
                                 </div>
                             </button>
                         );
@@ -499,7 +540,18 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                 {/* Action Buttons */}
                 <div className="mt-auto space-y-2">
                     <button
-                        onClick={() => onFindDrivers({ pickup, dropoff, rideType: selectedRideId, scheduled: isScheduled ? scheduleTime : null })}
+                        onClick={() => {
+                            const selectedRide = rideOptions.find(r => r.id === selectedRideId);
+                            onFindDrivers({
+                                pickup,
+                                dropoff,
+                                vehicleType: selectedRideId,
+                                scheduled: isScheduled ? scheduleTime : null,
+                                fare: typeof selectedRide?.price === 'number' ? selectedRide.price : parseFloat((selectedRide?.price || '0').toString().replace(/[^0-9.]/g, '')),
+                                distance: estimate?.rawDistance,
+                                duration: estimate?.rawDuration
+                            });
+                        }}
                         className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-2.5 rounded-lg font-semibold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
                     >
                         Confirm Booking
@@ -520,34 +572,230 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
 
 /**
  * DesktopSearching
- * Shows the searching animation in the panel
+ * Circular progress-based driver search with incentive options
  */
-export const DesktopSearching = ({ onCancel }: { onCancel: () => void }) => {
-    return (
-        <div className="flex flex-col h-full animate-in fade-in duration-500">
-            <div className="flex-1 flex flex-col items-center justify-center -mt-8">
-                {/* Soft Radar Animation */}
-                <div className="relative w-48 h-48 flex items-center justify-center">
-                    <div className="absolute inset-0 bg-blue-500/5 dark:bg-blue-400/5 rounded-full animate-ping duration-[3000ms]"></div>
-                    <div className="absolute inset-8 bg-blue-500/10 dark:bg-blue-400/10 rounded-full animate-ping duration-[3000ms] delay-300"></div>
-                    <div className="absolute inset-16 bg-blue-500/20 dark:bg-blue-400/20 rounded-full animate-pulse duration-[2000ms]"></div>
+export const DesktopSearching = ({ onCancel, initialFare = 0 }: { onCancel: () => void; initialFare?: number }) => {
+    const [progress, setProgress] = useState(0);
+    const [selectedIncentive, setSelectedIncentive] = useState<number | null>(null);
+    const [appliedIncentive, setAppliedIncentive] = useState<number>(0);
+    const [searchState, setSearchState] = useState<'searching' | 'timeout'>('searching');
+    const timerRef = useRef<NodeJS.Timeout | null>(null);
+    const startTimeRef = useRef<number>(Date.now());
 
-                    <div className="relative z-10 w-16 h-16 bg-white dark:bg-slate-800 rounded-full shadow-sm flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                        <FaCar className="text-blue-600 dark:text-blue-400 text-xl" />
+    const SEARCH_DURATION = 120000; // 2 minutes in milliseconds
+
+    useEffect(() => {
+        // Reset on mount
+        startTimeRef.current = Date.now();
+        setProgress(0);
+        setSearchState('searching');
+
+        // Progress animation
+        timerRef.current = setInterval(() => {
+            const elapsed = Date.now() - startTimeRef.current;
+            const newProgress = Math.min((elapsed / SEARCH_DURATION) * 100, 100);
+            setProgress(newProgress);
+
+            if (newProgress >= 100) {
+                setSearchState('timeout');
+                if (timerRef.current) clearInterval(timerRef.current);
+            }
+        }, 100); // Update every 100ms for smooth animation
+
+        return () => {
+            if (timerRef.current) clearInterval(timerRef.current);
+        };
+    }, []);
+
+    const handleRetry = () => {
+        startTimeRef.current = Date.now();
+        setProgress(0);
+        setSearchState('searching');
+        setSelectedIncentive(null);
+        setAppliedIncentive(0);
+
+        timerRef.current = setInterval(() => {
+            const elapsed = Date.now() - startTimeRef.current;
+            const newProgress = Math.min((elapsed / SEARCH_DURATION) * 100, 100);
+            setProgress(newProgress);
+
+            if (newProgress >= 100) {
+                setSearchState('timeout');
+                if (timerRef.current) clearInterval(timerRef.current);
+            }
+        }, 100);
+    };
+
+    const handleIncentiveSelect = (amount: number) => {
+        setSelectedIncentive(amount);
+    };
+
+    const handleApplyIncentive = () => {
+        if (selectedIncentive !== null) {
+            setAppliedIncentive(selectedIncentive);
+            // TODO: Send incentive update to backend
+            console.log('Incentive applied:', selectedIncentive);
+        }
+    };
+
+    const incentiveOptions = [10, 20, 30, 50];
+    const totalFare = initialFare + appliedIncentive;
+
+    // Circular progress stroke calculation
+    const radius = 36;
+    const circumference = 2 * Math.PI * radius;
+    const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+    if (searchState === 'timeout') {
+        return (
+            <div className="flex flex-col h-full animate-in fade-in duration-500">
+                <div className="flex-1 flex flex-col items-center justify-center -mt-8">
+                    {/* No Drivers Icon */}
+                    <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                        <FaCar className="text-slate-400 dark:text-slate-500 text-2xl" />
+                    </div>
+
+                    <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 tracking-tight">
+                        No drivers available right now
+                    </h3>
+                    <p className="text-[10px] text-slate-400 mt-1">Please try again or rebook</p>
+                </div>
+
+                {/* Actions */}
+                <div className="mt-auto space-y-2 pb-2">
+                    <button
+                        onClick={handleRetry}
+                        className="w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-2.5 rounded-lg font-semibold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
+                    >
+                        Retry / Rebook
+                    </button>
+                    <button
+                        onClick={onCancel}
+                        className="w-full py-2 text-xs font-medium text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col h-full animate-in fade-in duration-500 px-2 py-4">
+            <div className="flex-1 flex flex-col items-center justify-start overflow-y-auto">
+                {/* Circular Progress Loader - Smaller */}
+                <div className="relative w-24 h-24 flex items-center justify-center mb-4 flex-shrink-0">
+                    {/* Background Circle */}
+                    <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
+                        <circle
+                            cx="40"
+                            cy="40"
+                            r="36"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            fill="none"
+                            className="text-slate-100 dark:text-slate-800"
+                        />
+                        {/* Progress Circle */}
+                        <circle
+                            cx="40"
+                            cy="40"
+                            r="36"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            fill="none"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={strokeDashoffset}
+                            strokeLinecap="round"
+                            className="text-blue-500 dark:text-blue-400 transition-all duration-100 ease-linear"
+                        />
+                    </svg>
+
+                    {/* Center Icon */}
+                    <div className="relative z-10 flex flex-col items-center">
+                        <FaCar className="text-blue-600 dark:text-blue-400 text-lg" />
                     </div>
                 </div>
 
-                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-4 tracking-tight">
+                <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200 tracking-tight mb-0.5">
                     Finding nearby drivers...
                 </h3>
-                <p className="text-[10px] text-slate-400 mt-1">Connecting to the network</p>
+                <p className="text-[9px] text-slate-400 mb-3">Searching within your area</p>
+
+                {/* Fare Display - Compact */}
+                {initialFare > 0 && (
+                    <div className="w-full bg-slate-50 dark:bg-slate-800/50 rounded-lg px-3 py-2 border border-slate-100 dark:border-slate-700/50 mb-3">
+                        <div className="flex items-center justify-between gap-4 text-[9px]">
+                            <div className="flex items-center gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Initial:</span>
+                                <span className="font-semibold text-slate-700 dark:text-slate-200">₹{initialFare}</span>
+                                {appliedIncentive > 0 && (
+                                    <>
+                                        <span className="text-slate-300 dark:text-slate-600">+</span>
+                                        <span className="text-slate-500 dark:text-slate-400">Extra:</span>
+                                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">+₹{appliedIncentive}</span>
+                                    </>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-1 text-[10px]">
+                                <span className="text-slate-500 dark:text-slate-400">Total:</span>
+                                <span className="font-bold text-slate-900 dark:text-white">₹{totalFare}</span>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Incentive Section - Compact */}
+                <div className="w-full">
+                    <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[9px] text-slate-500 dark:text-slate-400">
+                            Add extra amount to get drivers faster
+                        </p>
+                        <span className="text-[8px] text-slate-400 dark:text-slate-500 uppercase tracking-wide">Optional</span>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-1.5 mb-2">
+                        {incentiveOptions.map((amount) => (
+                            <button
+                                key={amount}
+                                onClick={() => handleIncentiveSelect(amount)}
+                                className={`py-1.5 px-2 rounded-md text-[10px] font-medium transition-all ${selectedIncentive === amount
+                                    ? 'bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                                    : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-blue-300 dark:hover:border-blue-600'
+                                    }`}
+                            >
+                                +₹{amount}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Add Extra Button - Compact */}
+                    {selectedIncentive !== null && selectedIncentive !== appliedIncentive && (
+                        <button
+                            onClick={handleApplyIncentive}
+                            className="w-full bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white py-1.5 rounded-md font-medium text-[10px] shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                        >
+                            Add Extra ₹{selectedIncentive}
+                        </button>
+                    )}
+
+                    {/* Applied Confirmation - Compact */}
+                    {appliedIncentive > 0 && selectedIncentive === appliedIncentive && (
+                        <div className="flex items-center justify-center gap-1 py-1.5 text-[9px] text-emerald-600 dark:text-emerald-400">
+                            <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                            </svg>
+                            <span className="font-medium">Extra ₹{appliedIncentive} added</span>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* Bottom Cancel Action */}
-            <div className="mt-auto pb-2">
+            {/* Bottom Cancel Action - Fixed at bottom */}
+            <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button
                     onClick={onCancel}
-                    className="w-full py-3 text-xs font-medium text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
+                    className="w-full py-2 text-[10px] font-medium text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
                 >
                     Cancel Request
                 </button>
@@ -844,7 +1092,7 @@ export const DesktopRideInProgress = ({ driver, onCall, onMessage, onHelp, dropo
  * DesktopPayment
  * Payment & Summary Screen
  */
-export const DesktopPayment = ({ amount = "₹245", onPay }: any) => {
+export const DesktopPayment = ({ amount = "₹245", onPay }: { amount: string, onPay: (method: string) => void }) => {
     const [method, setMethod] = React.useState('upi');
 
     return (
@@ -905,7 +1153,7 @@ export const DesktopPayment = ({ amount = "₹245", onPay }: any) => {
             {/* Pay Button */}
             <div className="mt-auto">
                 <button
-                    onClick={onPay}
+                    onClick={() => onPay(method)}
                     className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
                 >
                     Pay Driver {amount}
@@ -936,7 +1184,7 @@ export const DesktopPaymentWaiting = () => {
  * DesktopRating
  * Rating & Feedback Screen
  */
-export const DesktopRating = ({ onSubmit }: { onSubmit: () => void }) => {
+export const DesktopRating = ({ onSubmit }: { onSubmit: (rating: number, feedback?: string) => void }) => {
     const [rating, setRating] = React.useState(0);
     const [feedback, setFeedback] = React.useState('');
 
@@ -978,7 +1226,7 @@ export const DesktopRating = ({ onSubmit }: { onSubmit: () => void }) => {
             {/* Submit Button */}
             <div className="mt-auto">
                 <button
-                    onClick={onSubmit}
+                    onClick={() => onSubmit(rating, feedback)}
                     disabled={rating === 0}
                     className="w-full bg-[#1A3A86] hover:bg-[#153075] dark:bg-blue-600 dark:hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
                 >

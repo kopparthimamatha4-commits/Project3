@@ -16,7 +16,9 @@ export const useCurrentLocation = () => {
         locationEnabled,
         setLocationEnabled,
         retryLocationUpdate,
-        loading
+        locationTrigger,
+        loading,
+        accuracy
     } = useLocation();
 
     const location: LocationState | null = useMemo(() => {
@@ -36,6 +38,7 @@ export const useCurrentLocation = () => {
     return {
         location,
         loading,
+        accuracy,
         error: null,
         isEnabled: locationEnabled,
         detectLocation: retryLocationUpdate,

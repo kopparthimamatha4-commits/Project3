@@ -7,9 +7,12 @@ export interface IUser extends Document {
   phone: string;
   password?: string;
   isVerified: boolean;
+  isOnline: boolean;
+  currentRideId?: string;
   status: 'active' | 'inactive' | 'blocked';
   createdAt: Date;
   updatedAt: Date;
+  currentLocation?: { type: string, coordinates: number[] };
   // Populated fields
   driverProfile?: any;
   riderProfile?: any;
@@ -22,10 +25,18 @@ const UserSchema = new Schema<IUser>({
   password: { type: String, required: true, select: false },
   role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
   isVerified: { type: Boolean, default: false },
+  isOnline: { type: Boolean, default: false },
+  currentRideId: { type: String },
+  currentLocation: {
+    type: { type: String, enum: ['Point'], default: 'Point' },
+    coordinates: { type: [Number], default: [0, 0] }
+  },
   status: { type: String, enum: ['active', 'inactive', 'blocked'], default: 'active' }
 }, {
   timestamps: true
 });
+
+UserSchema.index({ currentLocation: '2dsphere' });
 
 // Virtual population for Profiles (since they reference User, not vice-versa)
 UserSchema.virtual('riderProfile', {

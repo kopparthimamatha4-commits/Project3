@@ -103,6 +103,7 @@ const seedData = async () => {
         await User.create({
             _id: rider1Id,
             name: 'Rohan Sharma',
+            email: 'rohan@example.com',
             phone: '+919988776655',
             role: 'rider',
             password: passwordHash,
@@ -114,7 +115,6 @@ const seedData = async () => {
             userId: rider1Id,
             name: 'Rohan Sharma',
             profileImage: 'https://randomuser.me/api/portraits/men/32.jpg',
-            email: 'rohan.sharma@example.com',
             emergencyContact: {
                 name: 'Suresh Sharma',
                 phone: '+919876543299',
@@ -172,6 +172,7 @@ const seedData = async () => {
                 ownerType: 'vehicle',
                 ownerId: vehicle1Id,
                 type: 'RC',
+                url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
                 status: 'verified'
             },
             {
@@ -179,6 +180,7 @@ const seedData = async () => {
                 ownerType: 'vehicle',
                 ownerId: vehicle1Id,
                 type: 'INSURANCE',
+                url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
                 status: 'verified'
             }
         ]);
@@ -201,6 +203,8 @@ const seedData = async () => {
          */
         await User.create({
             _id: rider2Id,
+            name: 'Priya Singh',
+            email: 'priya@example.com',
             phone: '+919876543210',
             role: 'rider',
             password: passwordHash,
@@ -234,6 +238,8 @@ const seedData = async () => {
         // ---------------- DRIVER 1 ----------------
         await User.create({
             _id: driver1Id,
+            name: 'Vikram Malhotra',
+            email: 'vikram@example.com',
             phone: '+911122334455',
             role: 'driver',
             password: passwordHash,
@@ -256,6 +262,7 @@ const seedData = async () => {
                 ownerType: 'driver',
                 ownerId: driver1Id,
                 type: 'DL',
+                url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
                 status: 'verified'
             },
             {
@@ -263,6 +270,7 @@ const seedData = async () => {
                 ownerType: 'driver',
                 ownerId: driver1Id,
                 type: 'PCC',
+                url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
                 status: 'verified'
             }
         ]);
@@ -280,6 +288,8 @@ const seedData = async () => {
         // ---------------- DRIVER 2 ----------------
         await User.create({
             _id: driver2Id,
+            name: 'Amit Verma',
+            email: 'amit@example.com',
             phone: '+915566778899',
             role: 'driver',
             password: passwordHash,
@@ -301,6 +311,7 @@ const seedData = async () => {
             ownerType: 'driver',
             ownerId: driver2Id,
             type: 'DL',
+            url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
             status: 'verified'
         });
 
@@ -312,6 +323,7 @@ const seedData = async () => {
         await ActivityLog.create({
             userId: rider1Id,
             action: 'LOGIN',
+            entity: 'auth',
             metadata: { details: 'Login successful' },
             timestamp: new Date()
         });

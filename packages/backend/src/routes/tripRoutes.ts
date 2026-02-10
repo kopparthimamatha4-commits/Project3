@@ -3,7 +3,6 @@ import {
     createTrip,
     getTripById,
     getRiderTrips,
-    updateTripStatus,
     cancelTrip,
     rateTrip,
     getNearbyDrivers,
@@ -11,29 +10,47 @@ import {
     getTransactionById,
     generateInvoice,
     exportTrips,
-    acceptDriver,
-    driverAcceptTrip
+    driverAcceptTrip,
+    driverArrived,
+    startRide,
+    arrivedAtDestination,
+    initiatePayment,
+    confirmPayment,
+    getSystemState,
+    getEstimate,
+    getQuote
 } from '../controllers/tripController';
 
 const router = Router();
 
+// State Sync
+router.get('/state/:userId', getSystemState);
+
+// Trip Management
 // Trip Management
 router.post('/', createTrip);
-// Specific routes MUST come before parameterized routes
-router.get('/history', getRiderTrips); // Default to user ID 1
+router.post('/estimate', getEstimate);
+router.post('/quote', getQuote);
+
+// Specific Rider Routes
+router.get('/history', getRiderTrips);
 router.get('/rider/:riderId', getRiderTrips);
 router.get('/rider/:riderId/export', exportTrips);
-// Parameterized routes come after
+
+// Nearby Drivers
+router.get('/drivers/nearby', getNearbyDrivers);
+
+// Parameterized Trip Action Routes
 router.get('/:tripId', getTripById);
-router.put('/:tripId/status', updateTripStatus);
-router.post('/:tripId/accept', acceptDriver);
 router.post('/:tripId/driver-accept', driverAcceptTrip);
+router.post('/:tripId/driver-arrived', driverArrived);
+router.post('/:tripId/start', startRide);
+router.post('/:tripId/arrived', arrivedAtDestination);
+router.post('/:tripId/pay', initiatePayment);
+router.post('/:tripId/confirm-payment', confirmPayment);
 router.post('/:tripId/cancel', cancelTrip);
 router.post('/:tripId/rate', rateTrip);
 router.get('/:tripId/invoice', generateInvoice);
-
-// Drivers
-router.get('/drivers/nearby', getNearbyDrivers);
 
 // Transactions
 router.get('/transactions/user/:userId', getUserTransactions);

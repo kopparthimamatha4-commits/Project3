@@ -372,7 +372,7 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                     </div>
 
                     {/* RIGHT COLUMN: Chart Area (40-50%) */}
-                    <div className="flex-[1.2] min-h-[160px] relative w-full overflow-hidden min-w-0">
+                    <div className="flex-[1.2] min-h-[160px] relative w-full overflow-hidden min-w-[200px]">
                         <div className="absolute inset-0" style={{ width: '100%', height: '100%' }}>
                             <ResponsiveContainer width="100%" height="100%">
                                 {chartType === 'bar' ? (

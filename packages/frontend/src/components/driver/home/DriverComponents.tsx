@@ -1,6 +1,18 @@
 import React from 'react';
 import { FaPowerOff, FaMapMarkerAlt, FaStar, FaExchangeAlt, FaUser } from 'react-icons/fa';
 
+// Helper to calculate distance
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return (R * c).toFixed(1);
+};
+
 /**
  * DriverOnlineIdle
  * Initial Screen: Waiting for requests
@@ -49,17 +61,46 @@ export const DriverOnlineIdle = ({ onGoOffline }: { onGoOffline: () => void }) =
  * DriverIncomingRequest
  * Quick decision screen - Refined Minimal
  */
-export const DriverIncomingRequest = ({ request, onAccept, onReject }: any) => {
+export const DriverIncomingRequest = ({ request, onAccept, onReject, currentLocation }: any) => {
+    const [timeLeft, setTimeLeft] = React.useState(20);
+
+    const distanceAway = (currentLocation && request?.pickup?.lat && request?.pickup?.lng)
+        ? calculateDistance(currentLocation.lat, currentLocation.lng, request.pickup.lat, request.pickup.lng) + ' km'
+        : (request?.pickup?.distance || 'Nearby');
+
+    React.useEffect(() => {
+        if (timeLeft <= 0) {
+            onReject();
+            return;
+        }
+        const timer = setInterval(() => {
+            setTimeLeft((prev) => prev - 1);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [timeLeft, onReject]);
+
+    const progress = (timeLeft / 20) * 100;
+
     return (
         <div className="flex flex-col h-full bg-white dark:bg-slate-900">
+            {/* Countdown Progress Bar */}
+            <div className="h-1 w-full bg-slate-100 dark:bg-slate-800">
+                <div
+                    className="h-full bg-amber-500 transition-all duration-1000 ease-linear"
+                    style={{ width: `${progress}%` }}
+                />
+            </div>
+
             {/* Minimal Status Header */}
-            <div className="px-5 py-6 flex flex-col items-center">
+            <div className="px-5 py-4 flex flex-col items-center">
                 <div className="flex items-center gap-2 mb-1">
                     <span className="relative flex h-1.5 w-1.5">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                     </span>
-                    <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">Incoming Request</span>
+                    <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">
+                        {request?.vehicleType ? `${request.vehicleType} Request` : 'Incoming Request'} &bull; {timeLeft}s
+                    </span>
                 </div>
             </div>
 
@@ -74,7 +115,7 @@ export const DriverIncomingRequest = ({ request, onAccept, onReject }: any) => {
                         alt="Passenger"
                     />
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-none mb-1">{request?.passenger?.name || "Rider"}</h3>
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-none mb-1">{request?.rider?.name || "Rider"}</h3>
                         <div className="flex items-center gap-1.5">
                             <span className="text-[10px] font-medium text-slate-500">{request?.passenger?.rating || "4.8"}★</span>
                             <span className="text-[10px] text-slate-300">•</span>
@@ -103,7 +144,7 @@ export const DriverIncomingRequest = ({ request, onAccept, onReject }: any) => {
                             <div className="flex-1">
                                 <div className="flex items-center justify-between mb-0.5">
                                     <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Pickup</span>
-                                    <span className="text-xs font-mono text-emerald-600 font-bold bg-emerald-50 px-1.5 rounded">{request?.pickup?.distance}</span>
+                                    <span className="text-xs font-mono text-emerald-600 font-bold bg-emerald-50 px-1.5 rounded">{distanceAway}</span>
                                 </div>
                                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug">
                                     {request?.pickup?.address}
@@ -142,7 +183,7 @@ export const DriverIncomingRequest = ({ request, onAccept, onReject }: any) => {
                         className="h-10 flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 border border-red-200 text-slate-500 rounded-lg text-sm font-semibold transition-colors"
                     >
                         <span className="text-lg leading-none">&times;</span>
-                        <span>Cancel</span>
+                        <span>Reject</span>
                     </button>
 
                     {/* Accept Button - Emerald (Sidebar Hover Color) */}
@@ -163,14 +204,6 @@ export const DriverIncomingRequest = ({ request, onAccept, onReject }: any) => {
  * Driver En-Route Screen
  */
 export const DriverPickupNavigation = ({ ride, onNavigate, onCall, onMessage, onCancel, onArrive }: any) => {
-    // Auto-advance for testing
-    React.useEffect(() => {
-        const timer = setTimeout(() => {
-            onArrive();
-        }, 5000);
-        return () => clearTimeout(timer);
-    }, [onArrive]);
-
     return (
         <div className="flex flex-col h-full bg-white dark:bg-slate-900">
             {/* 1. Status Label - Minimal */}
@@ -199,12 +232,12 @@ export const DriverPickupNavigation = ({ ride, onNavigate, onCall, onMessage, on
                         <p className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">{ride?.pickup?.address}</p>
                     </div>
 
-                    {/* Temporary Dev Button */}
+                    {/* Dev Button: Simulate Arrival (Keep for manual testing if needed, but remove auto) */}
                     <button
                         onClick={onArrive}
                         className="mt-12 px-5 py-1.5 bg-slate-100 text-slate-400 rounded-full text-[10px] font-bold hover:bg-emerald-50 hover:text-emerald-600 transition-colors"
                     >
-                        Auto-advancing in 5s...
+                        Simulate Arrival (Dev)
                     </button>
                 </div>
             </div>
@@ -241,16 +274,6 @@ export const DriverPickupNavigation = ({ ride, onNavigate, onCall, onMessage, on
  */
 export const DriverOTPVerification = ({ onVerify, onCancel }: any) => {
     const [otp, setOtp] = React.useState<string[]>(new Array(4).fill(""));
-
-    // Auto-advance for testing
-    React.useEffect(() => {
-        const timer = setTimeout(() => {
-            const dummyOtp = "1234";
-            setOtp(dummyOtp.split(""));
-            onVerify(dummyOtp);
-        }, 5000);
-        return () => clearTimeout(timer);
-    }, [onVerify]);
 
     const handleChange = (element: HTMLInputElement, index: number) => {
         if (isNaN(Number(element.value))) return false;
@@ -299,7 +322,6 @@ export const DriverOTPVerification = ({ onVerify, onCancel }: any) => {
                         );
                     })}
                 </div>
-                <p className="text-[10px] text-emerald-500 font-bold animate-pulse">Auto-verifying in 5s...</p>
             </div>
 
             {/* 3. Bottom Actions */}
@@ -326,14 +348,6 @@ export const DriverOTPVerification = ({ onVerify, onCancel }: any) => {
  * Step 6: Ride in Progress
  */
 export const DriverRideInProgress = ({ ride, onComplete, onCall, onHelp }: any) => {
-    // Auto-advance for testing
-    React.useEffect(() => {
-        const timer = setTimeout(() => {
-            onComplete();
-        }, 5000);
-        return () => clearTimeout(timer);
-    }, [onComplete]);
-
     return (
         <div className="flex flex-col h-full bg-white dark:bg-slate-900">
             {/* Header */}
@@ -364,9 +378,9 @@ export const DriverRideInProgress = ({ ride, onComplete, onCall, onHelp }: any) 
 
                     <button
                         onClick={onComplete}
-                        className="mt-12 opacity-50 text-[10px] uppercase font-bold text-slate-400 hover:text-emerald-500"
+                        className="mt-12 opacity-50 text-[10px] uppercase font-bold text-slate-400 hover:text-emerald-500 border border-slate-200 px-3 py-1 rounded-full"
                     >
-                        [Dev: Simulate Arrival in 5s]
+                        [Dev: End Ride]
                     </button>
                 </div>
             </div>
@@ -393,14 +407,6 @@ export const DriverRideInProgress = ({ ride, onComplete, onCall, onHelp }: any) 
  * Step 7: Arrived at Destination
  */
 export const DriverArrivedDestination = ({ ride, onProceedToPayment }: any) => {
-    // Auto-advance
-    React.useEffect(() => {
-        const timer = setTimeout(() => {
-            onProceedToPayment();
-        }, 5000);
-        return () => clearTimeout(timer);
-    }, [onProceedToPayment]);
-
     return (
         <div className="flex flex-col h-full bg-white dark:bg-slate-900">
             <div className="flex-1 flex flex-col items-center justify-center">
@@ -413,7 +419,12 @@ export const DriverArrivedDestination = ({ ride, onProceedToPayment }: any) => {
                 <div className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">₹{ride?.fare || "0"}</div>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">{ride?.paymentType || "CASH"}</p>
 
-                <p className="mt-12 text-[10px] text-emerald-500 font-bold animate-pulse">Proceeding to payment in 5s...</p>
+                <button
+                    onClick={onProceedToPayment}
+                    className="mt-12 px-6 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-lg shadow-emerald-500/30 hover:bg-emerald-700 transition-colors"
+                >
+                    Request Payment
+                </button>
             </div>
         </div>
     );
@@ -425,14 +436,6 @@ export const DriverArrivedDestination = ({ ride, onProceedToPayment }: any) => {
  */
 export const DriverPaymentConfirmation = ({ ride, onConfirm }: any) => {
     const [method, setMethod] = React.useState('cash');
-
-    // Auto-advance
-    React.useEffect(() => {
-        const timer = setTimeout(() => {
-            onConfirm();
-        }, 5000);
-        return () => clearTimeout(timer);
-    }, [onConfirm]);
 
     return (
         <div className="flex flex-col h-full bg-white dark:bg-slate-900">
@@ -471,7 +474,6 @@ export const DriverPaymentConfirmation = ({ ride, onConfirm }: any) => {
                 >
                     Confirm Payment
                 </button>
-                <p className="text-center mt-3 text-[10px] text-slate-400">Auto-confirming in 5s...</p>
             </div>
         </div>
     );

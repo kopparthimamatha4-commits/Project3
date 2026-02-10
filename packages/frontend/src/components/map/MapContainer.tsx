@@ -18,6 +18,7 @@ interface MapContainerProps {
     showZoomControls?: boolean;
     nearbyDrivers?: { lat: number; lng: number }[];
     theme?: 'driver' | 'rider';
+    accuracy?: number | null;
 }
 
 export const MapContainer: React.FC<MapContainerProps> = ({
@@ -29,12 +30,17 @@ export const MapContainer: React.FC<MapContainerProps> = ({
     showZoomControls = false,
     nearbyDrivers = [],
     theme = 'driver',
-    driverLocation // Pass through
+    driverLocation,
+    accuracy
 }) => {
-    // Default to Hyderabad
+    // Default to Pickup, then Dropoff, then Hyderabad
     const center: [number, number] = startLocation
         ? [startLocation.lat, startLocation.lng]
-        : [17.3850, 78.4867];
+        : pickup
+            ? [pickup.lat, pickup.lng]
+            : dropoff
+                ? [dropoff.lat, dropoff.lng]
+                : [17.3850, 78.4867];
 
     return (
         <div className={className}>
@@ -48,6 +54,7 @@ export const MapContainer: React.FC<MapContainerProps> = ({
                 showSurge={false}
                 nearbyDrivers={nearbyDrivers}
                 theme={theme}
+                accuracy={accuracy}
             />
         </div>
     );

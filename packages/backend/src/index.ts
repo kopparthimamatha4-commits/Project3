@@ -21,18 +21,21 @@ io.on('connection', (socket) => {
 
     // Join trip room
     socket.on('join-trip', (tripId: string) => {
-        socket.join(`trip-${tripId}`);
-        console.log(`Socket ${socket.id} joined trip-${tripId}`);
+        socket.join(`ride-${tripId}`);
+        console.log(`Socket ${socket.id} joined ride-${tripId}`);
     });
 
     // Driver location updates
-    socket.on('driver-location-update', (data: { tripId: string; location: { lat: number; lng: number } }) => {
-        io.to(`trip-${data.tripId}`).emit('driver-location', data.location);
+    socket.on('update-location', (data: { rideId: string; driverId: string; location: { lat: number; lng: number } }) => {
+        // Broadcast to the specific ride room
+        if (data.rideId) {
+            io.to(`ride-${data.rideId}`).emit('DRIVER_LOCATION_UPDATE', data.location);
+        }
     });
 
     // Trip status updates
     socket.on('trip-status-update', (data: { tripId: string; status: string; eta?: number }) => {
-        io.to(`trip-${data.tripId}`).emit('trip-status', data);
+        io.to(`ride-${data.tripId}`).emit('trip-status', data);
     });
 
     socket.on('disconnect', () => {

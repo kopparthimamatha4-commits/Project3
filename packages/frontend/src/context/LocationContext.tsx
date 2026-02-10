@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { api } from '@/services/api';
 
 interface LocationContextType {
@@ -10,6 +10,7 @@ interface LocationContextType {
     locationName: string;
     locationAddress: string;
     loading: boolean;
+    accuracy?: number | null;
 }
 
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
@@ -17,10 +18,20 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
 export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [locationEnabled, setLocationEnabled] = useState(true);
     const [locationTrigger, setLocationTrigger] = useState(0);
-    const [currentLocation, setCurrentLocation] = useState<{ lat: number, lng: number } | null>(null);
+    const [currentLocation, setCurrentLocation] = useState<{ lat: number, lng: number } | null>(() => {
+        if (typeof window !== 'undefined') {
+            const cached = localStorage.getItem('last_known_location');
+            if (cached) try { return JSON.parse(cached); } catch (e) { return null; }
+        }
+        return null;
+    });
+    const [accuracy, setAccuracy] = useState<number | null>(null);
     const [locationName, setLocationName] = useState<string>("Locating...");
     const [locationAddress, setLocationAddress] = useState<string>("");
     const [loading, setLoading] = useState(false);
+
+    // Throttle address fetching
+    const lastFetchTime = useRef<number>(0);
 
     const retryLocationUpdate = () => {
         if (locationEnabled) {
@@ -60,30 +71,57 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             return;
         }
 
-        setLoading(true);
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const { latitude, longitude } = position.coords;
-                setCurrentLocation({
-                    lat: latitude,
-                    lng: longitude
-                });
+        let watchId: number;
 
-                // Fetch address
-                fetchAddress(latitude, longitude);
-                setLoading(false);
-            },
-            (error) => {
-                console.warn("Location fetch error", error);
-                setLocationName("Location Error");
-                setLoading(false);
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 5000,
-                maximumAge: 0
-            }
-        );
+        const startWatching = (highAccuracy: boolean) => {
+            console.log(`📡 Starting Location Watch (HighAccuracy: ${highAccuracy})`);
+            setLoading(true);
+
+            return navigator.geolocation.watchPosition(
+                (position) => {
+                    const { latitude, longitude, accuracy: acc } = position.coords;
+                    console.log(`📍 Location Updated: ${latitude}, ${longitude} (Acc: ${acc}m)`);
+
+                    const newLocation = { lat: latitude, lng: longitude };
+                    setCurrentLocation(newLocation);
+                    setAccuracy(acc);
+
+                    // Cache for next session to avoid "Hyderabad" jump
+                    localStorage.setItem('last_known_location', JSON.stringify(newLocation));
+
+                    const now = Date.now();
+                    if (now - lastFetchTime.current > 7000) {
+                        fetchAddress(latitude, longitude);
+                        lastFetchTime.current = now;
+                    }
+                    setLoading(false);
+                },
+                (error) => {
+                    console.warn(`❌ Location error (HighAccuracy: ${highAccuracy}):`, error.message);
+
+                    // If high accuracy failed/timed out, try lower accuracy once
+                    if (highAccuracy && (error.code === 3 || error.code === 1)) {
+                        console.log("🔄 Retrying with lower accuracy...");
+                        navigator.geolocation.clearWatch(watchId);
+                        watchId = startWatching(false);
+                    } else if (!currentLocation) {
+                        setLocationName("Location Error");
+                    }
+                    setLoading(false);
+                },
+                {
+                    enableHighAccuracy: highAccuracy,
+                    timeout: highAccuracy ? 8000 : 15000,
+                    maximumAge: 0
+                }
+            );
+        };
+
+        watchId = startWatching(true);
+
+        return () => {
+            if (watchId) navigator.geolocation.clearWatch(watchId);
+        };
 
     }, [locationEnabled, locationTrigger]);
 
@@ -96,7 +134,8 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             currentLocation,
             locationName,
             locationAddress,
-            loading
+            loading,
+            accuracy
         }}>
             {children}
         </LocationContext.Provider>
