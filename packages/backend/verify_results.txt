@@ -1,0 +1,22 @@
+[dotenv@17.2.3] injecting env (6) from .env -- tip: G‹÷n+≈  enable debug logging with { debug: true }
+--- =É¢Ìn+≈ Final Remote Asset Verification ---
+
+=ÉÊÒ User: Amit Patel [DRIVER]
+   =É≈· Profile Pic: https://res.cloudinary.com/ddtb2mcuv/image/upload/v1771230478/uploads/drivers/amit_patel/profile/AmitPatelProfilePic_1771230478689.png
+
+=ÉÊÒ User: Priya Sharma [RIDER]
+   =É≈· Profile Pic: https://res.cloudinary.com/ddtb2mcuv/image/upload/v1771230468/uploads/riders/priya_sharma/profile/priyaSharmaProfilePic_1771230468024.png
+   =É‹˘ Vehicles (2):
+      - Hyundai Verna: DocID 6992d509c405659a17be1b3a
+      - Tata Nexon: DocID 6992d50cc405659a17be1b3d
+
+=ÉÊÒ User: Rajesh Kumar [RIDER]
+   =É≈· Profile Pic: https://res.cloudinary.com/ddtb2mcuv/image/upload/v1771230459/uploads/riders/rajesh_kumar/profile/RajeshKumarProfilePic_1771230452163.png
+   =É‹˘ Vehicles (2):
+      - Honda City: DocID 6992d500c405659a17be1b31
+      - Maruti Swift: DocID 6992d503c405659a17be1b34
+
+=ÉÊÒ User: Vikram Singh [DRIVER]
+   =É≈· Profile Pic: https://res.cloudinary.com/ddtb2mcuv/image/upload/v1771230476/uploads/drivers/vikram_singh/profile/VikramSinghProfilePic_1771230476472.png
+
+--- G£‡ Verification Complete ---

@@ -18,17 +18,34 @@ type Step = 'role' | 'form' | 'success' | 'loading';
 export default function SignupPage() {
     const router = useRouter();
     const { setUser, setProfile } = useAuth();
-    const [step, setStep] = useState<Step>('loading');
+    const [step, setStep] = useState<Step>(() => {
+        if (typeof window !== 'undefined') {
+            const params = new URLSearchParams(window.location.search);
+            const role = params.get('role');
+            if (role && ['rider', 'driver', 'admin'].includes(role)) return 'form';
+            return 'role';
+        }
+        return 'loading';
+    });
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const [selectedRole, setSelectedRole] = useState<UserRole | undefined>();
+    const [selectedRole, setSelectedRole] = useState<UserRole | undefined>(() => {
+        if (typeof window !== 'undefined') {
+            const params = new URLSearchParams(window.location.search);
+            const role = params.get('role') as UserRole;
+            if (role && ['rider', 'driver', 'admin'].includes(role)) return role;
+        }
+        return undefined;
+    });
+    const [pendingAuth, setPendingAuth] = useState<{ user: any, profile: any } | null>(null);
 
     useEffect(() => {
-        if (!router.isReady) return;
+        if (step === 'success') return;
 
-        // Auto-redirect if already logged in
-        const token = localStorage.getItem('token');
-        const userStr = localStorage.getItem('user');
-        if (token && userStr) {
+        // Auto-redirect if already logged in - check immediately
+        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+        const userStr = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+
+        if (token && userStr && router.isReady) {
             try {
                 const user = JSON.parse(userStr);
                 const role = user.role || 'rider';
@@ -48,6 +65,8 @@ export default function SignupPage() {
             }
         }
 
+        if (!router.isReady) return;
+
         if (router.query.role) {
             const role = router.query.role as UserRole;
             if (['rider', 'driver', 'admin'].includes(role)) {
@@ -57,11 +76,7 @@ export default function SignupPage() {
                 if (step !== 'form') {
                     setStep('form');
                 }
-            } else {
-                if (step !== 'role') setStep('role');
             }
-        } else {
-            if (step !== 'role') setStep('role');
         }
     }, [router.isReady, router.query, selectedRole, step]);
 
@@ -257,6 +272,28 @@ export default function SignupPage() {
         return nextErrors;
     };
 
+    const handleSuccessRedirect = () => {
+        if (!pendingAuth) return;
+
+        if (pendingAuth.user) {
+            setUser(pendingAuth.user);
+            setProfile(pendingAuth.profile);
+        }
+
+        const role = selectedRole;
+        const dashboardRoutes = {
+            rider: '/rider/dashboard',
+            driver: '/driver/dashboard',
+            admin: '/admin'
+        } as const;
+
+        if (role && dashboardRoutes[role as keyof typeof dashboardRoutes]) {
+            router.push(dashboardRoutes[role as keyof typeof dashboardRoutes]);
+        } else {
+            router.push('/rider/dashboard');
+        }
+    };
+
     const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const validationErrors = validate();
@@ -293,28 +330,8 @@ export default function SignupPage() {
                     authService.storeAuthData(token, response.user, response.profile);
                 }
 
+                setPendingAuth({ user: response.user, profile: response.profile });
                 setStep('success');
-
-                setTimeout(() => {
-                    // Update global state only when ready to redirect
-                    if (response.user) {
-                        setUser(response.user);
-                        setProfile(response.profile);
-                    }
-
-                    const role = selectedRole;
-                    const dashboardRoutes = {
-                        rider: '/rider/dashboard',
-                        driver: '/driver/dashboard',
-                        admin: '/admin'
-                    } as const;
-
-                    if (role && dashboardRoutes[role as keyof typeof dashboardRoutes]) {
-                        router.push(dashboardRoutes[role as keyof typeof dashboardRoutes]);
-                    } else {
-                        router.push('/rider/dashboard');
-                    }
-                }, 5000);
 
             } else {
                 setStatus({
@@ -331,7 +348,7 @@ export default function SignupPage() {
                 });
                 setTimeout(() => {
                     router.push('/login');
-                }, 1500);
+                }, 1000);
             } else {
                 setStatus({
                     type: 'error',
@@ -679,7 +696,8 @@ export default function SignupPage() {
                         <AuthSuccess
                             message="Signup successful"
                             subMessage="Welcome to D-Drive!"
-                            duration={5}
+                            duration={1.5}
+                            onComplete={handleSuccessRedirect}
                         />
                     )}
                 </div>

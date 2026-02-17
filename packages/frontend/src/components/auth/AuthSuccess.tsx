@@ -5,66 +5,75 @@ interface AuthSuccessProps {
     message: string;
     subMessage?: string;
     duration?: number; // Duration in seconds
+    onComplete?: () => void;
 }
 
-export const AuthSuccess: React.FC<AuthSuccessProps> = ({ message, subMessage, duration = 5 }) => {
+export const AuthSuccess: React.FC<AuthSuccessProps> = ({ message, subMessage, duration = 2, onComplete }) => {
     const [showCheck, setShowCheck] = useState(false);
-    const [timeLeft, setTimeLeft] = useState(duration);
+
+    // We use a finer-grained progress for smoother animation, but display integers for text
+    const [progress, setProgress] = useState(0);
 
     useEffect(() => {
-        console.log('[AuthSuccess] Mounted');
-        // Delay checkmark animation slightly for better effect
-        const timer = setTimeout(() => setShowCheck(true), 200);
+        // Animate checkmark in
+        const timer = setTimeout(() => setShowCheck(true), 100);
         return () => clearTimeout(timer);
     }, []);
 
     useEffect(() => {
-        // Countdown timer
-        if (timeLeft <= 0) return;
+        const startTime = Date.now();
+        const durationMs = duration * 1000;
 
-        const interval = setInterval(() => {
-            setTimeLeft((prev) => prev - 1);
-        }, 1000);
+        const updateProgress = () => {
+            const now = Date.now();
+            const elapsed = now - startTime;
+            const newProgress = Math.min((elapsed / durationMs) * 100, 100);
 
-        return () => clearInterval(interval);
-    }, [timeLeft]);
+            setProgress(newProgress);
+
+            if (elapsed >= durationMs) {
+                if (onComplete) onComplete();
+            } else {
+                requestAnimationFrame(updateProgress);
+            }
+        };
+
+        const animationId = requestAnimationFrame(updateProgress);
+
+        return () => cancelAnimationFrame(animationId);
+    }, [duration]); // Removed onComplete from dependency to avoid re-triggering logic if function reference changes
 
     return (
         <div className="flex flex-col items-center justify-center py-8 px-4 text-center h-full min-h-[400px]">
-            {/* Animated Success Checkmark - Clean Design */}
+            {/* Animated Success Checkmark */}
             <div className="relative mb-8">
                 <div className={`transition-all duration-700 ease-out cubic-bezier(0.34, 1.56, 0.64, 1) ${showCheck ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}`}>
-                    <Check size={96} className="text-emerald-500 stroke-[3] drop-shadow-sm" strokeLinecap="round" strokeLinejoin="round" />
+                    <div className="w-24 h-24 rounded-full bg-emerald-100 flex items-center justify-center mb-4 mx-auto">
+                        <Check size={48} className="text-emerald-600 stroke-[3]" />
+                    </div>
                 </div>
             </div>
 
             {/* Success message */}
-            <h2 className="text-3xl font-bold text-slate-800 mb-3 tracking-tight animate-in fade-in slide-in-from-bottom-4 duration-500 delay-300">
+            <h2 className="text-3xl font-bold text-slate-800 mb-2 tracking-tight animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200 fill-mode-forwards opacity-0" style={{ animationFillMode: 'forwards' }}>
                 {message}
             </h2>
 
             {subMessage && (
-                <p className="text-slate-600 font-medium text-base animate-in fade-in slide-in-from-bottom-2 duration-700 delay-500 mb-6">
+                <p className="text-slate-600 font-medium text-base animate-in fade-in slide-in-from-bottom-2 duration-500 delay-300 fill-mode-forwards opacity-0" style={{ animationFillMode: 'forwards' }}>
                     {subMessage}
                 </p>
             )}
 
-            {/* Countdown Text */}
-            <p className="text-slate-500 text-sm font-medium animate-in fade-in duration-700 delay-700">
-                Redirecting in <span className="text-emerald-600 font-bold text-lg mx-1">{timeLeft}</span> seconds...
-            </p>
-
-            {/* Loading bar */}
-            <div className="mt-4 w-64 max-w-full animate-in fade-in duration-700 delay-700">
-                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden shadow-inner">
+            {/* Simple Loading Bar */}
+            <div className="mt-8 w-48 max-w-full animate-in fade-in duration-700 delay-500 fill-mode-forwards opacity-0" style={{ animationFillMode: 'forwards' }}>
+                <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
                     <div
-                        className="h-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-500 rounded-full"
-                        style={{
-                            width: `${(timeLeft / duration) * 100}%`,
-                            transition: 'width 1s linear'
-                        }}
-                    ></div>
+                        className="h-full bg-emerald-500 rounded-full transition-all duration-75 ease-linear"
+                        style={{ width: `${progress}%` }}
+                    />
                 </div>
+                <p className="text-slate-400 text-xs mt-2 font-medium">Redirecting...</p>
             </div>
         </div>
     );

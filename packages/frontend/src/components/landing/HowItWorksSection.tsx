@@ -31,10 +31,10 @@ export const HowItWorksSection: React.FC = () => {
     ];
 
     return (
-        <section className="py-12 bg-white dark:bg-slate-950">
+        <section className="py-10 bg-white dark:bg-slate-950">
             <div className="max-w-7xl mx-auto px-6">
-                <div className="text-center mb-16">
-                    <h2 className="text-4xl font-black text-[#1E3A8A] mb-4 tracking-tighter">
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl md:text-4xl font-semibold text-[#1E3A8A] mb-4 tracking-tight">
                         How It Works
                     </h2>
                     <p className="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">

@@ -14,7 +14,8 @@ import { io } from 'socket.io-client';
 import { api } from '@/services/api';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useAuth } from '@/context/AuthContext';
-import { DriverOnlineIdle, DriverIncomingRequest, DriverPickupNavigation, DriverOTPVerification, DriverRideInProgress, DriverArrivedDestination, DriverPaymentConfirmation, DriverRideCompleted } from '@/components/driver/home/DriverComponents';
+import { socketService } from '@/services/socket';
+import { DriverOnlineIdle, DriverIncomingRequest, DriverArrivedDestination, DriverPaymentConfirmation, DriverRideCompleted, DriverActiveTrip } from '@/components/driver/home/DriverComponents';
 
 // --- Types ---
 type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav' | 'arrived_pickup' | 'otp_verification' | 'in_progress' | 'arrived_destination' | 'payment' | 'completed';
@@ -23,6 +24,17 @@ type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav
 
 
 const DUMMY_DRIVER_LOC = { lat: 17.4400, lng: 78.3800, name: "Madhapur, Hyderabad" }; // Nearby
+
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return (R * c).toFixed(1);
+};
 
 export default function DriverDashboard() {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -106,42 +118,82 @@ export default function DriverDashboard() {
     useEffect(() => {
         if (!user) return;
 
-        const newSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://127.0.0.1:4001');
+        // Use the singleton socket service which handles Auth Token
+        const newSocket = socketService.connect();
         setSocket(newSocket);
 
-        // Authenticate socket if needed
-        newSocket.emit('join-driver-room', user.id);
+        const onConnect = () => {
+            console.log("[Dashboard] Socket connected, registering driver...", user.id);
+            // We still emit this so TripService tracks the socket ID mapping
+            newSocket.emit('register-driver', user);
+        };
 
-        newSocket.on('new-trip-available', (trip: any) => {
+        if (newSocket.connected) {
+            onConnect();
+        } else {
+            newSocket.on('connect', onConnect);
+        }
+
+        const onNewRide = (trip: any) => {
             if (status !== 'online') return;
 
+            console.log("[Dashboard] Adding New Ride Request:", trip);
+            // Verify if trip has rider info
+            const rider = trip.rider || {};
+
             const formattedRide = {
-                rideId: trip.id,
+                rideId: trip._id,
                 passenger: {
-                    name: "Rahul",
-                    rating: 4.8,
-                    image: "/rider-app-assets/user-avatar.png",
-                    isVerified: true
+                    name: rider.name || "Rider",
+                    rating: rider.rating || 5.0,
+                    image: rider.profileImage || "/rider-app-assets/user-avatar.png",
+                    isVerified: rider.isVerified || false,
+                    phone: rider.phone
                 },
-                pickup: { address: trip.pickup.address, distance: "0.8 km" },
-                dropoff: { address: trip.dropoff.address },
+                pickup: {
+                    address: trip.pickup.address || trip.pickup.name,
+                    lat: trip.pickup.lat,
+                    lng: trip.pickup.lng,
+                    distance: `${(trip.distance || 0).toFixed(1)} km`
+                },
+                dropoff: {
+                    address: trip.dropoff.address || trip.dropoff.name,
+                    lat: trip.dropoff.lat,
+                    lng: trip.dropoff.lng
+                },
                 fare: trip.fare,
-                distance: `${trip.distanceKm || trip.distance} km`,
-                duration: `${trip.estimatedArrivalMins || trip.duration} mins`,
+                distance: `${(trip.distance || 0).toFixed(1)} km`,
+                duration: `${(trip.duration || 0).toFixed(0)} mins`,
                 otp: trip.otp,
-                type: 'Rapid',
-                vehicleType: 'Auto',
-                transmission: 'Automatic', // Added transmission
-                notes: 'Please come to the main gate.',
+                type: 'Ride',
+                vehicleType: trip.vehicleType,
+                transmission: trip.transmission || 'Auto',
+                notes: trip.notes || '',
                 ...trip
             };
 
             setRide(formattedRide);
             setStatus('request');
-        });
+        };
+
+        const onRideTaken = (data: { rideId: string }) => {
+            // If another driver took it, clear it
+            setRide((prev: any) => {
+                if (prev && prev.rideId === data.rideId) {
+                    setStatus('online');
+                    return null;
+                }
+                return prev;
+            });
+        };
+
+        newSocket.on('NEW_RIDE_REQUEST', onNewRide);
+        newSocket.on('RIDE_TAKEN', onRideTaken);
 
         return () => {
-            newSocket.disconnect();
+            newSocket.off('connect', onConnect);
+            newSocket.off('NEW_RIDE_REQUEST', onNewRide);
+            newSocket.off('RIDE_TAKEN', onRideTaken);
         };
     }, [status, user]);
 
@@ -181,8 +233,26 @@ export default function DriverDashboard() {
 
     const handleAcceptRide = async () => {
         if (!ride) return;
-        // Call API to accept
-        setStatus('pickup_nav');
+        try {
+            const res = await api.post(`/trips/${ride.rideId}/driver-accept`, {
+                driverInfo: {
+                    location: realLocation
+                }
+            });
+
+            if (res || res.status === 'DRIVER_ACCEPTED') {
+                setStatus('pickup_nav');
+            } else {
+                console.error("Failed to accept ride", res);
+                setStatus('online');
+                setRide(null);
+            }
+        } catch (err) {
+            console.error("Error accepting ride:", err);
+            // fallback for now
+            setStatus('online');
+            setRide(null);
+        }
     };
 
     const handleRejectRide = () => {
@@ -256,7 +326,7 @@ export default function DriverDashboard() {
             case 'offline':
             case 'online':
             case 'searching': return 'idle'; // State 1: Only Driver Icon
-            case 'request': return 'driver_accepted'; // State 2: Request (Driver -> Pickup Route)
+            case 'request': return 'incoming_request'; // State 2: Request (No Route, Just Points)
             case 'pickup_nav': return 'driver_en_route'; // State 4: En Route (Driver -> Pickup)
             case 'arrived_pickup': return 'driver_arrived'; // State 5: Arrived
             case 'otp_verification': return 'driver_arrived'; // State 6: OTP (Static at Pickup)
@@ -318,50 +388,43 @@ export default function DriverDashboard() {
 
                         {/* ONLINE (IDLE) STATE - New Component */}
                         {status === 'online' && !ride && (
-                            // Wrap with onclick to simulate request for dev
-                            <div className="h-full cursor-pointer" onClick={handleDevSimulateRequest} title="Click to simulate request">
+                            <div className="h-full">
                                 <DriverOnlineIdle onGoOffline={handleGoOffline} />
                             </div>
                         )}
 
                         {/* INCOMING REQUEST - New Component */}
                         {status === 'request' && ride && (
-                            <DriverIncomingRequest
-                                request={ride}
+                            <IncomingRequestPanel
+                                key={ride.rideId}
+                                ride={{
+                                    ...ride,
+                                    pickup: {
+                                        ...ride.pickup,
+                                        distance: `${calculateDistance(currentLoc.lat, currentLoc.lng, ride.pickup.lat, ride.pickup.lng)} km`
+                                    }
+                                }}
                                 onAccept={handleAcceptRide}
-                                onReject={handleRejectRide}
+                                onDecline={handleRejectRide}
                             />
                         )}
 
                         {/* ACTIVE TRIP - Keep existing controls for now */}
 
-                        {/* NAVIGATE TO PICKUP - New Component */}
-                        {status === 'pickup_nav' && ride && (
-                            <DriverPickupNavigation
+                        {/* ACTIVE TRIP - Unified Component */}
+                        {['pickup_nav', 'arrived_pickup', 'otp_verification', 'in_progress'].includes(status) && ride && (
+                            <DriverActiveTrip
                                 ride={ride}
-                                onNavigate={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${ride.pickup.address}`, '_blank')}
+                                status={status}
+                                currentLocation={currentLoc}
+                                onNavigate={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${status === 'in_progress' ? `${ride.dropoff.lat},${ride.dropoff.lng}` : `${ride.pickup.lat},${ride.pickup.lng}`}`, '_blank')}
                                 onCall={handleContact}
                                 onMessage={() => { }}
                                 onCancel={handleCancelRide}
                                 onArrive={handleConfirmArrival}
-                            />
-                        )}
-
-                        {/* OTP VERIFICATION - New Component */}
-                        {(status === 'otp_verification' || status === 'arrived_pickup') && ride && (
-                            <DriverOTPVerification
-                                onVerify={handleVerifyOtp}
-                                onCancel={handleCancelRide}
-                            />
-                        )}
-
-                        {/* ACTIVE TRIP - In Progress */}
-                        {status === 'in_progress' && ride && (
-                            <DriverRideInProgress
-                                ride={ride}
-                                onCall={handleContact}
-                                onHelp={() => { }}
-                                onComplete={() => setStatus('arrived_destination')}
+                                onStartRide={(otp: string) => handleVerifyOtp(otp)}
+                                onCompleteRide={() => setStatus('arrived_destination')}
+                                onHelp={() => alert("SOS Triggered")}
                             />
                         )}
 

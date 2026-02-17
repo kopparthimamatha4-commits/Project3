@@ -21,9 +21,11 @@ export default function LoginPage() {
     const [step, setStep] = useState<Step>('loading');
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [selectedRole, setSelectedRole] = useState<UserRole | undefined>();
+    const [pendingAuth, setPendingAuth] = useState<{ user: any, profile: any } | null>(null);
 
     useEffect(() => {
         if (!router.isReady) return;
+        if (step === 'success') return;
 
         if (router.query.role) {
             const role = router.query.role as UserRole;
@@ -160,6 +162,23 @@ export default function LoginPage() {
         return nextErrors;
     };
 
+    const handleSuccessRedirect = () => {
+        if (!pendingAuth) return;
+
+        console.log('[Login] Executing success redirect');
+        setUser(pendingAuth.user);
+        setProfile(pendingAuth.profile);
+
+        const userRole = pendingAuth.user.role || 'rider';
+        const dashboardRoutes: Record<string, string> = {
+            rider: '/rider/dashboard',
+            driver: '/driver/dashboard',
+            admin: '/admin'
+        };
+
+        router.push(dashboardRoutes[userRole] || '/rider/dashboard');
+    };
+
     const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const validationErrors = validate();
@@ -177,7 +196,8 @@ export default function LoginPage() {
             if (values.loginMethod === 'password') {
                 const response = await authService.loginWithPassword(
                     values.email.trim(),
-                    values.password.trim()
+                    values.password.trim(),
+                    selectedRole
                 );
                 console.log('[Login] API Response received:', response);
 
@@ -189,26 +209,8 @@ export default function LoginPage() {
 
                 setStatus({ type: 'idle' });
                 console.log('[Login] Setting step to SUCCESS');
+                setPendingAuth({ user: response.user, profile: response.profile });
                 setStep('success');
-
-                // CRITICAL: Use actual user role from backend, NOT the selected role from UI
-                const userRole = response.user?.role || 'rider';
-                const dashboardRoutes: Record<string, string> = {
-                    rider: '/rider/dashboard',
-                    driver: '/driver/dashboard',
-                    admin: '/admin'
-                };
-
-                console.log(`[Login] Scheduling redirect to ${dashboardRoutes[userRole]} in 5000ms`);
-                setTimeout(() => {
-                    console.log('[Login] Executing delayed redirect updates...');
-                    // Update global state only when ready to redirect
-                    setUser(response.user);
-                    setProfile(response.profile);
-
-                    router.push(dashboardRoutes[userRole] || '/rider/dashboard');
-                }, 5000);
-
             }
             // OTP flow is handled inline via handleSendOtpInline
         } catch (error: any) {
@@ -241,7 +243,6 @@ export default function LoginPage() {
             });
         } finally {
             // Only turn off loading if we are NOT in success state
-            // Actually, for simplicity, we can turn it off, as 'success' step hides the form anyway.
             console.log('[Login] Finally block - stopping specific loading state');
             setLoading(false);
         }
@@ -275,20 +276,8 @@ export default function LoginPage() {
                 authService.storeAuthData(response.token, response.user, response.profile);
 
                 setStatus({ type: 'idle' });
+                setPendingAuth({ user: response.user, profile: response.profile });
                 setStep('success');
-
-                const roleToRedirect = response.user.role || 'rider';
-                const dashboardRoutes: Record<string, string> = {
-                    rider: '/rider/dashboard',
-                    driver: '/driver/dashboard',
-                    admin: '/admin'
-                };
-
-                setTimeout(() => {
-                    // Update global state only when ready to redirect
-                    setUser(response.user);
-                    router.push(dashboardRoutes[roleToRedirect] || '/rider/dashboard');
-                }, 5000);
             } else {
                 setStatus({ type: 'error', message: response.message || 'Login failed' });
             }
@@ -594,13 +583,12 @@ export default function LoginPage() {
                         </div>
                     )}
 
-
-
                     {step === 'success' && (
                         <AuthSuccess
                             message="Login successful"
                             subMessage="Welcome back!"
-                            duration={5}
+                            duration={1.5}
+                            onComplete={handleSuccessRedirect}
                         />
                     )}
 

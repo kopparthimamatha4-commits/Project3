@@ -6,6 +6,7 @@ import DriverProfile from '../models/DriverProfile';
 import Trip from '../models/Trip';
 import Earning from '../models/Earning';
 import Document from '../models/Document';
+import { uploadDocument } from '../utils/cloudinaryUtils';
 
 // Helper to get User ID
 const getUserId = (req: Request): string | null => {
@@ -103,6 +104,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             name: driverProfile.name,
             email: user.email,
             phone: user.phone,
+            profileImage: driverProfile.profileImage,
             rating: driverProfile.rating || 5.0,
             totalRatings: driverProfile.totalRatings || 0,
             totalTrips,
@@ -158,12 +160,13 @@ export const getTripHistory = async (req: Request, res: Response) => {
         const userId = getUserId(req);
         if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
+
         const bookings = await Booking.find({ driverId: userId })
             .populate('riderId', 'name profileImage rating')
-            .sort({ createdAt: -1 });
+            .sort({ startTime: -1 });
 
         const formattedHistory = bookings.map(b => {
-            const dateObj = new Date(b.startTime || b.createdAt);
+            const dateObj = new Date(b.startTime || Date.now());
             return {
                 id: b.tripId || b._id.toString().substring(0, 8),
                 riderId: b.riderId?._id || '',
@@ -216,9 +219,15 @@ export const updateDriverStatus = async (req: Request, res: Response) => {
         const { isOnline, status } = req.body;
         const onlineStatus = isOnline !== undefined ? isOnline : (status === 'online');
 
+        // Update DriverProfile
         await DriverProfile.findOneAndUpdate({ userId }, { isOnline: onlineStatus });
+
+        // CRITICAL: Update User model too, as tripService.getNearbyDrivers queries User
+        await User.findByIdAndUpdate(userId, { isOnline: onlineStatus });
+
         res.json({ success: true, message: `Status updated to ${onlineStatus ? 'online' : 'offline'}` });
     } catch (error) {
+        console.error("Update Driver Status Error:", error);
         res.status(500).json({ error: 'Failed to update driver status' });
     }
 };
@@ -232,19 +241,35 @@ export const uploadDriverDocument = async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'No file uploaded' });
         }
 
-        // Cloudinary puts URL in req.file.path
-        const fileUrl = req.file.path;
+        // Fetch user for name
+        const user = await User.findById(userId);
+        if (!user) return res.status(401).json({ error: 'User not found' });
 
-        // Add to Driver Profile (Optional: update documents array)
-        // const { type } = req.body;
-        // const newDoc = await Document.create({ ownerid: userId, type: type, url: fileUrl });
+        const { type = 'OTHER' } = req.body;
+
+        // Upload to Cloudinary with structured path
+        const fileUrl = await uploadDocument(
+            req.file.buffer,
+            { name: user.name, role: 'driver' },
+            type as any
+        );
+
+        // Create document record
+        const doc = await Document.create({
+            ownerType: 'driver',
+            ownerId: userId,
+            type: type,
+            url: fileUrl,
+            status: 'pending'
+        });
+
         // Update Driver Profile
         await DriverProfile.findOneAndUpdate(
             { userId },
-            { $push: { documents: { url: fileUrl, status: 'pending' } } }
+            { $push: { documents: doc._id } }
         );
 
-        res.json({ success: true, message: 'Document uploaded successfully', data: { url: fileUrl } });
+        res.json({ success: true, message: 'Document uploaded successfully', data: { url: fileUrl, document: doc } });
     } catch (error) {
         console.error("Upload Driver Doc Error", error);
         res.status(500).json({ error: 'Failed to upload document' });

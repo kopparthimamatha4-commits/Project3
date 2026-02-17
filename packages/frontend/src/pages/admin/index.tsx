@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '@/services/api';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
@@ -408,13 +409,52 @@ export default function AdminDashboard() {
     const [chartMenuOpen, setChartMenuOpen] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [timeRange, setTimeRange] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+    const [stats, setStats] = useState<any>(null);
+    const [revenueTrends, setRevenueTrends] = useState<any[]>([]);
+    const [recentActivity, setRecentActivity] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchDashboardData = async () => {
+        try {
+            setLoading(true);
+            const data = await api.get('/admin/dashboard/stats');
+            setStats(data.stats);
+
+            // Format revenue trends for charts
+            if (data.revenueTrends) {
+                const formattedTrends = data.revenueTrends.map((t: any) => ({
+                    name: t._id,
+                    value: t.revenue,
+                    trips: t.bookings
+                }));
+                setRevenueTrends(formattedTrends);
+            }
+
+            // Format recent bookings as activity
+            if (data.recentBookings) {
+                const formattedActivity = data.recentBookings.map((b: any) => ({
+                    time: new Date(b.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    user: b.riderId?.name || 'Unknown Rider',
+                    action: `Booked ride ${b._id.substring(b._id.length - 6).toUpperCase()}`,
+                    status: b.status === 'completed' ? 'success' : b.status === 'cancelled' ? 'cancelled' : 'pending'
+                }));
+                setRecentActivity(formattedActivity);
+            }
+        } catch (err) {
+            console.error('Failed to fetch dashboard data', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchDashboardData();
+    }, []);
 
     const getCurrentData = () => {
-        switch (timeRange) {
-            case 'weekly': return weeklyData;
-            case 'monthly': return monthlyData;
-            default: return revenueData;
-        }
+        // For now using the fetched 7-day trends regardless of toggle 
+        // until we add weekly/monthly aggregation logic in backend
+        return revenueTrends.length > 0 ? revenueTrends : revenueData;
     };
 
     const handleDownloadReport = () => {
@@ -423,8 +463,9 @@ export default function AdminDashboard() {
     };
 
     const handleExportCSV = () => {
+        const dataToExport = revenueTrends.length > 0 ? revenueTrends : revenueData;
         const headers = ["Day,Revenue,Trips"];
-        const rows = revenueData.map(d => `${d.name},${d.value},${d.trips}`);
+        const rows = dataToExport.map(d => `${d.name},${d.value},${d.trips}`);
         const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
@@ -439,8 +480,7 @@ export default function AdminDashboard() {
     const handleRefreshData = () => {
         setChartMenuOpen(false);
         setIsRefreshing(true);
-        // Simulate data fetching
-        setTimeout(() => setIsRefreshing(false), 1500);
+        fetchDashboardData().then(() => setIsRefreshing(false));
     };
 
     const handleCardClick = (id: string, title: string) => {
@@ -487,7 +527,7 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <StatCard
                         title="Total Revenue"
-                        value="₹8,45,230"
+                        value={stats ? `₹${stats.totalRevenue.toLocaleString()}` : "₹0"}
                         trend="up"
                         trendValue="+12.5%"
                         icon={Wallet}
@@ -498,7 +538,7 @@ export default function AdminDashboard() {
                     />
                     <StatCard
                         title="Active Trips"
-                        value="1,245"
+                        value={stats ? stats.totalBookings.toLocaleString() : "0"}
                         trend="up"
                         trendValue="+4.3%"
                         icon={Car}
@@ -509,7 +549,7 @@ export default function AdminDashboard() {
                     />
                     <StatCard
                         title="Total Users"
-                        value="45.2k"
+                        value={stats ? stats.totalUsers.toLocaleString() : "0"}
                         trend="up"
                         trendValue="+8.1%"
                         icon={Users}
@@ -520,7 +560,7 @@ export default function AdminDashboard() {
                     />
                     <StatCard
                         title="Pending Approvals"
-                        value="28"
+                        value={stats ? stats.pendingDocuments.toLocaleString() : "0"}
                         trend="down"
                         trendValue="-2.5%"
                         icon={FileClock}
@@ -612,11 +652,11 @@ export default function AdminDashboard() {
                             <button onClick={() => handleCardClick('activity', 'All Recent Activity')} className="text-sm text-blue-600 dark:text-blue-400 font-medium hover:underline">View All</button>
                         </div>
                         <div className="space-y-6">
-                            {activityData.slice(0, 4).map((item, index) => (
+                            {(recentActivity.length > 0 ? recentActivity : activityData.slice(0, 4)).map((item, index, array) => (
                                 <div key={index} className="flex gap-4 items-start group hover:bg-slate-50 dark:hover:bg-slate-800/50 p-2 rounded-lg transition-colors -mx-2">
                                     <div className="mt-1 relative">
                                         <div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-white dark:ring-slate-800 relative z-10 group-hover:bg-blue-400 transition-colors"></div>
-                                        {index !== activityData.length - 1 && (
+                                        {index !== array.length - 1 && (
                                             <div className="absolute top-2 left-1 w-px h-12 bg-slate-100 dark:bg-slate-800 -ml-[0.5px]"></div>
                                         )}
                                     </div>
@@ -634,6 +674,9 @@ export default function AdminDashboard() {
                                     </div>
                                 </div>
                             ))}
+                            {recentActivity.length === 0 && activityData.length === 0 && (
+                                <p className="text-sm text-slate-400 text-center py-6">No activity detected.</p>
+                            )}
                         </div>
                     </div>
 

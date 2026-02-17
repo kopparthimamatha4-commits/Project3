@@ -68,7 +68,7 @@ export const getBookingStatus = async (req: Request, res: Response) => {
         let trip = await tripService.getTripById(id);
         if (!trip) return res.status(404).json({ message: 'Not found' });
 
-        if (trip.status === 'FINDING_DRIVER') {
+        if (trip.status === 'REQUESTED') {
             const elapsed = Date.now() - new Date(trip.createdAt).getTime();
             if (elapsed > 4000) {
                 const driverInfo = MOCK_DRIVERS[Math.floor(Math.random() * MOCK_DRIVERS.length)];
@@ -86,18 +86,25 @@ export const getBookingStatus = async (req: Request, res: Response) => {
 export const cancelBooking = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const trip = await tripService.cancelTrip(id);
+        const userId = (req as any).user?.id;
+        const role = (req as any).user?.role;
+
+        if (!userId || !role) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
+
+        const trip = await tripService.cancelTrip(id, userId, role);
         if (trip) return res.json({ success: true, message: 'Cancelled' });
         res.status(404).json({ message: 'Not found' });
-    } catch (error) {
-        res.status(500).json({ message: 'Error cancelling' });
+    } catch (error: any) {
+        res.status(500).json({ message: error.message || 'Error cancelling' });
     }
 };
 
 export const completeBooking = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const trip = await tripService.updateTripStatus(id, 'COMPLETED');
+        const trip = await tripService.updateTripStatus(id, 'PAYMENT_COMPLETED');
         if (trip) return res.json({ success: true, message: 'Completed' });
         res.status(404).json({ message: 'Not found' });
     } catch (error) {

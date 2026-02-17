@@ -1,0 +1,839 @@
+{
+    "id": "DRV-AMT-001",
+    "name": "Amit Patel",
+    "email": "amit.patel@example.com",
+    "phone": "+91 8877665544",
+    "role": "driver",
+    "avatar": "uploads/profiles/amit.jpg",
+    "status": "pending_documents",
+    "profilePage": {
+        "profileHeader": {
+            "name": "Amit Patel",
+            "rating": 4.3,
+            "membership": "Standard",
+            "city": "Bengaluru",
+            "activeSince": "2024-06-18"
+        },
+        "stats": {
+            "trips": 128,
+            "earnings": 13860.25,
+            "hoursOnlineThisWeek": 26.0
+        },
+        "contactDetails": {
+            "email": "amit.patel@example.com",
+            "phone": "+91 8877665544"
+        },
+        "bankInfo": {
+            "primaryBankName": "State Bank of India",
+            "maskedAccountNumber": "XXXX1122",
+            "upiId": "amit.patel@oksbi"
+        },
+        "vehicles": [
+            {
+                "vehicleId": "VEH-AMT-01",
+                "model": "Maruti Suzuki Ertiga",
+                "plate": "KA 01 ND 1122",
+                "color": "White",
+                "category": "Prime SUV",
+                "isPrimary": true,
+                "verificationStatus": "Pending Verification"
+            }
+        ],
+        "headerSection": {
+            "fullName": "Amit Patel",
+            "rating": 4.3,
+            "experience": "1 Year 8 Months",
+            "stats": [
+                {
+                    "id": "stat-amt-tr",
+                    "label": "Recent Trips",
+                    "value": "8",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/trips"
+                    }
+                },
+                {
+                    "id": "stat-amt-er",
+                    "label": "Earnings",
+                    "value": "₹2,184.00",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/earnings"
+                    }
+                },
+                {
+                    "id": "stat-amt-dc",
+                    "label": "Documents",
+                    "value": "4/6 Verified",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/documents"
+                    }
+                }
+            ],
+            "buttons": [
+                {
+                    "buttonId": "BTN-AMT-PROF-EDIT",
+                    "label": "Edit Profile",
+                    "actionType": "OPEN_MODAL",
+                    "actionPayload": {
+                        "modalId": "EDIT_DRIVER_PROFILE_MODAL"
+                    }
+                }
+            ]
+        },
+        "vehicleSection": {
+            "model": "Maruti Suzuki Ertiga",
+            "plate": "KA 01 ND 1122",
+            "type": "Prime SUV",
+            "status": "Pending Verification",
+            "button": {
+                "buttonId": "BTN-AMT-VEH-DOCS",
+                "label": "Vehicle Docs",
+                "actionType": "NAVIGATE",
+                "actionPayload": {
+                    "route": "/documents"
+                }
+            }
+        }
+    },
+    "earningsPage": {
+        "walletBalance": {
+            "available": 2795.8,
+            "pending": 518.75
+        },
+        "earningsSummary": {
+            "today": 465.5,
+            "week": 2184.0,
+            "month": 13860.25,
+            "lastPayoutAmount": 1450.0,
+            "lastPayoutDate": "2026-02-14"
+        },
+        "earningsBreakdown": {
+            "range": "Last 7 days",
+            "daily": [
+                { "date": "2026-02-11", "trips": 1, "earnings": 0.0 },
+                { "date": "2026-02-12", "trips": 0, "earnings": 0.0 },
+                { "date": "2026-02-13", "trips": 2, "earnings": 780.75 },
+                { "date": "2026-02-14", "trips": 1, "earnings": 168.75 },
+                { "date": "2026-02-15", "trips": 1, "earnings": 240.0 },
+                { "date": "2026-02-16", "trips": 2, "earnings": 529.0 },
+                { "date": "2026-02-17", "trips": 1, "earnings": 465.5 }
+            ]
+        },
+        "incentives": [
+            {
+                "id": "inc-amt-weekend-01",
+                "title": "Weekend Quest",
+                "description": "Complete 8 trips over the weekend to earn ₹350.",
+                "progress": { "completed": 5, "target": 8 },
+                "potentialReward": 350.0,
+                "status": "In Progress"
+            }
+        ],
+        "bankDetails": {
+            "accounts": [
+                {
+                    "id": "ba-amt-01",
+                    "bankName": "State Bank of India",
+                    "accountNumber": "XXXX1122",
+                    "isPrimary": true
+                }
+            ]
+        },
+        "overview": {
+            "today": 465.50,
+            "week": 2184.00,
+            "month": 13860.25
+        },
+        "dailyBreakdown": [
+            {
+                "date": "2026-02-17",
+                "amount": 465.50
+            },
+            {
+                "date": "2026-02-16",
+                "amount": 529.00
+            },
+            {
+                "date": "2026-02-15",
+                "amount": 240.00
+            },
+            {
+                "date": "2026-02-13",
+                "amount": 780.75
+            },
+            {
+                "date": "2026-02-14",
+                "amount": 168.75
+            },
+            {
+                "date": "2026-02-12",
+                "amount": 0.00
+            },
+            {
+                "date": "2026-02-11",
+                "amount": 0.00
+            }
+        ],
+        "buttons": [
+            {
+                "buttonId": "BTN-AMT-ER-WDR",
+                "label": "Withdraw Funds",
+                "actionType": "OPEN_MODAL",
+                "actionPayload": {
+                    "modalId": "WITHDRAW_FUNDS_MODAL"
+                }
+            },
+            {
+                "buttonId": "BTN-AMT-ER-STMT",
+                "label": "Download Statement",
+                "actionType": "DOWNLOAD_FILE",
+                "actionPayload": { "format": "PDF", "range": "LAST_30_DAYS" }
+            }
+        ]
+    },
+    "tripsPage": {
+        "overviewStatistics": {
+            "totalEarnings": 2184.00,
+            "completedTrips": 6,
+            "cancelledTrips": 2,
+            "averageRating": 4.3
+        },
+        "tripList": [
+            {
+                "tripId": "TRP-AMT-001",
+                "globalTripId": "GTRP-20260216-PRIA-0001",
+                "status": "Completed",
+                "date": "2026-02-16",
+                "time": "06:30 PM",
+                "pickup": "WeWork Galaxy",
+                "dropoff": "Indiranagar",
+                "distanceKm": 6.2,
+                "surgeMultiplier": 1.2,
+                "fareAmount": 312.00,
+                "riderName": "Priya Sharma",
+                "paymentMethod": "Card"
+            },
+            {
+                "tripId": "TRP-AMT-002",
+                "globalTripId": "GTRP-20260217-NEHA-0002",
+                "status": "Completed",
+                "date": "2026-02-17",
+                "time": "09:10 AM",
+                "pickup": "Ulsoor Lake",
+                "dropoff": "MG Road",
+                "distanceKm": 4.1,
+                "surgeMultiplier": 1.0,
+                "fareAmount": 165.50,
+                "riderName": "Neha Iyer",
+                "paymentMethod": "UPI"
+            },
+            {
+                "tripId": "TRP-AMT-003",
+                "globalTripId": "GTRP-20260215-CAN-0003",
+                "status": "Cancelled",
+                "date": "2026-02-15",
+                "time": "02:20 PM",
+                "pickup": "HAL Airport Road",
+                "dropoff": "Marathahalli",
+                "distanceKm": 5.0,
+                "surgeMultiplier": 1.0,
+                "fareAmount": 0.00,
+                "riderName": "N/A",
+                "paymentMethod": "N/A",
+                "cancellationReason": "Rider no-show"
+            },
+            {
+                "tripId": "TRP-AMT-004",
+                "globalTripId": "GTRP-20260214-RAJA-0004",
+                "status": "Completed",
+                "date": "2026-02-14",
+                "time": "08:05 AM",
+                "pickup": "HSR Layout",
+                "dropoff": "Silk Board",
+                "distanceKm": 4.8,
+                "surgeMultiplier": 1.0,
+                "fareAmount": 168.75,
+                "riderName": "Rajesh Kumar",
+                "paymentMethod": "Wallet"
+            },
+            {
+                "tripId": "TRP-AMT-005",
+                "globalTripId": "GTRP-20260213-PRIA-0005",
+                "status": "Completed",
+                "date": "2026-02-13",
+                "time": "11:35 AM",
+                "pickup": "Bellandur",
+                "dropoff": "Sarjapur Road",
+                "distanceKm": 10.9,
+                "surgeMultiplier": 1.2,
+                "fareAmount": 518.75,
+                "riderName": "Priya Sharma",
+                "paymentMethod": "Card"
+            },
+            {
+                "tripId": "TRP-AMT-006",
+                "globalTripId": "GTRP-20260213-RAJA-0006",
+                "status": "Completed",
+                "date": "2026-02-13",
+                "time": "06:10 PM",
+                "pickup": "BTM Layout",
+                "dropoff": "JP Nagar",
+                "distanceKm": 7.6,
+                "surgeMultiplier": 1.0,
+                "fareAmount": 262.00,
+                "riderName": "Rajesh Kumar",
+                "paymentMethod": "UPI"
+            },
+            {
+                "tripId": "TRP-AMT-007",
+                "globalTripId": "GTRP-20260211-CAN-0007",
+                "status": "Cancelled",
+                "date": "2026-02-11",
+                "time": "10:15 AM",
+                "pickup": "Brigade Road",
+                "dropoff": "Commercial Street",
+                "distanceKm": 3.3,
+                "surgeMultiplier": 1.0,
+                "fareAmount": 0.00,
+                "riderName": "N/A",
+                "paymentMethod": "N/A",
+                "cancellationReason": "Vehicle issue"
+            },
+            {
+                "tripId": "TRP-AMT-008",
+                "globalTripId": "GTRP-20260130-SURE-0008",
+                "status": "Completed",
+                "date": "2026-01-30",
+                "time": "08:20 PM",
+                "pickup": "Koramangala",
+                "dropoff": "Domlur",
+                "distanceKm": 6.9,
+                "surgeMultiplier": 1.5,
+                "fareAmount": 457.75,
+                "riderName": "Suresh Raina",
+                "paymentMethod": "Cash"
+            }
+        ],
+        "tripDetailsCollection": [
+            {
+                "tripId": "TRP-AMT-001",
+                "globalTripId": "GTRP-20260216-PRIA-0001",
+                "riderName": "Priya Sharma",
+                "pickup": "WeWork Galaxy",
+                "dropoff": "Indiranagar",
+                "distanceKm": 6.2,
+                "durationMins": 34,
+                "surgeMultiplier": 1.2,
+                "fare": 312.00,
+                "status": "Completed",
+                "date": "2026-02-16",
+                "riderRatingGiven": 4
+            },
+            {
+                "tripId": "TRP-AMT-002",
+                "globalTripId": "GTRP-20260217-NEHA-0002",
+                "riderName": "Neha Iyer",
+                "pickup": "Ulsoor Lake",
+                "dropoff": "MG Road",
+                "distanceKm": 4.1,
+                "durationMins": 18,
+                "surgeMultiplier": 1.0,
+                "fare": 165.50,
+                "status": "Completed",
+                "date": "2026-02-17",
+                "riderRatingGiven": 5
+            },
+            {
+                "tripId": "TRP-AMT-003",
+                "globalTripId": "GTRP-20260215-CAN-0003",
+                "riderName": "N/A",
+                "pickup": "HAL Airport Road",
+                "dropoff": "Marathahalli",
+                "distanceKm": 5.0,
+                "durationMins": 0,
+                "surgeMultiplier": 1.0,
+                "fare": 0.00,
+                "status": "Cancelled",
+                "date": "2026-02-15"
+            },
+            {
+                "tripId": "TRP-AMT-004",
+                "globalTripId": "GTRP-20260214-RAJA-0004",
+                "riderName": "Rajesh Kumar",
+                "pickup": "HSR Layout",
+                "dropoff": "Silk Board",
+                "distanceKm": 4.8,
+                "durationMins": 22,
+                "surgeMultiplier": 1.0,
+                "fare": 168.75,
+                "status": "Completed",
+                "date": "2026-02-14",
+                "riderRatingGiven": 4
+            },
+            {
+                "tripId": "TRP-AMT-005",
+                "globalTripId": "GTRP-20260213-PRIA-0005",
+                "riderName": "Priya Sharma",
+                "pickup": "Bellandur",
+                "dropoff": "Sarjapur Road",
+                "distanceKm": 10.9,
+                "durationMins": 41,
+                "surgeMultiplier": 1.2,
+                "fare": 518.75,
+                "status": "Completed",
+                "date": "2026-02-13",
+                "riderRatingGiven": 5
+            },
+            {
+                "tripId": "TRP-AMT-006",
+                "globalTripId": "GTRP-20260213-RAJA-0006",
+                "riderName": "Rajesh Kumar",
+                "pickup": "BTM Layout",
+                "dropoff": "JP Nagar",
+                "distanceKm": 7.6,
+                "durationMins": 29,
+                "surgeMultiplier": 1.0,
+                "fare": 262.00,
+                "status": "Completed",
+                "date": "2026-02-13",
+                "riderRatingGiven": 3
+            },
+            {
+                "tripId": "TRP-AMT-007",
+                "globalTripId": "GTRP-20260211-CAN-0007",
+                "riderName": "N/A",
+                "pickup": "Brigade Road",
+                "dropoff": "Commercial Street",
+                "distanceKm": 3.3,
+                "durationMins": 0,
+                "surgeMultiplier": 1.0,
+                "fare": 0.00,
+                "status": "Cancelled",
+                "date": "2026-02-11"
+            },
+            {
+                "tripId": "TRP-AMT-008",
+                "globalTripId": "GTRP-20260130-SURE-0008",
+                "riderName": "Suresh Raina",
+                "pickup": "Koramangala",
+                "dropoff": "Domlur",
+                "distanceKm": 6.9,
+                "durationMins": 31,
+                "surgeMultiplier": 1.5,
+                "fare": 457.75,
+                "status": "Completed",
+                "date": "2026-01-30",
+                "riderRatingGiven": 4
+            }
+        ]
+    },
+    "tripHistoryPage": {
+        "driverSummary": {
+            "driverId": "DRV-AMT-001",
+            "name": "Amit Patel",
+            "rating": 4.3,
+            "city": "Bengaluru",
+            "vehicle": "Maruti Suzuki Ertiga (KA 01 ND 1122)",
+            "membership": "Standard",
+            "lastOnline": "2026-02-17T18:10:00+05:30"
+        },
+        "overviewCards": [
+            { "id": "oc-amt-earn", "label": "Earnings", "value": "₹2,184.00", "subLabel": "Last 7 days" },
+            { "id": "oc-amt-comp", "label": "Completed Trips", "value": "6", "subLabel": "Last 14 days" },
+            { "id": "oc-amt-canc", "label": "Cancelled Trips", "value": "2", "subLabel": "Last 14 days" },
+            { "id": "oc-amt-rate", "label": "Avg Rating", "value": "4.3", "subLabel": "Last 30 rides" }
+        ],
+        "filters": {
+            "statusOptions": ["All", "Completed", "Cancelled"],
+            "paymentOptions": ["All", "UPI", "Card", "Wallet", "Cash"],
+            "dateRangePresets": ["Today", "Last 7 days", "Last 30 days", "Custom"],
+            "sortOptions": ["Newest first", "Highest fare", "Longest distance"]
+        },
+        "tripsList": [
+            {
+                "tripId": "TRP-AMT-001",
+                "riderName": "Priya Sharma",
+                "pickup": "WeWork Galaxy",
+                "drop": "Indiranagar",
+                "distanceKm": 6.2,
+                "durationMin": 34,
+                "fareAmount": 312.0,
+                "paymentMethod": "Card",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-AMT-002",
+                "riderName": "Neha Iyer",
+                "pickup": "Ulsoor Lake",
+                "drop": "MG Road",
+                "distanceKm": 4.1,
+                "durationMin": 18,
+                "fareAmount": 165.5,
+                "paymentMethod": "UPI",
+                "riderRating": 5
+            },
+            {
+                "tripId": "TRP-AMT-003",
+                "riderName": "N/A",
+                "pickup": "HAL Airport Road",
+                "drop": "Marathahalli",
+                "distanceKm": 5.0,
+                "durationMin": 0,
+                "fareAmount": 0.0,
+                "paymentMethod": "N/A",
+                "riderRating": 0,
+                "status": "Cancelled",
+                "cancellationReason": "Rider no-show"
+            },
+            {
+                "tripId": "TRP-AMT-004",
+                "riderName": "Rajesh Kumar",
+                "pickup": "HSR Layout",
+                "drop": "Silk Board",
+                "distanceKm": 4.8,
+                "durationMin": 22,
+                "fareAmount": 168.75,
+                "paymentMethod": "Wallet",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-AMT-005",
+                "riderName": "Priya Sharma",
+                "pickup": "Bellandur",
+                "drop": "Sarjapur Road",
+                "distanceKm": 10.9,
+                "durationMin": 41,
+                "fareAmount": 518.75,
+                "paymentMethod": "Card",
+                "riderRating": 5
+            },
+            {
+                "tripId": "TRP-AMT-006",
+                "riderName": "Rajesh Kumar",
+                "pickup": "BTM Layout",
+                "drop": "JP Nagar",
+                "distanceKm": 7.6,
+                "durationMin": 29,
+                "fareAmount": 262.0,
+                "paymentMethod": "UPI",
+                "riderRating": 3
+            },
+            {
+                "tripId": "TRP-AMT-007",
+                "riderName": "N/A",
+                "pickup": "Brigade Road",
+                "drop": "Commercial Street",
+                "distanceKm": 3.3,
+                "durationMin": 0,
+                "fareAmount": 0.0,
+                "paymentMethod": "N/A",
+                "riderRating": 0,
+                "status": "Cancelled",
+                "cancellationReason": "Vehicle issue"
+            },
+            {
+                "tripId": "TRP-AMT-008",
+                "riderName": "Suresh Raina",
+                "pickup": "Koramangala",
+                "drop": "Domlur",
+                "distanceKm": 6.9,
+                "durationMin": 31,
+                "fareAmount": 457.75,
+                "paymentMethod": "Cash",
+                "riderRating": 4
+            }
+        ]
+    },
+    "tripDetailsPage": {
+        "tripInfo": {
+            "tripId": "TRP-AMT-005",
+            "status": "Completed",
+            "date": "2026-02-13",
+            "startTime": "11:35 AM",
+            "pickup": "Bellandur",
+            "drop": "Sarjapur Road",
+            "distanceKm": 10.9,
+            "durationMin": 41
+        },
+        "riderDetails": {
+            "name": "Priya Sharma",
+            "riderPhoneMasked": "+91 91XXXXXX89",
+            "driverNote": "Drop-off near Wipro Gate"
+        },
+        "paymentDetails": {
+            "paymentMethod": "Card",
+            "transactionId": "TXN-260213-0005",
+            "payoutStatus": "Settled",
+            "settlementDate": "2026-02-13"
+        },
+        "fareBreakdown": {
+            "baseFare": 85.0,
+            "distanceFare": 260.0,
+            "timeFare": 75.0,
+            "surgeMultiplier": 1.2,
+            "taxes": 14.75,
+            "totalFare": 518.75,
+            "calculationNote": "totalFare = (baseFare + distanceFare + timeFare) * surgeMultiplier + taxes"
+        },
+        "invoiceData": {
+            "invoiceId": "INV-AMT-20260213-0005",
+            "issuedDate": "2026-02-13",
+            "serviceCity": "Bengaluru",
+            "driverName": "Amit Patel",
+            "riderName": "Priya Sharma",
+            "vehicle": "Maruti Suzuki Ertiga (KA 01 ND 1122)",
+            "gstin": "29PQRSX5678L1Z2",
+            "lineItems": [
+                { "label": "Base fare", "amount": 85.0 },
+                { "label": "Distance fare", "amount": 260.0 },
+                { "label": "Time fare", "amount": 75.0 },
+                { "label": "Surge (x1.2)", "amount": 84.0 },
+                { "label": "Taxes", "amount": 14.75 }
+            ],
+            "total": 518.75
+        },
+        "actions": [
+            { "id": "act-print", "label": "Print", "actionType": "PRINT" },
+            { "id": "act-pdf", "label": "Download PDF", "actionType": "DOWNLOAD_FILE", "actionPayload": { "format": "PDF" } }
+        ]
+    },
+    "walletPage": {
+        "availableBalance": 2795.80,
+        "transactionHistory": [
+            {
+                "id": "tx-amt-01",
+                "type": "credit",
+                "label": "Trip Earnings (GTRP-20260216-PRIA-0001)",
+                "amount": 312.00,
+                "date": "2026-02-16"
+            },
+            {
+                "id": "tx-amt-02",
+                "type": "credit",
+                "label": "Trip Earnings (GTRP-20260217-NEHA-0002)",
+                "amount": 165.50,
+                "date": "2026-02-17"
+            },
+            {
+                "id": "tx-amt-03",
+                "type": "debit",
+                "label": "Platform Fee",
+                "amount": 42.20,
+                "date": "2026-02-17"
+            },
+            {
+                "id": "tx-amt-04",
+                "type": "credit",
+                "label": "Weekly Payout",
+                "amount": 1450.00,
+                "date": "2026-02-14"
+            }
+        ]
+    },
+    "bankAccountsPage": {
+        "accounts": [
+            {
+                "id": "ba-amt-01",
+                "bankName": "State Bank of India",
+                "accountNumber": "XXXX1122",
+                "isPrimary": true
+            },
+            {
+                "id": "ba-amt-02",
+                "bankName": "ICICI Bank",
+                "accountNumber": "XXXX8041",
+                "isPrimary": false
+            }
+        ],
+        "buttons": [
+            {
+                "buttonId": "BTN-AMT-BANK-ADD",
+                "label": "Add Account",
+                "actionType": "OPEN_MODAL",
+                "actionPayload": {
+                    "modalId": "ADD_BANK_ACCOUNT_MODAL"
+                }
+            }
+        ]
+    },
+    "documentsPage": {
+        "complianceStatus": {
+            "overallStatus": "Pending Verification",
+            "score": 67,
+            "lastUpdated": "2026-02-17"
+        },
+        "filters": [
+            { "id": "f-all", "label": "All", "value": "ALL" },
+            { "id": "f-valid", "label": "Valid", "value": "VALID" },
+            { "id": "f-expsoon", "label": "Expiring Soon", "value": "EXPIRING_SOON" },
+            { "id": "f-expired", "label": "Expired", "value": "EXPIRED" }
+        ],
+        "documentsList": [
+            { "documentId": "DOC-AMT-DL", "documentType": "Driving License", "status": "Valid", "expiryDate": "2027-08-05", "lastVerified": "2026-02-01" },
+            { "documentId": "DOC-AMT-RC", "documentType": "RC", "status": "Expiring Soon", "expiryDate": "2026-03-08", "lastVerified": "2026-02-12" },
+            { "documentId": "DOC-AMT-INS", "documentType": "Insurance", "status": "Valid", "expiryDate": "2026-10-18", "lastVerified": "2026-02-12" },
+            { "documentId": "DOC-AMT-PUC", "documentType": "Pollution Certificate", "status": "Expired", "expiryDate": "2026-01-20", "lastVerified": "2025-11-20" }
+        ],
+        "status": {
+            "visual": "Pending Action",
+            "progress": 67
+        },
+        "documentList": [
+            {
+                "id": "a-lic",
+                "type": "Driving License",
+                "status": "Verified"
+            },
+            {
+                "id": "a-pcc",
+                "type": "Police Clearance",
+                "status": "Pending Review"
+            },
+            {
+                "id": "a-rc",
+                "type": "Vehicle RC",
+                "status": "Uploaded"
+            },
+            {
+                "id": "a-ins",
+                "type": "Vehicle Insurance",
+                "status": "Pending Review"
+            },
+            {
+                "id": "a-aadhaar",
+                "type": "Aadhaar",
+                "status": "Verified"
+            },
+            {
+                "id": "a-pan",
+                "type": "PAN",
+                "status": "Verified"
+            }
+        ],
+        "interactions": {
+            "view": "OPEN_URL",
+            "upload": "OPEN_MODAL",
+            "delete": "CONFIRMATION_DIALOG"
+        }
+    },
+    "safetyPage": {
+        "emergencyActions": {
+            "buttons": [
+                {
+                    "buttonId": "BTN-AMT-SAF-SOS",
+                    "label": "SOS",
+                    "actionType": "TRIGGER_SOS"
+                },
+                {
+                    "buttonId": "BTN-AMT-SAF-112",
+                    "label": "Call 112",
+                    "actionType": "PHONE_CALL",
+                    "actionPayload": {
+                        "number": "112"
+                    }
+                }
+            ]
+        },
+        "trustedContacts": {
+            "contacts": [
+                {
+                    "id": "c-amt-01",
+                    "name": "Meera Patel",
+                    "phone": "+91 9001122334"
+                }
+            ]
+        }
+    },
+    "settingsPage": {
+        "profileSettings": [
+            { "id": "ps-edit", "label": "Edit Profile", "actionType": "OPEN_MODAL", "actionPayload": { "modalId": "EDIT_DRIVER_PROFILE_MODAL" } },
+            { "id": "ps-vehicle", "label": "Manage Vehicles", "actionType": "NAVIGATE", "actionPayload": { "route": "/vehicles" } },
+            { "id": "ps-bank", "label": "Bank Details", "actionType": "NAVIGATE", "actionPayload": { "route": "/bank-accounts" } }
+        ],
+        "notifications": {
+            "tripRequests": true,
+            "payouts": true,
+            "promotions": true
+        },
+        "appearance": {
+            "darkMode": true,
+            "mapTheme": "Night"
+        },
+        "language": {
+            "current": "English",
+            "options": ["English", "Hindi", "Kannada"]
+        },
+        "privacy": {
+            "shareLiveLocation": true,
+            "shareTripStatusWithFamily": false,
+            "dataPersonalization": true
+        },
+        "logout": { "label": "Logout", "actionType": "CONFIRMATION_DIALOG" },
+        "deleteAccount": {
+            "label": "Delete Account",
+            "actionType": "CONFIRMATION_DIALOG",
+            "warning": "Deleting your driver account will disable payouts and remove your data."
+        },
+        "toggles": [
+            {
+                "id": "t-amt-1",
+                "label": "Quiet Ride",
+                "enabled": false
+            },
+            {
+                "id": "t-amt-2",
+                "label": "Auto-Accept",
+                "enabled": false
+            }
+        ],
+        "dangerZone": {
+            "logout": {
+                "label": "Logout",
+                "actionType": "CONFIRMATION_DIALOG"
+            }
+        }
+    },
+    "helpSupportPage": {
+        "quickContact": [
+            {
+                "id": "h-amt-call",
+                "label": "Driver Support",
+                "actionType": "PHONE_CALL",
+                "actionPayload": {
+                    "number": "+91 8004567890"
+                }
+            },
+            {
+                "id": "h-amt-email",
+                "label": "Email Support",
+                "actionType": "EMAIL_COMPOSER",
+                "actionPayload": {
+                    "email": "support@ddrive.com"
+                }
+            }
+        ],
+        "faqs": [
+            {
+                "id": "faq-amt-1",
+                "question": "Why are my documents pending?",
+                "answer": "Verification can take up to 24–48 hours after upload."
+            },
+            {
+                "id": "faq-amt-2",
+                "question": "How is surge calculated?",
+                "answer": "Surge multiplier applies to distance + time components during high demand."
+            }
+        ],
+        "tutorials": [
+            { "id": "tut-amt-1", "title": "Uploading driver documents", "platform": "YouTube", "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_DRIVER_DOCS_03" },
+            { "id": "tut-amt-2", "title": "Handling cancellations", "platform": "YouTube", "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_DRIVER_CANCEL_04" }
+        ],
+        "driverGuides": [
+            { "id": "gd-amt-1", "title": "Payouts & fees", "actionType": "OPEN_URL", "url": "/guides/driver-payouts" },
+            { "id": "gd-amt-2", "title": "Vehicle verification", "actionType": "OPEN_URL", "url": "/guides/vehicle-verification" }
+        ]
+    }
+}

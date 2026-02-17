@@ -12,25 +12,55 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// 2. Configure Storage
-const storage = new CloudinaryStorage({
-    cloudinary: cloudinary,
-    params: async (req, file) => {
-        // Dynamic folder logic based on file field name or route
-        let folderName = 'ddrive_general';
+// 2. Folder structure for organized uploads
+export const CLOUDINARY_FOLDERS = {
+    RIDER_PROFILES: 'ddrive/riders/profiles',
+    DRIVER_PROFILES: 'ddrive/drivers/profiles',
+    VEHICLES: 'ddrive/vehicles',
+    DOCUMENTS: {
+        LICENSES: 'ddrive/documents/licenses',
+        RC: 'ddrive/documents/rc',
+        INSURANCE: 'ddrive/documents/insurance',
+        PCC: 'ddrive/documents/pcc',
+        AADHAR: 'ddrive/documents/aadhar',
+        OTHER: 'ddrive/documents/other'
+    }
+};
 
-        if (file.fieldname === 'profileImage') folderName = 'ddrive_profiles';
-        if (file.fieldname === 'document') folderName = 'ddrive_documents';
-        if (file.fieldname === 'vehicleImage') folderName = 'ddrive_vehicles';
-
-        return {
-            folder: folderName,
-            allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
-            public_id: `${file.fieldname}-${Date.now()}` // unique filename
-        };
+// 3. Upload options for different file types
+export const UPLOAD_PRESETS = {
+    PROFILE_IMAGE: {
+        transformation: [
+            { width: 500, height: 500, crop: 'fill', gravity: 'face' },
+            { quality: 'auto:good' }
+        ],
+        allowed_formats: ['jpg', 'jpeg', 'png', 'webp']
     },
+    VEHICLE_IMAGE: {
+        transformation: [
+            { width: 1200, height: 800, crop: 'limit' },
+            { quality: 'auto:good' }
+        ],
+        allowed_formats: ['jpg', 'jpeg', 'png', 'webp']
+    },
+    DOCUMENT: {
+        transformation: [
+            { width: 1500, height: 2000, crop: 'limit' },
+            { quality: 'auto:best' }
+        ],
+        allowed_formats: ['jpg', 'jpeg', 'png', 'pdf']
+    }
+};
+
+// 4. Configure Memory Storage for flexible uploads
+const storage = multer.memoryStorage();
+
+// 5. Export Multer Upload Middleware
+export const upload = multer({
+    storage: storage,
+    limits: {
+        fileSize: 10 * 1024 * 1024 // 10MB limit
+    }
 });
 
-// 3. Export Multer Upload Middleware
-export const upload = multer({ storage: storage });
 export { cloudinary };

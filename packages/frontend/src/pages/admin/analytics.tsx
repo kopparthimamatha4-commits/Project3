@@ -1,13 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { Car, Users, Wallet, XCircle, BarChart3, Map } from 'lucide-react';
 import { StatsCard } from '@/components/shared/StatsCard';
 import { FadeIn } from '@/components/shared/FadeIn';
+import { api } from '@/services/api';
 
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 
 export default function AdminAnalyticsDashboard() {
     const [timeRange, setTimeRange] = React.useState<'weekly' | 'monthly'>('monthly');
+    const [stats, setStats] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+
+    const fetchStats = async () => {
+        try {
+            setLoading(true);
+            const data = await api.get('/admin/dashboard/stats');
+            setStats(data.stats);
+        } catch (err) {
+            console.error('Failed to fetch analytics stats', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchStats();
+    }, []);
 
     return (
         <AdminLayout>
@@ -29,7 +48,7 @@ export default function AdminAnalyticsDashboard() {
                     <FadeIn delay={100}>
                         <StatsCard
                             title="Total Rides"
-                            value="14,205"
+                            value={loading ? '...' : (stats?.totalBookings || '0').toLocaleString()}
                             icon={Car}
                             trend={{ value: "+12.5%", isPositive: true }}
                             iconColor="text-[#1A3A86]"
@@ -39,7 +58,7 @@ export default function AdminAnalyticsDashboard() {
                     <FadeIn delay={150}>
                         <StatsCard
                             title="Active Drivers"
-                            value="1,840"
+                            value={loading ? '...' : (stats?.activeDrivers || '0').toLocaleString()}
                             icon={Users}
                             trend={{ value: "+5.2%", isPositive: true }}
                             iconColor="text-emerald-600"
@@ -48,8 +67,8 @@ export default function AdminAnalyticsDashboard() {
                     </FadeIn>
                     <FadeIn delay={200}>
                         <StatsCard
-                            title="Total Earnings"
-                            value="₹42.5L"
+                            title="Total Revenue"
+                            value={loading ? '...' : `₹${(stats?.totalRevenue || 0).toLocaleString()}`}
                             icon={Wallet}
                             trend={{ value: "+8.1%", isPositive: true }}
                             iconColor="text-amber-600"
@@ -59,7 +78,7 @@ export default function AdminAnalyticsDashboard() {
                     <FadeIn delay={250}>
                         <StatsCard
                             title="Cancellations"
-                            value="2.4%"
+                            value={loading ? '...' : (stats?.cancelledBookings || '0').toLocaleString()}
                             icon={XCircle}
                             trend={{ value: "-0.5%", isPositive: true }}
                             iconColor="text-red-500"

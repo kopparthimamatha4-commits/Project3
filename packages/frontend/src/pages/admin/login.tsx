@@ -56,16 +56,16 @@ export default function AdminLoginPage() {
         setError(null);
 
         try {
-            const response = await authService.login(credentials);
+            const response = await authService.loginWithPassword(credentials.email, credentials.password);
 
-            if (response.user.role !== 'admin') {
+            if (response.user?.role !== 'admin') {
                 setError('Access Denied: Restricted to Administrator accounts only.');
                 setLoading(false);
                 return;
             }
 
             if (typeof window !== 'undefined') {
-                localStorage.setItem('token', response.token);
+                localStorage.setItem('token', response.token || '');
                 localStorage.setItem('user', JSON.stringify(response.user));
                 setUser(response.user);
             }
@@ -73,7 +73,7 @@ export default function AdminLoginPage() {
             setIsSuccess(true);
             setTimeout(() => {
                 router.push('/admin');
-            }, 1200);
+            }, 500);
 
         } catch (err: any) {
             setError(err.message || 'Invalid credentials. Please verify and try again.');
@@ -312,7 +312,7 @@ export default function AdminLoginPage() {
                                         <motion.div
                                             initial={{ x: '-100%' }}
                                             animate={{ x: '100%' }}
-                                            transition={{ duration: 1.5, ease: "easeInOut", repeat: Infinity }}
+                                            transition={{ duration: 0.5, ease: "easeInOut", repeat: Infinity }}
                                             className="w-full h-full bg-[#1e3a8a]"
                                         />
                                     </div>

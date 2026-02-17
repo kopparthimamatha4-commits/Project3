@@ -1,19 +1,12 @@
 import React from 'react';
-import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export const HeroSection: React.FC = () => {
-    const router = useRouter();
     const { user } = useAuth() || {};
 
-    const handleBookDriver = () => {
-        if (user) {
-            router.push('/rider/dashboard');
-        } else {
-            router.push('/signup?role=rider');
-        }
-    };
+
 
     return (
         <section className="relative w-full min-h-[480px] lg:min-h-[550px] bg-[#f8fafc] overflow-hidden flex items-center py-8">
@@ -54,7 +47,7 @@ export const HeroSection: React.FC = () => {
                         {/* Smart Drivers - Deep Blue with Typing Animation */}
                         <span
                             className="text-[#1E3A8A] inline-block overflow-hidden whitespace-nowrap animate-typing border-r-0 hover:scale-[1.02] transition-transform duration-300 origin-left"
-                            style={{ animationTimingFunction: 'steps(40, end)', width: '0%', animationFillMode: 'forwards', animationDelay: '0s', animationDuration: '1.5s' }}
+                            style={{ animationTimingFunction: 'steps(40, end)', width: '0%', animationFillMode: 'forwards', animationDelay: '0s', animationDuration: '0.8s' }}
                         >
                             Smart Drivers.
                         </span>
@@ -62,7 +55,7 @@ export const HeroSection: React.FC = () => {
                         {/* Smooth Journeys - Deep Green with Typing Animation */}
                         <span
                             className="text-[#14532D] inline-block overflow-hidden whitespace-nowrap animate-typing border-r-0 hover:scale-[1.02] transition-transform duration-300 origin-left"
-                            style={{ animationTimingFunction: 'steps(40, end)', width: '0%', animationFillMode: 'forwards', animationDelay: '1.2s', animationDuration: '1.5s' }}
+                            style={{ animationTimingFunction: 'steps(40, end)', width: '0%', animationFillMode: 'forwards', animationDelay: '0.3s', animationDuration: '0.8s' }}
                         >
                             Smooth Journeys.
                         </span>
@@ -81,7 +74,7 @@ export const HeroSection: React.FC = () => {
 
                     <p
                         className="text-sm md:text-base text-slate-600 max-w-md text-center lg:text-left mb-8 animate-slide-in leading-relaxed font-medium tracking-wide opacity-0"
-                        style={{ animationDelay: '2.5s', animationFillMode: 'forwards' }}
+                        style={{ animationDelay: '0.6s', animationFillMode: 'forwards' }}
                     >
                         Book your driver instantly and track them in real time.
                         <br className="hidden sm:block" />
@@ -90,23 +83,23 @@ export const HeroSection: React.FC = () => {
 
                     <div
                         className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 animate-slide-in opacity-0"
-                        style={{ animationDelay: '2.8s', animationFillMode: 'forwards' }}
+                        style={{ animationDelay: '0.8s', animationFillMode: 'forwards' }}
                     >
-                        <button
-                            onClick={handleBookDriver}
+                        <Link
+                            href="/signup?role=rider"
                             className="group w-44 h-11 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-lg font-bold text-sm shadow-lg hover:shadow-xl hover:shadow-blue-900/20 transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
                         >
                             <span>Book a Driver</span>
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
+                        </Link>
 
-                        <button
-                            onClick={() => router.push('/signup?role=driver')}
+                        <Link
+                            href="/signup?role=driver"
                             className="group w-44 h-11 bg-[#14532D] hover:bg-[#052e16] text-white rounded-lg font-bold text-sm shadow-lg hover:shadow-xl hover:shadow-green-900/20 transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
                         >
                             <span>Become a Driver</span>
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
+                        </Link>
                     </div>
                 </div>
 

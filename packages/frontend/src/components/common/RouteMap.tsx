@@ -280,14 +280,63 @@ const RouteMap: React.FC<RouteMapProps> = ({ pickup, dropoff, stops = [], driver
             </Marker>
 
             {driverLocation && !minimal && (
-                <Marker position={[driverLocation.lat, driverLocation.lng]} icon={driverIcon} zIndexOffset={100}>
-                    <Popup className="font-sans font-bold text-xs">Driver</Popup>
-                </Marker>
+                <AnimatedDriverMarker location={driverLocation} />
             )}
 
             <RoutingMachine pickup={pickup} dropoff={dropoff} stops={stops} minimal={minimal} />
         </MapContainer>
     );
+};
+
+// Smooth animated driver marker component
+const AnimatedDriverMarker = ({ location }: { location: { lat: number; lng: number; heading?: number } }) => {
+    const map = useMap();
+    const markerRef = React.useRef<L.Marker | null>(null);
+    const [position, setPosition] = useState<[number, number]>([location.lat, location.lng]);
+
+    useEffect(() => {
+        if (!markerRef.current) {
+            // Create marker on first render
+            markerRef.current = L.marker([location.lat, location.lng], {
+                icon: driverIcon,
+                zIndexOffset: 1000
+            }).addTo(map);
+
+            markerRef.current.bindPopup('<div class="font-sans font-bold text-xs">Driver</div>');
+        }
+
+        // Smooth animation to new position
+        const newPosition: [number, number] = [location.lat, location.lng];
+
+        // Use Leaflet's built-in smooth panning
+        if (markerRef.current) {
+            // Animate marker position
+            markerRef.current.setLatLng(newPosition);
+
+            // Update state for React
+            setPosition(newPosition);
+        }
+
+        return () => {
+            // Cleanup on unmount
+            if (markerRef.current) {
+                map.removeLayer(markerRef.current);
+                markerRef.current = null;
+            }
+        };
+    }, [location.lat, location.lng, map]);
+
+    // Apply CSS transition for smooth movement
+    useEffect(() => {
+        if (markerRef.current) {
+            const element = markerRef.current.getElement();
+            if (element) {
+                element.style.transition = 'transform 0.5s ease-out';
+            }
+        }
+    }, []);
+
+    return null;
 };
 
 export default RouteMap;

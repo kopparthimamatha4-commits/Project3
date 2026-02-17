@@ -30,34 +30,35 @@ export default function LandingPage() {
             <HowItWorksSection />
 
             {/* Why Choose Us Section */}
-            <section className="py-20 bg-slate-50/50">
+            <section className="py-10 bg-white">
                 <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-12">
+                    <div className="text-center mb-8">
                         <h2 className="text-3xl md:text-4xl font-bold text-[#1E3A8A] mb-3 tracking-tight">Built for Trust</h2>
                         <p className="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed">
                             Experience the difference with a platform designed around your safety and satisfaction.
                         </p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 justify-center">
                         {whyChooseUs.map((item, index) => {
                             const Icon = item.icon;
                             return (
                                 <div
                                     key={index}
-                                    className="relative group rounded-2xl overflow-hidden bg-[#F0F9FF] hover:shadow-lg transition-all duration-300 border border-transparent hover:border-blue-100"
+                                    className="group flex flex-col items-center text-center p-8 rounded-xl bg-white border border-slate-200 transition-all duration-300 hover:bg-[#eff6ff] hover:border-blue-100"
                                 >
-                                    {/* Top Right Blob */}
-                                    <div className="absolute -top-6 -right-6 w-24 h-24 bg-blue-200/40 blur-2xl rounded-full transition-all duration-500 group-hover:bg-blue-300/50" />
-
-                                    <div className="relative z-10 p-6 flex flex-col items-start text-left h-full">
-                                        <div className="w-12 h-12 rounded-xl bg-white shadow-sm border border-blue-100 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-300">
-                                            <Icon size={24} className="text-[#1E3A8A]" />
-                                        </div>
-                                        <h3 className="text-lg font-bold text-[#1E3A8A] mb-2 tracking-tight">{item.title}</h3>
-                                        <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                                            {item.description}
-                                        </p>
+                                    <div className="mb-5 text-[#1E3A8A] group-hover:scale-110 transition-transform duration-300 bg-transparent">
+                                        <Icon
+                                            size={36}
+                                            strokeWidth={1.5}
+                                            className="text-[#1E3A8A] group-hover:text-blue-700 transition-colors"
+                                        />
                                     </div>
+                                    <h3 className="text-lg font-bold text-slate-800 group-hover:text-[#1E3A8A] mb-3 transition-colors">
+                                        {item.title}
+                                    </h3>
+                                    <p className="text-sm text-slate-500 group-hover:text-slate-700 leading-relaxed transition-colors">
+                                        {item.description}
+                                    </p>
                                 </div>
                             );
                         })}

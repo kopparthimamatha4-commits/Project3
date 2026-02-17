@@ -36,8 +36,8 @@ export const verifyOTP = async (phoneNumber: string, otpInput: string): Promise<
 
 export const generateToken = (userId: string, role: string) => {
     return jwt.sign({ id: userId, role }, process.env.JWT_SECRET || 'fallbacksecret', {
-        expiresIn: '7d'
-    });
+        expiresIn: process.env.JWT_EXPIRES_IN || '7d'
+    } as jwt.SignOptions);
 };
 
 export const findOrCreateUser = async (phone: string, role?: string): Promise<IUser | null> => {

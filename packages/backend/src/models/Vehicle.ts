@@ -9,9 +9,12 @@ export interface IVehicle extends Document {
     transmission: 'manual' | 'automatic';
     fuelType: 'petrol' | 'diesel' | 'cng' | 'electric';
     category: 'hatchback' | 'sedan' | 'suv' | 'luxury';
+    color?: string;
+    type?: '2w' | '4w';
     documents: mongoose.Types.ObjectId[]; // RC Docs
     insuranceExpiry?: Date;
     isVerified: boolean;
+    isDefault: boolean;
 }
 
 const VehicleSchema = new Schema<IVehicle>({
@@ -30,6 +33,8 @@ const VehicleSchema = new Schema<IVehicle>({
         trim: true,
         unique: true
     },
+    color: { type: String },
+    type: { type: String, enum: ['2w', '4w'], default: '4w' },
     transmission: {
         type: String,
         enum: ['manual', 'automatic'],
@@ -50,7 +55,8 @@ const VehicleSchema = new Schema<IVehicle>({
         ref: 'Document'
     }],
     insuranceExpiry: { type: Date },
-    isVerified: { type: Boolean, default: false }
+    isVerified: { type: Boolean, default: false },
+    isDefault: { type: Boolean, default: false }
 }, {
     timestamps: true,
     collection: 'vehicles'

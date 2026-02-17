@@ -20,40 +20,41 @@ import {
     getEstimate,
     getQuote
 } from '../controllers/tripController';
+import { protect, authorize } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // State Sync
-router.get('/state/:userId', getSystemState);
+router.get('/state/:userId', protect, getSystemState);
 
 // Trip Management
 // Trip Management
-router.post('/', createTrip);
-router.post('/estimate', getEstimate);
-router.post('/quote', getQuote);
+router.post('/', protect, createTrip);
+router.post('/estimate', protect, getEstimate);
+router.post('/quote', protect, getQuote);
 
 // Specific Rider Routes
-router.get('/history', getRiderTrips);
-router.get('/rider/:riderId', getRiderTrips);
-router.get('/rider/:riderId/export', exportTrips);
+router.get('/history', protect, getRiderTrips);
+router.get('/rider/:riderId', protect, getRiderTrips);
+router.get('/rider/:riderId/export', protect, exportTrips);
 
 // Nearby Drivers
-router.get('/drivers/nearby', getNearbyDrivers);
+router.get('/drivers/nearby', protect, getNearbyDrivers);
 
 // Parameterized Trip Action Routes
-router.get('/:tripId', getTripById);
-router.post('/:tripId/driver-accept', driverAcceptTrip);
-router.post('/:tripId/driver-arrived', driverArrived);
-router.post('/:tripId/start', startRide);
-router.post('/:tripId/arrived', arrivedAtDestination);
-router.post('/:tripId/pay', initiatePayment);
-router.post('/:tripId/confirm-payment', confirmPayment);
-router.post('/:tripId/cancel', cancelTrip);
-router.post('/:tripId/rate', rateTrip);
-router.get('/:tripId/invoice', generateInvoice);
+router.get('/:tripId', protect, getTripById);
+router.post('/:tripId/driver-accept', protect, authorize('driver', 'admin'), driverAcceptTrip);
+router.post('/:tripId/driver-arrived', protect, authorize('driver', 'admin'), driverArrived);
+router.post('/:tripId/start', protect, authorize('driver', 'admin'), startRide);
+router.post('/:tripId/arrived', protect, authorize('driver', 'admin'), arrivedAtDestination);
+router.post('/:tripId/pay', protect, initiatePayment);
+router.post('/:tripId/confirm-payment', protect, authorize('driver', 'admin'), confirmPayment);
+router.post('/:tripId/cancel', protect, cancelTrip);
+router.post('/:tripId/rate', protect, rateTrip);
+router.get('/:tripId/invoice', protect, generateInvoice);
 
 // Transactions
-router.get('/transactions/user/:userId', getUserTransactions);
-router.get('/transactions/:txId', getTransactionById);
+router.get('/transactions/user/:userId', protect, getUserTransactions);
+router.get('/transactions/:txId', protect, getTransactionById);
 
 export default router;

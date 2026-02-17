@@ -1,5 +1,5 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { api } from '@/services/api';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     Search,
@@ -21,93 +21,6 @@ import {
     Mail,
     Send
 } from 'lucide-react';
-
-// Mock Data (Enhanced)
-const mockUsers = [
-    {
-        id: 'USR-001',
-        name: 'Alice Johnson',
-        email: 'alice.j@example.com',
-        phone: '+91 98765 43210',
-        status: 'active',
-        rides: 42,
-        spent: '₹12,450',
-        lastActive: '2 hours ago',
-        joined: 'Jan 2023',
-        location: 'Bangalore, Indiranagar',
-        avatar: 'https://ui-avatars.com/api/?name=Alice+Johnson&background=0D8ABC&color=fff',
-        history: [
-            { id: 'TR-102', date: 'Yesterday', from: 'Office', to: 'Home', amount: '₹120', status: 'Pending' },
-            { id: 'TR-101', date: 'Dec 20, 2023', from: 'Airport', to: 'Hotel Grand', amount: '₹850', status: 'Completed' },
-        ]
-    },
-
-    {
-        id: 'USR-002',
-        name: 'Bob Smith',
-        email: 'bob.s@example.com',
-        phone: '+91 98765 43211',
-        status: 'active',
-        rides: 15,
-        spent: '₹4,500',
-        lastActive: '1 day ago',
-        joined: 'Feb 2023',
-        location: 'Bangalore, Koramangala',
-        avatar: 'https://ui-avatars.com/api/?name=Bob+Smith&background=ffcc00&color=fff',
-        history: [
-            { id: 'TR-205', date: 'Dec 21, 2023', from: 'Gym', to: 'Office', amount: '₹150', status: 'Completed' },
-            { id: 'TR-201', date: 'Dec 10, 2023', from: 'Station', to: 'Home', amount: '₹300', status: 'Completed' },
-        ]
-    },
-    {
-        id: 'USR-003',
-        name: 'Charlie Brown',
-        email: 'charlie.b@example.com',
-        phone: '+91 98765 43212',
-        status: 'suspended',
-        rides: 8,
-        spent: '₹2,100',
-        lastActive: '5 days ago',
-        joined: 'Mar 2023',
-        location: 'Bangalore, Whitefield',
-        avatar: 'https://ui-avatars.com/api/?name=Charlie+Brown&background=ff0000&color=fff',
-        history: []
-    },
-    {
-        id: 'USR-004',
-        name: 'Diana Prince',
-        email: 'diana.p@example.com',
-        phone: '+91 98765 43213',
-        status: 'active',
-        rides: 156,
-        spent: '₹48,900',
-        lastActive: 'Just now',
-        joined: 'Dec 2022',
-        location: 'Bangalore, Jayanagar',
-        avatar: 'https://ui-avatars.com/api/?name=Diana+Prince&background=6366f1&color=fff',
-        history: [
-            { id: 'TR-356', date: 'Today', from: 'Home', to: 'Cafe', amount: '₹90', status: 'Completed' },
-            { id: 'TR-355', date: 'Yesterday', from: 'Work', to: 'Home', amount: '₹210', status: 'Completed' },
-            { id: 'TR-354', date: 'Dec 20, 2023', from: 'Market', to: 'Home', amount: '₹50', status: 'Completed' },
-        ]
-    },
-    {
-        id: 'USR-005',
-        name: 'Evan Wright',
-        email: 'evan.w@example.com',
-        phone: '+91 98765 43214',
-        status: 'inactive',
-        rides: 3,
-        spent: '₹450',
-        lastActive: '1 week ago',
-        joined: 'Apr 2023',
-        location: 'Bangalore, HSR Layout',
-        avatar: 'https://ui-avatars.com/api/?name=Evan+Wright&background=64748b&color=fff',
-        history: [
-            { id: 'TR-003', date: 'Apr 12, 2023', from: 'College', to: 'Hostel', amount: '₹100', status: 'Completed' },
-        ]
-    },
-];
 
 const RiderDetailModal = ({ user, onClose, onMessage }: any) => {
     const [showHistory, setShowHistory] = useState(false);
@@ -466,19 +379,56 @@ const AddUserModal = ({ onClose, onAdd }: { onClose: () => void, onAdd: (user: a
 };
 
 export default function AdminUsersPage() {
-    const [users, setUsers] = useState(mockUsers);
+    const [users, setUsers] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [selectedUser, setSelectedUser] = useState<any>(null);
     const [chatUser, setChatUser] = useState<any>(null);
     const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
 
-    const filteredUsers = users.filter(user => {
-        const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            user.email.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
-        return matchesSearch && matchesStatus;
-    });
+    const fetchUsers = async () => {
+        try {
+            setLoading(true);
+            const query = new URLSearchParams();
+            query.append('role', 'rider');
+            if (searchTerm) query.append('search', searchTerm);
+            if (statusFilter !== 'all') query.append('status', statusFilter);
+
+            const data = await api.get(`/admin/users?${query.toString()}`);
+
+            // Map backend user to frontend user format
+            const formattedUsers = data.users.map((u: any) => ({
+                id: u._id.substring(u._id.length - 6).toUpperCase(),
+                _id: u._id,
+                name: u.name,
+                email: u.email,
+                phone: u.phone,
+                status: u.status,
+                rides: u.totalTrips || 0,
+                spent: `₹${(u.revenue || 0).toLocaleString()}`,
+                lastActive: u.lastLogin ? new Date(u.lastLogin).toLocaleDateString() : 'N/A',
+                joined: new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+                location: u.city || 'N/A',
+                avatar: u.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=random&color=fff`,
+                history: []
+            }));
+            setUsers(formattedUsers);
+        } catch (err) {
+            console.error('Failed to fetch users', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            fetchUsers();
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [searchTerm, statusFilter]);
+
+    const filteredUsers = users; // Filtering is handled by API now
 
     const handleExport = () => {
         const headers = ['ID', 'Name', 'Email', 'Phone', 'Status', 'Rides', 'Spent', 'Joined'];
@@ -602,83 +552,103 @@ export default function AdminUsersPage() {
                 {/* Table */}
                 <div className="bg-white/50 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="min-w-full border-separate border-spacing-0 md:border-spacing-y-3">
-                            <thead className="bg-slate-50/50 dark:bg-slate-800/50">
-                                <tr>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">User Profile</th>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Activity</th>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Financials</th>
-                                    <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Last Active</th>
-                                    <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-transparent">
-                                {filteredUsers.map((user) => (
-                                    <tr
-                                        key={user.id}
-                                        className="group bg-white dark:bg-slate-900 hover:bg-white dark:hover:bg-slate-900 hover:-translate-y-1 hover:shadow-md transition-all duration-200 cursor-pointer rounded-lg relative"
-                                        onClick={() => setSelectedUser(user)}
-                                    >
-                                        <td className="px-6 py-4 whitespace-nowrap rounded-l-lg border-y border-l border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
-                                            <div className="flex items-center gap-4">
-                                                <img
-                                                    src={user.avatar}
-                                                    alt={user.name}
-                                                    className="w-10 h-10 rounded-full object-cover ring-2 ring-white dark:ring-slate-700 shadow-sm"
-                                                />
-                                                <div>
-                                                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-violet-700 dark:group-hover:text-violet-400 transition-colors">{user.name}</div>
-                                                    <div className="text-xs text-slate-500 dark:text-slate-400">{user.email}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
-                                            {getStatusBadge(user.status)}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
-                                            <div className="flex items-center gap-2">
-                                                <div className="p-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-violet-50 dark:group-hover:bg-violet-900/20 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-                                                    <CreditCard className="w-4 h-4" />
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="text-sm text-slate-900 dark:text-white font-medium">{user.rides} Rides</span>
-                                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">Total Bookings</span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
-                                            <div className="text-sm font-bold text-slate-900 dark:text-white">{user.spent}</div>
-                                            <div className="text-xs text-slate-500 dark:text-slate-400">Total Spent</div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right border-y border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30">
-                                            <div className="flex items-center justify-end gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                                <Clock className="w-3.5 h-3.5" />
-                                                {user.lastActive}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right rounded-r-lg border-y border-r border-slate-100 dark:border-slate-800 group-hover:border-violet-100 dark:group-hover:border-violet-900/30 relative">
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); alert(`More settings for ${user.name}`) }}
-                                                className="p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-all"
-                                            >
-                                                <MoreVertical className="w-4 h-4" />
-                                            </button>
-                                        </td>
+                        {loading ? (
+                            <div className="flex flex-col items-center justify-center py-20 gap-3">
+                                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 dark:border-blue-400"></div>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading Riders...</p>
+                            </div>
+                        ) : (
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">User</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Activity</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Actions</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50 bg-white dark:bg-slate-900">
+                                    {users.length > 0 ? (
+                                        users.map((user) => (
+                                            <tr
+                                                key={user.id}
+                                                onClick={() => setSelectedUser(user)}
+                                                className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all cursor-pointer"
+                                            >
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <img
+                                                            src={user.avatar}
+                                                            alt={user.name}
+                                                            className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-700 shadow-sm transition-transform group-hover:scale-105"
+                                                        />
+                                                        <div>
+                                                            <p className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight">{user.name}</p>
+                                                            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{user.email}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border shadow-sm ${user.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-700'}`}>
+                                                        {user.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300 tracking-tight">{user.rides} Rides</span>
+                                                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-none mt-1">{user.spent} spent</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 text-right">
+                                                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button
+                                                            onClick={(e) => { e.stopPropagation(); setChatUser(user); }}
+                                                            className="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all border border-transparent hover:border-blue-100 dark:hover:border-blue-900/50 shadow-sm"
+                                                        >
+                                                            <MessageSquare className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={(e) => { e.stopPropagation(); }}
+                                                            className="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all border border-transparent hover:border-slate-100 dark:hover:border-slate-700 shadow-sm"
+                                                        >
+                                                            <MoreVertical className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan={4} className="px-6 py-20 text-center">
+                                                <div className="flex flex-col items-center justify-center gap-3">
+                                                    <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center">
+                                                        <Search className="w-8 h-8 text-slate-200 dark:text-slate-700" />
+                                                    </div>
+                                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">No riders found</h3>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mx-auto">Try adjusting your filters or search terms.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
-                    {/* Pagination Placeholder */}
+
+                    {/* Footer / Pagination Placeholder */}
                     <div className="border-t border-slate-200/60 dark:border-slate-700/60 bg-white dark:bg-slate-800 px-6 py-4 flex items-center justify-between rounded-b-xl">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Showing <span className="font-bold text-slate-900 dark:text-white">{filteredUsers.length}</span> results</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Showing <span className="font-bold text-slate-900 dark:text-white">{users.length}</span> results</p>
                         <div className="flex items-center gap-2">
                             <button className="px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-md border border-slate-200 dark:border-slate-700 disabled:opacity-50">Previous</button>
                             <button className="px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-md border border-slate-200 dark:border-slate-700">Next</button>
                         </div>
                     </div>
                 </div>
+
+                {/* Modals */}
+                {selectedUser && <RiderDetailModal user={selectedUser} onClose={() => setSelectedUser(null)} onMessage={() => { setChatUser(selectedUser); setSelectedUser(null); }} />}
+                {chatUser && <ChatModal user={chatUser} onClose={() => setChatUser(null)} />}
+                {isAddUserModalOpen && <AddUserModal onClose={() => setIsAddUserModalOpen(false)} onAdd={(newUser) => setUsers([newUser, ...users])} />}
             </div>
         </AdminLayout>
     );

@@ -5,9 +5,11 @@ import mongoose from 'mongoose';
 // --- PRICING LOGIC ---
 
 const VEHICLE_RATES: Record<string, { base: number, perKm: number, perMin: number, label: string, desc: string }> = {
-    'basic': { base: 30, perKm: 12, perMin: 1.5, label: 'Basic', desc: 'Cheapest, slower' },
+    'mini': { base: 30, perKm: 12, perMin: 1.5, label: 'Mini', desc: 'Cheapest, compact' },
+    'sedan': { base: 50, perKm: 18, perMin: 2, label: 'Sedan', desc: 'Balanced & Comfortable' },
+    'bike': { base: 20, perKm: 8, perMin: 1, label: 'Bike', desc: 'Fastest in traffic' },
+    'auto': { base: 25, perKm: 10, perMin: 1.2, label: 'Auto', desc: 'Local commute' },
     'standard': { base: 50, perKm: 18, perMin: 2, label: 'Standard', desc: 'Balanced' },
-    'priority': { base: 80, perKm: 25, perMin: 3, label: 'Priority', desc: 'Faster assignment' },
     'premium': { base: 120, perKm: 35, perMin: 5, label: 'Premium', desc: 'Long distance / night' }
 };
 
@@ -52,13 +54,26 @@ const getDistanceFromLatLonInKm = (lat1: number, lon1: number, lat2: number, lon
 export const createTrip = async (req: Request, res: Response) => {
     try {
         const { riderId, rider, pickup, dropoff, vehicleType, distance, ...rest } = req.body;
+        const userId = (req as any).user?.id;
+        const userRole = (req as any).user?.role;
 
         // --- 1. Re-Calculate Pricing (Security) ---
-        let dist = parseFloat(distance) || 5;
+        let dist = parseFloat(distance) || 0;
 
-        // Fallback distance calc if needed
-        if ((!dist || dist < 0.1) && pickup?.lat && dropoff?.lat) {
-            const straight = getDistanceFromLatLonInKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+        // Validating Coordinates from Frontend
+        if (!pickup?.lat || !pickup?.lng || !dropoff?.lat || !dropoff?.lng) {
+            return res.status(400).json({ error: 'Precise pickup and dropoff coordinates are required.' });
+        }
+
+        // Calculate distance if not provided or invalid
+        if ((!dist || dist < 0.1)) {
+            const pLat = parseFloat(pickup.lat);
+            const pLng = parseFloat(pickup.lng);
+            const dLat = parseFloat(dropoff.lat);
+            const dLng = parseFloat(dropoff.lng);
+
+            const straight = getDistanceFromLatLonInKm(pLat, pLng, dLat, dLng);
+            // Add buffer for road network (approx 1.4x factor)
             dist = straight * 1.4;
             if (dist < 1) dist = 1;
         }
@@ -67,7 +82,7 @@ export const createTrip = async (req: Request, res: Response) => {
         const { timeMultiplier, trafficMultiplier, weatherMultiplier } = getMultipliers();
         const totalMultiplier = timeMultiplier * trafficMultiplier * weatherMultiplier;
 
-        const rates = VEHICLE_RATES[vehicleType] || VEHICLE_RATES['standard_bike'];
+        const rates = VEHICLE_RATES[vehicleType] || VEHICLE_RATES['standard'];
 
         const baseFare = rates.base;
         const distanceFare = dist * rates.perKm;
@@ -86,10 +101,24 @@ export const createTrip = async (req: Request, res: Response) => {
             totalAmount: finalPrice
         };
 
+        const riderIdFromAuth = userRole === 'admin' ? (rider || riderId || userId) : userId;
+
+        if (!riderIdFromAuth) {
+            return res.status(400).json({ error: 'Rider ID is required' });
+        }
+
         const tripData = {
-            rider: rider || riderId,
-            pickup,
-            dropoff,
+            rider: riderIdFromAuth,
+            pickup: {
+                ...pickup,
+                lat: parseFloat(pickup.lat),
+                lng: parseFloat(pickup.lng)
+            },
+            dropoff: {
+                ...dropoff,
+                lat: parseFloat(dropoff.lat),
+                lng: parseFloat(dropoff.lng)
+            },
             vehicleType,
             distance: dist,
             duration: Math.round(durMin),
@@ -98,8 +127,9 @@ export const createTrip = async (req: Request, res: Response) => {
             ...rest
         };
 
-        if (!tripData.rider) {
-            return res.status(400).json({ error: 'Rider ID is required' });
+        // Sanitize: vehicleId could be an empty string from frontend
+        if (tripData.vehicleId === "") {
+            delete (tripData as any).vehicleId;
         }
 
         const trip = await tripService.requestRide(tripData);
@@ -113,7 +143,8 @@ export const createTrip = async (req: Request, res: Response) => {
 export const driverAcceptTrip = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;
-        const { driverId, driverInfo } = req.body;
+        const { driverInfo } = req.body;
+        const driverId = (req as any).user?.id;
         const trip = await tripService.acceptRide(tripId, driverId, driverInfo);
         res.json(trip);
     } catch (error: any) {
@@ -124,7 +155,8 @@ export const driverAcceptTrip = async (req: Request, res: Response) => {
 export const driverArrived = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;
-        const trip = await tripService.driverArrived(tripId);
+        const driverId = (req as any).user?.id;
+        const trip = await tripService.driverArrived(tripId, driverId);
         res.json(trip);
     } catch (error: any) {
         res.status(500).json({ error: error.message || 'Internal server error' });
@@ -135,7 +167,8 @@ export const startRide = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;
         const { otp } = req.body;
-        const trip = await tripService.startRide(tripId, otp);
+        const driverId = (req as any).user?.id;
+        const trip = await tripService.startRide(tripId, otp, driverId);
         res.json(trip);
     } catch (error: any) {
         res.status(400).json({ error: error.message || 'Invalid Request' });
@@ -145,7 +178,8 @@ export const startRide = async (req: Request, res: Response) => {
 export const arrivedAtDestination = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;
-        const trip = await tripService.arrivedAtDestination(tripId);
+        const driverId = (req as any).user?.id;
+        const trip = await tripService.arrivedAtDestination(tripId, driverId);
         res.json(trip);
     } catch (error: any) {
         res.status(500).json({ error: error.message || 'Internal server error' });
@@ -156,7 +190,8 @@ export const initiatePayment = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;
         const { amount, method } = req.body;
-        const trip = await tripService.initiatePayment(tripId, amount, method);
+        const driverId = (req as any).user?.id;
+        const trip = await tripService.initiatePayment(tripId, amount, method, driverId);
         res.json(trip);
     } catch (error: any) {
         res.status(500).json({ error: error.message || 'Internal server error' });
@@ -166,7 +201,8 @@ export const initiatePayment = async (req: Request, res: Response) => {
 export const confirmPayment = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;
-        const trip = await tripService.confirmPayment(tripId);
+        const driverId = (req as any).user?.id;
+        const trip = await tripService.confirmPayment(tripId, driverId);
         res.json(trip);
     } catch (error: any) {
         res.status(500).json({ error: error.message || 'Internal server error' });
@@ -179,6 +215,17 @@ export const getTripById = async (req: Request, res: Response) => {
     try {
         const trip = await tripService.getTripById(req.params.tripId);
         if (!trip) return res.status(404).json({ error: 'Trip not found' });
+
+        // Security Check: Only Rider, Driver or Admin can view
+        const userId = (req as any).user?.id;
+        const role = (req as any).user?.role;
+
+        if (role !== 'admin' &&
+            trip.rider.toString() !== userId &&
+            trip.driver?.toString() !== userId) {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
         res.json(trip);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
@@ -187,7 +234,21 @@ export const getTripById = async (req: Request, res: Response) => {
 
 export const getRiderTrips = async (req: Request, res: Response) => {
     try {
-        const trips = await tripService.getTripsByRider(req.params.riderId || '1');
+        const userId = (req as any).user?.id;
+        const userRole = (req as any).user?.role;
+        const targetId = req.params.riderId || userId;
+
+        // Security: Prevent accessing other users' trips unless admin
+        if (targetId !== userId && userRole !== 'admin') {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
+        let trips;
+        if (userRole === 'driver') {
+            trips = await tripService.getTripsByDriver(targetId);
+        } else {
+            trips = await tripService.getTripsByRider(targetId);
+        }
         res.json(trips);
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
@@ -196,20 +257,24 @@ export const getRiderTrips = async (req: Request, res: Response) => {
 
 export const cancelTrip = async (req: Request, res: Response) => {
     try {
-        const trip = await tripService.cancelTrip(req.params.tripId);
+        const userId = (req as any).user?.id;
+        const role = (req as any).user?.role;
+        const { reason } = req.body;
+        const trip = await tripService.cancelTrip(req.params.tripId, userId, role, reason);
         res.json(trip);
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
     }
 };
 
 export const rateTrip = async (req: Request, res: Response) => {
     try {
         const { rating } = req.body;
-        const trip = await tripService.rateTrip(req.params.tripId, rating);
+        const userId = (req as any).user?.id;
+        const trip = await tripService.rateTrip(req.params.tripId, rating, userId);
         res.json(trip);
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
     }
 };
 
@@ -234,8 +299,14 @@ export const getNearbyDrivers = async (req: Request, res: Response) => {
 
 export const getSystemState = async (req: Request, res: Response) => {
     try {
-        const { userId } = req.params;
-        const state = await tripService.getSystemState(userId);
+        const userId = (req as any).user?.id;
+        const targetId = req.params.userId || userId;
+
+        if (targetId !== userId && (req as any).user?.role !== 'admin') {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
+        const state = await tripService.getSystemState(targetId);
         res.json(state);
     } catch (error: any) {
         res.status(500).json({ error: error.message });
@@ -244,8 +315,14 @@ export const getSystemState = async (req: Request, res: Response) => {
 
 export const getUserTransactions = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
-        const transactions = await tripService.getTransactionsByUser(userId);
+        const userId = (req as any).user?.id;
+        const targetId = req.params.userId || userId;
+
+        if (targetId !== userId && (req as any).user?.role !== 'admin') {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
+        const transactions = await tripService.getTransactionsByUser(targetId);
 
         res.json(transactions);
     } catch (error) {
@@ -355,9 +432,21 @@ export const generateInvoice = async (req: Request, res: Response) => {
 
 export const exportTrips = async (req: Request, res: Response) => {
     try {
-        const riderId = req.params.riderId || '1';
+        const userId = (req as any).user?.id;
+        const userRole = (req as any).user?.role;
+        const targetId = req.params.riderId || userId;
+
+        if (targetId !== userId && userRole !== 'admin') {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
         const format = req.query.format as string || 'csv';
-        const trips = await tripService.getTripsByRider(riderId);
+        let trips;
+        if (userRole === 'driver') {
+            trips = await tripService.getTripsByDriver(targetId);
+        } else {
+            trips = await tripService.getTripsByRider(targetId);
+        }
 
         if (format === 'csv' || format === 'excel') {
             // PROFESSIONAL CSV
@@ -542,18 +631,18 @@ export const exportTrips = async (req: Request, res: Response) => {
     const now = new Date();
     const hour = now.getHours();
     let timeMultiplier = 1.0;
-
+ 
     // Night Charge (10 PM - 6 AM)
     if (hour >= 22 || hour < 6) timeMultiplier = 1.5;
     // Rush Hour (8-11 AM, 5-8 PM)
     else if ((hour >= 8 && hour <= 11) || (hour >= 17 && hour <= 20)) timeMultiplier = 1.2;
-
+ 
     // Traffic (Simulated for MVP)
     const trafficMultiplier = 1.0 + (Math.random() * 0.2); // 1.0 - 1.2
-
+ 
     // Weather (Simulated)
     const weatherMultiplier = 1.0;
-
+ 
     return { timeMultiplier, trafficMultiplier, weatherMultiplier };
 }; */
 

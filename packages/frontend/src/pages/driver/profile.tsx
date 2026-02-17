@@ -323,7 +323,7 @@ export default function DriverProfile() {
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-sm font-bold text-slate-900 dark:text-white">{profile.bankDetails.bankName}</p>
-                                    <p className="text-xs text-slate-500 font-mono">**** {profile.bankDetails.accountNumber.slice(-4)}</p>
+                                    <p className="text-xs text-slate-500 font-mono">**** {(profile.bankDetails.accountNumber || '').slice(-4)}</p>
                                 </div>
                                 <span className="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold uppercase rounded">Primary</span>
                             </div>

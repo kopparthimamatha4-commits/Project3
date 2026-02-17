@@ -10,6 +10,8 @@ export { default as Earning } from './Earning';
 export { default as Location } from './Location';
 export { default as Notification } from './Notification';
 export { default as ActivityLog } from './ActivityLog';
+export { default as Transaction } from './Transaction';
+export { default as Promo } from './Promo';
 
 // Type exports
 export type { IUser } from './User';
@@ -22,3 +24,5 @@ export type { IEarning } from './Earning';
 export type { ILocation } from './Location';
 export type { INotification } from './Notification';
 export type { IActivityLog } from './ActivityLog';
+export type { ITransaction } from './Transaction';
+export type { IPromo } from './Promo';

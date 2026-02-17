@@ -1,0 +1,918 @@
+{
+    "id": "RIDER-PRI-002",
+    "name": "Priya Sharma",
+    "email": "priya.sharma@example.com",
+    "phone": "+91 9123456789",
+    "role": "rider",
+    "avatar": "uploads/profiles/priya.jpg",
+    "status": "partially_verified",
+    "profilePage": {
+        "profileHeader": {
+            "name": "Priya Sharma",
+            "rating": 4.4,
+            "membership": "Standard"
+        },
+        "statsSummary": {
+            "totalRides": 9,
+            "cancelled": 1
+        },
+        "contactDetails": {
+            "email": "priya.sharma@example.com",
+            "phone": "+91 9123456789",
+            "city": "Bengaluru"
+        },
+        "paymentMethods": [
+            {
+                "methodId": "pm-pri-card-01",
+                "type": "Card",
+                "label": "MasterCard Debit",
+                "detail": "**** 1234",
+                "isDefault": true
+            },
+            {
+                "methodId": "pm-pri-upi-01",
+                "type": "UPI",
+                "label": "Paytm",
+                "detail": "priya@paytm",
+                "isDefault": false
+            }
+        ],
+        "personalInfo": {
+            "fullName": "Priya Sharma",
+            "email": "priya.sharma@example.com",
+            "phone": "+91 9123456789",
+            "avatar": "uploads/profiles/priya.jpg"
+        },
+        "stats": [
+            {
+                "id": "stat-pri-rides",
+                "label": "Total Rides",
+                "value": "9"
+            },
+            {
+                "id": "stat-pri-wallet",
+                "label": "Wallet Balance",
+                "value": "₹860.40"
+            },
+            {
+                "id": "stat-pri-rating",
+                "label": "Rating",
+                "value": "4.4"
+            }
+        ],
+        "verifiedStatus": {
+            "isVerified": false,
+            "label": "Partially Verified"
+        },
+        "paymentMethodsSummary": [
+            {
+                "id": "pm-card",
+                "label": "MasterCard",
+                "detail": "**** 1234",
+                "icon": "credit-card"
+            }
+        ],
+        "savedAddresses": [
+            {
+                "id": "addr-1",
+                "label": "Home",
+                "address": "456, Indiranagar, Bengaluru 560038",
+                "icon": "home"
+            },
+            {
+                "id": "addr-2",
+                "label": "Gym",
+                "address": "Cult.fit, Indiranagar, Bengaluru 560038",
+                "icon": "fitness"
+            },
+            {
+                "id": "addr-3",
+                "label": "Office",
+                "address": "WeWork Galaxy, Residency Rd, Bengaluru 560025",
+                "icon": "work"
+            }
+        ],
+        "emergencyContact": {
+            "name": "Suresh Sharma",
+            "relationship": "Father",
+            "phone": "+91 9110002233"
+        },
+        "interactions": {
+            "editAction": {
+                "label": "Edit Profile",
+                "actionType": "OPEN_MODAL",
+                "actionPayload": {
+                    "modalId": "EDIT_PROFILE_MODAL"
+                }
+            },
+            "upgradeAction": {
+                "label": "Upgrade Plan",
+                "actionType": "NAVIGATE",
+                "actionPayload": {
+                    "route": "/membership/plans"
+                }
+            }
+        }
+    },
+    "ridesPage": {
+        "rideStatistics": {
+            "total": 9,
+            "completed": 6,
+            "cancelled": 1,
+            "scheduled": 2
+        },
+        "searchPlaceholder": "Search by area, driver, date, or Ride ID",
+        "filterTabs": [
+            {
+                "id": "tab-all",
+                "label": "All",
+                "value": "ALL"
+            },
+            {
+                "id": "tab-completed",
+                "label": "Completed",
+                "value": "COMPLETED"
+            },
+            {
+                "id": "tab-cancelled",
+                "label": "Cancelled",
+                "value": "CANCELLED"
+            },
+            {
+                "id": "tab-scheduled",
+                "label": "Scheduled",
+                "value": "SCHEDULED"
+            }
+        ],
+        "ridesList": [
+            {
+                "rideId": "RD-PRI-20260216-0001",
+                "status": "Completed",
+                "pickupLocation": "WeWork Galaxy, Residency Rd",
+                "dropLocation": "Indiranagar Metro Station",
+                "distanceKm": 6.2,
+                "fareAmount": 320.04,
+                "surgeMultiplier": 1.2,
+                "date": "2026-02-16",
+                "time": "06:30 PM",
+                "driverName": "Amit Patel",
+                "driverRating": 4.3,
+                "globalTripId": "GTRP-20260216-PRIA-0001"
+            },
+            {
+                "rideId": "RD-PRI-20260213-0002",
+                "status": "Completed",
+                "pickupLocation": "Bellandur Ecospace",
+                "dropLocation": "Sarjapur Road (Wipro Gate)",
+                "distanceKm": 10.9,
+                "fareAmount": 518.75,
+                "surgeMultiplier": 1.2,
+                "date": "2026-02-13",
+                "time": "11:35 AM",
+                "driverName": "Amit Patel",
+                "driverRating": 4.4,
+                "globalTripId": "GTRP-20260213-PRIA-0005"
+            },
+            {
+                "rideId": "RD-PRI-20260212-0003",
+                "status": "Completed",
+                "pickupLocation": "Ulsoor Lake",
+                "dropLocation": "MG Road Metro",
+                "distanceKm": 4.6,
+                "fareAmount": 155.25,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-12",
+                "time": "09:05 AM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.7
+            },
+            {
+                "rideId": "RD-PRI-20260129-0004",
+                "status": "Completed",
+                "pickupLocation": "Indiranagar, 12th Main",
+                "dropLocation": "Trinity Metro Station",
+                "distanceKm": 3.4,
+                "fareAmount": 123.05,
+                "surgeMultiplier": 1.0,
+                "date": "2026-01-29",
+                "time": "08:10 PM",
+                "driverName": "Suresh Raina",
+                "driverRating": 4.5
+            },
+            {
+                "rideId": "RD-PRI-20260210-0005",
+                "status": "Cancelled",
+                "pickupLocation": "Home (Indiranagar)",
+                "dropLocation": "HSR Layout, Sector 1",
+                "distanceKm": 6.8,
+                "fareAmount": 22.51,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-10",
+                "time": "08:00 AM",
+                "driverName": "N/A",
+                "driverRating": 0.0,
+                "cancellationReason": "Wait time"
+            },
+            {
+                "rideId": "RD-PRI-20260214-0006",
+                "status": "Completed",
+                "pickupLocation": "Kempegowda Int'l Airport (T1)",
+                "dropLocation": "Indiranagar",
+                "distanceKm": 29.8,
+                "fareAmount": 1350.5,
+                "surgeMultiplier": 1.5,
+                "date": "2026-02-14",
+                "time": "11:00 AM",
+                "driverName": "Amit Patel",
+                "driverRating": 4.2
+            },
+            {
+                "rideId": "RD-PRI-20260217-0007",
+                "status": "Completed",
+                "pickupLocation": "Koramangala 5th Block",
+                "dropLocation": "Indiranagar",
+                "distanceKm": 9.1,
+                "fareAmount": 286.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-17",
+                "time": "07:35 PM",
+                "driverName": "Rohit Mehta",
+                "driverRating": 4.6
+            },
+            {
+                "rideId": "RD-PRI-20260218-0008",
+                "status": "Scheduled",
+                "pickupLocation": "Indiranagar, 12th Main",
+                "dropLocation": "Forum Mall, Hosur Road",
+                "distanceKm": 6.0,
+                "fareAmount": 248.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-18",
+                "time": "07:40 PM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.8
+            },
+            {
+                "rideId": "RD-PRI-20260222-0009",
+                "status": "Scheduled",
+                "pickupLocation": "Indiranagar",
+                "dropLocation": "Phoenix Marketcity (Mahadevapura)",
+                "distanceKm": 13.2,
+                "fareAmount": 612.0,
+                "surgeMultiplier": 1.2,
+                "date": "2026-02-22",
+                "time": "06:55 PM",
+                "driverName": "Amit Patel",
+                "driverRating": 4.3
+            }
+        ],
+        "upcomingRides": [
+            {
+                "rideId": "RD-PRI-20260218-0008",
+                "date": "2026-02-18",
+                "time": "07:40 PM",
+                "pickup": "Indiranagar, 12th Main",
+                "dropoff": "Forum Mall, Hosur Road",
+                "fare": 248.0,
+                "interactions": {
+                    "details": {
+                        "label": "Details",
+                        "actionType": "NAVIGATE",
+                        "actionPayload": {
+                            "route": "/rides/RD-PRI-20260218-0008"
+                        }
+                    },
+                    "cancel": {
+                        "label": "Cancel Ride",
+                        "actionType": "CONFIRMATION_DIALOG",
+                        "actionPayload": {
+                            "onConfirm": "CANCEL_RIDE"
+                        }
+                    }
+                }
+            },
+            {
+                "rideId": "RD-PRI-20260222-0009",
+                "date": "2026-02-22",
+                "time": "06:55 PM",
+                "pickup": "Indiranagar",
+                "dropoff": "Phoenix Marketcity (Mahadevapura)",
+                "fare": 612.0,
+                "interactions": {
+                    "details": {
+                        "label": "Details",
+                        "actionType": "NAVIGATE",
+                        "actionPayload": {
+                            "route": "/rides/RD-PRI-20260222-0009"
+                        }
+                    },
+                    "cancel": {
+                        "label": "Cancel Ride",
+                        "actionType": "CONFIRMATION_DIALOG",
+                        "actionPayload": {
+                            "onConfirm": "CANCEL_RIDE"
+                        }
+                    }
+                }
+            }
+        ],
+        "completedRides": [
+            {
+                "rideId": "RD-PRI-20260216-0001",
+                "date": "2026-02-16",
+                "time": "06:30 PM",
+                "pickup": "WeWork Galaxy, Residency Rd",
+                "dropoff": "Indiranagar Metro Station",
+                "fare": 320.04,
+                "driver": "Amit Patel",
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/rides/RD-PRI-20260216-0001"
+                    }
+                }
+            },
+            {
+                "rideId": "RD-PRI-20260213-0002",
+                "date": "2026-02-13",
+                "time": "11:35 AM",
+                "pickup": "Bellandur Ecospace",
+                "dropoff": "Sarjapur Road (Wipro Gate)",
+                "fare": 518.75,
+                "driver": "Amit Patel",
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/rides/RD-PRI-20260213-0002"
+                    }
+                }
+            }
+        ],
+        "cancelledRides": [
+            {
+                "rideId": "RD-PRI-20260210-0005",
+                "date": "2026-02-10",
+                "time": "08:00 AM",
+                "pickup": "Home (Indiranagar)",
+                "dropoff": "HSR Layout, Sector 1",
+                "reason": "Wait time",
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/rides/RD-PRI-20260210-0005"
+                    }
+                }
+            }
+        ]
+    },
+    "rideDetailsPage": {
+        "rideId": "RD-PRI-20260216-0001",
+        "tripId": "RD-PRI-20260216-0001",
+        "status": "Completed",
+        "pickup": {
+            "name": "WeWork Galaxy",
+            "address": "WeWork Galaxy, Residency Rd, Bengaluru, 560025"
+        },
+        "drop": {
+            "name": "Indiranagar Metro Station",
+            "address": "Indiranagar Metro Station, Bengaluru, 560038"
+        },
+        "distance": {
+            "valueKm": 6.2,
+            "display": "6.2 km"
+        },
+        "duration": {
+            "valueMins": 34,
+            "display": "34 mins"
+        },
+        "driverDetails": {
+            "name": "Amit Patel",
+            "rating": 4.3,
+            "profileImage": "uploads/profiles/amit.jpg"
+        },
+        "vehicleDetails": {
+            "model": "Maruti Suzuki Ertiga",
+            "plateNumber": "KA 01 ND 1122",
+            "color": "White",
+            "category": "Prime SUV"
+        },
+        "fareBreakdownV2": {
+            "baseFare": 78.0,
+            "distanceFare": 124.0,
+            "timeFare": 52.0,
+            "surgeMultiplier": 1.2,
+            "taxes": 15.24,
+            "totalFare": 320.04,
+            "calculationNote": "totalFare = (baseFare + distanceFare + timeFare) * surgeMultiplier + taxes"
+        },
+        "timestamp": {
+            "requested": "06:22 PM",
+            "arrived": "06:28 PM",
+            "started": "06:30 PM",
+            "ended": "07:04 PM"
+        },
+        "driverInfo": {
+            "name": "Amit Patel",
+            "photo": "uploads/profiles/amit.jpg",
+            "rating": 4.2,
+            "vehicle": {
+                "model": "Maruti Ertiga",
+                "plate": "KA 01 ND 1122",
+                "color": "White",
+                "type": "Prime SUV"
+            }
+        },
+        "location": {
+            "pickup": {
+                "address": "WeWork Galaxy, Residency Rd, Bengaluru, 560025",
+                "name": "WeWork Galaxy"
+            },
+            "dropoff": {
+                "address": "Indiranagar Metro Station, Bengaluru, 560038",
+                "name": "Indiranagar Metro Station"
+            }
+        },
+        "tripStats": {
+            "distance": "6.2 km",
+            "duration": "34 mins",
+            "avgSpeed": "10.9 km/h"
+        },
+        "fareBreakdown": {
+            "baseFare": 80.00,
+            "distanceCharge": 110.00,
+            "timeCharge": 70.00,
+            "surgeCharge": 30.00,
+            "platformFee": 10.00,
+            "tax": 5.50,
+            "total": 320.04
+        },
+        "paymentMethod": {
+            "type": "Card",
+            "detail": "MasterCard **** 1234",
+            "paidStatus": "Paid"
+        },
+        "rating": {
+            "given": 4,
+            "comment": "Comfortable ride. Pickup was a couple minutes late."
+        },
+        "rideTimeline": [
+            {
+                "label": "Requested",
+                "time": "06:22 PM"
+            },
+            {
+                "label": "Driver assigned",
+                "time": "06:23 PM"
+            },
+            {
+                "label": "Driver arrived",
+                "time": "06:28 PM"
+            },
+            {
+                "label": "Trip started",
+                "time": "06:30 PM"
+            },
+            {
+                "label": "Trip ended",
+                "time": "07:04 PM"
+            }
+        ],
+        "actionButtons": [
+            {
+                "id": "btn-download-invoice",
+                "label": "Download Invoice",
+                "actionType": "DOWNLOAD_FILE"
+            },
+            {
+                "id": "btn-rebook",
+                "label": "Rebook Ride",
+                "actionType": "REBOOK_RIDE"
+            },
+            {
+                "id": "btn-report-issue",
+                "label": "Report an Issue",
+                "actionType": "NAVIGATE",
+                "actionPayload": {
+                    "route": "/support/tickets/new"
+                }
+            }
+        ],
+        "buttons": [
+            {
+                "id": "btn-inv",
+                "label": "Download Invoice",
+                "actionType": "DOWNLOAD_FILE"
+            },
+            {
+                "id": "btn-rebk",
+                "label": "Rebook Ride",
+                "actionType": "REBOOK_RIDE"
+            }
+        ]
+    },
+    "walletPage": {
+        "walletSummary": {
+            "balance": 860.4,
+            "totalAdded": 2000.0,
+            "totalSpent": 1139.6
+        },
+        "quickAddOptions": [
+            100,
+            200,
+            500,
+            1000
+        ],
+        "downloadStatementSection": {
+            "title": "Download Statement",
+            "description": "Get a PDF statement for your wallet activity.",
+            "availableMonths": [
+                "2026-02",
+                "2026-01"
+            ],
+            "actionButton": {
+                "id": "btn-download-statement",
+                "label": "Download PDF",
+                "actionType": "DOWNLOAD_FILE"
+            }
+        },
+        "balanceDetails": {
+            "walletBalance": 860.40,
+            "totalAdded": 2000.00,
+            "totalSpent": 1139.60
+        },
+        "quickAddMoney": {
+            "presets": [
+                100,
+                200,
+                500,
+                1000
+            ]
+        },
+        "paymentMethods": {
+            "upi": [
+                {
+                    "id": "upi-pri-01",
+                    "provider": "Paytm",
+                    "upiId": "priya@paytm",
+                    "isDefault": false
+                }
+            ],
+            "card": [
+                {
+                    "id": "card-pri-01",
+                    "brand": "MasterCard Debit",
+                    "maskedNumber": "**** 1234",
+                    "expiry": "06/28",
+                    "isDefault": true
+                }
+            ],
+            "bank": [
+                {
+                    "id": "bank-pri-01",
+                    "bankName": "Axis Bank",
+                    "maskedAccountNumber": "XXXX 4432",
+                    "isDefault": false
+                }
+            ],
+            "cards": [
+                {
+                    "id": "c1",
+                    "label": "MasterCard Debit",
+                    "detail": "**** 1234",
+                    "isDefault": true
+                }
+            ],
+            "interactions": {
+                "add": "OPEN_MODAL",
+                "remove": "CONFIRMATION_DIALOG",
+                "setDefault": "UPDATE_ACTION"
+            }
+        },
+        "transactions": [
+            {
+                "transactionId": "TXN-260110-0001",
+                "type": "credit",
+                "title": "Added to Wallet (Card)",
+                "amount": 1000.0,
+                "status": "Success",
+                "date": "2026-02-10",
+                "time": "10:20 AM"
+            },
+            {
+                "transactionId": "TXN-260112-0002",
+                "type": "credit",
+                "title": "Added to Wallet (UPI)",
+                "amount": 700.0,
+                "status": "Success",
+                "date": "2026-02-12",
+                "time": "08:15 PM"
+            },
+            {
+                "transactionId": "TXN-260128-0003",
+                "type": "credit",
+                "title": "Cashback (Partner Offer)",
+                "amount": 300.0,
+                "status": "Success",
+                "date": "2026-01-28",
+                "time": "09:10 PM"
+            },
+            {
+                "transactionId": "TXN-260216-0004",
+                "type": "debit",
+                "title": "Ride RD-PRI-20260216-0001",
+                "amount": 320.04,
+                "status": "Success",
+                "date": "2026-02-16",
+                "time": "07:06 PM"
+            },
+            {
+                "transactionId": "TXN-260213-0005",
+                "type": "debit",
+                "title": "Ride RD-PRI-20260213-0002",
+                "amount": 518.75,
+                "status": "Success",
+                "date": "2026-02-13",
+                "time": "12:19 PM"
+            },
+            {
+                "transactionId": "TXN-260212-0006",
+                "type": "debit",
+                "title": "Ride RD-PRI-20260212-0003",
+                "amount": 155.25,
+                "status": "Success",
+                "date": "2026-02-12",
+                "time": "09:28 AM"
+            },
+            {
+                "transactionId": "TXN-260129-0007",
+                "type": "debit",
+                "title": "Ride RD-PRI-20260129-0004",
+                "amount": 123.05,
+                "status": "Success",
+                "date": "2026-01-29",
+                "time": "08:32 PM"
+            },
+            {
+                "transactionId": "TXN-260210-0008",
+                "type": "debit",
+                "title": "Cancellation Fee (RD-PRI-20260210-0005)",
+                "amount": 22.51,
+                "status": "Success",
+                "date": "2026-02-10",
+                "time": "08:03 AM"
+            }
+        ]
+    },
+    "documentsPage": {
+        "documents": [
+            {
+                "documentId": "DOC-PRI-AADHAAR-001",
+                "documentType": "Aadhaar",
+                "maskedNumber": "XXXX XXXX 4432",
+                "verificationStatus": "Approved",
+                "rejectionReason": "",
+                "uploadedDate": "2026-01-05"
+            },
+            {
+                "documentId": "DOC-PRI-PAN-002",
+                "documentType": "PAN",
+                "maskedNumber": "XXXXX1234F",
+                "verificationStatus": "Pending",
+                "rejectionReason": "",
+                "uploadedDate": "2026-02-06"
+            },
+            {
+                "documentId": "DOC-PRI-SELFIE-003",
+                "documentType": "Selfie Verification",
+                "maskedNumber": "N/A",
+                "verificationStatus": "Rejected",
+                "rejectionReason": "Face not clearly visible (low light). Please retake in a well-lit area.",
+                "uploadedDate": "2026-02-12"
+            }
+        ],
+        "documentList": [
+            {
+                "id": "doc-pan",
+                "type": "PAN",
+                "number": "XXXXX1234F",
+                "status": "Pending"
+            },
+            {
+                "id": "doc-aadhaar",
+                "type": "Aadhaar",
+                "number": "XXXX XXXX 4432",
+                "status": "Approved"
+            }
+        ],
+        "interactions": {
+            "view": "OPEN_URL",
+            "upload": "OPEN_MODAL",
+            "delete": "CONFIRMATION_DIALOG"
+        }
+    },
+    "helpSupportPage": {
+        "pageTitle": "Help & Support",
+        "supportOptions": [
+            {
+                "id": "sup-call",
+                "type": "Call",
+                "label": "Call Support",
+                "value": "+91 8004567890",
+                "actionType": "PHONE_CALL"
+            },
+            {
+                "id": "sup-email",
+                "type": "Email",
+                "label": "Email Support",
+                "value": "support@ddrive.com",
+                "actionType": "EMAIL_COMPOSER"
+            },
+            {
+                "id": "sup-chat",
+                "type": "Live Chat",
+                "label": "Start Live Chat",
+                "value": "Chat with an agent",
+                "actionType": "OPEN_CHAT"
+            }
+        ],
+        "supportHours": {
+            "timezone": "IST",
+            "weekdays": "Mon–Sat: 8:00 AM – 10:00 PM",
+            "sunday": "Sun: 9:00 AM – 6:00 PM"
+        },
+        "tutorialsV2": [
+            {
+                "id": "yt-pri-01",
+                "title": "Rider safety features on DDrive",
+                "platform": "YouTube",
+                "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_SAFETY_11"
+            },
+            {
+                "id": "yt-pri-02",
+                "title": "Wallet payments and refunds",
+                "platform": "YouTube",
+                "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_WALLET_07"
+            }
+        ],
+        "faqsV2": [
+            {
+                "questionId": "faq-pri-01",
+                "question": "How do I update my documents?",
+                "answer": "Go to Documents and upload a clearer image. You can retry if a document is rejected."
+            },
+            {
+                "questionId": "faq-pri-02",
+                "question": "Can I change my payment method mid-ride?",
+                "answer": "You can switch payment methods before the trip ends, depending on availability."
+            }
+        ],
+        "contact": {
+            "call": {
+                "label": "Call Support",
+                "value": "+91 8004567890",
+                "actionType": "PHONE_CALL"
+            },
+            "email": {
+                "label": "Email Support",
+                "value": "support@ddrive.com",
+                "actionType": "EMAIL_COMPOSER"
+            }
+        },
+        "chatSupport": {
+            "id": "chat-btn",
+            "label": "Contact Support",
+            "actionType": "OPEN_CHAT",
+            "description": "Start a live session with our agent"
+        },
+        "knowledgeBase": {
+            "title": "Knowledge Base",
+            "guidelines": [
+                {
+                    "id": "g1",
+                    "title": "Safety Guidelines",
+                    "actionType": "OPEN_URL",
+                    "url": "/safety-guide"
+                },
+                {
+                    "id": "g2",
+                    "title": "Pricing & Fees",
+                    "actionType": "OPEN_URL",
+                    "url": "/pricing-guide"
+                }
+            ]
+        },
+        "tutorials": [
+            {
+                "id": "v1",
+                "title": "Safety Guide",
+                "actionType": "OPEN_URL"
+            }
+        ],
+        "faqs": [
+            {
+                "id": "f1",
+                "question": "Change pickup?",
+                "answer": "Tap address to edit.",
+                "interaction": "EXPAND_FAQ"
+            }
+        ]
+    },
+    "settingsPage": {
+        "appPreferences": {
+            "notifications": {
+                "enabled": true
+            },
+            "darkMode": {
+                "enabled": true
+            },
+            "language": {
+                "current": "English",
+                "options": [
+                    "English",
+                    "Hindi",
+                    "Kannada"
+                ]
+            }
+        },
+        "securitySettings": {
+            "changePassword": {
+                "enabled": true,
+                "actionType": "OPEN_MODAL"
+            },
+            "twoFactorAuth": {
+                "enabled": true,
+                "actionType": "OPEN_MODAL"
+            },
+            "locationServices": {
+                "enabled": true,
+                "actionType": "OPEN_SYSTEM_SETTINGS"
+            }
+        },
+        "trustedContacts": [
+            {
+                "contactId": "tc-pri-01",
+                "name": "Suresh Sharma",
+                "relationship": "Father",
+                "phone": "+91 9110002233",
+                "isPrimary": true
+            }
+        ],
+        "accountActions": {
+            "logout": {
+                "label": "Logout",
+                "actionType": "CONFIRMATION_DIALOG"
+            },
+            "deleteAccount": {
+                "label": "Delete Account",
+                "actionType": "CONFIRMATION_DIALOG",
+                "warning": "This permanently removes your account and data."
+            }
+        },
+        "preferences": [
+            {
+                "id": "s-notif",
+                "label": "Notifications",
+                "type": "toggle",
+                "enabled": true
+            },
+            {
+                "id": "s-dark",
+                "label": "Dark Mode",
+                "type": "toggle",
+                "enabled": true
+            },
+            {
+                "id": "s-lang",
+                "label": "Language Preference",
+                "type": "selection",
+                "currentValue": "English",
+                "options": [
+                    "English",
+                    "Hindi",
+                    "Kannada"
+                ],
+                "actionType": "OPEN_SELECT_MODAL"
+            }
+        ],
+        "sensitiveInfo": [
+            {
+                "id": "s-pwd",
+                "label": "Change Password",
+                "actionType": "OPEN_MODAL"
+            },
+            {
+                "id": "s-2fa",
+                "label": "2FA",
+                "actionType": "OPEN_MODAL"
+            },
+            {
+                "id": "s-logout",
+                "label": "Logout",
+                "actionType": "CONFIRMATION_DIALOG"
+            }
+        ]
+    }
+}

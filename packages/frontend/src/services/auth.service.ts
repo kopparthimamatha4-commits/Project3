@@ -47,8 +47,8 @@ export const authService = {
     /**
      * Step 2b: Login with Password
      */
-    loginWithPassword: async (identifier: string, password: string): Promise<AuthResponse> => {
-        return await api.post('/auth/login', { identifier, password });
+    loginWithPassword: async (identifier: string, password: string, role?: string): Promise<AuthResponse> => {
+        return await api.post('/auth/login', { identifier, password, role });
     },
 
     /**

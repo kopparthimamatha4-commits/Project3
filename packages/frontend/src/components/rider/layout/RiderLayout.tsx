@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { RiderSidebar } from './RiderSidebar';
 import { BottomNav } from './BottomNav';
 import { HomeHeader } from '../home/HomeHeader';
+import { RoleGuard } from '@/components/auth/RoleGuard';
 
 interface RiderLayoutProps {
     children: React.ReactNode;
@@ -101,7 +102,9 @@ export const RiderLayout: React.FC<RiderLayoutProps> = ({
                 <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto bg-slate-50 dark:bg-slate-950'}`}>
                     {/* Add top padding if menu button is visible to prevent overlap on mobile */}
                     <div className={`h-full ${showBottomNav ? 'pb-16 sm:pb-0' : ''}`}>
-                        {children}
+                        <RoleGuard allowedRoles={['rider']}>
+                            {children}
+                        </RoleGuard>
                     </div>
                 </main>
 

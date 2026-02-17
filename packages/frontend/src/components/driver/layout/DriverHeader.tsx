@@ -183,13 +183,15 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
                     {/* Profile Section - Updated to handle click */}
                     <button
                         onClick={handleProfileClick}
-                        className="w-10 h-10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity rounded-full border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer"
+                        className="w-10 h-10 ring-2 ring-slate-100 dark:ring-slate-800 bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden hover:opacity-80 transition-all rounded-full shadow-inner"
                         title="View Profile"
                     >
-                        {user?.photo ? (
-                            <img src={user.photo} alt="Profile" className="w-full h-full object-cover" />
+                        {(profile?.profileImage || user?.profileImage) ? (
+                            <img src={profile?.profileImage || user?.profileImage} alt="Profile" className="w-full h-full object-cover" />
                         ) : (
-                            <User size={20} strokeWidth={2.2} className="text-slate-700 dark:text-slate-200" />
+                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#005f4e] to-[#008f7e] text-white">
+                                <User size={20} strokeWidth={2.5} />
+                            </div>
                         )}
                     </button>
                 </div>

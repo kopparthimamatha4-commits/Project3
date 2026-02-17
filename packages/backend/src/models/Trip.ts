@@ -7,6 +7,12 @@ export interface ILocation {
     address: string;
 }
 
+export interface ITimeline {
+    status: string;
+    timestamp: Date;
+    metadata?: any;
+}
+
 export interface ITrip extends Document {
     rider: mongoose.Types.ObjectId;
     driver?: mongoose.Types.ObjectId;
@@ -15,31 +21,35 @@ export interface ITrip extends Document {
     dropoff: ILocation;
     stops?: ILocation[];
     status:
-    | 'IDLE'
-    | 'ROUTE_PREVIEW'
-    | 'FARE_CONFIRM'
-    | 'FINDING_DRIVER'
-    | 'REQUEST_SENT'
+    | 'REQUESTED'
     | 'DRIVER_ACCEPTED'
-    | 'DRIVER_EN_ROUTE_TO_PICKUP'
+    | 'DRIVER_ON_THE_WAY'
     | 'DRIVER_ARRIVED'
-    | 'OTP_VERIFIED'
-    | 'RIDE_IN_PROGRESS'
-    | 'ARRIVED'
-    | 'PAYMENT_PENDING'
-    | 'PAYMENT_CONFIRMED'
-    | 'COMPLETED'
-    | 'CANCELLED';
+    | 'RIDE_STARTED'
+    | 'ARRIVED_AT_DESTINATION'
+    | 'RIDE_COMPLETED'
+    | 'PAYMENT_COMPLETED'
+    | 'CANCELLED'
+    | 'EXPIRED';
     vehicleType: string;
     fare: number;
+    finalFare?: number;
     isPaid: boolean;
     distance: number;
     duration: number; // in mins
+    actualDistance?: number;
+    actualDuration?: number;
     otp?: string;
+    notes?: string;
+    transmission?: string;
     cancelledBy?: 'rider' | 'driver' | 'admin';
-    cancelReason?: string;
+    cancellationReason?: string;
+    cancellationPenalty?: number;
+    cancelledAt?: Date;
     rating?: number;
     review?: string;
+    riderRating?: number;
+    driverRating?: number;
     paymentMethod?: 'cash' | 'online' | 'wallet';
     paymentStatus?: 'pending' | 'completed' | 'failed';
     fareDetails?: {
@@ -52,6 +62,10 @@ export interface ITrip extends Document {
         weatherCondition?: 'clear' | 'rain' | 'storm';
         totalAmount: number;
     };
+    serviceType?: string;
+    vehicleId?: mongoose.Types.ObjectId;
+    driverEarnings?: number;
+    timeline: ITimeline[];
     createdAt: Date;
     updatedAt: Date;
     startedAt?: Date;
@@ -68,36 +82,61 @@ const LocationSchema = new Schema({
 const TripSchema = new Schema<ITrip>({
     rider: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     driver: { type: Schema.Types.ObjectId, ref: 'User' },
-    driverInfo: { type: Schema.Types.Mixed },
+    driverInfo: {
+        name: String,
+        vehicle: { type: Schema.Types.Mixed },
+        phone: { type: String },
+        rating: { type: Number },
+        image: { type: String }
+    },
     pickup: { type: LocationSchema, required: true },
     dropoff: { type: LocationSchema, required: true },
     stops: [LocationSchema],
     status: {
         type: String,
         enum: [
-            'IDLE', 'ROUTE_PREVIEW', 'FARE_CONFIRM', 'FINDING_DRIVER',
-            'REQUEST_SENT', 'DRIVER_ACCEPTED', 'DRIVER_EN_ROUTE_TO_PICKUP',
-            'DRIVER_ARRIVED', 'OTP_VERIFIED', 'RIDE_IN_PROGRESS',
-            'ARRIVED', 'PAYMENT_PENDING', 'PAYMENT_CONFIRMED',
-            'COMPLETED', 'CANCELLED'
+            'REQUESTED',
+            'DRIVER_ACCEPTED',
+            'DRIVER_ON_THE_WAY',
+            'DRIVER_ARRIVED',
+            'RIDE_STARTED',
+            'ARRIVED_AT_DESTINATION',
+            'RIDE_COMPLETED',
+            'PAYMENT_COMPLETED',
+            'CANCELLED',
+            'EXPIRED'
         ],
-        default: 'IDLE'
+        default: 'REQUESTED'
     },
     isPaid: { type: Boolean, default: false },
     vehicleType: { type: String, required: true },
     fare: { type: Number, required: true },
+    finalFare: { type: Number },
     distance: { type: Number },
     duration: { type: Number },
+    actualDistance: { type: Number },
+    actualDuration: { type: Number },
     otp: { type: String },
+    notes: { type: String },
+    transmission: { type: String },
 
-    // Outcome
+    // Cancellation
+    cancelledBy: { type: String, enum: ['rider', 'driver', 'admin'] },
+    cancellationReason: { type: String },
+    cancellationPenalty: { type: Number },
+    cancelledAt: { type: Date },
+
+    // Ratings
     rating: { type: Number },
     review: { type: String },
-    cancelledBy: { type: String, enum: ['rider', 'driver', 'admin'] },
-    cancelReason: { type: String },
+    riderRating: { type: Number },
+    driverRating: { type: Number },
 
+    // Payment
     paymentMethod: { type: String, default: 'cash' },
     paymentStatus: { type: String, default: 'pending' },
+    serviceType: { type: String },
+    vehicleId: { type: Schema.Types.ObjectId, ref: 'Vehicle' },
     fareDetails: {
         baseFare: { type: Number },
         distanceFare: { type: Number },
@@ -108,14 +147,24 @@ const TripSchema = new Schema<ITrip>({
         weatherCondition: { type: String, enum: ['clear', 'rain', 'storm'] },
         totalAmount: { type: Number }
     },
+    driverEarnings: { type: Number },
+
+    // Timeline tracking
+    timeline: [{
+        status: { type: String, required: true },
+        timestamp: { type: Date, default: Date.now },
+        metadata: Schema.Types.Mixed
+    }],
+
     startedAt: { type: Date },
     completedAt: { type: Date }
 }, {
     timestamps: true
 });
 
-// Indexes for fast querying history
+// Indexes for fast querying
 TripSchema.index({ rider: 1, createdAt: -1 });
 TripSchema.index({ driver: 1, createdAt: -1 });
+TripSchema.index({ status: 1, createdAt: -1 });
 
 export default mongoose.model<ITrip>('Trip', TripSchema);

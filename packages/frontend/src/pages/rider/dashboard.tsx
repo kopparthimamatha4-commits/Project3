@@ -23,39 +23,58 @@ import { api } from '@/services/api';
 import { socketService } from '@/services/socket';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 
-const MOCK_COORDS: Record<string, { lat: number; lng: number }> = {
-    'Inorbit Mall': { lat: 17.4330, lng: 78.3894 }, // Madhapur
-    'Apollo Hospital': { lat: 17.4150, lng: 78.4116 }, // Jubilee Hills (Approx)
-    'Gachibowli Stadium': { lat: 17.4436, lng: 78.3619 }, // Gachibowli
-    'Ikea Hyderabad': { lat: 17.4375, lng: 78.3734 }, // Raidurg
-    'Raidurg Metro Station': { lat: 17.4367, lng: 78.3813 },
-    'Charminar': { lat: 17.3616, lng: 78.4747 },
-    'Secunderabad': { lat: 17.4399, lng: 78.5025 },
-    'Cyber Towers': { lat: 17.4504, lng: 78.3807 },
-    'Home': { lat: 17.4062, lng: 78.4691 },
-    'Office': { lat: 17.4435, lng: 78.3772 },
-    'Current Location': { lat: 17.3850, lng: 78.4867 },
-};
-
-const getCoords = (name: string) => {
+// Async resolver for real coordinates via Backend (High Precision)
+const resolveCoordinates = async (name: string, locationContext?: { lat: number, lng: number }) => {
     if (!name) return null;
-    const keys = Object.keys(MOCK_COORDS);
-    const match = keys.find(k => name.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(name.toLowerCase()));
-    if (match) return MOCK_COORDS[match];
 
-    // Fallback: Return null if no match found to avoid random jumps 
-    // or return a default center if strictly needed, but null is safer for "not found"
-    // For now we default to Hyderabad center to prevent crashes, but ideally we show "Location not found"
-    return { lat: 17.3850, lng: 78.4867 };
+    // 0. Handle "Current Location" explicitly
+    if (name === 'Current Location' && locationContext) {
+        return locationContext;
+    }
+
+    const query = name.toLowerCase().trim();
+
+    // 1. Call Backend Location Service (Full Query)
+    try {
+        const res = await api.get(`/locations/search?q=${encodeURIComponent(query)}`);
+        if (res && res.length > 0) {
+            const bestMatch = res[0];
+            console.log(`[LocationService] Resolved '${name}' (Full) to:`, bestMatch);
+            return { lat: bestMatch.lat, lng: bestMatch.lng };
+        }
+    } catch (e) {
+        console.warn("[LocationService] Backend resolution (Full) failed for:", name, e);
+    }
+
+    // 1b. Try splitting by comma if full query failed (e.g. "Inorbit Mall, Madhapur" -> "Inorbit Mall")
+    if (query.includes(',')) {
+        const simpleQuery = query.split(',')[0].trim();
+        try {
+            console.log(`[LocationService] Trying simple query: '${simpleQuery}'`);
+            const res = await api.get(`/locations/search?q=${encodeURIComponent(simpleQuery)}`);
+            if (res && res.length > 0) {
+                const bestMatch = res[0];
+                console.log(`[LocationService] Resolved '${name}' (Simple) to:`, bestMatch);
+                return { lat: bestMatch.lat, lng: bestMatch.lng };
+            }
+        } catch (e) {
+            console.warn("[LocationService] Backend resolution (Simple) failed for:", simpleQuery, e);
+        }
+    }
+
+    // 2. Last Resort Fallback (Hitech City Center)
+    console.warn("[LocationService] Fallback used for:", name);
+    return { lat: 17.4400, lng: 78.3800 };
 };
 
 export default function RiderDashboard() {
     const router = useRouter();
     const { user } = useAuth();
+    // ... (rest of component state)
 
     const containerRef = useRef<HTMLDivElement>(null);
     const isResizingRef = useRef(false);
-    const [leftPanelWidth, setLeftPanelWidth] = useState(40); // Initial percent
+    const [leftPanelWidth, setLeftPanelWidth] = useState(30);
 
     // Onboarding State
     const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
@@ -101,7 +120,21 @@ export default function RiderDashboard() {
             api.get('/trips/state/' + user.id).then(res => {
                 if (res.ride) {
                     setBookingData(res.ride);
-                    setView(res.status);
+
+                    // Map backend status to frontend view
+                    const statusMap: Record<string, string> = {
+                        'REQUESTED': 'FINDING_DRIVER',
+                        'DRIVER_ACCEPTED': 'DRIVER_ACCEPTED',
+                        'DRIVER_ON_THE_WAY': 'DRIVER_ON_THE_WAY',
+                        'DRIVER_ARRIVED': 'DRIVER_ARRIVED',
+                        'RIDE_STARTED': 'RIDE_IN_PROGRESS',
+                        'ARRIVED_AT_DESTINATION': 'ARRIVED',
+                        'RIDE_COMPLETED': 'COMPLETED',
+                        'PAYMENT_COMPLETED': 'PAYMENT_CONFIRMED'
+                    };
+
+                    setView(statusMap[res.status] || res.status);
+
                     if (res.ride.driver) {
                         setAssignedDriver(res.ride.driver);
                         setOtp(res.ride.otp);
@@ -130,16 +163,16 @@ export default function RiderDashboard() {
 
     const mapStatus = useMemo(() => {
         if (view === 'location_input') return 'location_input';
-        if (view === 'IDLE' || view === 'ROUTE_PREVIEW') {
+        if (view === 'IDLE' || view === 'booking' || view === 'ROUTE_PREVIEW') {
             if (desktopPhase === 'confirm') return 'fare_confirm';
             return bookingData?.dropoff ? 'preview' : 'idle';
         }
-        if (view === 'FINDING_DRIVER') return 'finding';
-        if (view === 'DRIVER_ACCEPTED') return 'driver_accepted';
+        if (view === 'FINDING_DRIVER' || view === 'REQUESTED' || view === 'searching') return 'finding';
+        if (view === 'DRIVER_ACCEPTED' || view === 'DRIVER_ON_THE_WAY') return 'driver_accepted';
         if (view === 'DRIVER_ARRIVED') return 'driver_arrived';
-        if (view === 'RIDE_IN_PROGRESS') return 'ride_in_progress';
-        if (view === 'ARRIVED' || view === 'PAYMENT_PENDING') return 'payment_pending';
-        if (view === 'COMPLETED') return 'completed';
+        if (view === 'RIDE_IN_PROGRESS' || view === 'RIDE_STARTED') return 'ride_in_progress';
+        if (view === 'ARRIVED' || view === 'ARRIVED_AT_DESTINATION' || view === 'PAYMENT_PENDING') return 'payment_pending';
+        if (view === 'COMPLETED' || view === 'completed' || view === 'PAYMENT_CONFIRMED' || view === 'rating') return 'completed';
         return 'idle';
     }, [view, bookingData, desktopPhase]);
 
@@ -180,10 +213,9 @@ export default function RiderDashboard() {
 
     const handleMobileFindDrivers = useCallback(async (data: any) => {
         setView('FINDING_DRIVER');
-        const pickupCoords = data.pickup === 'Current Location' && realLocation
-            ? { lat: realLocation.lat, lng: realLocation.lng }
-            : getCoords(data.pickup);
-        const dropoffCoords = getCoords(data.dropoff);
+
+        const pickupCoords = await resolveCoordinates(data.pickup, realLocation ? { lat: realLocation.lat, lng: realLocation.lng } : undefined);
+        const dropoffCoords = await resolveCoordinates(data.dropoff);
 
         const payload = {
             riderId: user?.id,
@@ -211,28 +243,30 @@ export default function RiderDashboard() {
 
     const handleDesktopLocationChange = useCallback(async (pickup: string, dropoff: string) => {
         if (pickup && dropoff) {
-            const pCoords = pickup === 'Current Location' && realLocation
-                ? { lat: realLocation.lat, lng: realLocation.lng }
-                : getCoords(pickup);
-            const dCoords = getCoords(dropoff);
+            // Async Resolution
+            const pCoords = await resolveCoordinates(pickup, realLocation ? { lat: realLocation.lat, lng: realLocation.lng } : undefined);
+            const dCoords = await resolveCoordinates(dropoff);
 
-            setBookingData({
-                pickup: { address: pickup, coords: pCoords },
-                dropoff: { address: dropoff, coords: dCoords }
-            });
-            setView('ROUTE_PREVIEW');
-
-            try {
-                // Send coordinates for accurate estimation
-                const res = await api.post('/trips/estimate', {
-                    pickup,
-                    dropoff,
-                    pickupCoords: pCoords,
-                    dropoffCoords: dCoords
+            // Update state with resolved coordinates
+            if (pCoords && dCoords) {
+                setBookingData({
+                    pickup: { address: pickup, name: pickup, coords: pCoords },
+                    dropoff: { address: dropoff, name: dropoff, coords: dCoords }
                 });
-                setEstimate(res);
-            } catch (err) {
-                console.error('Estimate failed', err);
+                setView('ROUTE_PREVIEW');
+
+                try {
+                    // Send coordinates for accurate estimation
+                    const res = await api.post('/trips/estimate', {
+                        pickup,
+                        dropoff,
+                        pickupCoords: pCoords,
+                        dropoffCoords: dCoords
+                    });
+                    setEstimate(res);
+                } catch (err) {
+                    console.error('Estimate failed', err);
+                }
             }
         } else {
             setBookingData(null);
@@ -254,34 +288,197 @@ export default function RiderDashboard() {
         }
     }, [bookingData, estimate, setDesktopPhase, setFares]);
 
+    const handleDesktopFindDrivers = useCallback(async (data: any) => {
+        console.log('[Desktop] Find Drivers clicked with data:', data);
+
+        // Resolve Coordinates Async
+        const pickupCoords = await resolveCoordinates(data.pickup, realLocation ? { lat: realLocation.lat, lng: realLocation.lng } : undefined);
+        const dropoffCoords = await resolveCoordinates(data.dropoff);
+
+        if (!pickupCoords || !dropoffCoords) {
+            alert('Could not resolve location coordinates. Please try a specific address.');
+            return;
+        }
+
+        // Extract fare from selected vehicle type
+        const selectedFare = fares.find(f => f.id === data.vehicleType);
+        const fareAmount = selectedFare?.price || selectedFare?.fareDetails?.totalAmount || 0;
+
+        // Extract distance and duration from estimate
+        const distanceKm = estimate?.distance ? parseFloat(estimate.distance.replace(/[^\d.]/g, '')) || 5 : 5;
+        const durationMin = estimate?.duration ? parseInt(estimate.duration.replace(/[^\d]/g, '')) || 15 : 15;
+
+        const payload = {
+            riderId: user?.id,
+            pickup: {
+                name: data.pickup,
+                address: data.pickup,
+                lat: pickupCoords.lat,
+                lng: pickupCoords.lng
+            },
+            dropoff: {
+                name: data.dropoff,
+                address: data.dropoff,
+                lat: dropoffCoords.lat,
+                lng: dropoffCoords.lng
+            },
+            vehicleType: data.vehicleType || 'standard',
+            serviceType: data.serviceType,
+            ...(data.savedVehicleId && { vehicleId: data.savedVehicleId }),
+            fare: fareAmount,
+            distance: distanceKm,
+            duration: durationMin,
+            // Backend will set status to 'REQUESTED' and emit to nearby drivers
+        };
+
+        console.log('[Desktop] Creating ride with payload:', payload);
+
+        try {
+            setView('FINDING_DRIVER');
+            const res = await api.post('/trips', payload);
+            console.log('[Desktop] Ride created:', res);
+
+            if (res && res._id) {
+                setBookingData(res);
+                // Join socket room for real-time driver updates
+                socketService.joinRoom(res._id);
+            }
+        } catch (err: any) {
+            console.error('[Desktop] Booking failed:', err);
+            alert(err.response?.data?.error || 'Failed to create ride request');
+            setView('IDLE');
+        }
+    }, [realLocation, user, fares, estimate, setView, setBookingData]);
+
     useEffect(() => {
         const socket = socketService.connect();
         if (!socket) return;
 
         socket.on('DRIVER_ACCEPTED', (data: any) => {
+            console.log('[Rider Socket] ===== DRIVER ACCEPTED =====');
+            console.log('[Rider Socket] Full data received:', JSON.stringify(data, null, 2));
+            console.log('[Rider Socket] Driver info:', data.driver);
+            console.log('[Rider Socket] OTP:', data.otp);
+            console.log('[Rider Socket] Ride data:', data.ride);
+
             setAssignedDriver(data.driver);
             setBookingData(data.ride);
-            setOtp(data.ride.otp);
+            setOtp(data.otp); // OTP is now at top level
             setView('DRIVER_ACCEPTED');
+
+            console.log('[Rider Socket] State updated - transitioning to DRIVER_ACCEPTED view');
+            console.log('[Rider Socket] ===== END DRIVER ACCEPTED =====');
         });
 
-        socket.on('DRIVER_ARRIVED', () => setView('DRIVER_ARRIVED'));
-        socket.on('RIDE_STARTED', () => setView('RIDE_IN_PROGRESS'));
-        socket.on('RIDE_ARRIVED', () => setView('ARRIVED'));
-        socket.on('WAITING_FOR_DRIVER_CONFIRMATION', () => setView('PAYMENT_PENDING'));
-        socket.on('RIDE_COMPLETED', () => setView('COMPLETED'));
+        socket.on('DRIVER_ARRIVED', () => {
+            console.log('[Socket] Driver arrived');
+            setView('DRIVER_ARRIVED');
+        });
+
+        socket.on('RIDE_STARTED', () => {
+            console.log('[Socket] Ride started');
+            setView('RIDE_IN_PROGRESS');
+        });
+
+        socket.on('RIDE_ARRIVED', () => {
+            console.log('[Socket] Ride arrived at destination');
+            setView('ARRIVED');
+        });
+
+        socket.on('WAITING_FOR_DRIVER_CONFIRMATION', () => {
+            console.log('[Socket] Waiting for payment');
+            setView('PAYMENT_PENDING');
+        });
+
+        socket.on('RIDE_COMPLETED', () => {
+            console.log('[Socket] Ride completed');
+            setView('COMPLETED');
+        });
+
         socket.on('RIDE_CANCELLED', () => {
+            console.log('[Socket] Ride cancelled');
             setBookingData(null);
             setView('IDLE');
         });
 
-        socket.on('DRIVER_LOCATION_UPDATE', (loc: any) => {
+        socket.on('DRIVER_LOCATION_UPDATE', (data: any) => {
+            console.log('[Rider Socket] Driver location update received:', {
+                location: data.location,
+                timestamp: data.timestamp,
+                driverId: data.driverId
+            });
+
             if (assignedDriver) {
-                setAssignedDriver((prev: any) => prev ? ({ ...prev, location: loc }) : prev);
+                // Smooth update - React will batch this with other state updates
+                setAssignedDriver((prev: any) => {
+                    if (!prev) return prev;
+
+                    return {
+                        ...prev,
+                        location: data.location,
+                        lastLocationUpdate: data.timestamp || new Date().toISOString()
+                    };
+                });
+
+                console.log('[Rider Socket] Driver location updated in state');
+            } else {
+                console.warn('[Rider Socket] Received location update but no assigned driver');
             }
         });
 
+        // Listen for ride status updates from state machine
+        socket.on('RIDE_STATUS_UPDATE', (data: any) => {
+            console.log('[Rider Socket] ===== RIDE STATUS UPDATE =====');
+            console.log('[Rider Socket] New Status:', data.status);
+            console.log('[Rider Socket] Timeline:', data.timeline);
+            console.log('[Rider Socket] Timestamp:', data.timestamp);
+
+            // Update booking data with new status and timeline
+            setBookingData((prev: any) => {
+                if (!prev) return prev;
+                return {
+                    ...prev,
+                    status: data.status,
+                    timeline: data.timeline
+                };
+            });
+
+            // Update view based on status
+            switch (data.status) {
+                case 'DRIVER_ON_THE_WAY':
+                    setView('DRIVER_ON_THE_WAY');
+                    break;
+                case 'DRIVER_ARRIVED':
+                    setView('DRIVER_ARRIVED');
+                    break;
+                case 'RIDE_STARTED':
+                    setView('RIDE_IN_PROGRESS');
+                    break;
+                case 'ARRIVED_AT_DESTINATION':
+                    setView('ARRIVED');
+                    break;
+                case 'RIDE_COMPLETED':
+                    setView('COMPLETED');
+                    break;
+                case 'PAYMENT_COMPLETED':
+                    setView('PAYMENT_CONFIRMED');
+                    break;
+                case 'CANCELLED':
+                    setView('IDLE');
+                    setBookingData(null);
+                    setAssignedDriver(null);
+                    break;
+                case 'EXPIRED':
+                    setView('IDLE');
+                    setBookingData(null);
+                    break;
+            }
+
+            console.log('[Rider Socket] ===== END STATUS UPDATE =====');
+        });
+
         socket.on('connect', () => {
+            console.log('[Socket] Connected');
             if (bookingData?._id) {
                 socketService.joinRoom(bookingData._id);
             }
@@ -342,21 +539,28 @@ export default function RiderDashboard() {
                             <div className='absolute bottom-0 right-0 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl -mr-12 -mb-12 pointer-events-none'></div>
 
                             <div className='w-full h-full flex flex-col relative z-10 p-6 overflow-y-auto left-panel-scroll'>
-                                {(view === 'IDLE' || view === 'location_input' || view === 'ROUTE_PREVIEW') && (
+                                {(view === 'IDLE' || view === 'booking' || view === 'location_input' || view === 'ROUTE_PREVIEW') && (
                                     <div className='flex-1'>
                                         <DesktopBookingFlow
-                                            onFindDrivers={handleMobileFindDrivers}
+                                            onFindDrivers={handleDesktopFindDrivers}
                                             destFromParent={selectedDestination}
                                             currentLocationName={realLocation?.name}
                                             onLocationChange={handleDesktopLocationChange}
                                             onPhaseChange={handleDesktopPhaseChange}
                                             estimate={estimate}
                                             fares={fares}
+                                            vehicles={riderProfile?.riderProfile?.vehicles || []}
+                                            onServiceChange={(service) => {
+                                                if (service === 'Hourly Driver') setRideMode('hourly');
+                                                else if (service === 'Outstation') setRideMode('outstation');
+                                                else if (service === 'Night Driver') setRideMode('safe');
+                                                else setRideMode('daily');
+                                            }}
                                         />
                                     </div>
                                 )}
 
-                                {view === 'FINDING_DRIVER' && (
+                                {(view === 'FINDING_DRIVER' || view === 'REQUESTED') && (
                                     <DesktopSearching
                                         initialFare={bookingData?.fare || 0}
                                         onCancel={() => {
@@ -367,24 +571,35 @@ export default function RiderDashboard() {
                                     />
                                 )}
 
-                                {(view === 'DRIVER_ACCEPTED' || view === 'DRIVER_EN_ROUTE_TO_PICKUP' || view === 'chat') && assignedDriver && (
+                                {(view === 'DRIVER_ACCEPTED' || view === 'DRIVER_ON_THE_WAY' || view === 'DRIVER_EN_ROUTE_TO_PICKUP' || view === 'chat') && assignedDriver && (
                                     <DesktopDriverMatched
                                         driver={assignedDriver}
-                                        onCall={() => setIsCallModalOpen(true)}
-                                        onMessage={() => setView(view === 'chat' ? 'DRIVER_ACCEPTED' : 'chat')}
-                                        onCancel={() => {
-                                            api.post('/trips/' + bookingData?._id + '/cancel', {}).catch(console.error);
+                                        pickup={bookingData?.pickup?.address || bookingData?.pickup?.name || 'Pickup'}
+                                        dropoff={bookingData?.dropoff?.address || bookingData?.dropoff?.name || 'Dropoff'}
+                                        otp={otp}
+                                        eta={assignedDriver?.eta || '5 mins'}
+                                        onCall={() => console.log('Call handled by component overlay')}
+                                        onMessage={() => setView('chat')}
+                                        onCancel={(reason: string) => {
+                                            api.post('/trips/' + bookingData?._id + '/cancel', { reason }).catch(console.error);
+                                            setBookingData(null);
+                                            setAssignedDriver(null);
+                                            setView('IDLE');
                                         }}
                                     />
                                 )}
 
                                 {view === 'DRIVER_ARRIVED' && (
                                     <DesktopDriverArrived
+                                        driver={assignedDriver}
                                         otp={otp}
-                                        onCall={() => setIsCallModalOpen(true)}
+                                        onCall={() => console.log('Call handled by component overlay')}
                                         onMessage={() => setView('chat')}
-                                        onCancel={() => {
-                                            api.post('/trips/' + bookingData?._id + '/cancel', {}).catch(console.error);
+                                        onCancel={(reason: string) => {
+                                            api.post('/trips/' + bookingData?._id + '/cancel', { reason }).catch(console.error);
+                                            setBookingData(null);
+                                            setAssignedDriver(null);
+                                            setView('IDLE');
                                         }}
                                     />
                                 )}
@@ -393,7 +608,7 @@ export default function RiderDashboard() {
                                     <DesktopRideInProgress
                                         driver={assignedDriver}
                                         dropoff={typeof bookingData?.dropoff === 'object' ? bookingData.dropoff.name : (bookingData?.dropoff || 'Destination')}
-                                        onCall={() => setIsCallModalOpen(true)}
+                                        onCall={() => console.log('Call handled by component overlay')}
                                         onMessage={() => setView('chat')}
                                         onHelp={() => console.log('Safety Triggered')}
                                     />
@@ -412,7 +627,7 @@ export default function RiderDashboard() {
                                     <DesktopPaymentWaiting />
                                 )}
 
-                                {view === 'COMPLETED' && (
+                                {(view === 'COMPLETED' || view === 'PAYMENT_CONFIRMED') && (
                                     <DesktopRating
                                         onSubmit={(rating: number) => {
                                             api.post('/trips/' + bookingData?._id + '/rate', { rating }).catch(console.error);
@@ -449,6 +664,7 @@ export default function RiderDashboard() {
                                 }
                                 nearbyDrivers={nearbyDriversList}
                                 driverLocation={assignedDriver?.location}
+                                riderLocation={realLocation}
                                 routeStatus={mapStatus}
                                 className='h-full w-full'
                                 theme='rider'
@@ -457,7 +673,12 @@ export default function RiderDashboard() {
                         </div>
                     </div>
 
-                    <TopPlaces onPlaceSelect={setSelectedDestination} />
+                    <TopPlaces onPlaceSelect={(p) => {
+                        setSelectedDestination(p);
+                        if (view !== 'booking' && view !== 'location_input' && view !== 'ROUTE_PREVIEW') {
+                            setView('booking');
+                        }
+                    }} />
                     <TopServices onServiceSelect={(s) => {
                         if (s.type === 'hourly') setRideMode('hourly');
                         else if (s.type === 'outstation') setRideMode('outstation');

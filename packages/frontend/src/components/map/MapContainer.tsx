@@ -7,12 +7,18 @@ const InteractiveMap = dynamic(() => import('./InteractiveMap'), {
     loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
 });
 
+const ExactRouteMap = dynamic(() => import('./ExactRouteMap'), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
+});
+
 // Update MapContainerProps to pass through to InteractiveMap
 interface MapContainerProps {
     startLocation?: { lat: number; lng: number; name?: string };
     pickup?: { lat: number; lng: number; name?: string } | null;
     dropoff?: { lat: number; lng: number; name?: string } | null;
     driverLocation?: { lat: number; lng: number; name?: string } | null;
+    riderLocation?: { lat: number; lng: number; name?: string } | null;
     routeStatus?: MapRouteStatus;
     className?: string;
     showZoomControls?: boolean;
@@ -31,31 +37,53 @@ export const MapContainer: React.FC<MapContainerProps> = ({
     nearbyDrivers = [],
     theme = 'driver',
     driverLocation,
+    riderLocation,
     accuracy
 }) => {
+    const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+
     // Default to Pickup, then Dropoff, then Hyderabad
-    const center: [number, number] = startLocation
-        ? [startLocation.lat, startLocation.lng]
-        : pickup
-            ? [pickup.lat, pickup.lng]
-            : dropoff
-                ? [dropoff.lat, dropoff.lng]
-                : [17.3850, 78.4867];
+    let center: [number, number] = [17.3850, 78.4867];
+
+    if (startLocation && isValid(startLocation.lat) && isValid(startLocation.lng)) {
+        center = [startLocation.lat, startLocation.lng];
+    } else if (pickup && isValid(pickup.lat) && isValid(pickup.lng)) {
+        center = [pickup.lat, pickup.lng];
+    } else if (dropoff && isValid(dropoff.lat) && isValid(dropoff.lng)) {
+        center = [dropoff.lat, dropoff.lng];
+    }
+
+    // Determine if we should use the ExactRouteMap
+    // Used for: Pickup/Dropoff selected -> Finding Driver
+    const useExactMap =
+        theme === 'rider' &&
+        ['preview', 'fare_confirm', 'finding', 'request_sent'].includes(routeStatus || '') &&
+        pickup && isValid(pickup.lat) && isValid(pickup.lng) &&
+        dropoff && isValid(dropoff.lat) && isValid(dropoff.lng);
 
     return (
         <div className={className}>
-            <InteractiveMap
-                center={center}
-                zoom={18}
-                pickup={pickup}
-                dropoff={dropoff}
-                driverLocation={driverLocation}
-                routeStatus={routeStatus}
-                showSurge={false}
-                nearbyDrivers={nearbyDrivers}
-                theme={theme}
-                accuracy={accuracy}
-            />
+            {useExactMap ? (
+                <ExactRouteMap
+                    pickup={pickup!}
+                    dropoff={dropoff!}
+                    className="w-full h-full"
+                />
+            ) : (
+                <InteractiveMap
+                    center={center}
+                    zoom={18}
+                    pickup={pickup}
+                    dropoff={dropoff}
+                    driverLocation={driverLocation}
+                    riderLocation={riderLocation}
+                    routeStatus={routeStatus}
+                    showSurge={false}
+                    nearbyDrivers={nearbyDrivers}
+                    theme={theme}
+                    accuracy={accuracy}
+                />
+            )}
         </div>
     );
 };

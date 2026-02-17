@@ -1,8 +1,10 @@
 
 import { Request, Response } from 'express';
 import Vehicle from '../models/Vehicle';
+import User from '../models/User';
 import RiderProfile from '../models/RiderProfile';
 import Document from '../models/Document';
+import { uploadDocument } from '../utils/cloudinaryUtils';
 
 // Helper
 const getUserId = (req: Request) => (req as any).user?.id;
@@ -60,28 +62,33 @@ export const addVehicle = async (req: Request, res: Response) => {
         // Handle File Uploads
         const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
         if (files) {
+            const user = await User.findById(userId);
+            if (!user) return res.status(401).json({ error: 'User not found' });
+
             const docIds: any[] = [];
-            // Map known fields to Doc types
             const fileFields = [
                 { field: 'rcFront', type: 'RC' },
                 { field: 'rcBack', type: 'RC' },
                 { field: 'image', type: 'OTHER' }
             ];
 
-            // We need to import Document model -> Doing it inside function or need explicit import?
-            // Need to update imports at check. 
-            // Assuming Document imported.
-
-            const DocumentModel = Document;
-
             for (const item of fileFields) {
                 if (files[item.field] && files[item.field][0]) {
                     const file = files[item.field][0];
-                    const doc = await DocumentModel.create({
+
+                    // Upload to Cloudinary with structured path
+                    const docUrl = await uploadDocument(
+                        file.buffer,
+                        { name: user.name, role: 'rider' },
+                        item.type as any,
+                        vehicle.vehicleModel
+                    );
+
+                    const doc = await Document.create({
                         ownerType: 'vehicle',
                         ownerId: vehicle._id,
                         type: item.type,
-                        url: file.path,
+                        url: docUrl,
                         status: 'pending'
                     });
                     docIds.push(doc._id);
@@ -124,32 +131,42 @@ export const updateVehicle = async (req: Request, res: Response) => {
 
         // Handle File Uploads (Update/Append)
         const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
-        if (files) {
-            const docIds: any[] = vehicle?.documents || [];
+        if (files && vehicle) {
+            const user = await User.findById(userId);
+            if (!user) return res.status(401).json({ error: 'User not found' });
+
+            const docIds: any[] = vehicle.documents || [];
             const fileFields = [
                 { field: 'rcFront', type: 'RC' },
                 { field: 'rcBack', type: 'RC' },
                 { field: 'image', type: 'OTHER' }
             ];
 
-            // Note: simple append for MVP. Real app might replace specific doc types.
             for (const item of fileFields) {
                 if (files[item.field] && files[item.field][0]) {
                     const file = files[item.field][0];
+
+                    // Upload to Cloudinary
+                    const docUrl = await uploadDocument(
+                        file.buffer,
+                        { name: user.name, role: 'rider' },
+                        item.type as any,
+                        vehicle.vehicleModel
+                    );
+
                     const doc = await Document.create({
                         ownerType: 'vehicle',
-                        ownerId: vehicle?._id,
+                        ownerId: vehicle._id,
                         type: item.type,
-                        url: file.path,
+                        url: docUrl,
                         status: 'pending'
                     });
                     docIds.push(doc._id);
                 }
             }
-            if (vehicle) {
-                vehicle.documents = docIds;
-                await vehicle.save();
-            }
+
+            vehicle.documents = docIds;
+            await vehicle.save();
         }
 
         if (!vehicle) {

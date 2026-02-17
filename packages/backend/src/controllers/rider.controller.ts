@@ -67,7 +67,10 @@ export const getRiderProfile = async (req: Request, res: Response) => {
         if (!userId) return res.status(401).json({ success: false, message: 'Unauthorized' });
 
         const user = await User.findById(userId);
-        const profile = await RiderProfile.findOne({ userId }).populate('vehicles savedLocations');
+        const profile = await RiderProfile.findOne({ userId }).populate({
+            path: 'vehicles',
+            populate: { path: 'documents' }
+        }).populate('savedLocations');
 
         if (!user || !profile) {
             return res.status(404).json({ error: 'Profile not found' });
@@ -298,8 +301,8 @@ export const addSavedPlace = async (req: Request, res: Response) => {
 export const updateSavedPlace = async (req: Request, res: Response) => {
     try {
         const userId = getUserId(req);
-        const { id } = req.params;
-        await Location.findOneAndUpdate({ _id: id, userId }, req.body);
+        const { placeId } = req.params;
+        await Location.findOneAndUpdate({ _id: placeId, userId }, req.body);
         res.json({ success: true, message: 'Place updated' });
     } catch (error) {
         res.status(500).json({ error: 'Failed' });
@@ -309,10 +312,10 @@ export const updateSavedPlace = async (req: Request, res: Response) => {
 export const deleteSavedPlace = async (req: Request, res: Response) => {
     try {
         const userId = getUserId(req);
-        const { id } = req.params;
-        await Location.findOneAndDelete({ _id: id, userId });
+        const { placeId } = req.params;
+        await Location.findOneAndDelete({ _id: placeId, userId });
         // Pull from profile
-        await RiderProfile.findOneAndUpdate({ userId }, { $pull: { savedLocations: id } });
+        await RiderProfile.findOneAndUpdate({ userId }, { $pull: { savedLocations: placeId } });
         res.json({ success: true, message: 'Place deleted' });
     } catch (error) {
         res.status(500).json({ error: 'Failed' });

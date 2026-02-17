@@ -13,8 +13,10 @@ import driverProfileRoutes from './routes/driverProfile';
 import driverDocumentsRoutes from './routes/driverDocuments';
 import notificationsRoutes from './routes/notifications';
 import adminRoutes from './routes/admin.routes';
+import uploadRoutes from './routes/upload';
 
 import mapRoutes from './routes/map.routes';
+import locationRoutes from './routes/location.routes';
 
 import bookingRoutes from './routes/booking.routes';
 
@@ -44,12 +46,12 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/rider', riderRoutes);
-app.use('/api/drivers', driverRoutes);
-app.use('/api/driver', driverProfileRoutes);
-app.use('/api/driver', driverDocumentsRoutes);
-app.use('/api/driver', notificationsRoutes);
+app.use('/api/driver', driverRoutes);
+app.use('/api/drivers', driverRoutes); // Alias for pluralized requests from frontend
 app.use('/api/maps', mapRoutes);
+app.use('/api/locations', locationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/upload', uploadRoutes);
 
 app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });

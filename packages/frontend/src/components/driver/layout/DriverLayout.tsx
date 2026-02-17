@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { DriverSidebar } from './DriverSidebar';
 import { DriverHeader } from './DriverHeader';
+import { RoleGuard } from '@/components/auth/RoleGuard';
 
 
 interface DriverLayoutProps {
@@ -64,7 +65,9 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
                 />
 
                 <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-                    {children}
+                    <RoleGuard allowedRoles={['driver']}>
+                        {children}
+                    </RoleGuard>
                 </main>
             </div>
         </div>

@@ -1,0 +1,790 @@
+{
+    "id": "DRV-VIK-001",
+    "name": "Vikram Singh",
+    "email": "vikram.driver@example.com",
+    "phone": "+91 9988776655",
+    "role": "driver",
+    "avatar": "uploads/profiles/vikram.jpg",
+    "status": "verified",
+    "profilePage": {
+        "profileHeader": {
+            "name": "Vikram Singh",
+            "rating": 4.9,
+            "membership": "Gold Partner",
+            "city": "Bengaluru",
+            "activeSince": "2022-06-10"
+        },
+        "stats": {
+            "trips": 456,
+            "earnings": 32100.25,
+            "hoursOnlineThisWeek": 38.5
+        },
+        "contactDetails": {
+            "email": "vikram.driver@example.com",
+            "phone": "+91 9988776655"
+        },
+        "bankInfo": {
+            "primaryBankName": "HDFC Bank",
+            "maskedAccountNumber": "XXXX4581",
+            "upiId": "vikram@okhdfcbank"
+        },
+        "vehicles": [
+            {
+                "vehicleId": "VEH-VIK-01",
+                "model": "Toyota Innova Crysta",
+                "plate": "KA 05 AG 7788",
+                "color": "Silver Pearl",
+                "category": "Prime SUV",
+                "isPrimary": true,
+                "verificationStatus": "Verified"
+            }
+        ],
+        "headerSection": {
+            "fullName": "Vikram Singh",
+            "rating": 4.9,
+            "experience": "3+ Years",
+            "totalTrips": 456,
+            "stats": [
+                {
+                    "id": "stat-vik-tr",
+                    "label": "Trips",
+                    "value": "10 (Recent)",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/trips"
+                    }
+                },
+                {
+                    "id": "stat-vik-er",
+                    "label": "Earnings",
+                    "value": "₹4,250.50",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/earnings"
+                    }
+                },
+                {
+                    "id": "stat-vik-dc",
+                    "label": "Documents",
+                    "value": "7/7 Verified",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/documents"
+                    }
+                }
+            ],
+            "buttons": [
+                {
+                    "buttonId": "BTN-VIK-PROF-EDIT",
+                    "label": "Edit Profile",
+                    "actionType": "OPEN_MODAL"
+                }
+            ]
+        },
+        "vehicleSection": {
+            "model": "Toyota Innova Crysta",
+            "plate": "KA 05 AG 7788",
+            "type": "Prime SUV",
+            "status": "Verified",
+            "button": {
+                "buttonId": "BTN-VIK-VEH-DOCS",
+                "label": "Vehicle Docs",
+                "actionType": "NAVIGATE"
+            }
+        }
+    },
+    "earningsPage": {
+        "walletBalance": {
+            "available": 5840.25,
+            "pending": 720.0
+        },
+        "earningsSummary": {
+            "today": 980.25,
+            "week": 8450.0,
+            "month": 32100.25,
+            "lastPayoutAmount": 8450.0,
+            "lastPayoutDate": "2026-02-14"
+        },
+        "earningsBreakdown": {
+            "range": "Last 7 days",
+            "daily": [
+                { "date": "2026-02-11", "trips": 3, "earnings": 1320.0 },
+                { "date": "2026-02-12", "trips": 1, "earnings": 410.0 },
+                { "date": "2026-02-13", "trips": 2, "earnings": 920.0 },
+                { "date": "2026-02-14", "trips": 3, "earnings": 1710.5 },
+                { "date": "2026-02-15", "trips": 3, "earnings": 1988.5 },
+                { "date": "2026-02-16", "trips": 2, "earnings": 1120.75 },
+                { "date": "2026-02-17", "trips": 2, "earnings": 980.25 }
+            ]
+        },
+        "incentives": [
+            {
+                "id": "inc-vik-peak-01",
+                "title": "Peak Hours Bonus",
+                "description": "Complete 6 peak-hour trips this week to earn an extra ₹450.",
+                "progress": { "completed": 4, "target": 6 },
+                "potentialReward": 450.0,
+                "status": "In Progress"
+            },
+            {
+                "id": "inc-vik-weekly-02",
+                "title": "Weekly Target",
+                "description": "Complete 35 trips to unlock ₹900.",
+                "progress": { "completed": 28, "target": 35 },
+                "potentialReward": 900.0,
+                "status": "In Progress"
+            }
+        ],
+        "bankDetails": {
+            "accounts": [
+                {
+                    "id": "ba-vik-01",
+                    "bankName": "HDFC Bank",
+                    "accountNumber": "XXXX4581",
+                    "isPrimary": true
+                }
+            ]
+        },
+        "overview": {
+            "today": 980.25,
+            "week": 8450.00,
+            "month": 32100.25
+        },
+        "weeklyEarnings": [
+            {
+                "day": "Mon",
+                "amount": 1200
+            },
+            {
+                "day": "Tue",
+                "amount": 1400
+            },
+            {
+                "day": "Wed",
+                "amount": 950
+            }
+        ],
+        "buttons": [
+            {
+                "buttonId": "BTN-VIK-ER-WDR",
+                "label": "Withdraw Funds",
+                "actionType": "OPEN_MODAL",
+                "actionPayload": { "modalId": "WITHDRAW_FUNDS_MODAL" }
+            },
+            {
+                "buttonId": "BTN-VIK-ER-STMT",
+                "label": "Download Statement",
+                "actionType": "DOWNLOAD_FILE",
+                "actionPayload": { "format": "PDF", "range": "LAST_30_DAYS" }
+            }
+        ]
+    },
+    "tripsPage": {
+        "overviewStatistics": {
+            "totalEarnings": 4250.50,
+            "completedTrips": 10,
+            "cancelledTrips": 0,
+            "averageRating": 4.9
+        },
+        "tripList": [
+            {
+                "tripId": "TRP-VIK-001",
+                "status": "Completed",
+                "date": "2026-02-17",
+                "time": "12:15 PM",
+                "pickup": "Manyata Tech Park",
+                "dropoff": "Phoenix Marketcity",
+                "fareAmount": 420.75,
+                "riderName": "Priya Sharma"
+            },
+            {
+                "tripId": "TRP-VIK-002",
+                "status": "Completed",
+                "date": "2026-02-17",
+                "time": "09:00 AM",
+                "pickup": "Indiranagar",
+                "dropoff": "Manyata Tech Park",
+                "fareAmount": 350.00,
+                "riderName": "Rajesh Kumar"
+            },
+            {
+                "tripId": "TRP-VIK-003",
+                "status": "Completed",
+                "date": "2026-02-16",
+                "time": "08:30 PM",
+                "pickup": "Koramangala",
+                "dropoff": "HSR Layout",
+                "fareAmount": 280.50,
+                "riderName": "Amit Patel"
+            },
+            {
+                "tripId": "TRP-VIK-004",
+                "status": "Completed",
+                "date": "2026-02-16",
+                "time": "05:00 PM",
+                "pickup": "MG Road",
+                "dropoff": "Indiranagar",
+                "fareAmount": 190.25,
+                "riderName": "Suresh Raina"
+            },
+            {
+                "tripId": "TRP-VIK-005",
+                "status": "Completed",
+                "date": "2026-02-15",
+                "time": "08:45 AM",
+                "pickup": "123, MG Road",
+                "dropoff": "Manyata Tech Park",
+                "fareAmount": 558.50,
+                "riderName": "Rajesh Kumar"
+            },
+            {
+                "tripId": "TRP-VIK-006",
+                "status": "Completed",
+                "date": "2026-02-15",
+                "time": "11:30 PM",
+                "pickup": "Whitefield",
+                "dropoff": "Koramangala",
+                "fareAmount": 720.00,
+                "riderName": "Priya Sharma"
+            },
+            {
+                "tripId": "TRP-VIK-007",
+                "status": "Completed",
+                "date": "2026-02-14",
+                "time": "02:15 PM",
+                "pickup": "Electronic City",
+                "dropoff": "Bellandur",
+                "fareAmount": 450.00,
+                "riderName": "Rajesh Kumar"
+            },
+            {
+                "tripId": "TRP-VIK-008",
+                "status": "Completed",
+                "date": "2026-02-14",
+                "time": "07:30 AM",
+                "pickup": "HSR Layout",
+                "dropoff": "Whitefield",
+                "fareAmount": 650.50,
+                "riderName": "Amit Patel"
+            },
+            {
+                "tripId": "TRP-VIK-009",
+                "status": "Completed",
+                "date": "2026-02-13",
+                "time": "09:45 PM",
+                "pickup": "Jayanagar",
+                "dropoff": "MG Road",
+                "fareAmount": 310.00,
+                "riderName": "Suresh Raina"
+            },
+            {
+                "tripId": "TRP-VIK-010",
+                "status": "Completed",
+                "date": "2026-02-13",
+                "time": "04:20 PM",
+                "pickup": "Marathahalli",
+                "dropoff": "Indiranagar",
+                "fareAmount": 320.00,
+                "riderName": "Rajesh Kumar"
+            }
+        ],
+        "tripDetailsCollection": [
+            {
+                "tripId": "TRP-VIK-001",
+                "riderName": "Priya Sharma",
+                "pickup": "Manyata Tech Park",
+                "dropoff": "Phoenix Marketcity",
+                "fare": 420.75,
+                "status": "Completed",
+                "date": "2026-02-17"
+            },
+            {
+                "tripId": "TRP-VIK-002",
+                "riderName": "Rajesh Kumar",
+                "pickup": "Indiranagar",
+                "dropoff": "Manyata Tech Park",
+                "fare": 350.00,
+                "status": "Completed",
+                "date": "2026-02-17"
+            },
+            {
+                "tripId": "TRP-VIK-003",
+                "riderName": "Amit Patel",
+                "pickup": "Koramangala",
+                "dropoff": "HSR Layout",
+                "fare": 280.50,
+                "status": "Completed",
+                "date": "2026-02-16"
+            },
+            {
+                "tripId": "TRP-VIK-004",
+                "riderName": "Suresh Raina",
+                "pickup": "MG Road",
+                "dropoff": "Indiranagar",
+                "fare": 190.25,
+                "status": "Completed",
+                "date": "2026-02-16"
+            },
+            {
+                "tripId": "TRP-VIK-005",
+                "riderName": "Rajesh Kumar",
+                "pickup": "123, MG Road",
+                "dropoff": "Manyata Tech Park",
+                "fare": 558.50,
+                "status": "Completed",
+                "date": "2026-02-15"
+            },
+            {
+                "tripId": "TRP-VIK-006",
+                "riderName": "Priya Sharma",
+                "pickup": "Whitefield",
+                "dropoff": "Koramangala",
+                "fare": 720.00,
+                "status": "Completed",
+                "date": "2026-02-15"
+            },
+            {
+                "tripId": "TRP-VIK-007",
+                "riderName": "Rajesh Kumar",
+                "pickup": "Electronic City",
+                "dropoff": "Bellandur",
+                "fare": 450.00,
+                "status": "Completed",
+                "date": "2026-02-14"
+            },
+            {
+                "tripId": "TRP-VIK-008",
+                "riderName": "Amit Patel",
+                "pickup": "HSR Layout",
+                "dropoff": "Whitefield",
+                "fare": 650.50,
+                "status": "Completed",
+                "date": "2026-02-14"
+            },
+            {
+                "tripId": "TRP-VIK-009",
+                "riderName": "Suresh Raina",
+                "pickup": "Jayanagar",
+                "dropoff": "MG Road",
+                "fare": 310.00,
+                "status": "Completed",
+                "date": "2026-02-13"
+            },
+            {
+                "tripId": "TRP-VIK-010",
+                "riderName": "Rajesh Kumar",
+                "pickup": "Marathahalli",
+                "dropoff": "Indiranagar",
+                "fare": 320.00,
+                "status": "Completed",
+                "date": "2026-02-13"
+            }
+        ]
+    },
+    "tripHistoryPage": {
+        "driverSummary": {
+            "driverId": "DRV-VIK-001",
+            "name": "Vikram Singh",
+            "rating": 4.9,
+            "city": "Bengaluru",
+            "vehicle": "Toyota Innova Crysta (KA 05 AG 7788)",
+            "membership": "Gold Partner",
+            "lastOnline": "2026-02-17T13:05:00+05:30"
+        },
+        "overviewCards": [
+            { "id": "oc-vik-earn", "label": "Earnings", "value": "₹4,562.25", "subLabel": "Last 7 days" },
+            { "id": "oc-vik-comp", "label": "Completed Trips", "value": "12", "subLabel": "Last 14 days" },
+            { "id": "oc-vik-canc", "label": "Cancelled Trips", "value": "1", "subLabel": "Last 14 days" },
+            { "id": "oc-vik-rate", "label": "Avg Rating", "value": "4.8", "subLabel": "Last 30 rides" }
+        ],
+        "filters": {
+            "statusOptions": ["All", "Completed", "Cancelled"],
+            "paymentOptions": ["All", "UPI", "Card", "Wallet", "Cash"],
+            "dateRangePresets": ["Today", "Last 7 days", "Last 30 days", "Custom"],
+            "sortOptions": ["Newest first", "Highest fare", "Longest distance"]
+        },
+        "tripsList": [
+            {
+                "tripId": "TRP-VIK-001",
+                "riderName": "Priya Sharma",
+                "pickup": "Manyata Tech Park",
+                "drop": "Phoenix Marketcity",
+                "distanceKm": 14.2,
+                "durationMin": 44,
+                "fareAmount": 420.75,
+                "paymentMethod": "UPI",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-VIK-002",
+                "riderName": "Rajesh Kumar",
+                "pickup": "Indiranagar",
+                "drop": "Manyata Tech Park",
+                "distanceKm": 11.8,
+                "durationMin": 41,
+                "fareAmount": 350.0,
+                "paymentMethod": "UPI",
+                "riderRating": 5
+            },
+            {
+                "tripId": "TRP-VIK-003",
+                "riderName": "Amit Patel",
+                "pickup": "Koramangala",
+                "drop": "HSR Layout",
+                "distanceKm": 7.9,
+                "durationMin": 27,
+                "fareAmount": 280.5,
+                "paymentMethod": "Card",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-VIK-004",
+                "riderName": "Suresh Raina",
+                "pickup": "MG Road",
+                "drop": "Indiranagar",
+                "distanceKm": 5.1,
+                "durationMin": 19,
+                "fareAmount": 190.25,
+                "paymentMethod": "Cash",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-VIK-005",
+                "riderName": "Rajesh Kumar",
+                "pickup": "MG Road (Home)",
+                "drop": "Manyata Tech Park (Work)",
+                "distanceKm": 12.4,
+                "durationMin": 45,
+                "fareAmount": 558.5,
+                "paymentMethod": "Wallet",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-VIK-006",
+                "riderName": "Priya Sharma",
+                "pickup": "Whitefield",
+                "drop": "Koramangala",
+                "distanceKm": 18.6,
+                "durationMin": 58,
+                "fareAmount": 720.0,
+                "paymentMethod": "Cash",
+                "riderRating": 5
+            },
+            {
+                "tripId": "TRP-VIK-007",
+                "riderName": "Rajesh Kumar",
+                "pickup": "Electronic City Phase 1",
+                "drop": "Bellandur",
+                "distanceKm": 12.9,
+                "durationMin": 40,
+                "fareAmount": 450.0,
+                "paymentMethod": "Card",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-VIK-008",
+                "riderName": "Amit Patel",
+                "pickup": "HSR Layout",
+                "drop": "Whitefield",
+                "distanceKm": 17.5,
+                "durationMin": 55,
+                "fareAmount": 650.5,
+                "paymentMethod": "UPI",
+                "riderRating": 5
+            },
+            {
+                "tripId": "TRP-VIK-009",
+                "riderName": "Suresh Raina",
+                "pickup": "Jayanagar 4th Block",
+                "drop": "MG Road",
+                "distanceKm": 9.2,
+                "durationMin": 33,
+                "fareAmount": 310.0,
+                "paymentMethod": "Wallet",
+                "riderRating": 3
+            },
+            {
+                "tripId": "TRP-VIK-010",
+                "riderName": "Rajesh Kumar",
+                "pickup": "Marathahalli",
+                "drop": "Indiranagar",
+                "distanceKm": 7.3,
+                "durationMin": 26,
+                "fareAmount": 320.0,
+                "paymentMethod": "UPI",
+                "riderRating": 4
+            },
+            {
+                "tripId": "TRP-VIK-011",
+                "riderName": "N/A",
+                "pickup": "Yeshwanthpur",
+                "drop": "Malleshwaram",
+                "distanceKm": 5.6,
+                "durationMin": 0,
+                "fareAmount": 0.0,
+                "paymentMethod": "N/A",
+                "riderRating": 0,
+                "status": "Cancelled",
+                "cancellationReason": "Rider cancelled before pickup"
+            },
+            {
+                "tripId": "TRP-VIK-012",
+                "riderName": "Neha Iyer",
+                "pickup": "Kempegowda Int'l Airport (T1)",
+                "drop": "Indiranagar",
+                "distanceKm": 30.0,
+                "durationMin": 70,
+                "fareAmount": 1185.0,
+                "paymentMethod": "Card",
+                "riderRating": 4
+            }
+        ]
+    },
+    "tripDetailsPage": {
+        "tripInfo": {
+            "tripId": "TRP-VIK-005",
+            "status": "Completed",
+            "date": "2026-02-15",
+            "startTime": "08:45 AM",
+            "pickup": "MG Road (Home)",
+            "drop": "Manyata Tech Park (Work)",
+            "distanceKm": 12.4,
+            "durationMin": 45
+        },
+        "riderDetails": {
+            "name": "Rajesh Kumar",
+            "riderPhoneMasked": "+91 98XXXXXX10",
+            "driverNote": "Requested quiet ride"
+        },
+        "paymentDetails": {
+            "paymentMethod": "Wallet",
+            "transactionId": "TXN-260215-0011",
+            "payoutStatus": "Settled",
+            "settlementDate": "2026-02-15"
+        },
+        "fareBreakdown": {
+            "baseFare": 95.0,
+            "distanceFare": 260.0,
+            "timeFare": 90.0,
+            "surgeMultiplier": 1.2,
+            "taxes": 24.5,
+            "totalFare": 558.5,
+            "calculationNote": "totalFare = (baseFare + distanceFare + timeFare) * surgeMultiplier + taxes"
+        },
+        "invoiceData": {
+            "invoiceId": "INV-VIK-20260215-0005",
+            "issuedDate": "2026-02-15",
+            "serviceCity": "Bengaluru",
+            "driverName": "Vikram Singh",
+            "riderName": "Rajesh Kumar",
+            "vehicle": "Toyota Innova Crysta (KA 05 AG 7788)",
+            "gstin": "29ABCDE1234F1Z5",
+            "lineItems": [
+                { "label": "Base fare", "amount": 95.0 },
+                { "label": "Distance fare", "amount": 260.0 },
+                { "label": "Time fare", "amount": 90.0 },
+                { "label": "Surge (x1.2)", "amount": 89.0 },
+                { "label": "Taxes", "amount": 24.5 }
+            ],
+            "total": 558.5
+        },
+        "actions": [
+            { "id": "act-print", "label": "Print", "actionType": "PRINT" },
+            { "id": "act-pdf", "label": "Download PDF", "actionType": "DOWNLOAD_FILE", "actionPayload": { "format": "PDF" } }
+        ]
+    },
+    "walletPage": {
+        "balance": 5840.25,
+        "transactionHistory": [
+            {
+                "id": "tx-vik-01",
+                "type": "credit",
+                "label": "Weekly Payout",
+                "amount": 8450.00,
+                "date": "2026-02-14"
+            },
+            {
+                "id": "tx-vik-02",
+                "type": "debit",
+                "label": "Platform Fee",
+                "amount": 120.00,
+                "date": "2026-02-14"
+            }
+        ]
+    },
+    "bankAccountsPage": {
+        "accounts": [
+            {
+                "id": "ba-vik-01",
+                "bankName": "HDFC Bank",
+                "accountNumber": "XXXX4581",
+                "isPrimary": true
+            }
+        ],
+        "buttons": [
+            {
+                "buttonId": "BTN-VIK-BANK-ADD",
+                "label": "Add Account",
+                "actionType": "OPEN_MODAL"
+            }
+        ]
+    },
+    "documentsPage": {
+        "complianceStatus": {
+            "overallStatus": "Attention Required",
+            "score": 82,
+            "lastUpdated": "2026-02-16"
+        },
+        "filters": [
+            { "id": "f-all", "label": "All", "value": "ALL" },
+            { "id": "f-valid", "label": "Valid", "value": "VALID" },
+            { "id": "f-expsoon", "label": "Expiring Soon", "value": "EXPIRING_SOON" },
+            { "id": "f-expired", "label": "Expired", "value": "EXPIRED" }
+        ],
+        "documentsList": [
+            {
+                "documentId": "DOC-VIK-DL",
+                "documentType": "Driving License",
+                "status": "Valid",
+                "expiryDate": "2028-09-15",
+                "lastVerified": "2026-01-10"
+            },
+            {
+                "documentId": "DOC-VIK-RC",
+                "documentType": "RC",
+                "status": "Expiring Soon",
+                "expiryDate": "2026-03-12",
+                "lastVerified": "2026-01-10"
+            },
+            {
+                "documentId": "DOC-VIK-INS",
+                "documentType": "Insurance",
+                "status": "Valid",
+                "expiryDate": "2026-11-20",
+                "lastVerified": "2026-01-10"
+            },
+            {
+                "documentId": "DOC-VIK-PUC",
+                "documentType": "Pollution Certificate",
+                "status": "Expired",
+                "expiryDate": "2026-01-25",
+                "lastVerified": "2025-11-25"
+            }
+        ],
+        "status": {
+            "visual": "Verified",
+            "progress": 100
+        },
+        "documentList": [
+            {
+                "id": "v-lic",
+                "type": "Driving License",
+                "status": "Verified"
+            },
+            {
+                "id": "v-pcc",
+                "type": "Police Clearance",
+                "status": "Verified"
+            },
+            {
+                "id": "v-ins",
+                "type": "Vehicle Insurance",
+                "status": "Verified"
+            }
+        ]
+    },
+    "safetyPage": {
+        "emergencyActions": {
+            "buttons": [
+                {
+                    "buttonId": "BTN-VIK-SAF-SOS",
+                    "label": "SOS",
+                    "actionType": "TRIGGER_SOS"
+                }
+            ]
+        },
+        "trustedContacts": {
+            "contacts": [
+                {
+                    "id": "c-vik-01",
+                    "name": "Sunita Singh",
+                    "phone": "+91 9110022334"
+                }
+            ]
+        }
+    },
+    "settingsPage": {
+        "profileSettings": [
+            { "id": "ps-edit", "label": "Edit Profile", "actionType": "OPEN_MODAL", "actionPayload": { "modalId": "EDIT_DRIVER_PROFILE_MODAL" } },
+            { "id": "ps-vehicle", "label": "Manage Vehicles", "actionType": "NAVIGATE", "actionPayload": { "route": "/vehicles" } },
+            { "id": "ps-bank", "label": "Bank Details", "actionType": "NAVIGATE", "actionPayload": { "route": "/bank-accounts" } }
+        ],
+        "notifications": {
+            "tripRequests": true,
+            "payouts": true,
+            "promotions": false
+        },
+        "appearance": {
+            "darkMode": false,
+            "mapTheme": "Standard"
+        },
+        "language": {
+            "current": "English",
+            "options": ["English", "Hindi", "Kannada"]
+        },
+        "privacy": {
+            "shareLiveLocation": true,
+            "shareTripStatusWithFamily": true,
+            "dataPersonalization": false
+        },
+        "logout": { "label": "Logout", "actionType": "CONFIRMATION_DIALOG" },
+        "deleteAccount": {
+            "label": "Delete Account",
+            "actionType": "CONFIRMATION_DIALOG",
+            "warning": "Deleting your driver account will disable payouts and remove your data."
+        },
+        "toggles": [
+            {
+                "id": "t-vik-1",
+                "label": "Auto-Accept",
+                "enabled": true
+            }
+        ],
+        "dangerZone": {
+            "logout": {
+                "label": "Logout",
+                "actionType": "CONFIRMATION_DIALOG"
+            }
+        }
+    },
+    "helpSupportPage": {
+        "quickContact": [
+            {
+                "id": "h-vik-call",
+                "label": "Driver Support",
+                "actionType": "PHONE_CALL",
+                "actionPayload": { "number": "+91 8004567890" }
+            }
+        ],
+        "tutorials": [
+            { "id": "tut-vik-1", "title": "Accepting trips faster", "platform": "YouTube", "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_DRIVER_ACCEPT_01" },
+            { "id": "tut-vik-2", "title": "Weekly payouts explained", "platform": "YouTube", "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_DRIVER_PAYOUT_02" }
+        ],
+        "driverGuides": [
+            { "id": "gd-vik-1", "title": "Safety for drivers", "actionType": "OPEN_URL", "url": "/guides/driver-safety" },
+            { "id": "gd-vik-2", "title": "Documents & compliance", "actionType": "OPEN_URL", "url": "/guides/driver-documents" }
+        ],
+        "faqs": [
+            {
+                "id": "faq-vik-1",
+                "question": "Payment cycle?",
+                "answer": "Payouts are processed every Monday."
+            },
+            {
+                "id": "faq-vik-2",
+                "question": "How do I renew an expired PUC?",
+                "answer": "Upload the new PUC in Documents. Trips may be limited until compliance is restored."
+            }
+        ]
+    }
+}

@@ -153,7 +153,7 @@ export const verifyOTP = async (req: Request, res: Response) => {
 // --- 2b. Login with Password ---
 export const login = async (req: Request, res: Response) => {
     try {
-        const { identifier, password } = req.body;
+        const { identifier, password, role } = req.body;
 
         console.log('🔐 Login attempt:', { identifier, passwordLength: password?.length });
 
@@ -193,6 +193,40 @@ export const login = async (req: Request, res: Response) => {
 
         if (!isMatch) {
             return res.status(401).json({ success: false, message: 'Invalid credentials' });
+        }
+
+        // --- ROLE SWITCHING LOGIC (After Verification) ---
+        // If a role is provided and it's different from current, update it
+        if (role && user.role !== role) {
+            console.log(`[Auth] User ${user.phone} switching role from ${user.role} to ${role} during password login`);
+            user.role = role;
+            await user.save();
+
+            // Ensure profile exists for the new role
+            if (role === 'rider') {
+                const profileExists = await RiderProfile.findOne({ userId: user._id });
+                if (!profileExists) {
+                    await RiderProfile.create({
+                        userId: user._id,
+                        name: user.role === 'driver' ? 'New Rider' : 'User',
+                        joinedAt: new Date()
+                    });
+                }
+            } else if (role === 'driver') {
+                const profileExists = await DriverProfile.findOne({ userId: user._id });
+                if (!profileExists) {
+                    await DriverProfile.create({
+                        userId: user._id,
+                        name: 'New Driver',
+                        experienceYears: 0,
+                        transmissionExpertise: 'both',
+                        rating: 5.0,
+                        totalRatings: 0,
+                        isOnline: false,
+                        joinedAt: new Date()
+                    });
+                }
+            }
         }
 
         // Generate Token
@@ -242,11 +276,17 @@ export const register = async (req: Request, res: Response) => {
             return res.status(400).json({ success: false, message: 'User already exists' });
         }
 
+        // Restrict Role (Security)
+        if (role === 'admin') {
+            return res.status(403).json({ success: false, message: 'Cannot register as admin. Contact support.' });
+        }
+
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
         // Create User
         const newUser = await User.create({
+            name: fullName,
             phone,
             email,
             password: hashedPassword,
@@ -410,7 +450,10 @@ export const getCurrentUser = async (req: Request, res: Response) => {
 
         let profile = null;
         if (user.role === 'rider') {
-            profile = await RiderProfile.findOne({ userId }).populate('vehicles savedLocations');
+            profile = await RiderProfile.findOne({ userId }).populate({
+                path: 'vehicles',
+                populate: { path: 'documents' }
+            }).populate('savedLocations');
         } else if (user.role === 'driver') {
             profile = await DriverProfile.findOne({ userId }).populate('documents');
         }
@@ -424,7 +467,8 @@ export const getCurrentUser = async (req: Request, res: Response) => {
                 role: user.role,
                 isVerified: user.isVerified,
                 status: user.status,
-                name: profile?.name
+                name: profile?.name || user.name,
+                profileImage: profile?.profileImage
             },
             profile
         });

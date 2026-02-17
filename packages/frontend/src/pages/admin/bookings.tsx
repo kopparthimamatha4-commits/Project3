@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { api } from '@/services/api';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     RotateCcw,
@@ -41,25 +42,13 @@ interface Booking {
     driverId?: string;
 }
 
-const mockBookings: Booking[] = [
-    { id: 'BK-1001', user: 'Alice Johnson', userId: 'USR-001', driver: 'Bob Smith', driverId: 'DRV-001', pickup: 'Central Station', drop: 'Tech Park', date: 'Oct 25, 2023 • 09:30 AM', status: 'completed', amount: '₹245.00', userPhone: '+91 98765 43210', driverPhone: '+91 98765 12345', duration: '45 mins', distance: '12 km', paymentMethod: 'UPI' },
-    { id: 'BK-1002', user: 'Michael Brown', userId: 'USR-002', driver: 'Sarah Lee', driverId: 'DRV-002', pickup: 'Airport T2', drop: 'Grand Hotel', date: 'Oct 25, 2023 • 10:15 AM', status: 'ongoing', amount: '₹450.00', userPhone: '+91 98765 43211', driverPhone: '+91 98765 12346', duration: 'Pending', distance: '25 km', paymentMethod: 'Cash' },
-    { id: 'BK-1003', user: 'Chris Evans', userId: 'USR-003', driver: 'Mike Ross', driverId: 'DRV-003', pickup: 'City Mall', drop: 'Suburbia', date: 'Oct 24, 2023 • 06:45 PM', status: 'cancelled', amount: '₹120.00', userPhone: '+91 98765 43212', driverPhone: '+91 98765 12347', duration: '0 mins', distance: '5 km', paymentMethod: 'Card' },
-    { id: 'BK-1004', user: 'Emma Watson', userId: 'USR-004', driver: 'John Doe', driverId: 'DRV-004', pickup: 'University', drop: 'Library', date: 'Oct 26, 2023 • 08:00 AM', status: 'completed', amount: '₹157.00', userPhone: '+91 98765 43213', driverPhone: '+91 98765 12348', duration: '20 mins', distance: '8 km', paymentMethod: 'UPI' },
-    { id: 'BK-1005', user: 'David Beckham', userId: 'USR-005', driver: 'Jane Doe', driverId: 'DRV-005', pickup: 'Stadium', drop: 'Gym', date: 'Oct 26, 2023 • 05:30 PM', status: 'ongoing', amount: '₹182.00', userPhone: '+91 98765 43214', driverPhone: '+91 98765 12349', duration: 'Pending', distance: '10 km', paymentMethod: 'Wallet' },
-    { id: 'BK-1006', user: 'Tom Cruise', userId: 'USR-001', driver: 'Bob Smith', driverId: 'DRV-001', pickup: 'Movie Set', drop: 'Mansion', date: 'Oct 23, 2023 • 11:00 PM', status: 'completed', amount: '₹1,200.00', userPhone: '+91 98765 43215', driverPhone: '+91 98765 12350', duration: '90 mins', distance: '45 km', paymentMethod: 'Card' },
-    { id: 'BK-1007', user: 'Jerry Seinfeld', userId: 'USR-002', driver: 'Sarah Lee', driverId: 'DRV-002', pickup: 'Comedy Club', drop: 'Diner', date: 'Oct 22, 2023 • 09:00 PM', status: 'completed', amount: '₹225.00', userPhone: '+91 98765 43216', driverPhone: '+91 98765 12351', duration: '30 mins', distance: '15 km', paymentMethod: 'Cash' },
-    { id: 'BK-1008', user: 'Elaine Benes', userId: 'USR-003', driver: 'Mike Ross', driverId: 'DRV-003', pickup: 'Office', drop: 'Apartment', date: 'Oct 22, 2023 • 06:00 PM', status: 'cancelled', amount: '₹0.00', userPhone: '+91 98765 43217', driverPhone: '+91 98765 12352', duration: '0 mins', distance: '3 km', paymentMethod: 'UPI' },
-    { id: 'BK-1009', user: 'George Costanza', userId: 'USR-004', driver: 'John Doe', driverId: 'DRV-004', pickup: 'Yankee Stadium', drop: 'Parents Home', date: 'Oct 21, 2023 • 04:00 PM', status: 'completed', amount: '₹350.00', userPhone: '+91 98765 43218', driverPhone: '+91 98765 12353', duration: '50 mins', distance: '20 km', paymentMethod: 'Cash' },
-    { id: 'BK-1010', user: 'Kramer', userId: 'USR-005', driver: 'Jane Doe', driverId: 'DRV-005', pickup: 'Apartment', drop: 'Newman\'s', date: 'Oct 21, 2023 • 02:00 PM', status: 'completed', amount: '₹85.00', userPhone: '+91 98765 43219', driverPhone: '+91 98765 12354', duration: '15 mins', distance: '4 km', paymentMethod: 'Wallet' },
-    { id: 'BK-1011', user: 'Newman', userId: 'USR-001', driver: 'Bob Smith', driverId: 'DRV-001', pickup: 'Post Office', drop: 'Court', date: 'Oct 20, 2023 • 10:00 AM', status: 'cancelled', amount: '₹0.00', userPhone: '+91 98765 43220', driverPhone: '+91 98765 12355', duration: '0 mins', distance: '2 km', paymentMethod: 'UPI' },
-    { id: 'BK-1012', user: 'Frank Costanza', userId: 'USR-002', driver: 'Sarah Lee', driverId: 'DRV-002', pickup: 'Queens', drop: 'Manhattan', date: 'Oct 19, 2023 • 12:00 PM', status: 'completed', amount: '₹550.00', userPhone: '+91 98765 43221', driverPhone: '+91 98765 12356', duration: '60 mins', distance: '30 km', paymentMethod: 'Card' },
-];
+// Mock data removed - using real API
 
 const ITEMS_PER_PAGE = 6;
 
 export default function AdminBookingsPage() {
-    // ... (rest of the component state/logic stays same until detail view)
+    const [bookings, setBookings] = useState<Booking[]>([]);
+    const [loading, setLoading] = useState(true);
     const [filters, setFilters] = useState({
         date: '',
         search: '',
@@ -67,30 +56,65 @@ export default function AdminBookingsPage() {
     });
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const fetchBookings = async () => {
+        try {
+            setLoading(true);
+            const query = new URLSearchParams();
+            if (filters.status !== 'all') query.append('status', filters.status);
+            if (filters.search) query.append('search', filters.search);
+
+            const data = await api.get(`/admin/bookings?${query.toString()}`);
+            const formattedBookings: Booking[] = data.bookings.map((b: any) => ({
+                id: b.tripId || b._id.substring(b._id.length - 8).toUpperCase(),
+                _id: b._id,
+                user: b.riderId?.name || 'Unknown',
+                userId: b.riderId?._id,
+                driver: b.driverId?.name || 'Not Assigned',
+                driverId: b.driverId?._id,
+                pickup: b.pickup?.address || 'N/A',
+                drop: (typeof b.dropoff === 'object' ? b.dropoff.address : b.dropoff) || 'N/A',
+                date: new Date(b.startTime).toLocaleString(),
+                status: b.status as BookingStatus,
+                amount: `₹${(b.fare || 0).toLocaleString()}`,
+                userPhone: b.riderId?.phone,
+                driverPhone: b.driverId?.phone,
+                duration: b.duration ? `${Math.round(b.duration / 60)} mins` : 'N/A',
+                distance: b.distance ? `${Number(b.distance).toFixed(1)} km` : 'N/A',
+                paymentMethod: b.paymentMethod || 'Cash'
+            }));
+            setBookings(formattedBookings);
+        } catch (err) {
+            console.error('Failed to fetch bookings', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            fetchBookings();
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [filters.status, filters.search]);
 
     // Calculate Stats
     const stats = useMemo(() => {
         return {
-            total: mockBookings.length,
-            completed: mockBookings.filter(b => b.status === 'completed').length,
-            ongoing: mockBookings.filter(b => b.status === 'ongoing').length,
-            cancelled: mockBookings.filter(b => b.status === 'cancelled').length,
+            total: bookings.length,
+            completed: bookings.filter(b => b.status === 'completed').length,
+            ongoing: bookings.filter(b => b.status === 'ongoing').length,
+            cancelled: bookings.filter(b => b.status === 'cancelled').length,
         };
-    }, []);
+    }, [bookings]);
 
     const filteredBookings = useMemo(() => {
-        return mockBookings.filter(booking => {
+        return bookings.filter(booking => {
             const matchDate = filters.date ? booking.date.includes(filters.date) : true;
-            const searchTerm = filters.search.toLowerCase();
-            const matchSearch =
-                booking.user.toLowerCase().includes(searchTerm) ||
-                booking.driver.toLowerCase().includes(searchTerm) ||
-                booking.id.toLowerCase().includes(searchTerm);
-            const matchStatus = filters.status === 'all' ? true : booking.status === filters.status;
-
-            return matchDate && matchSearch && matchStatus;
+            return matchDate;
         });
-    }, [filters]);
+    }, [bookings, filters.date]);
 
     const totalPages = Math.ceil(filteredBookings.length / ITEMS_PER_PAGE);
     const paginatedBookings = filteredBookings.slice(
@@ -103,13 +127,11 @@ export default function AdminBookingsPage() {
         setCurrentPage(1);
     };
 
-    const [isRefreshing, setIsRefreshing] = useState(false);
-
     const resetFilters = () => {
         setIsRefreshing(true);
+        setFilters({ date: '', search: '', status: 'all' });
+        setCurrentPage(1);
         setTimeout(() => {
-            setFilters({ date: '', search: '', status: 'all' });
-            setCurrentPage(1);
             setIsRefreshing(false);
         }, 600);
     };

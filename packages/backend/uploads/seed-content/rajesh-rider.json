@@ -1,0 +1,1044 @@
+{
+    "id": "RIDER-RAJ-001",
+    "name": "Rajesh Kumar",
+    "email": "rajesh.kumar@example.com",
+    "phone": "+91 9876543210",
+    "role": "rider",
+    "avatar": "uploads/profiles/rajesh.jpg",
+    "status": "verified",
+    "profilePage": {
+        "profileHeader": {
+            "name": "Rajesh Kumar",
+            "rating": 4.7,
+            "membership": "DDrive Plus"
+        },
+        "statsSummary": {
+            "totalRides": 12,
+            "cancelled": 2
+        },
+        "contactDetails": {
+            "email": "rajesh.kumar@example.com",
+            "phone": "+91 9876543210",
+            "city": "Bengaluru"
+        },
+        "paymentMethods": [
+            {
+                "methodId": "pm-raj-upi-01",
+                "type": "UPI",
+                "label": "Google Pay",
+                "detail": "rajesh@oksbi",
+                "isDefault": true
+            },
+            {
+                "methodId": "pm-raj-card-01",
+                "type": "Card",
+                "label": "HDFC Visa",
+                "detail": "**** 4582",
+                "isDefault": false
+            }
+        ],
+        "personalInfo": {
+            "fullName": "Rajesh Kumar",
+            "email": "rajesh.kumar@example.com",
+            "phone": "+91 9876543210",
+            "avatar": "uploads/profiles/rajesh.jpg"
+        },
+        "stats": [
+            {
+                "id": "stat-raj-rides",
+                "label": "Total Rides",
+                "value": "12"
+            },
+            {
+                "id": "stat-raj-wallet",
+                "label": "Wallet Balance",
+                "value": "₹1,991.96"
+            },
+            {
+                "id": "stat-raj-rating",
+                "label": "Rating",
+                "value": "4.7"
+            }
+        ],
+        "verifiedStatus": {
+            "isVerified": true,
+            "label": "Verified Account"
+        },
+        "paymentMethodsSummary": [
+            {
+                "id": "pm-card",
+                "label": "HDFC Visa",
+                "detail": "**** 4582",
+                "icon": "credit-card"
+            }
+        ],
+        "savedAddresses": [
+            {
+                "id": "addr-1",
+                "label": "Home",
+                "address": "123, MG Road, Bengaluru 560001",
+                "icon": "home"
+            },
+            {
+                "id": "addr-2",
+                "label": "Work",
+                "address": "Manyata Tech Park, Nagawara, Bengaluru 560045",
+                "icon": "work"
+            },
+            {
+                "id": "addr-3",
+                "label": "Gym",
+                "address": "Cult.fit, Indiranagar, Bengaluru 560038",
+                "icon": "fitness"
+            }
+        ],
+        "emergencyContact": {
+            "name": "Anjali Kumar",
+            "relationship": "Spouse",
+            "phone": "+91 9876500001"
+        },
+        "interactions": {
+            "editAction": {
+                "label": "Edit Profile",
+                "actionType": "OPEN_MODAL",
+                "actionPayload": {
+                    "modalId": "EDIT_PROFILE_MODAL"
+                }
+            },
+            "upgradeAction": {
+                "label": "Upgrade Plan",
+                "actionType": "NAVIGATE",
+                "actionPayload": {
+                    "route": "/membership/plans"
+                }
+            }
+        }
+    },
+    "ridesPage": {
+        "rideStatistics": {
+            "total": 12,
+            "completed": 8,
+            "cancelled": 2,
+            "scheduled": 2
+        },
+        "searchPlaceholder": "Search by area, driver, date, or Ride ID",
+        "filterTabs": [
+            {
+                "id": "tab-all",
+                "label": "All",
+                "value": "ALL"
+            },
+            {
+                "id": "tab-completed",
+                "label": "Completed",
+                "value": "COMPLETED"
+            },
+            {
+                "id": "tab-cancelled",
+                "label": "Cancelled",
+                "value": "CANCELLED"
+            },
+            {
+                "id": "tab-scheduled",
+                "label": "Scheduled",
+                "value": "SCHEDULED"
+            }
+        ],
+        "ridesList": [
+            {
+                "rideId": "RD-RAJ-20260220-0001",
+                "status": "Scheduled",
+                "pickupLocation": "MG Road (Home)",
+                "dropLocation": "Kempegowda Int'l Airport (T1)",
+                "distanceKm": 29.4,
+                "fareAmount": 1046.0,
+                "surgeMultiplier": 1.2,
+                "date": "2026-02-20",
+                "time": "05:10 AM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.8
+            },
+            {
+                "rideId": "RD-RAJ-20260215-0009",
+                "status": "Completed",
+                "pickupLocation": "MG Road (Home)",
+                "dropLocation": "Manyata Tech Park (Work)",
+                "distanceKm": 12.4,
+                "fareAmount": 558.5,
+                "surgeMultiplier": 1.2,
+                "date": "2026-02-15",
+                "time": "08:45 AM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.9
+            },
+            {
+                "rideId": "RD-RAJ-20260217-0010",
+                "status": "Completed",
+                "pickupLocation": "Indiranagar",
+                "dropLocation": "Manyata Tech Park",
+                "distanceKm": 11.8,
+                "fareAmount": 350.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-17",
+                "time": "09:00 AM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.7
+            },
+            {
+                "rideId": "RD-RAJ-20260214-0008",
+                "status": "Completed",
+                "pickupLocation": "HSR Layout, Sector 2",
+                "dropLocation": "Silk Board Junction",
+                "distanceKm": 4.8,
+                "fareAmount": 168.75,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-14",
+                "time": "08:05 AM",
+                "driverName": "Amit Patel",
+                "driverRating": 4.3,
+                "globalTripId": "GTRP-20260214-RAJA-0004"
+            },
+            {
+                "rideId": "RD-RAJ-20260214-0007",
+                "status": "Completed",
+                "pickupLocation": "Electronic City Phase 1",
+                "dropLocation": "Bellandur Central Mall",
+                "distanceKm": 13.7,
+                "fareAmount": 450.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-14",
+                "time": "02:15 PM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.6
+            },
+            {
+                "rideId": "RD-RAJ-20260213-0006",
+                "status": "Completed",
+                "pickupLocation": "BTM Layout",
+                "dropLocation": "JP Nagar",
+                "distanceKm": 7.6,
+                "fareAmount": 262.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-13",
+                "time": "06:10 PM",
+                "driverName": "Amit Patel",
+                "driverRating": 4.2,
+                "globalTripId": "GTRP-20260213-RAJA-0006"
+            },
+            {
+                "rideId": "RD-RAJ-20260213-0004",
+                "status": "Completed",
+                "pickupLocation": "Marathahalli Bridge",
+                "dropLocation": "Indiranagar, 100 ft Road",
+                "distanceKm": 7.3,
+                "fareAmount": 284.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-13",
+                "time": "04:20 PM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.7
+            },
+            {
+                "rideId": "RD-RAJ-20260212-0003",
+                "status": "Completed",
+                "pickupLocation": "Ulsoor",
+                "dropLocation": "Indiranagar",
+                "distanceKm": 6.5,
+                "fareAmount": 272.0,
+                "surgeMultiplier": 1.2,
+                "date": "2026-02-12",
+                "time": "09:25 PM",
+                "driverName": "Rohit Mehta",
+                "driverRating": 4.4
+            },
+            {
+                "rideId": "RD-RAJ-20260211-0002",
+                "status": "Cancelled",
+                "pickupLocation": "Brigade Road",
+                "dropLocation": "Commercial Street",
+                "distanceKm": 3.3,
+                "fareAmount": 25.79,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-11",
+                "time": "10:15 AM",
+                "driverName": "N/A",
+                "driverRating": 0.0
+            },
+            {
+                "rideId": "RD-RAJ-20260205-0011",
+                "status": "Cancelled",
+                "pickupLocation": "Koramangala 5th Block",
+                "dropLocation": "HSR Layout, Sector 1",
+                "distanceKm": 4.2,
+                "fareAmount": 0.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-02-05",
+                "time": "08:10 PM",
+                "driverName": "N/A",
+                "driverRating": 0.0,
+                "cancellationReason": "Driver unavailability"
+            },
+            {
+                "rideId": "RD-RAJ-20260128-0005",
+                "status": "Completed",
+                "pickupLocation": "Jayanagar 4th Block",
+                "dropLocation": "MG Road Metro",
+                "distanceKm": 9.2,
+                "fareAmount": 338.0,
+                "surgeMultiplier": 1.0,
+                "date": "2026-01-28",
+                "time": "09:15 PM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.5
+            },
+            {
+                "rideId": "RD-RAJ-20260222-0012",
+                "status": "Scheduled",
+                "pickupLocation": "Whitefield (ITPL Main Gate)",
+                "dropLocation": "Koramangala (Sony World Signal)",
+                "distanceKm": 18.6,
+                "fareAmount": 892.0,
+                "surgeMultiplier": 1.5,
+                "date": "2026-02-22",
+                "time": "11:10 PM",
+                "driverName": "Vikram Singh",
+                "driverRating": 4.9
+            }
+        ],
+        "upcomingRides": [
+            {
+                "rideId": "RD-RAJ-20260220-0001",
+                "date": "2026-02-20",
+                "time": "05:10 AM",
+                "pickup": "MG Road (Home)",
+                "dropoff": "Kempegowda Int'l Airport (T1)",
+                "fare": 1046.00,
+                "interactions": {
+                    "details": {
+                        "label": "Details",
+                        "actionType": "NAVIGATE",
+                        "actionPayload": {
+                            "route": "/rides/RD-RAJ-20260220-0001"
+                        }
+                    },
+                    "cancel": {
+                        "label": "Cancel Ride",
+                        "actionType": "CONFIRMATION_DIALOG",
+                        "actionPayload": {
+                            "onConfirm": "CANCEL_RIDE"
+                        }
+                    }
+                }
+            },
+            {
+                "rideId": "RD-RAJ-20260222-0012",
+                "date": "2026-02-22",
+                "time": "11:10 PM",
+                "pickup": "Whitefield (ITPL Main Gate)",
+                "dropoff": "Koramangala (Sony World Signal)",
+                "fare": 892.00,
+                "interactions": {
+                    "details": {
+                        "label": "Details",
+                        "actionType": "NAVIGATE",
+                        "actionPayload": {
+                            "route": "/rides/RD-RAJ-20260222-0012"
+                        }
+                    },
+                    "cancel": {
+                        "label": "Cancel Ride",
+                        "actionType": "CONFIRMATION_DIALOG",
+                        "actionPayload": {
+                            "onConfirm": "CANCEL_RIDE"
+                        }
+                    }
+                }
+            }
+        ],
+        "completedRides": [
+            {
+                "rideId": "RD-RAJ-20260215-0009",
+                "date": "2026-02-15",
+                "pickup": "MG Road (Home)",
+                "dropoff": "Manyata Tech Park (Work)",
+                "fare": 558.50,
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE"
+                }
+            },
+            {
+                "rideId": "RD-RAJ-20260214-0008",
+                "date": "2026-02-14",
+                "pickup": "HSR Layout, Sector 2",
+                "dropoff": "Silk Board Junction",
+                "fare": 168.75,
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE"
+                }
+            },
+            {
+                "rideId": "RD-RAJ-20260213-0006",
+                "date": "2026-02-13",
+                "pickup": "BTM Layout",
+                "dropoff": "JP Nagar",
+                "fare": 262.00,
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE"
+                }
+            },
+            {
+                "rideId": "RD-RAJ-20260128-0005",
+                "date": "2026-01-28",
+                "pickup": "Jayanagar 4th Block",
+                "dropoff": "MG Road Metro",
+                "fare": 338.00,
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE"
+                }
+            }
+        ],
+        "cancelledRides": [
+            {
+                "rideId": "RD-RAJ-20260211-0002",
+                "date": "2026-02-11",
+                "time": "10:15 AM",
+                "pickup": "Brigade Road",
+                "dropoff": "Commercial Street",
+                "reason": "Driver cancellation",
+                "interaction": {
+                    "label": "Details",
+                    "actionType": "NAVIGATE",
+                    "actionPayload": {
+                        "route": "/rides/RD-RAJ-20260211-0002"
+                    }
+                }
+            }
+        ]
+    },
+    "rideDetailsPage": {
+        "rideId": "RD-RAJ-20260215-0009",
+        "tripId": "RD-RAJ-20260215-0009",
+        "status": "Completed",
+        "pickup": {
+            "name": "Home",
+            "address": "123, MG Road, Bengaluru, 560001"
+        },
+        "drop": {
+            "name": "Work",
+            "address": "Manyata Tech Park, Nagawara, Bengaluru, 560045"
+        },
+        "distance": {
+            "valueKm": 12.4,
+            "display": "12.4 km"
+        },
+        "duration": {
+            "valueMins": 45,
+            "display": "45 mins"
+        },
+        "driverDetails": {
+            "name": "Vikram Singh",
+            "rating": 4.9,
+            "profileImage": "uploads/profiles/vikram.jpg"
+        },
+        "vehicleDetails": {
+            "model": "Toyota Innova Crysta",
+            "plateNumber": "KA 05 AG 7788",
+            "color": "Silver Pearl",
+            "category": "Prime SUV"
+        },
+        "fareBreakdownV2": {
+            "baseFare": 95.0,
+            "distanceFare": 260.0,
+            "timeFare": 90.0,
+            "surgeMultiplier": 1.2,
+            "taxes": 24.5,
+            "totalFare": 558.5,
+            "calculationNote": "totalFare = (baseFare + distanceFare + timeFare) * surgeMultiplier + taxes"
+        },
+        "timestamp": {
+            "requested": "08:40 AM",
+            "arrived": "08:43 AM",
+            "started": "08:45 AM",
+            "ended": "09:30 AM"
+        },
+        "driverInfo": {
+            "name": "Vikram Singh",
+            "photo": "uploads/profiles/vikram.jpg",
+            "rating": 4.9,
+            "vehicle": {
+                "model": "Toyota Innova",
+                "plate": "KA 05 AG 7788",
+                "color": "Silver Pearl",
+                "type": "Prime SUV"
+            }
+        },
+        "location": {
+            "pickup": {
+                "address": "123, MG Road, Bengaluru, 560001",
+                "name": "Home"
+            },
+            "dropoff": {
+                "address": "Manyata Tech Park, Nagawara, Bengaluru, 560045",
+                "name": "Work"
+            }
+        },
+        "tripStats": {
+            "distance": "12.4 km",
+            "duration": "45 mins",
+            "avgSpeed": "16.5 km/h"
+        },
+        "fareBreakdown": {
+            "baseFare": 100.00,
+            "distanceCharge": 248.00,
+            "timeCharge": 90.00,
+            "surgeCharge": 87.60,
+            "platformFee": 20.00,
+            "tax": 12.90,
+            "total": 558.50
+        },
+        "paymentMethod": {
+            "type": "Wallet",
+            "detail": "Transaction ID: TXN-260215-0011",
+            "paidStatus": "Paid"
+        },
+        "rating": {
+            "score": 4,
+            "comment": "Smooth ride overall. Slight delay at the pickup."
+        },
+        "rideTimeline": [
+            {
+                "label": "Requested",
+                "time": "08:40 AM"
+            },
+            {
+                "label": "Driver arrived",
+                "time": "08:43 AM"
+            },
+            {
+                "label": "Trip started",
+                "time": "08:45 AM"
+            },
+            {
+                "label": "Trip ended",
+                "time": "09:30 AM"
+            }
+        ],
+        "actionButtons": [
+            {
+                "id": "btn-download-invoice",
+                "label": "Download Invoice",
+                "actionType": "DOWNLOAD_FILE"
+            },
+            {
+                "id": "btn-rebook",
+                "label": "Rebook Ride",
+                "actionType": "REBOOK_RIDE"
+            },
+            {
+                "id": "btn-report-issue",
+                "label": "Report an Issue",
+                "actionType": "NAVIGATE",
+                "actionPayload": {
+                    "route": "/support/tickets/new"
+                }
+            }
+        ],
+        "buttons": [
+            {
+                "id": "btn-inv",
+                "label": "Download Invoice",
+                "actionType": "DOWNLOAD_FILE"
+            },
+            {
+                "id": "btn-rebk",
+                "label": "Rebook Ride",
+                "actionType": "REBOOK_RIDE"
+            }
+        ]
+    },
+    "walletPage": {
+        "walletSummary": {
+            "balance": 1991.96,
+            "totalAdded": 5000.0,
+            "totalSpent": 3008.04
+        },
+        "quickAddOptions": [
+            100,
+            200,
+            500,
+            1000
+        ],
+        "downloadStatementSection": {
+            "title": "Download Statement",
+            "description": "Get a PDF statement for your wallet activity.",
+            "availableMonths": [
+                "2026-02",
+                "2026-01",
+                "2025-12"
+            ],
+            "actionButton": {
+                "id": "btn-download-statement",
+                "label": "Download PDF",
+                "actionType": "DOWNLOAD_FILE"
+            }
+        },
+        "balanceDetails": {
+            "walletBalance": 1991.96,
+            "totalAdded": 5000.00,
+            "totalSpent": 3008.04
+        },
+        "quickAddMoney": {
+            "presets": [
+                100,
+                200,
+                500,
+                1000
+            ]
+        },
+        "paymentMethods": {
+            "upi": [
+                {
+                    "id": "upi-raj-01",
+                    "provider": "Google Pay",
+                    "upiId": "rajesh@oksbi",
+                    "isDefault": true
+                },
+                {
+                    "id": "upi-raj-02",
+                    "provider": "PhonePe",
+                    "upiId": "rajesh@axl",
+                    "isDefault": false
+                }
+            ],
+            "card": [
+                {
+                    "id": "card-raj-01",
+                    "brand": "HDFC Visa",
+                    "maskedNumber": "**** 4582",
+                    "expiry": "08/28",
+                    "isDefault": false
+                }
+            ],
+            "bank": [
+                {
+                    "id": "bank-raj-01",
+                    "bankName": "State Bank of India",
+                    "maskedAccountNumber": "XXXX 9901",
+                    "isDefault": false
+                }
+            ],
+            "cards": [
+                {
+                    "id": "c1",
+                    "label": "HDFC Credit Card",
+                    "detail": "**** 4582",
+                    "isDefault": true
+                }
+            ],
+            "interactions": {
+                "add": "OPEN_MODAL",
+                "remove": "CONFIRMATION_DIALOG",
+                "setDefault": "UPDATE_ACTION"
+            }
+        },
+        "transactions": [
+            {
+                "transactionId": "TXN-260114-0001",
+                "type": "credit",
+                "title": "Added to Wallet (NetBanking)",
+                "amount": 1500.0,
+                "status": "Success",
+                "date": "2026-01-14",
+                "time": "09:05 PM"
+            },
+            {
+                "transactionId": "TXN-260116-0002",
+                "type": "credit",
+                "title": "Referral Bonus",
+                "amount": 600.0,
+                "status": "Success",
+                "date": "2026-01-16",
+                "time": "01:45 PM"
+            },
+            {
+                "transactionId": "TXN-260210-0003",
+                "type": "credit",
+                "title": "Added to Wallet (Card)",
+                "amount": 800.0,
+                "status": "Success",
+                "date": "2026-02-10",
+                "time": "10:20 AM"
+            },
+            {
+                "transactionId": "TXN-260214-0004",
+                "type": "credit",
+                "title": "Added to Wallet (UPI)",
+                "amount": 1200.0,
+                "status": "Success",
+                "date": "2026-02-14",
+                "time": "07:12 PM"
+            },
+            {
+                "transactionId": "TXN-260217-0005",
+                "type": "credit",
+                "title": "Added to Wallet (UPI)",
+                "amount": 900.0,
+                "status": "Success",
+                "date": "2026-02-17",
+                "time": "08:30 AM"
+            },
+            {
+                "transactionId": "TXN-260128-0006",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260128-0005",
+                "amount": 338.0,
+                "status": "Success",
+                "date": "2026-01-28",
+                "time": "10:02 PM"
+            },
+            {
+                "transactionId": "TXN-260213-0007",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260213-0004",
+                "amount": 284.0,
+                "status": "Success",
+                "date": "2026-02-13",
+                "time": "04:48 PM"
+            },
+            {
+                "transactionId": "TXN-260213-0008",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260213-0006",
+                "amount": 262.0,
+                "status": "Success",
+                "date": "2026-02-13",
+                "time": "06:42 PM"
+            },
+            {
+                "transactionId": "TXN-260214-0009",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260214-0007",
+                "amount": 450.0,
+                "status": "Success",
+                "date": "2026-02-14",
+                "time": "03:05 PM"
+            },
+            {
+                "transactionId": "TXN-260214-0010",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260214-0008",
+                "amount": 168.75,
+                "status": "Success",
+                "date": "2026-02-14",
+                "time": "08:29 AM"
+            },
+            {
+                "transactionId": "TXN-260215-0011",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260215-0009",
+                "amount": 558.5,
+                "status": "Success",
+                "date": "2026-02-15",
+                "time": "09:33 AM"
+            },
+            {
+                "transactionId": "TXN-260217-0012",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260217-0010",
+                "amount": 350.0,
+                "status": "Success",
+                "date": "2026-02-17",
+                "time": "09:58 AM"
+            },
+            {
+                "transactionId": "TXN-260212-0013",
+                "type": "debit",
+                "title": "Ride RD-RAJ-20260212-0003",
+                "amount": 272.0,
+                "status": "Success",
+                "date": "2026-02-12",
+                "time": "10:05 PM"
+            },
+            {
+                "transactionId": "TXN-260209-0014",
+                "type": "debit",
+                "title": "DDrive Plus (Monthly)",
+                "amount": 299.0,
+                "status": "Success",
+                "date": "2026-02-09",
+                "time": "09:00 AM"
+            },
+            {
+                "transactionId": "TXN-260211-0015",
+                "type": "debit",
+                "title": "Cancellation Fee (RD-RAJ-20260211-0002)",
+                "amount": 25.79,
+                "status": "Success",
+                "date": "2026-02-11",
+                "time": "10:17 AM"
+            }
+        ]
+    },
+    "documentsPage": {
+        "documents": [
+            {
+                "documentId": "DOC-RAJ-AADHAAR-001",
+                "documentType": "Aadhaar",
+                "maskedNumber": "XXXX XXXX 9901",
+                "verificationStatus": "Approved",
+                "rejectionReason": "",
+                "uploadedDate": "2026-01-08"
+            },
+            {
+                "documentId": "DOC-RAJ-PAN-002",
+                "documentType": "PAN",
+                "maskedNumber": "XXXXX4582Z",
+                "verificationStatus": "Approved",
+                "rejectionReason": "",
+                "uploadedDate": "2026-01-09"
+            },
+            {
+                "documentId": "DOC-RAJ-SELFIE-003",
+                "documentType": "Selfie Verification",
+                "maskedNumber": "N/A",
+                "verificationStatus": "Pending",
+                "rejectionReason": "",
+                "uploadedDate": "2026-02-06"
+            }
+        ],
+        "documentList": [
+            {
+                "id": "doc-pan",
+                "type": "PAN",
+                "number": "XXXXX4582Z",
+                "status": "Approved"
+            },
+            {
+                "id": "doc-aadhaar",
+                "type": "Aadhaar",
+                "number": "XXXX XXXX 9901",
+                "status": "Approved"
+            }
+        ],
+        "interactions": {
+            "view": "OPEN_URL",
+            "upload": "OPEN_MODAL",
+            "delete": "CONFIRMATION_DIALOG"
+        }
+    },
+    "helpSupportPage": {
+        "pageTitle": "Help & Support",
+        "supportOptions": [
+            {
+                "id": "sup-call",
+                "type": "Call",
+                "label": "Call Support",
+                "value": "+91 8004567890",
+                "actionType": "PHONE_CALL"
+            },
+            {
+                "id": "sup-email",
+                "type": "Email",
+                "label": "Email Support",
+                "value": "support@ddrive.com",
+                "actionType": "EMAIL_COMPOSER"
+            },
+            {
+                "id": "sup-chat",
+                "type": "Live Chat",
+                "label": "Start Live Chat",
+                "value": "Chat with an agent",
+                "actionType": "OPEN_CHAT"
+            }
+        ],
+        "supportHours": {
+            "timezone": "IST",
+            "weekdays": "Mon–Sat: 8:00 AM – 10:00 PM",
+            "sunday": "Sun: 9:00 AM – 6:00 PM"
+        },
+        "tutorialsV2": [
+            {
+                "id": "yt-raj-01",
+                "title": "How to book a ride on DDrive",
+                "platform": "YouTube",
+                "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_BOOK_01"
+            },
+            {
+                "id": "yt-raj-02",
+                "title": "Understanding surge pricing",
+                "platform": "YouTube",
+                "youtubeUrl": "https://www.youtube.com/watch?v=DDRV_SURGE_02"
+            }
+        ],
+        "faqsV2": [
+            {
+                "questionId": "faq-raj-01",
+                "question": "How do I change my pickup location after booking?",
+                "answer": "Open the ride details, tap the pickup address, and request an edit if the ride hasn’t started."
+            },
+            {
+                "questionId": "faq-raj-02",
+                "question": "Why did I get charged a cancellation fee?",
+                "answer": "If a driver is already on the way or waiting beyond the free window, a small fee may apply."
+            }
+        ],
+        "contact": {
+            "call": {
+                "label": "Call Support",
+                "value": "+91 8004567890",
+                "actionType": "PHONE_CALL"
+            },
+            "email": {
+                "label": "Email Support",
+                "value": "support@ddrive.com",
+                "actionType": "EMAIL_COMPOSER"
+            }
+        },
+        "chatSupport": {
+            "id": "chat-btn",
+            "label": "Contact Support",
+            "actionType": "OPEN_CHAT",
+            "description": "Start a live session with our agent"
+        },
+        "knowledgeBase": {
+            "title": "Knowledge Base",
+            "guidelines": [
+                {
+                    "id": "g1",
+                    "title": "Safety Guidelines",
+                    "actionType": "OPEN_URL",
+                    "url": "/safety-guide"
+                },
+                {
+                    "id": "g2",
+                    "title": "Refund Policies",
+                    "actionType": "OPEN_URL",
+                    "url": "/refund-guide"
+                },
+                {
+                    "id": "g3",
+                    "title": "Booking Protocol",
+                    "actionType": "OPEN_URL",
+                    "url": "/booking-guide"
+                }
+            ]
+        },
+        "tutorials": [
+            {
+                "id": "v1",
+                "title": "How to book",
+                "actionType": "OPEN_URL"
+            }
+        ],
+        "faqs": [
+            {
+                "id": "fq1",
+                "question": "Payment issues?",
+                "answer": "Check transactions in wallet section."
+            }
+        ]
+    },
+    "settingsPage": {
+        "appPreferences": {
+            "notifications": {
+                "enabled": true
+            },
+            "darkMode": {
+                "enabled": false
+            },
+            "language": {
+                "current": "English",
+                "options": [
+                    "English",
+                    "Hindi",
+                    "Kannada",
+                    "Tamil"
+                ]
+            }
+        },
+        "securitySettings": {
+            "changePassword": {
+                "enabled": true,
+                "actionType": "OPEN_MODAL"
+            },
+            "twoFactorAuth": {
+                "enabled": false,
+                "actionType": "OPEN_MODAL"
+            },
+            "locationServices": {
+                "enabled": true,
+                "actionType": "OPEN_SYSTEM_SETTINGS"
+            }
+        },
+        "trustedContacts": [
+            {
+                "contactId": "tc-raj-01",
+                "name": "Anjali Kumar",
+                "relationship": "Spouse",
+                "phone": "+91 9876500001",
+                "isPrimary": true
+            },
+            {
+                "contactId": "tc-raj-02",
+                "name": "Rohit Kumar",
+                "relationship": "Brother",
+                "phone": "+91 9811122233",
+                "isPrimary": false
+            }
+        ],
+        "accountActions": {
+            "logout": {
+                "label": "Logout",
+                "actionType": "CONFIRMATION_DIALOG"
+            },
+            "deleteAccount": {
+                "label": "Delete Account",
+                "actionType": "CONFIRMATION_DIALOG",
+                "warning": "This permanently removes your account and data."
+            }
+        },
+        "preferences": [
+            {
+                "id": "s-notif",
+                "label": "Notifications",
+                "type": "toggle",
+                "enabled": true
+            },
+            {
+                "id": "s-dark",
+                "label": "Dark Mode",
+                "type": "toggle",
+                "enabled": false
+            },
+            {
+                "id": "s-lang",
+                "label": "Language Preference",
+                "type": "selection",
+                "currentValue": "English",
+                "options": [
+                    "English",
+                    "Hindi",
+                    "Kannada",
+                    "Tamil"
+                ],
+                "actionType": "OPEN_SELECT_MODAL"
+            }
+        ],
+        "sensitiveInfo": [
+            {
+                "id": "s-pwd",
+                "label": "Change Password",
+                "actionType": "OPEN_MODAL"
+            },
+            {
+                "id": "s-logout",
+                "label": "Logout",
+                "actionType": "CONFIRMATION_DIALOG"
+            }
+        ]
+    }
+}
