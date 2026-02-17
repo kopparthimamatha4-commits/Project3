@@ -1,330 +1,323 @@
-
 import React, { useState } from 'react';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     Save,
-    Settings,
+    RotateCcw,
+    Globe,
     CreditCard,
     Bell,
     Shield,
-    Globe,
+    FileText,
     Smartphone,
     Mail,
+    Lock,
+    Eye,
+    EyeOff,
+    CheckCircle2,
+    AlertTriangle,
     ToggleLeft,
     ToggleRight,
-    Lock,
+    Upload,
+    Clock,
     IndianRupee,
-    Car,
-    Navigation,
-    Percent,
-    X,
-    FileText,
-    ExternalLink,
+    Zap,
     AlertCircle,
-    CheckCircle2
+    Server,
+    Key
 } from 'lucide-react';
-import { FaCar } from 'react-icons/fa';
 
 export default function AdminSettingsPage() {
     const [activeTab, setActiveTab] = useState('general');
     const [loading, setLoading] = useState(false);
-    const [showDocs, setShowDocs] = useState(false);
+    const [showSaveSuccess, setShowSaveSuccess] = useState(false);
 
-    // Mock Settings State
+    // --- Enhanced Mock State ---
     const [settings, setSettings] = useState({
+        // General
         platformName: 'D-Drive',
         supportEmail: 'admin@ddrive.com',
+        timezone: 'Asia/Kolkata (GMT+05:30)',
+        currency: 'INR (₹)',
+        logoPreview: null,
         maintenanceMode: false,
+
+        // Fares & Pricing
         baseFare: 40,
         perKmRate: 12,
         platformCommission: 15,
-        minWithdrawal: 500,
-        notifications: {
-            newDriverSignup: true,
-            newBooking: true,
-            payoutRequest: true,
-            marketingEmails: false
-        }
+        surgeMultiplier: 1.5,
+        cancellationFee: 30,
+        waitingChargePerMin: 2,
+
+        // Notifications
+        emailAlerts: true,
+        smsAlerts: true,
+        pushNotifications: true,
+        escalationAlerts: true,
+        marketingEmails: false,
+
+        // Security
+        requireTwoFactor: false,
+        passwordExpiryDays: 90,
+        sessionTimeoutChalleng: true,
+
+        // Documents
+        autoVerifyDocuments: false,
+        requirePoliceVerification: true,
+        documentExpiryAlertDays: 30
     });
 
-    // Password Management State
-    const [passwordData, setPasswordData] = useState({
-        current: '',
-        new: '',
-        confirm: ''
-    });
-    const [passwordStatus, setPasswordStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-    const [statusMessage, setStatusMessage] = useState('');
-
-    const handlePasswordUpdate = (e: React.FormEvent) => {
-        e.preventDefault();
-        setPasswordStatus('loading');
-        setStatusMessage('');
-
-        // Validation
-        if (!passwordData.current || !passwordData.new || !passwordData.confirm) {
-            setPasswordStatus('error');
-            setStatusMessage('Please fill in all password fields.');
-            return;
-        }
-
-        if (passwordData.new !== passwordData.confirm) {
-            setPasswordStatus('error');
-            setStatusMessage('New passwords do not match.');
-            return;
-        }
-
-        if (passwordData.new.length < 8) {
-            setPasswordStatus('error');
-            setStatusMessage('Password must be at least 8 characters long.');
-            return;
-        }
-
-        // Simulate API check for current password (mock: 'admin123')
-        setTimeout(() => {
-            if (passwordData.current !== 'admin123') {
-                setPasswordStatus('error');
-                setStatusMessage('Incorrect current password.');
-            } else {
-                setPasswordStatus('success');
-                setStatusMessage('Password updated successfully!');
-                setPasswordData({ current: '', new: '', confirm: '' });
-                // Reset success message after 3 seconds
-                setTimeout(() => {
-                    setPasswordStatus('idle');
-                    setStatusMessage('');
-                }, 3000);
-            }
-        }, 1500);
-    };
-
+    // --- Actions ---
     const handleSave = () => {
         setLoading(true);
         // Simulate API call
         setTimeout(() => {
             setLoading(false);
-            alert('Settings saved successfully!');
-        }, 1000);
+            setShowSaveSuccess(true);
+            setTimeout(() => setShowSaveSuccess(false), 3000);
+        }, 1200);
     };
 
-    const DocsModal = () => {
-        if (!showDocs) return null;
+    const handleReset = () => {
+        if (confirm('Are you sure you want to reset all settings to default values? This cannot be undone.')) {
+            // Mock reset
+            alert('Settings reset to defaults.');
+        }
+    };
 
-        return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl m-4 overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85vh] border border-slate-200 dark:border-slate-800">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-blue-100/50 dark:bg-blue-900/30 rounded-lg">
-                                <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-slate-900 dark:text-white text-lg">Platform Documentation</h3>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Quick reference guide for administrators.</p>
-                            </div>
-                        </div>
-                        <button onClick={() => setShowDocs(false)} className="p-2 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 rounded-full transition-colors">
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
-
-                    <div className="flex-1 overflow-y-auto p-6 space-y-8">
-                        <section>
-                            <h4 className="font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                                <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs">1</span>
-                                General Configuration
-                            </h4>
-                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3 ml-8">
-                                The <strong>General</strong> tab allows you to configure basic platform identity settings.
-                                Enabling <em>Maintenance Mode</em> will temporarily prevent new user logins and bookings, essentially "pausing" the platform for updates.
-                            </p>
-                            <div className="ml-8 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30 rounded-lg text-xs text-amber-800 dark:text-amber-400">
-                                <strong>Note:</strong> Changes to the Platform Name will be reflected across all user emails and app headers immediately.
-                            </div>
-                        </section>
-
-                        <section>
-                            <h4 className="font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                                <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs">2</span>
-                                Fares & Pricing Model
-                            </h4>
-                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3 ml-8">
-                                Control your revenue stream here. The <strong>Base Fare</strong> is the minimum cost for any ride.
-                                The <strong>Platform Fee</strong> is the percentage deducted from Driver earnings as your commission.
-                            </p>
-                            <ul className="ml-8 list-disc list-inside text-sm text-slate-600 dark:text-slate-400 space-y-1">
-                                <li><strong>Base Fare:</strong> Fixed starting cost (e.g., ₹40).</li>
-                                <li><strong>Per Km Rate:</strong> Variable cost added per kilometer distance.</li>
-                                <li><strong>Commission:</strong> % retained by the platform from the total ride cost.</li>
-                            </ul>
-                        </section>
-
-                        <section>
-                            <h4 className="font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                                <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs">3</span>
-                                Managing Payouts
-                            </h4>
-                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed ml-8">
-                                Drivers can request payouts once their wallet balance exceeds the <strong>Minimum Withdrawal Amount</strong> set in the Pricing tab.
-                                Ensure this limit is sustainable for your transaction fees.
-                            </p>
-                        </section>
-                    </div>
-
-                    <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 flex justify-between items-center">
-                        <a
-                            href="https://example.com/help"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 dark:text-blue-400 font-medium hover:underline flex items-center gap-1"
-                        >
-                            Visit Full Help Center <ExternalLink className="w-3 h-3" />
-                        </a>
-                        <button
-                            onClick={() => setShowDocs(false)}
-                            className="px-4 py-2 bg-slate-900 dark:bg-slate-950 hover:bg-slate-800 dark:hover:bg-slate-900 text-white text-sm font-medium rounded-lg transition-colors border border-transparent dark:border-slate-800"
-                        >
-                            Close Guide
-                        </button>
-                    </div>
+    // --- Render Helpers ---
+    const SectionHeader = ({ title, description, icon: Icon, colorClass }: any) => (
+        <div className="mb-6">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <div className={`p-2 rounded-lg ${colorClass.bg}`}>
+                    <Icon className={`w-5 h-5 ${colorClass.text}`} />
                 </div>
-            </div>
-        );
-    };
+                {title}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 ml-11 max-w-2xl">{description}</p>
+        </div>
+    );
 
-    const renderTabContent = () => {
+    const ToggleCard = ({ title, description, checked, onChange, type = 'normal' }: any) => (
+        <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+            <div className="max-w-[70%]">
+                <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    {title}
+                    {type === 'critical' && <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-[10px] rounded">Critical</span>}
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+            </div>
+            <button
+                onClick={onChange}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? (type === 'critical' ? 'bg-red-600' : 'bg-green-600') : 'bg-slate-300 dark:bg-slate-700'}`}
+            >
+                <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
+            </button>
+        </div>
+    );
+
+    const renderContent = () => {
         switch (activeTab) {
             case 'general':
                 return (
-                    <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="relative overflow-hidden bg-gradient-to-br from-blue-50/80 via-white to-white dark:from-blue-900/20 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-blue-100/50 dark:border-slate-800 shadow-sm group">
-                            <div className="absolute -right-6 -top-6 w-32 h-32 bg-blue-100/50 dark:bg-blue-900/10 rounded-full blur-3xl group-hover:bg-blue-200/50 dark:group-hover:bg-blue-900/20 transition-all duration-500"></div>
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-                                <Globe className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                                General Information
-                            </h3>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">Basic details and visibility of your platform.</p>
+                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <SectionHeader
+                            title="General Configuration"
+                            description="Manage basic platform details, regional settings, and system availability."
+                            icon={Globe}
+                            colorClass={{ bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400' }}
+                        />
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Platform Name</label>
-                                    <div className="relative">
-                                        <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-                                        <input
-                                            type="text"
-                                            value={settings.platformName}
-                                            onChange={(e) => setSettings({ ...settings, platformName: e.target.value })}
-                                            className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-blue-100 dark:border-slate-700 bg-blue-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-500/10 focus:border-blue-500 dark:focus:border-blue-500 text-sm transition-all placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800"
-                                        />
+                        {/* Platform Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                                <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-4">Platform Identity</h3>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 block">Platform Name</label>
+                                        <div className="relative">
+                                            <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input
+                                                type="text"
+                                                value={settings.platformName}
+                                                onChange={(e) => setSettings({ ...settings, platformName: e.target.value })}
+                                                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 block">Support Email</label>
+                                        <div className="relative">
+                                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input
+                                                type="email"
+                                                value={settings.supportEmail}
+                                                onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
+                                                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Support Email</label>
-                                    <div className="relative">
-                                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-                                        <input
-                                            type="email"
-                                            value={settings.supportEmail}
-                                            onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
-                                            className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-blue-100 dark:border-slate-700 bg-blue-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-500/10 focus:border-blue-500 dark:focus:border-blue-500 text-sm transition-all placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800"
-                                        />
+                            </div>
+
+                            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                                <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-4">Regional Settings</h3>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 block">Timezone</label>
+                                        <div className="relative">
+                                            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <select
+                                                value={settings.timezone}
+                                                onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
+                                                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 appearance-none"
+                                            >
+                                                <option>Asia/Kolkata (GMT+05:30)</option>
+                                                <option>America/New_York (GMT-05:00)</option>
+                                                <option>Europe/London (GMT+00:00)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 block">Currency</label>
+                                        <div className="relative">
+                                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <select
+                                                value={settings.currency}
+                                                onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
+                                                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 appearance-none"
+                                            >
+                                                <option>INR (₹)</option>
+                                                <option>USD ($)</option>
+                                                <option>EUR (€)</option>
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="relative overflow-hidden bg-gradient-to-br from-slate-100 via-white to-white dark:from-slate-800 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                <Settings className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-                                System Status
-                            </h3>
-                            <div className="flex items-center justify-between p-4 bg-slate-100/50 dark:bg-slate-800/50 rounded-xl border border-slate-200/60 dark:border-slate-700">
-                                <div>
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Maintenance Mode</p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Temporarily disable the app for all users.</p>
+                        {/* Maintenance Mode */}
+                        <div className={`p-6 rounded-2xl border ${settings.maintenanceMode ? 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800' : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'}`}>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-start gap-4">
+                                    <div className={`p-3 rounded-xl ${settings.maintenanceMode ? 'bg-red-100 text-red-600' : 'bg-white dark:bg-slate-700 text-slate-500'} shadow-sm`}>
+                                        <Server className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-slate-900 dark:text-white text-lg">System Maintenance Mode</h3>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
+                                            When enabled, the platform will be inaccessible to riders and drivers. Use this only during scheduled downtime or critical updates.
+                                        </p>
+                                    </div>
                                 </div>
-                                <button
-                                    onClick={() => setSettings({ ...settings, maintenanceMode: !settings.maintenanceMode })}
-                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.maintenanceMode ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'}`}
-                                >
-                                    <span
-                                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.maintenanceMode ? 'translate-x-6' : 'translate-x-1'}`}
-                                    />
-                                </button>
+                                <div className="flex items-center gap-3">
+                                    <span className={`text-sm font-bold ${settings.maintenanceMode ? 'text-red-600' : 'text-slate-400'}`}>
+                                        {settings.maintenanceMode ? 'Active' : 'Inactive'}
+                                    </span>
+                                    <button
+                                        onClick={() => setSettings({ ...settings, maintenanceMode: !settings.maintenanceMode })}
+                                        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${settings.maintenanceMode ? 'bg-red-600' : 'bg-slate-300 dark:bg-slate-600'}`}
+                                    >
+                                        <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${settings.maintenanceMode ? 'translate-x-6' : 'translate-x-1'}`} />
+                                    </button>
+                                </div>
                             </div>
+                            {settings.maintenanceMode && (
+                                <div className="mt-4 p-3 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center gap-2 text-red-700 dark:text-red-300 text-sm font-medium animate-in slide-in-from-top-2">
+                                    <AlertTriangle className="w-4 h-4" />
+                                    Warning: Platform is currently effectively offline for end-users.
+                                </div>
+                            )}
                         </div>
                     </div>
                 );
 
             case 'pricing':
                 return (
-                    <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50/80 via-white to-white dark:from-emerald-900/20 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-emerald-100/50 dark:border-slate-800 shadow-sm group">
-                            <div className="absolute -right-6 -top-6 w-32 h-32 bg-emerald-100/50 dark:bg-emerald-900/10 rounded-full blur-3xl group-hover:bg-emerald-200/50 dark:group-hover:bg-emerald-900/20 transition-all duration-500"></div>
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-                                <IndianRupee className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                                Fare Configuration
-                            </h3>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">Set the pricing model for rides.</p>
+                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <SectionHeader
+                            title="Fares & Pricing Models"
+                            description="Configure ride costs, commission rates, and surge pricing logic."
+                            icon={CreditCard}
+                            colorClass={{ bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600 dark:text-emerald-400' }}
+                        />
 
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Base Fare (₹)</label>
-                                    <div className="relative">
-                                        <FaCar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-                                        <input
-                                            type="number"
-                                            value={settings.baseFare}
-                                            onChange={(e) => setSettings({ ...settings, baseFare: Number(e.target.value) })}
-                                            className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-emerald-100 dark:border-slate-700 bg-emerald-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-500/10 focus:border-emerald-500 dark:focus:border-emerald-500 text-sm transition-all focus:bg-white dark:focus:bg-slate-800"
-                                        />
+                        {/* Standard Fares */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {[
+                                { label: 'Base Fare', value: settings.baseFare, unit: '₹', key: 'baseFare', desc: 'Starting price for every ride' },
+                                { label: 'Per Km Rate', value: settings.perKmRate, unit: '₹/km', key: 'perKmRate', desc: 'Distance-based charge' },
+                                { label: 'Waiting Charge', value: settings.waitingChargePerMin, unit: '₹/min', key: 'waitingChargePerMin', desc: 'Applied after 5 mins of waiting' },
+                            ].map((item: any) => (
+                                <div key={item.key} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-200 transition-colors">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <label className="text-xs font-bold text-slate-500 dark:text-slate-400">{item.label}</label>
+                                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{item.unit}</span>
                                     </div>
-                                    <p className="text-[10px] text-slate-400 dark:text-slate-500">Starting price for every ride.</p>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Per Km Rate (₹)</label>
-                                    <div className="relative">
-                                        <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-                                        <input
-                                            type="number"
-                                            value={settings.perKmRate}
-                                            onChange={(e) => setSettings({ ...settings, perKmRate: Number(e.target.value) })}
-                                            className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-emerald-100 dark:border-slate-700 bg-emerald-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-500/10 focus:border-emerald-500 dark:focus:border-emerald-500 text-sm transition-all focus:bg-white dark:focus:bg-slate-800"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Platform Fee (%)</label>
-                                    <div className="relative">
-                                        <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-                                        <input
-                                            type="number"
-                                            value={settings.platformCommission}
-                                            onChange={(e) => setSettings({ ...settings, platformCommission: Number(e.target.value) })}
-                                            className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-emerald-100 dark:border-slate-700 bg-emerald-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-500/10 focus:border-emerald-500 dark:focus:border-emerald-500 text-sm transition-all focus:bg-white dark:focus:bg-slate-800"
-                                            max="100"
-                                        />
-                                    </div>
-                                    <p className="text-[10px] text-slate-400 dark:text-slate-500">Commission taken from driver.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="relative overflow-hidden bg-gradient-to-br from-purple-50/80 via-white to-white dark:from-purple-900/20 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-purple-100/50 dark:border-slate-800 shadow-sm group">
-                            <div className="absolute -right-6 -top-6 w-32 h-32 bg-purple-100/50 dark:bg-purple-900/10 rounded-full blur-3xl group-hover:bg-purple-200/50 dark:group-hover:bg-purple-900/20 transition-all duration-500"></div>
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                <CreditCard className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                                Payout Rules
-                            </h3>
-                            <div className="space-y-4">
-                                <div className="space-y-2 max-w-xs">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Min. Withdrawal Amount (₹)</label>
                                     <input
                                         type="number"
-                                        value={settings.minWithdrawal}
-                                        onChange={(e) => setSettings({ ...settings, minWithdrawal: Number(e.target.value) })}
-                                        className="w-full px-4 py-2.5 rounded-lg border border-purple-100 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:focus:ring-purple-500/10 focus:border-purple-500 dark:focus:border-purple-500 text-sm focus:bg-white dark:focus:bg-slate-800 transition-colors"
+                                        value={item.value}
+                                        onChange={(e) => setSettings({ ...settings, [item.key]: Number(e.target.value) })}
+                                        className="w-full text-2xl font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-emerald-500 transition-all placeholder-slate-300"
                                     />
+                                    <p className="text-[10px] text-slate-400 mt-2">{item.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Advanced Pricing Rules */}
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                            <div className="p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                <h3 className="font-bold text-sm text-slate-900 dark:text-white">Dynamic Pricing Rules</h3>
+                            </div>
+                            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div>
+                                    <div className="flex justify-between items-center mb-4">
+                                        <div>
+                                            <h4 className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                                <Zap className="w-4 h-4 text-amber-500" /> Surge Multiplier
+                                            </h4>
+                                            <p className="text-xs text-slate-500 mt-1">Multiplies fare during high demand.</p>
+                                        </div>
+                                        <input
+                                            type="number"
+                                            value={settings.surgeMultiplier}
+                                            step="0.1"
+                                            onChange={(e) => setSettings({ ...settings, surgeMultiplier: Number(e.target.value) })}
+                                            className="w-20 p-2 text-right font-bold bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700"
+                                        />
+                                    </div>
+                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                        <div className="h-full bg-amber-500" style={{ width: `${(settings.surgeMultiplier / 3) * 100}%` }}></div>
+                                    </div>
+                                    <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                                        <span>1.0x</span>
+                                        <span>3.0x</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div className="flex justify-between items-center mb-4">
+                                        <div>
+                                            <h4 className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                                <Server className="w-4 h-4 text-blue-500" /> Platform Commission
+                                            </h4>
+                                            <p className="text-xs text-slate-500 mt-1">Percentage cut from driver earnings.</p>
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <input
+                                                type="number"
+                                                value={settings.platformCommission}
+                                                onChange={(e) => setSettings({ ...settings, platformCommission: Number(e.target.value) })}
+                                                className="w-16 p-2 text-right font-bold bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700"
+                                            />
+                                            <span className="text-sm font-bold text-slate-500">%</span>
+                                        </div>
+                                    </div>
+                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                        <div className="h-full bg-blue-500" style={{ width: `${settings.platformCommission * 2}%` }}></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -333,145 +326,110 @@ export default function AdminSettingsPage() {
 
             case 'notifications':
                 return (
-                    <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="relative overflow-hidden bg-gradient-to-br from-amber-50/80 via-white to-white dark:from-amber-900/20 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-amber-100/50 dark:border-slate-800 shadow-sm group">
-                            <div className="absolute -right-6 -top-6 w-32 h-32 bg-amber-100/50 dark:bg-amber-900/10 rounded-full blur-3xl group-hover:bg-amber-200/50 dark:group-hover:bg-amber-900/20 transition-all duration-500"></div>
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-                                <Bell className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-                                Notification Preferences
-                            </h3>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">Manage what alerts you receive as an admin.</p>
+                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <SectionHeader
+                            title="Notification Preferences"
+                            description="Configure system alerts and communication channels."
+                            icon={Bell}
+                            colorClass={{ bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400' }}
+                        />
 
-                            <div className="space-y-4">
-                                {[
-                                    { key: 'newDriverSignup', label: 'New Driver Signups', desc: 'Get notified when a new driver registers.' },
-                                    { key: 'newBooking', label: 'New Bookings', desc: 'Receive alerts for every new ride booking.' },
-                                    { key: 'payoutRequest', label: 'Payout Requests', desc: 'Alerts when a driver requests a withdrawal.' },
-                                    { key: 'marketingEmails', label: 'Marketing Emails', desc: 'Receive news and updates from D-Drive.' }
-                                ].map((item) => (
-                                    <div key={item.key} className="flex items-center justify-between p-4 bg-amber-50/30 dark:bg-slate-800/50 rounded-xl border border-amber-100/50 dark:border-slate-700 hover:bg-amber-100/40 dark:hover:bg-slate-800 transition-colors">
-                                        <div>
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{item.label}</p>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</p>
-                                        </div>
-                                        <button
-                                            onClick={() => setSettings({
-                                                ...settings,
-                                                notifications: {
-                                                    // @ts-ignore
-                                                    ...settings.notifications, [item.key]: !settings.notifications[item.key]
-                                                }
-                                            })}
-                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                                // @ts-ignore
-                                                settings.notifications[item.key] ? 'bg-amber-500' : 'bg-slate-300 dark:bg-slate-600'}`}
-                                        >
-                                            <span
-                                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                                                    // @ts-ignore
-                                                    settings.notifications[item.key] ? 'translate-x-6' : 'translate-x-1'}`}
-                                            />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <ToggleCard
+                                title="Email Notifications"
+                                description="Receive critical system updates via email."
+                                checked={settings.emailAlerts}
+                                onChange={() => setSettings({ ...settings, emailAlerts: !settings.emailAlerts })}
+                            />
+                            <ToggleCard
+                                title="SMS Alerts"
+                                description="Send OTPs and urgent alerts to phone."
+                                checked={settings.smsAlerts}
+                                onChange={() => setSettings({ ...settings, smsAlerts: !settings.smsAlerts })}
+                            />
+                            <ToggleCard
+                                title="Push Notifications"
+                                description="Enable app notifications for users."
+                                checked={settings.pushNotifications}
+                                onChange={() => setSettings({ ...settings, pushNotifications: !settings.pushNotifications })}
+                            />
+                            <ToggleCard
+                                title="Escalation Alerts"
+                                description="Notify admins when ticket is escalated."
+                                checked={settings.escalationAlerts}
+                                onChange={() => setSettings({ ...settings, escalationAlerts: !settings.escalationAlerts })}
+                            />
                         </div>
                     </div>
                 );
 
             case 'security':
                 return (
-                    <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="relative overflow-hidden bg-gradient-to-br from-red-50/80 via-white to-white dark:from-red-900/20 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-red-100/50 dark:border-slate-800 shadow-sm group">
-                            <div className="absolute -right-6 -top-6 w-32 h-32 bg-red-100/50 dark:bg-red-900/10 rounded-full blur-3xl group-hover:bg-red-200/50 dark:group-hover:bg-red-900/20 transition-all duration-500"></div>
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-                                <Lock className="w-5 h-5 text-red-600 dark:text-red-400" />
-                                Security Settings
+                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <SectionHeader
+                            title="Security & Compliance"
+                            description="Manage access controls, authentication rules, and API keys."
+                            icon={Shield}
+                            colorClass={{ bg: 'bg-red-50 dark:bg-red-900/30', text: 'text-red-600 dark:text-red-400' }}
+                        />
+
+                        <div className="space-y-4">
+                            <ToggleCard
+                                title="Two-Factor Authentication (2FA)"
+                                description="Require 2FA for all admin logins."
+                                checked={settings.requireTwoFactor}
+                                onChange={() => setSettings({ ...settings, requireTwoFactor: !settings.requireTwoFactor })}
+                                type="critical"
+                            />
+                            <ToggleCard
+                                title="Strict Session Timeout"
+                                description="Auto-logout inactive users after 15 mins."
+                                checked={settings.sessionTimeoutChalleng}
+                                onChange={() => setSettings({ ...settings, sessionTimeoutChalleng: !settings.sessionTimeoutChalleng })}
+                            />
+                        </div>
+
+                        {/* API Keys */}
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                            <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                <Key className="w-4 h-4 text-slate-500" /> API Access
                             </h3>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">Update your password to keep the account safe.</p>
-
-                            {passwordStatus === 'success' && (
-                                <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 rounded-xl flex items-center gap-3 text-emerald-600 dark:text-emerald-400 animate-in slide-in-from-top-2">
-                                    <CheckCircle2 className="w-5 h-5 shrink-0" />
-                                    <span className="text-sm font-medium">{statusMessage}</span>
-                                </div>
-                            )}
-
-                            {passwordStatus === 'error' && (
-                                <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400 animate-in slide-in-from-top-2">
-                                    <AlertCircle className="w-5 h-5 shrink-0" />
-                                    <span className="text-sm font-medium">{statusMessage}</span>
-                                </div>
-                            )}
-
-                            <form onSubmit={handlePasswordUpdate} className="max-w-md space-y-4">
-                                <div className="space-y-2">
-                                    <div className="flex justify-between items-center">
-                                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Current Password</label>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                alert("A password reset link has been sent to your registered email.");
-                                            }}
-                                            className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline transition-colors"
-                                        >
-                                            Forgot Password?
-                                        </button>
-                                    </div>
-                                    <input
-                                        type="password"
-                                        placeholder="••••••••"
-                                        value={passwordData.current}
-                                        onChange={(e) => setPasswordData({ ...passwordData, current: e.target.value })}
-                                        className="w-full px-4 py-2.5 rounded-lg border border-red-100 dark:border-slate-700 bg-red-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-500/10 focus:border-red-500 dark:focus:border-red-500 text-sm placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:bg-white dark:focus:bg-slate-800"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">New Password</label>
-                                    <input
-                                        type="password"
-                                        placeholder="••••••••"
-                                        value={passwordData.new}
-                                        onChange={(e) => setPasswordData({ ...passwordData, new: e.target.value })}
-                                        className="w-full px-4 py-2.5 rounded-lg border border-red-100 dark:border-slate-700 bg-red-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-500/10 focus:border-red-500 dark:focus:border-red-500 text-sm placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:bg-white dark:focus:bg-slate-800"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Confirm New Password</label>
-                                    <input
-                                        type="password"
-                                        placeholder="••••••••"
-                                        value={passwordData.confirm}
-                                        onChange={(e) => setPasswordData({ ...passwordData, confirm: e.target.value })}
-                                        className={`w-full px-4 py-2.5 rounded-lg border bg-red-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 text-sm placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:bg-white dark:focus:bg-slate-800 ${passwordData.confirm && passwordData.new !== passwordData.confirm
-                                            ? 'border-red-300 dark:border-red-700 focus:ring-red-500/20 focus:border-red-500'
-                                            : 'border-red-100 dark:border-slate-700 focus:ring-red-500/20 dark:focus:ring-red-500/10 focus:border-red-500 dark:focus:border-red-500'
-                                            }`}
-                                    />
-                                    {passwordData.confirm && passwordData.new !== passwordData.confirm && (
-                                        <p className="text-xs text-red-500 font-medium animate-in slide-in-from-top-1">Passwords do not match</p>
-                                    )}
-                                </div>
-                                <div className="pt-2">
-                                    <button
-                                        type="submit"
-                                        disabled={passwordStatus === 'loading'}
-                                        className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 px-6 py-2.5 rounded-lg text-sm font-medium transition-all shadow-sm hover:shadow active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2"
-                                    >
-                                        {passwordStatus === 'loading' ? (
-                                            <>
-                                                <div className="w-4 h-4 border-2 border-slate-300 border-t-red-500 rounded-full animate-spin" />
-                                                Updating...
-                                            </>
-                                        ) : (
-                                            'Update Password'
-                                        )}
-                                    </button>
-                                </div>
-                            </form>
+                            <div className="p-4 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm font-mono rounded-lg border border-slate-100 dark:border-slate-700 break-all flex justify-between items-center gap-4">
+                                <span>sk_live_51Msz...8s92Kls92</span>
+                                <button className="text-xs font-bold text-blue-600 hover:text-blue-700">Regenerate</button>
+                            </div>
                         </div>
                     </div>
                 );
+
+            case 'documents':
+                return (
+                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <SectionHeader
+                            title="Documentation & Verification"
+                            description="Rules for user verification and required documents."
+                            icon={FileText}
+                            colorClass={{ bg: 'bg-indigo-50 dark:bg-indigo-900/30', text: 'text-indigo-600 dark:text-indigo-400' }}
+                        />
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <ToggleCard
+                                title="Auto-Verify Documents"
+                                description="Use AI to automatically approve standard IDs."
+                                checked={settings.autoVerifyDocuments}
+                                onChange={() => setSettings({ ...settings, autoVerifyDocuments: !settings.autoVerifyDocuments })}
+                            />
+                            <ToggleCard
+                                title="Mandatory Police Verification"
+                                description="Drivers must upload police clearance."
+                                checked={settings.requirePoliceVerification}
+                                onChange={() => setSettings({ ...settings, requirePoliceVerification: !settings.requirePoliceVerification })}
+                                type="critical"
+                            />
+                        </div>
+                    </div>
+                );
+
             default:
                 return null;
         }
@@ -479,70 +437,90 @@ export default function AdminSettingsPage() {
 
     const tabs = [
         { id: 'general', label: 'General', icon: Globe },
-        { id: 'pricing', label: 'Fares & Pricing', icon: IndianRupee },
+        { id: 'pricing', label: 'Fares & Pricing', icon: CreditCard },
         { id: 'notifications', label: 'Notifications', icon: Bell },
         { id: 'security', label: 'Security', icon: Shield },
+        { id: 'documents', label: 'Documents', icon: FileText },
     ];
 
     return (
         <AdminLayout>
-            <DocsModal />
-            <div className="space-y-6 max-w-5xl mx-auto">
+            <div className="space-y-6 max-w-7xl mx-auto h-[calc(100vh-100px)] flex flex-col">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Settings</h1>
-                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Configure platform parameters and admin preferences.</p>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Platform Settings</h1>
+                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Configure system parameters, security protocols, and operational rules.</p>
                     </div>
-                    <button
-                        onClick={handleSave}
-                        disabled={loading}
-                        className="bg-slate-900 dark:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 hover:bg-slate-800 dark:hover:bg-slate-700 transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-                    >
-                        {loading ? (
-                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : (
-                            <Save className="w-4 h-4" />
-                        )}
-                        Save Changes
-                    </button>
+                    <div className="flex gap-3">
+                        <button
+                            onClick={handleReset}
+                            className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                        >
+                            <RotateCcw className="w-4 h-4" /> Reset
+                        </button>
+                        <button
+                            onClick={handleSave}
+                            disabled={loading}
+                            className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg hover:shadow-xl disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                            {loading ? (
+                                <div className="w-4 h-4 border-2 border-white/30 dark:border-slate-900/30 border-t-white dark:border-t-slate-900 rounded-full animate-spin" />
+                            ) : (
+                                <Save className="w-4 h-4" />
+                            )}
+                            Save Changes
+                        </button>
+                    </div>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-6">
-                    {/* Sidebar Tabs */}
-                    <div className="w-full md:w-64 shrink-0">
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden p-2">
-                            {tabs.map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${activeTab === tab.id
-                                        ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-md'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                                        }`}
-                                >
-                                    <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
-                                    {tab.label}
-                                </button>
-                            ))}
+                <div className="flex flex-col lg:flex-row gap-8 flex-1 min-h-0">
+                    {/* Left Sidebar Navigation */}
+                    <div className="w-full lg:w-64 shrink-0 space-y-4">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm">
+                            <div className="space-y-1">
+                                {tabs.map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveTab(tab.id)}
+                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${activeTab === tab.id
+                                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                                            : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-700 dark:hover:text-slate-300'
+                                            }`}
+                                    >
+                                        <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
 
-                        {/* Quick Status */}
-                        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-5 mt-4 text-white shadow-lg">
-                            <h4 className="font-bold text-sm mb-1">Need Help?</h4>
-                            <p className="text-xs text-blue-100 mb-3 leading-relaxed">Check our documentation or contact support for assistance with configuration.</p>
-                            <button
-                                onClick={() => setShowDocs(true)}
-                                className="bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg transition-colors border border-white/20"
-                            >
-                                View Docs
-                            </button>
+                        {/* Status Card */}
+                        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-5 text-white shadow-lg">
+                            <h4 className="font-bold text-sm mb-2 flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4" /> Config Status
+                            </h4>
+                            <div className="text-xs space-y-1 opacity-90">
+                                <p>• System Online</p>
+                                <p>• v2.4.0 (Latest)</p>
+                                <p>• Next Backup: 02:00 AM</p>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Main Content Area */}
-                    <div className="flex-1">
-                        {renderTabContent()}
+                    {/* Right Content Panel */}
+                    <div className="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                        <div className="flex-1 overflow-y-auto p-8 relative">
+                            {renderContent()}
+
+                            {/* Save Success Toast */}
+                            {showSaveSuccess && (
+                                <div className="absolute bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                                    <span className="text-sm font-bold">Configuration saved successfully</span>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

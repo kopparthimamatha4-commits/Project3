@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import FileUpload from '../components/ui/FileUpload';
+import { FileUpload } from '../components/ui/FileUpload';
 
 export default function TestUploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -16,9 +16,7 @@ export default function TestUploadPage() {
           <div className="upload-section">
             <FileUpload
               onFileSelect={(selectedFile) => setFile(selectedFile)}
-              currentFile={file}
               accept="image/*,application/pdf"
-              maxSizeMB={5}
             />
           </div>
 

@@ -81,12 +81,12 @@ export default function AdminPaymentsPage() {
                 {/* Header */}
                 <div className="flex justify-between items-center">
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900">Payments & Revenue</h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Payments & Revenue</h1>
                         <p className="text-slate-500 mt-1">Manage earnings, payouts, and driver transactions</p>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="flex items-center gap-2 bg-[#1A3A86] px-4 py-2.5 rounded-xl border border-blue-900 shadow-sm">
-                            <span className="text-xs font-semibold text-white/80 uppercase tracking-wider">Next Payout:</span>
+                            <span className="text-xs font-semibold text-blue-100">Next Payout:</span>
                             <span className="text-sm font-bold text-white">Today, 5:00 PM</span>
                         </div>
                         <Button
@@ -162,7 +162,7 @@ export default function AdminPaymentsPage() {
                                     <div key={i} className="w-full bg-blue-600 rounded-t-sm" style={{ height: `${h}%` }}></div>
                                 ))}
                             </div>
-                            <div className="z-10 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-200 shadow-sm">
+                            <div className="z-10 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
                                 <span className="text-slate-500 font-medium text-sm">Revenue Data for {chartTimeframe}</span>
                             </div>
                         </div>
@@ -226,12 +226,12 @@ export default function AdminPaymentsPage() {
                             <table className="w-full text-left">
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Transaction ID</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">{activeTab === 'payouts' ? 'Driver' : 'Rider'}</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Amount</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Actions</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500">Transaction ID</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500">{activeTab === 'payouts' ? 'Driver' : 'Rider'}</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500">Date</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500">Amount</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500">Status</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -288,11 +288,11 @@ export default function AdminPaymentsPage() {
 
 
                                             return (
-                                                <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                                                <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                                                     <td className="px-6 py-4 text-sm font-medium text-slate-900 font-mono">{item.id}</td>
                                                     <td className="px-6 py-4 text-sm text-slate-600">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 uppercase">
+                                                            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500">
                                                                 {name[0]}
                                                             </div>
                                                             <span className="font-medium text-slate-700">{name}</span>
@@ -332,7 +332,7 @@ export default function AdminPaymentsPage() {
                         </div>
 
                         {/* Pagination */}
-                        <div className="p-4 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <div className="p-4 border-t border-slate-100 flex justify-between items-center bg-slate-50">
                             <span className="text-xs text-slate-500 font-medium">Showing {sortedData.length} results</span>
                             <div className="flex gap-2">
                                 <button className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:bg-white hover:shadow-sm rounded-md border border-slate-200 transition-all disabled:opacity-50">Prev</button>

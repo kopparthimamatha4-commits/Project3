@@ -3,9 +3,31 @@ import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
     Wallet, TrendingUp, Calendar, CreditCard, ChevronRight,
     ArrowUpRight, ArrowDownLeft, Clock, AlertCircle, Building2,
-    DollarSign, Download, PieChart, BarChart2, HelpCircle, Filter,
+    Download, PieChart, BarChart2, HelpCircle, Filter,
     Gift, Star, Phone, Info, ChevronDown, MapPin, X, CheckCircle
 } from 'lucide-react';
+
+// Custom Indian Rupee Icon to ensure rendering
+const IndianRupee = ({ size = 24, className = "" }: any) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+    >
+        <path d="M6 3h12" />
+        <path d="M6 8h12" />
+        <path d="m6 13 8.5-10" />
+        <path d="M6 13h3" />
+        <path d="M9 13c6.667 0 6.667-10 0-10" />
+    </svg>
+);
 
 // Mock data sets for different ranges
 const MOCK_DATA = {
@@ -16,7 +38,8 @@ const MOCK_DATA = {
             { id: 'T12346', time: '09:15 AM', pickup: 'Kondapur', drop: 'Madhapur', fare: 80.00, mode: 'Cash', earning: 65 },
             { id: 'T12347', time: '08:45 AM', pickup: 'Gachibowli', drop: 'Hitech City', fare: 120.00, mode: 'Online', earning: 100 },
         ],
-        wallet: { available: 850, pending: 190 }
+        wallet: { available: 850, pending: 190 },
+        date: 'Today'
     },
     'Yesterday': {
         summary: { netEarnings: 2150, trips: 18, onlineHours: '8h 45m', avgPerTrip: 119, grossEarnings: 2500 },
@@ -24,49 +47,53 @@ const MOCK_DATA = {
             { id: 'T12330', time: '08:30 PM', pickup: 'Airport', drop: 'Banjara Hills', fare: 545.00, mode: 'Online', earning: 480 },
             { id: 'T12329', time: '06:15 PM', pickup: 'Raiderg', drop: 'Kothaguda', fare: 90.00, mode: 'Cash', earning: 75 },
         ],
-        wallet: { available: 850, pending: 450 }
+        wallet: { available: 850, pending: 450 },
+        date: 'Yesterday'
     },
     'Last 7 Days': {
         summary: { netEarnings: 7500, trips: 60, onlineHours: '40h 15m', avgPerTrip: 125, grossEarnings: 8800 },
         trips: [],
-        wallet: { available: 850, pending: 0 }
+        wallet: { available: 850, pending: 0 },
+        date: 'Last 7 Days'
     },
     'This Week': {
         summary: { netEarnings: 4200, trips: 35, onlineHours: '22h 30m', avgPerTrip: 120, grossEarnings: 4900 },
         trips: [],
-        wallet: { available: 850, pending: 0 }
+        wallet: { available: 850, pending: 0 },
+        date: 'This Week'
     },
     'Last Week': {
         summary: { netEarnings: 8450, trips: 65, onlineHours: '42h 10m', avgPerTrip: 130, grossEarnings: 9800 },
         trips: [],
-        wallet: { available: 850, pending: 0 }
+        wallet: { available: 850, pending: 0 },
+        date: 'Last Week'
     },
     'This Month': {
         summary: { netEarnings: 28450, trips: 210, onlineHours: '160h', avgPerTrip: 135, grossEarnings: 34000 },
         trips: [],
-        wallet: { available: 850, pending: 0 }
+        wallet: { available: 850, pending: 0 },
+        date: 'This Month'
     },
     'Custom Range': {
         summary: { netEarnings: 0, trips: 0, onlineHours: '0h', avgPerTrip: 0, grossEarnings: 0 },
         trips: [],
-        wallet: { available: 850, pending: 0 }
+        wallet: { available: 850, pending: 0 },
+        date: 'Custom Range'
     }
 };
 
 // Helper Components defined before main component to avoid hoisting issues
 const QuickStatCard = ({ icon: Icon, label, value, color }: any) => (
-    <div className="min-w-[140px] p-3 bg-slate-50 dark:bg-slate-800 rounded-lg flex flex-col justify-between border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
-        <div className="flex items-center justify-between mb-3">
-            <div className={`p-1.5 rounded-md ${color === 'success' ? 'bg-emerald-100 text-emerald-600' :
-                color === 'danger' ? 'bg-red-100 text-red-600' :
-                    'bg-slate-200 text-slate-600'
-                }`}>
-                <Icon size={14} />
-            </div>
+    <div className="min-w-[180px] p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-3">
+        <div className={`w-10 h-10 flex items-center justify-center shrink-0 ${color === 'success' ? 'text-emerald-600 dark:text-emerald-400' :
+            color === 'danger' ? 'text-red-600 dark:text-red-400' :
+                'text-slate-600 dark:text-slate-400'
+            }`}>
+            <Icon size={24} />
         </div>
         <div>
-            <p className="text-[10px] text-slate-500 font-bold uppercase mb-0.5">{label}</p>
-            <p className={`text-base font-bold ${color === 'danger' ? 'text-red-600' : 'text-slate-900 dark:text-white'
+            <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-tight">{label}</p>
+            <p className={`text-sm font-bold mt-0.5 ${color === 'danger' ? 'text-red-600' : 'text-slate-900 dark:text-white'
                 }`}>
                 {value < 0 ? '-' : ''}₹{Math.abs(value)}
             </p>
@@ -323,7 +350,7 @@ export default function DriverEarnings() {
 
                         <div className="flex items-center gap-4">
                             <div className="w-14 h-14 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-                                <DollarSign size={24} strokeWidth={2.5} />
+                                <IndianRupee size={24} strokeWidth={2.5} />
                             </div>
                             <div>
                                 <p className="text-3xl font-bold text-slate-900 dark:text-white">₹{currentData.summary.netEarnings.toLocaleString()}</p>
@@ -335,33 +362,38 @@ export default function DriverEarnings() {
                         </div>
 
                         {/* Summary Grid */}
-                        <div className="grid grid-cols-3 gap-4 mt-6">
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <div className="p-1 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-600">
-                                        <BarChart2 size={12} />
-                                    </div>
-                                    <span className="text-xs text-slate-500 font-medium">Trips</span>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                            {/* Trips Card */}
+                            <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                                <div className="w-12 h-12 flex items-center justify-center shrink-0 text-blue-600 dark:text-blue-400">
+                                    <BarChart2 size={32} />
                                 </div>
-                                <p className="text-lg font-bold text-slate-900 dark:text-white">{currentData.summary.trips}</p>
+                                <div>
+                                    <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Trips</p>
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">{currentData.summary.trips}</h3>
+                                </div>
                             </div>
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <div className="p-1 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600">
-                                        <Clock size={12} />
-                                    </div>
-                                    <span className="text-xs text-slate-500 font-medium">Hours</span>
+
+                            {/* Hours Card */}
+                            <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                                <div className="w-12 h-12 flex items-center justify-center shrink-0 text-purple-600 dark:text-purple-400">
+                                    <Clock size={32} />
                                 </div>
-                                <p className="text-lg font-bold text-slate-900 dark:text-white">{currentData.summary.onlineHours}</p>
+                                <div>
+                                    <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Hours</p>
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">{currentData.summary.onlineHours}</h3>
+                                </div>
                             </div>
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <div className="p-1 rounded bg-orange-100 dark:bg-orange-900/30 text-orange-600">
-                                        <TrendingUp size={12} />
-                                    </div>
-                                    <span className="text-xs text-slate-500 font-medium">Avg/Trip</span>
+
+                            {/* Avg/Trip Card */}
+                            <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                                <div className="w-12 h-12 flex items-center justify-center shrink-0 text-orange-600 dark:text-orange-400">
+                                    <TrendingUp size={32} />
                                 </div>
-                                <p className="text-lg font-bold text-slate-900 dark:text-white">₹{currentData.summary.avgPerTrip}</p>
+                                <div>
+                                    <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Avg/Trip</p>
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">₹{currentData.summary.avgPerTrip}</h3>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -371,7 +403,7 @@ export default function DriverEarnings() {
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Quick Stats</h2>
                         <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
                             <QuickStatCard icon={CreditCard} label="Online Earnings" value={Math.round(currentData.summary.netEarnings * 0.6)} color="success" />
-                            <QuickStatCard icon={DollarSign} label="Cash Collected" value={Math.round(currentData.summary.netEarnings * 0.4)} color="neutral" />
+                            <QuickStatCard icon={IndianRupee} label="Cash Collected" value={Math.round(currentData.summary.netEarnings * 0.4)} color="neutral" />
                             <QuickStatCard icon={Gift} label="Incentives" value={300} color="success" />
                             <QuickStatCard icon={Star} label="Tips" value={Math.round(currentData.summary.trips * 5)} color="success" />
                             <QuickStatCard icon={AlertCircle} label="Deductions" value={-210} color="danger" />
@@ -386,7 +418,7 @@ export default function DriverEarnings() {
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
                                         <Gift size={14} className="text-yellow-300" />
-                                        <span className="text-xs font-bold uppercase tracking-wide text-indigo-100">Daily Challenge</span>
+                                        <span className="text-xs font-bold tracking-wide text-indigo-100">Daily Challenge</span>
                                     </div>
                                     <p className="font-bold text-lg">Complete 10 Trips</p>
                                     <p className="text-xs text-indigo-100">7/10 completed • Earn ₹300</p>
@@ -425,7 +457,7 @@ export default function DriverEarnings() {
                                         </div>
                                         <div className="text-right">
                                             <p className="text-sm font-bold text-slate-900 dark:text-white">₹{trip.earning}</p>
-                                            <p className="text-[10px] text-emerald-600 font-bold uppercase">Earned</p>
+                                            <p className="text-[10px] text-emerald-600 font-bold">Earned</p>
                                         </div>
                                     </div>
                                 ))}

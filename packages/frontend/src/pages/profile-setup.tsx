@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import FileUpload from '../components/ui/FileUpload';
+
 
 export default function ProfileSetupPage() {
   const router = useRouter();

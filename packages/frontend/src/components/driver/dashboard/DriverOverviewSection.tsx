@@ -359,7 +359,7 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                                     <button
                                         key={p}
                                         onClick={() => setEarningsPeriod(p as any)}
-                                        className={`px-3 py-1 rounded-md text-[10px] font-medium transition-all uppercase tracking-wide ${earningsPeriod === p
+                                        className={`px-3 py-1 rounded-md text-[10px] font-medium transition-all ${earningsPeriod === p
                                             ? 'text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800'
                                             : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
                                             }`}
