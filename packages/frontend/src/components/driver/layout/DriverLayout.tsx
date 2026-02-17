@@ -65,7 +65,7 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
                 />
 
                 <main className={`flex-1 relative w-full h-full ${disableScroll ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-                    <RoleGuard allowedRoles={['driver']}>
+                    <RoleGuard allowedRoles={['driver', 'admin']}>
                         {children}
                     </RoleGuard>
                 </main>
@@ -73,4 +73,3 @@ export const DriverLayout: React.FC<DriverLayoutProps> = ({
         </div>
     );
 };
-

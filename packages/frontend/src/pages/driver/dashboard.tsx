@@ -60,16 +60,8 @@ export default function DriverDashboard() {
     const [currentDriver, setCurrentDriver] = useState<any>(null);
     const [profileLoading, setProfileLoading] = useState(true);
 
-    // Role-based access protection
-    useEffect(() => {
-        if (!authLoading && user) {
-            // If user is not a driver, redirect to their correct dashboard
-            if (user.role !== 'driver') {
-                console.warn(`User role ${user.role} attempted to access driver dashboard. Redirecting...`);
-                router.push(user.role === 'rider' ? '/rider/dashboard' : '/');
-            }
-        }
-    }, [user, authLoading, router]);
+    // Role-based access is now handled by RoleGuard in DriverLayout.
+    // Redundant manual check removed to prevent flickering.
 
     // Fetch Driver Profile & Status
     useEffect(() => {

@@ -104,56 +104,44 @@ export default function RiderDashboard() {
     const [savedPlaces, setSavedPlaces] = useState<any[]>([]);
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (!token) {
-            router.replace('/login');
-            return;
-        }
+        // Access control is handled by RoleGuard in RiderLayout.
+        if (!user || user.role !== 'rider') return;
 
-        if (user) {
-            if (user.role === 'driver') {
-                router.replace('/driver/dashboard');
-                return;
-            }
+        // Sync System State
+        api.get('/trips/state/' + user.id).then(res => {
+            if (res.ride) {
+                setBookingData(res.ride);
 
-            // Sync System State
-            api.get('/trips/state/' + user.id).then(res => {
-                if (res.ride) {
-                    setBookingData(res.ride);
+                // Map backend status to frontend view
+                const statusMap: Record<string, string> = {
+                    'REQUESTED': 'FINDING_DRIVER',
+                    'DRIVER_ACCEPTED': 'DRIVER_ACCEPTED',
+                    'DRIVER_ON_THE_WAY': 'DRIVER_ON_THE_WAY',
+                    'DRIVER_ARRIVED': 'DRIVER_ARRIVED',
+                    'RIDE_STARTED': 'RIDE_IN_PROGRESS',
+                    'ARRIVED_AT_DESTINATION': 'ARRIVED',
+                    'RIDE_COMPLETED': 'COMPLETED',
+                    'PAYMENT_COMPLETED': 'PAYMENT_CONFIRMED'
+                };
 
-                    // Map backend status to frontend view
-                    const statusMap: Record<string, string> = {
-                        'REQUESTED': 'FINDING_DRIVER',
-                        'DRIVER_ACCEPTED': 'DRIVER_ACCEPTED',
-                        'DRIVER_ON_THE_WAY': 'DRIVER_ON_THE_WAY',
-                        'DRIVER_ARRIVED': 'DRIVER_ARRIVED',
-                        'RIDE_STARTED': 'RIDE_IN_PROGRESS',
-                        'ARRIVED_AT_DESTINATION': 'ARRIVED',
-                        'RIDE_COMPLETED': 'COMPLETED',
-                        'PAYMENT_COMPLETED': 'PAYMENT_CONFIRMED'
-                    };
+                setView(statusMap[res.status] || res.status);
 
-                    setView(statusMap[res.status] || res.status);
-
-                    if (res.ride.driver) {
-                        setAssignedDriver(res.ride.driver);
-                        setOtp(res.ride.otp);
-                    }
-                    socketService.joinRoom(res.ride._id);
-                } else {
-                    setView('IDLE');
+                if (res.ride.driver) {
+                    setAssignedDriver(res.ride.driver);
+                    setOtp(res.ride.otp);
                 }
-            }).catch(err => console.error('Failed to sync state', err));
-
-            if (user.role === 'rider') {
-                api.get('/rider/profile').then(res => {
-                    if (res.success) {
-                        setRiderProfile(res.data);
-                        if (res.data.savedPlaces) setSavedPlaces(res.data.savedPlaces);
-                    }
-                }).catch(err => console.error('Failed to fetch rider profile', err));
+                socketService.joinRoom(res.ride._id);
+            } else {
+                setView('IDLE');
             }
-        }
+        }).catch(err => console.error('Failed to sync state', err));
+
+        api.get('/rider/profile').then(res => {
+            if (res.success) {
+                setRiderProfile(res.data);
+                if (res.data.savedPlaces) setSavedPlaces(res.data.savedPlaces);
+            }
+        }).catch(err => console.error('Failed to fetch rider profile', err));
     }, [user, router]);
 
     const recentLocations = [
