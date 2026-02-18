@@ -6,7 +6,7 @@ import {
     Vehicle,
     Booking,
     Transaction,
-    Document as DocumentModel,
+    Document as AppDocument,
     Notification,
     Promo,
     Earning
@@ -40,7 +40,7 @@ export const getDashboardStats = async (req: Request, res: Response) => {
                 { $group: { _id: null, total: { $sum: '$fare' } } }
             ]),
             Vehicle.countDocuments(),
-            DocumentModel.countDocuments({ status: 'pending' })
+            AppDocument.countDocuments({ status: 'pending' })
         ]);
 
         // Get revenue trends for the last 7 days
@@ -101,11 +101,19 @@ export const getDashboardStats = async (req: Request, res: Response) => {
 
 export const getAllUsers = async (req: Request, res: Response) => {
     try {
-        const { role, status, search, page = 1, limit = 20 } = req.query;
+        const { role, status, verification, search, page = 1, limit = 20 } = req.query;
 
         const filter: any = {};
         if (role) filter.role = role;
-        if (status) filter.status = status;
+        if (status) {
+            if (status === 'online') filter.isOnline = true;
+            else if (status === 'offline') filter.isOnline = false;
+            else filter.status = status;
+        }
+        if (verification) {
+            if (verification === 'verified') filter.isVerified = true;
+            else filter.isVerified = false; // Simplified mapping
+        }
         if (search) {
             filter.$or = [
                 { name: { $regex: search, $options: 'i' } },
@@ -116,14 +124,49 @@ export const getAllUsers = async (req: Request, res: Response) => {
 
         const skip = (Number(page) - 1) * Number(limit);
 
-        const [users, total] = await Promise.all([
+        const [usersRaw, total] = await Promise.all([
             User.find(filter)
                 .select('-password')
+                .populate('riderProfile')
+                .populate('driverProfile')
                 .skip(skip)
                 .limit(Number(limit))
                 .sort({ createdAt: -1 }),
             User.countDocuments(filter)
         ]);
+
+        // Augment users with calculated stats for the dashboard
+        const users = await Promise.all(usersRaw.map(async (u: any) => {
+            const userObj = u.toJSON() as any;
+
+            // Online Status mapping
+            userObj.onlineStatus = u.status === 'blocked' ? 'blocked' : (u.isOnline ? 'online' : 'offline');
+
+            // Add activity stats (Mocked or aggregated)
+            if (u.role === 'rider') {
+                const bookingsCount = await Booking.countDocuments({ riderId: u._id });
+                const totalSpent = await Booking.aggregate([
+                    { $match: { riderId: u._id, status: 'completed' } },
+                    { $group: { _id: null, total: { $sum: '$fare' } } }
+                ]);
+                userObj.rides = bookingsCount;
+                userObj.spent = totalSpent[0]?.total || 0;
+            } else if (u.role === 'driver') {
+                const bookingsCount = await Booking.countDocuments({ driverId: u._id, status: 'completed' });
+                const totalEarnings = await Earning.aggregate([
+                    { $match: { driverId: u._id, status: 'processed' } },
+                    { $group: { _id: null, total: { $sum: '$amount' } } }
+                ]);
+                userObj.stats = { trips: bookingsCount };
+                userObj.earnings = totalEarnings[0]?.total || 0;
+
+                // Vehicle info
+                const vehicle = await Vehicle.findOne({ riderId: u._id }); // In seed it's linked via riderId for some reason?
+                userObj.vehicle = vehicle;
+            }
+
+            return userObj;
+        }));
 
         res.json({
             users,
@@ -153,14 +196,39 @@ export const getUserById = async (req: Request, res: Response) => {
         let profile = null;
         if (user.role === 'rider') {
             profile = await RiderProfile.findOne({ userId: id })
-                .populate('savedLocations')
-                .populate('vehicles');
+                .populate('savedLocations');
         } else if (user.role === 'driver') {
             profile = await DriverProfile.findOne({ userId: id })
                 .populate('documents');
         }
 
-        res.json({ user, profile });
+        // Add stats for profile view
+        const stats: any = {};
+        if (user.role === 'rider') {
+            const bookings = await Booking.find({ riderId: id }).sort({ startTime: -1 }).limit(10);
+            const totalSpent = await Booking.aggregate([
+                { $match: { riderId: user._id, status: 'completed' } },
+                { $group: { _id: null, total: { $sum: '$fare' } } }
+            ]);
+            stats.recentTrips = bookings;
+            stats.totalSpent = totalSpent[0]?.total || 0;
+            stats.totalRides = await Booking.countDocuments({ riderId: id });
+        } else if (user.role === 'driver') {
+            const bookings = await Booking.find({ driverId: id }).sort({ startTime: -1 }).limit(10);
+            const earnings = await Earning.aggregate([
+                { $match: { driverId: user._id, status: 'processed' } },
+                { $group: { _id: null, total: { $sum: '$amount' } } }
+            ]);
+            stats.recentTrips = bookings;
+            stats.totalEarnings = earnings[0]?.total || 0;
+            stats.totalTrips = await Booking.countDocuments({ driverId: id, status: 'completed' });
+        }
+
+        res.json({
+            ...(user.toJSON() as any),
+            profile,
+            ...stats
+        });
     } catch (error) {
         console.error('Get user error:', error);
         res.status(500).json({ error: 'Failed to fetch user' });
@@ -273,7 +341,7 @@ export const getAllBookings = async (req: Request, res: Response) => {
 
         const skip = (Number(page) - 1) * Number(limit);
 
-        const [bookings, total] = await Promise.all([
+        const [bookingsRaw, total] = await Promise.all([
             Booking.find(filter)
                 .populate('riderId', 'name email phone')
                 .populate('driverId', 'name email phone')
@@ -283,6 +351,14 @@ export const getAllBookings = async (req: Request, res: Response) => {
                 .sort({ startTime: -1 }),
             Booking.countDocuments(filter)
         ]);
+
+        const bookings = bookingsRaw.map((b: any) => {
+            const obj = b.toJSON() as any;
+            obj.rider = obj.riderId;
+            obj.driver = obj.driverId;
+            obj.vehicle = obj.vehicleId;
+            return obj;
+        });
 
         res.json({
             bookings,
@@ -312,7 +388,12 @@ export const getBookingById = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'Booking not found' });
         }
 
-        res.json({ booking });
+        const obj = booking.toJSON() as any;
+        obj.rider = obj.riderId;
+        obj.driver = obj.driverId;
+        obj.vehicle = obj.vehicleId;
+
+        res.json({ ...obj });
     } catch (error) {
         console.error('Get booking error:', error);
         res.status(500).json({ error: 'Failed to fetch booking' });
@@ -435,13 +516,22 @@ export const getAllDocuments = async (req: Request, res: Response) => {
 
         const skip = (Number(page) - 1) * Number(limit);
 
-        const [documents, total] = await Promise.all([
-            DocumentModel.find(filter)
+        const [docs, total] = await Promise.all([
+            AppDocument.find(filter)
                 .skip(skip)
                 .limit(Number(limit))
                 .sort({ createdAt: -1 }),
-            DocumentModel.countDocuments(filter)
+            AppDocument.countDocuments(filter)
         ]);
+
+        // Populate owner names for each document
+        const documents = await Promise.all(docs.map(async (doc: any) => {
+            const docObj = doc.toJSON();
+            const owner = await User.findById(doc.ownerId).select('name role');
+            docObj.ownerName = owner?.name || 'Unknown';
+            docObj.ownerType = owner?.role || doc.ownerType;
+            return docObj;
+        }));
 
         res.json({
             documents,
@@ -462,7 +552,7 @@ export const verifyDocument = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
 
-        const document = await DocumentModel.findByIdAndUpdate(
+        const document = await AppDocument.findByIdAndUpdate(
             id,
             { status: 'verified', verifiedAt: new Date() },
             { new: true }
@@ -484,7 +574,7 @@ export const rejectDocument = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { reason } = req.body;
 
-        const document = await DocumentModel.findByIdAndUpdate(
+        const document = await AppDocument.findByIdAndUpdate(
             id,
             { status: 'rejected' },
             { new: true }

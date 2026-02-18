@@ -141,22 +141,24 @@ async function seedLocations(users: any) {
     // Rider 1 locations
     const rider1Home = await Location.create({
         userId: users.rider1._id,
-        label: 'home',
+        name: 'Home',
+        type: 'home',
         address: 'Banjara Hills, Hyderabad, Telangana 500034',
         coordinates: { lat: 17.4065, lng: 78.4691 }
     });
 
     const rider1Office = await Location.create({
         userId: users.rider1._id,
-        label: 'office',
+        name: 'Office',
+        type: 'work',
         address: 'Hitech City, Hyderabad, Telangana 500081',
         coordinates: { lat: 17.4435, lng: 78.3772 }
     });
 
     const rider1Other = await Location.create({
         userId: users.rider1._id,
-        label: 'other',
-        customLabel: 'Gym',
+        name: 'Gym',
+        type: 'other',
         address: 'Jubilee Hills, Hyderabad, Telangana 500033',
         coordinates: { lat: 17.4239, lng: 78.4738 }
     });
@@ -164,14 +166,16 @@ async function seedLocations(users: any) {
     // Rider 2 locations
     const rider2Home = await Location.create({
         userId: users.rider2._id,
-        label: 'home',
+        name: 'Home',
+        type: 'home',
         address: 'Koramangala, Bangalore, Karnataka 560034',
         coordinates: { lat: 12.9352, lng: 77.6245 }
     });
 
     const rider2Office = await Location.create({
         userId: users.rider2._id,
-        label: 'office',
+        name: 'Office',
+        type: 'work',
         address: 'Whitefield, Bangalore, Karnataka 560066',
         coordinates: { lat: 12.9698, lng: 77.7499 }
     });
@@ -226,33 +230,23 @@ async function seedVehicles(users: any) {
     console.log('🚙 Creating vehicles...');
 
     const vehicle1 = await Vehicle.create({
-        driverId: users.driver1._id,
+        riderId: users.driver1._id,
         vehicleModel: 'Honda City',
-        brand: 'Honda',
-        year: 2022,
-        color: 'Silver',
+        make: 'Honda',
         plateNumber: 'TS09AB1234',
-        vehicleType: 'sedan',
-        seatingCapacity: 4,
+        category: 'sedan',
         transmission: 'automatic',
-        fuelType: 'petrol',
-        photos: CLOUDINARY_IMAGES.vehicles.sedan1,
-        status: 'active'
+        fuelType: 'petrol'
     });
 
     const vehicle2 = await Vehicle.create({
-        driverId: users.driver2._id,
+        riderId: users.driver2._id,
         vehicleModel: 'Mahindra XUV700',
-        brand: 'Mahindra',
-        year: 2023,
-        color: 'Black',
+        make: 'Mahindra',
         plateNumber: 'KA01CD5678',
-        vehicleType: 'suv',
-        seatingCapacity: 7,
+        category: 'suv',
         transmission: 'automatic',
-        fuelType: 'diesel',
-        photos: CLOUDINARY_IMAGES.vehicles.suv1,
-        status: 'active'
+        fuelType: 'diesel'
     });
 
     console.log('✅ Created 2 vehicles\n');
@@ -266,46 +260,24 @@ async function seedDriverProfiles(users: any, vehicles: any) {
         userId: users.driver1._id,
         name: 'Vikram Singh',
         profileImage: CLOUDINARY_IMAGES.drivers.male1,
-        licenseNumber: 'DL1234567890',
-        licenseExpiry: new Date('2027-12-31'),
-        vehicleId: vehicles.vehicle1._id,
+        experienceYears: 5,
+        transmissionExpertise: 'both',
         rating: 4.8,
-        totalTrips: 450,
-        totalEarnings: 125000,
-        acceptanceRate: 92,
-        cancellationRate: 3,
-        isVerified: true,
-        verificationStatus: 'verified',
-        availability: {
-            isAvailable: true,
-            workingHours: {
-                start: '06:00',
-                end: '22:00'
-            }
-        }
+        totalRatings: 120,
+        isOnline: true,
+        onboardingStatus: 'verified'
     });
 
     const driverProfile2 = await DriverProfile.create({
         userId: users.driver2._id,
         name: 'Amit Patel',
         profileImage: CLOUDINARY_IMAGES.drivers.male2,
-        licenseNumber: 'DL0987654321',
-        licenseExpiry: new Date('2028-06-30'),
-        vehicleId: vehicles.vehicle2._id,
+        experienceYears: 8,
+        transmissionExpertise: 'automatic',
         rating: 4.9,
-        totalTrips: 380,
-        totalEarnings: 98000,
-        acceptanceRate: 95,
-        cancellationRate: 2,
-        isVerified: true,
-        verificationStatus: 'verified',
-        availability: {
-            isAvailable: false,
-            workingHours: {
-                start: '08:00',
-                end: '20:00'
-            }
-        }
+        totalRatings: 150,
+        isOnline: false,
+        onboardingStatus: 'verified'
     });
 
     console.log('✅ Created 2 driver profiles\n');
@@ -317,74 +289,52 @@ async function seedDocuments(users: any, vehicles: any) {
 
     // Driver 1 documents
     await Document.create({
-        userId: users.driver1._id,
+        ownerId: users.driver1._id,
+        ownerType: 'driver',
         type: 'license',
-        documentNumber: 'DL1234567890',
-        issueDate: new Date('2020-01-15'),
-        expiryDate: new Date('2027-12-31'),
-        fileUrl: CLOUDINARY_IMAGES.documents.license,
-        status: 'verified',
-        verifiedAt: new Date()
+        url: CLOUDINARY_IMAGES.documents.license,
+        status: 'verified'
     });
 
     await Document.create({
-        userId: users.driver1._id,
-        vehicleId: vehicles.vehicle1._id,
+        ownerId: vehicles.vehicle1._id,
+        ownerType: 'vehicle',
         type: 'vehicle_rc',
-        documentNumber: 'RC1234567890',
-        issueDate: new Date('2022-03-10'),
-        expiryDate: new Date('2037-03-10'),
-        fileUrl: CLOUDINARY_IMAGES.documents.rc,
-        status: 'verified',
-        verifiedAt: new Date()
+        url: CLOUDINARY_IMAGES.documents.rc,
+        status: 'verified'
     });
 
     await Document.create({
-        userId: users.driver1._id,
-        vehicleId: vehicles.vehicle1._id,
+        ownerId: vehicles.vehicle1._id,
+        ownerType: 'vehicle',
         type: 'insurance',
-        documentNumber: 'INS1234567890',
-        issueDate: new Date('2024-01-01'),
-        expiryDate: new Date('2025-01-01'),
-        fileUrl: CLOUDINARY_IMAGES.documents.insurance,
-        status: 'verified',
-        verifiedAt: new Date()
+        url: CLOUDINARY_IMAGES.documents.insurance,
+        status: 'verified'
     });
 
     // Driver 2 documents
     await Document.create({
-        userId: users.driver2._id,
+        ownerId: users.driver2._id,
+        ownerType: 'driver',
         type: 'license',
-        documentNumber: 'DL0987654321',
-        issueDate: new Date('2019-06-20'),
-        expiryDate: new Date('2028-06-30'),
-        fileUrl: CLOUDINARY_IMAGES.documents.license,
-        status: 'verified',
-        verifiedAt: new Date()
+        url: CLOUDINARY_IMAGES.documents.license,
+        status: 'verified'
     });
 
     await Document.create({
-        userId: users.driver2._id,
-        vehicleId: vehicles.vehicle2._id,
+        ownerId: vehicles.vehicle2._id,
+        ownerType: 'vehicle',
         type: 'vehicle_rc',
-        documentNumber: 'RC0987654321',
-        issueDate: new Date('2023-02-15'),
-        expiryDate: new Date('2038-02-15'),
-        fileUrl: CLOUDINARY_IMAGES.documents.rc,
-        status: 'verified',
-        verifiedAt: new Date()
+        url: CLOUDINARY_IMAGES.documents.rc,
+        status: 'verified'
     });
 
     await Document.create({
-        userId: users.driver2._id,
-        vehicleId: vehicles.vehicle2._id,
+        ownerId: vehicles.vehicle2._id,
+        ownerType: 'vehicle',
         type: 'insurance',
-        documentNumber: 'INS0987654321',
-        issueDate: new Date('2024-02-01'),
-        expiryDate: new Date('2025-02-01'),
-        fileUrl: CLOUDINARY_IMAGES.documents.insurance,
-        status: 'verified',
-        verifiedAt: new Date()
+        url: CLOUDINARY_IMAGES.documents.insurance,
+        status: 'verified'
     });
 
     console.log('✅ Created 6 documents\n');
@@ -457,11 +407,12 @@ async function seedTransactions(users: any, bookings: any) {
             // Rider payment
             await Transaction.create({
                 userId: booking.riderId,
-                bookingId: booking._id,
+                tripId: booking._id,
                 type: 'debit',
                 amount: booking.fare,
+                title: 'Trip Payment',
                 description: `Payment for trip ${booking.tripId}`,
-                paymentMethod: booking.paymentMethod,
+                method: booking.paymentMethod,
                 status: 'completed',
                 createdAt: booking.endTime || booking.startTime
             });
@@ -470,11 +421,12 @@ async function seedTransactions(users: any, bookings: any) {
             const driverEarning = booking.fare * 0.8; // 80% to driver, 20% platform fee
             await Transaction.create({
                 userId: booking.driverId,
-                bookingId: booking._id,
+                tripId: booking._id,
                 type: 'credit',
                 amount: driverEarning,
+                title: 'Trip Earning',
                 description: `Earning from trip ${booking.tripId}`,
-                paymentMethod: booking.paymentMethod,
+                method: booking.paymentMethod,
                 status: 'completed',
                 createdAt: booking.endTime || booking.startTime
             });
@@ -495,8 +447,9 @@ async function seedTransactions(users: any, bookings: any) {
                 userId: rider._id,
                 type: 'credit',
                 amount: topUpAmounts[i],
+                title: 'Wallet Top-up',
                 description: 'Wallet top-up',
-                paymentMethod: 'online',
+                method: 'online',
                 status: 'completed',
                 createdAt
             });
@@ -535,9 +488,8 @@ async function seedNotifications(users: any) {
                 userId: user._id,
                 title: msg.title,
                 message: msg.message,
-                type: msg.type,
-                isRead: i < 3, // First 3 are read
-                createdAt
+                type: msg.type === 'promo' ? 'promotion' : 'info',
+                isRead: i < 3 // First 3 are read
             });
             notificationCount++;
         }

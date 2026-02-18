@@ -52,7 +52,7 @@ export const register = async (req: Request, res: Response) => {
             });
         }
 
-        const token = generateToken(user._id as string, user.role);
+        const token = generateToken((user._id as any).toString(), user.role);
 
         res.status(201).json({
             success: true,
@@ -99,7 +99,7 @@ export const login = async (req: Request, res: Response) => {
             profile = await DriverProfile.findOne({ userId: user._id });
         }
 
-        const token = generateToken(user._id as string, user.role);
+        const token = generateToken((user._id as any).toString(), user.role);
 
         res.json({
             success: true,
@@ -182,7 +182,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
             profile = await DriverProfile.findOne({ userId: user._id });
         }
 
-        const token = generateToken(user._id as string, user.role);
+        const token = generateToken((user._id as any).toString(), user.role);
 
         res.json({
             success: true,

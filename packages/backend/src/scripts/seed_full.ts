@@ -114,21 +114,24 @@ async function seedDatabase() {
         console.log('📍 Creating saved locations...');
         const rider1Home = await Location.create({
             userId: rider1._id,
-            label: 'home',
+            name: 'Home',
+            type: 'home',
             address: 'Banjara Hills, Hyderabad, Telangana 500034',
             coordinates: { lat: 17.4065, lng: 78.4691 }
         });
 
         const rider1Office = await Location.create({
             userId: rider1._id,
-            label: 'office',
+            name: 'Office',
+            type: 'work',
             address: 'Hitech City, Hyderabad, Telangana 500081',
             coordinates: { lat: 17.4435, lng: 78.3772 }
         });
 
         const rider2Home = await Location.create({
             userId: rider2._id,
-            label: 'home',
+            name: 'Home',
+            type: 'home',
             address: 'Koramangala, Bangalore, Karnataka 560034',
             coordinates: { lat: 12.9352, lng: 77.6245 }
         });
@@ -174,33 +177,23 @@ async function seedDatabase() {
         // Create vehicles
         console.log('🚙 Creating vehicles...');
         const vehicle1 = await Vehicle.create({
-            driverId: driver1._id,
+            riderId: driver1._id,
             vehicleModel: 'Honda City',
-            brand: 'Honda',
-            year: 2022,
-            color: 'Silver',
+            make: 'Honda',
             plateNumber: 'TS09AB1234',
-            vehicleType: 'sedan',
-            seatingCapacity: 4,
+            category: 'sedan',
             transmission: 'automatic',
-            fuelType: 'petrol',
-            photos: ['https://res.cloudinary.com/demo/image/upload/sample.jpg'],
-            status: 'active'
+            fuelType: 'petrol'
         });
 
         const vehicle2 = await Vehicle.create({
-            driverId: driver2._id,
+            riderId: driver2._id,
             vehicleModel: 'Mahindra XUV700',
-            brand: 'Mahindra',
-            year: 2023,
-            color: 'Black',
+            make: 'Mahindra',
             plateNumber: 'KA01CD5678',
-            vehicleType: 'suv',
-            seatingCapacity: 7,
+            category: 'suv',
             transmission: 'automatic',
-            fuelType: 'diesel',
-            photos: ['https://res.cloudinary.com/demo/image/upload/sample.jpg'],
-            status: 'active'
+            fuelType: 'diesel'
         });
 
         console.log('✅ Created 2 vehicles\n');
@@ -211,46 +204,24 @@ async function seedDatabase() {
             userId: driver1._id,
             name: 'Vikram Singh',
             profileImage: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
-            licenseNumber: 'DL1234567890',
-            licenseExpiry: new Date('2027-12-31'),
-            vehicleId: vehicle1._id,
+            experienceYears: 5,
+            transmissionExpertise: 'both',
             rating: 4.8,
-            totalTrips: 450,
-            totalEarnings: 125000,
-            acceptanceRate: 92,
-            cancellationRate: 3,
-            isVerified: true,
-            verificationStatus: 'verified',
-            availability: {
-                isAvailable: true,
-                workingHours: {
-                    start: '06:00',
-                    end: '22:00'
-                }
-            }
+            totalRatings: 100,
+            isOnline: true,
+            onboardingStatus: 'verified'
         });
 
         await DriverProfile.create({
             userId: driver2._id,
             name: 'Amit Patel',
             profileImage: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
-            licenseNumber: 'DL0987654321',
-            licenseExpiry: new Date('2028-06-30'),
-            vehicleId: vehicle2._id,
+            experienceYears: 8,
+            transmissionExpertise: 'automatic',
             rating: 4.9,
-            totalTrips: 380,
-            totalEarnings: 98000,
-            acceptanceRate: 95,
-            cancellationRate: 2,
-            isVerified: true,
-            verificationStatus: 'verified',
-            availability: {
-                isAvailable: false,
-                workingHours: {
-                    start: '08:00',
-                    end: '20:00'
-                }
-            }
+            totalRatings: 150,
+            isOnline: false,
+            onboardingStatus: 'verified'
         });
 
         console.log('✅ Created 2 driver profiles\n');
@@ -258,25 +229,19 @@ async function seedDatabase() {
         // Create documents
         console.log('📄 Creating documents...');
         await Document.create({
-            userId: driver1._id,
+            ownerId: driver1._id,
+            ownerType: 'driver',
             type: 'license',
-            documentNumber: 'DL1234567890',
-            issueDate: new Date('2020-01-15'),
-            expiryDate: new Date('2027-12-31'),
-            fileUrl: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
-            status: 'verified',
-            verifiedAt: new Date()
+            url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
+            status: 'verified'
         });
 
         await Document.create({
-            userId: driver2._id,
+            ownerId: driver2._id,
+            ownerType: 'driver',
             type: 'license',
-            documentNumber: 'DL0987654321',
-            issueDate: new Date('2019-06-20'),
-            expiryDate: new Date('2028-06-30'),
-            fileUrl: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
-            status: 'verified',
-            verifiedAt: new Date()
+            url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
+            status: 'verified'
         });
 
         console.log('✅ Created 2 documents\n');
@@ -335,11 +300,12 @@ async function seedDatabase() {
             if (booking.status === 'completed') {
                 await Transaction.create({
                     userId: booking.riderId,
-                    bookingId: booking._id,
+                    tripId: booking._id,
                     type: 'debit',
                     amount: booking.fare,
+                    title: 'Trip Payment',
                     description: `Payment for trip ${booking.tripId}`,
-                    paymentMethod: booking.paymentMethod,
+                    method: booking.paymentMethod,
                     status: 'completed',
                     createdAt: booking.endTime || booking.startTime
                 });
@@ -347,11 +313,12 @@ async function seedDatabase() {
                 const driverEarning = booking.fare * 0.8;
                 await Transaction.create({
                     userId: booking.driverId,
-                    bookingId: booking._id,
+                    tripId: booking._id,
                     type: 'credit',
                     amount: driverEarning,
+                    title: 'Trip Earning',
                     description: `Earning from trip ${booking.tripId}`,
-                    paymentMethod: booking.paymentMethod,
+                    method: booking.paymentMethod,
                     status: 'completed',
                     createdAt: booking.endTime || booking.startTime
                 });
@@ -379,9 +346,8 @@ async function seedDatabase() {
                     userId: user._id,
                     title: msg.title,
                     message: msg.message,
-                    type: msg.type,
-                    isRead: i < 2,
-                    createdAt: new Date()
+                    type: msg.type === 'promo' ? 'promotion' : 'info',
+                    isRead: i < 2
                 });
                 notificationCount++;
             }
