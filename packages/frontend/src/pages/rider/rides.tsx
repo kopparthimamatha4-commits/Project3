@@ -181,62 +181,8 @@ export default function RiderRides() {
                 {/* Single Encompassing Card */}
                 <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
 
-                    {/* Stats Section */}
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Ride Statistics</h2>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-                                <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Total Rides</p>
-                                <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.total}</p>
-                            </div>
-                            <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800">
-                                <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Completed</p>
-                                <p className="text-2xl font-bold text-emerald-900 dark:text-emerald-400">{stats.completed}</p>
-                            </div>
-                            <div className="p-4 rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800">
-                                <p className="text-xs font-semibold text-red-600 dark:text-red-400 mb-1">Cancelled</p>
-                                <p className="text-2xl font-bold text-red-900 dark:text-red-400">{stats.cancelled}</p>
-                            </div>
-                            <div className="p-4 rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800">
-                                <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">Scheduled</p>
-                                <p className="text-2xl font-bold text-blue-900 dark:text-blue-400">{stats.scheduled}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Search & Filter Section */}
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-                        <div className="flex flex-col md:flex-row gap-3">
-                            {/* Search */}
-                            <div className="flex-1 relative">
-                                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search by location or ride ID..."
-                                    className="w-full pl-10 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-900 dark:focus:ring-blue-800"
-                                />
-                            </div>
-
-                            {/* Filter Tabs */}
-                            <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
-                                {(['all', 'completed', 'cancelled', 'scheduled'] as const).map((f) => (
-                                    <button
-                                        key={f}
-                                        onClick={() => setFilter(f)}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${filter === f
-                                            ? 'bg-blue-900 dark:bg-blue-800 text-white'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
-                                            }`}
-                                    >
-                                        {f.charAt(0).toUpperCase() + f.slice(1)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
                 </div>
+
 
                 {/* Rides List */}
                 <div className="p-6">

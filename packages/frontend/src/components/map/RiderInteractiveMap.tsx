@@ -455,7 +455,7 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
     accuracy,
     riderLocation
 }) => {
-    const isDriverVisible = ['driver_accepted', 'driver_en_route', 'driver_arrived', 'ride_in_progress', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'arrived_dest', 'payment_pending', 'incoming_request'].includes(routeStatus);
+    const isDriverVisible = ['driver_accepted', 'driver_en_route', 'driver_arrived', 'ride_in_progress', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'arrived_dest', 'payment_pending', 'incoming_request', 'history'].includes(routeStatus);
     const nearbyDriversVisible = ['finding', 'request_sent', 'searching'].includes(routeStatus);
     const isDashboard = routeStatus !== 'history';
 
@@ -536,12 +536,12 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
             )}
 
             {/* Active Route */}
-            {routeWaypoints && routeWaypoints.length >= 2 && !['incoming_request'].includes(routeStatus) && (['preview', 'fare_confirm', 'finding', 'searching'].includes(routeStatus) || isDriverVisible) && (
+            {routeWaypoints && routeWaypoints.length >= 2 && !['incoming_request'].includes(routeStatus) && (['preview', 'fare_confirm', 'finding', 'searching', 'history'].includes(routeStatus) || isDriverVisible) && (
                 <RoutingMachine
                     waypoints={routeWaypoints}
                     color="#1e40af"
-                    weight={4}
-                    opacity={1}
+                    weight={routeStatus === 'history' ? 2 : 4}
+                    opacity={routeStatus === 'history' ? 0.6 : 1}
                 />
             )}
 
@@ -578,7 +578,7 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
                 <Marker
                     position={[pickup.lat, pickup.lng]}
                     icon={
-                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request'].includes(routeStatus)
+                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request', 'history'].includes(routeStatus)
                             ? namedLocationIcon(pickup.name || 'Pickup', 'pickup')
                             : (isDashboard
                                 ? (routeStatus === 'finding' ? blinkingIcon : dashboardUserLocation)
@@ -603,7 +603,7 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
                 <Marker
                     position={[dropoff.lat, dropoff.lng]}
                     icon={
-                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request'].includes(routeStatus)
+                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request', 'history'].includes(routeStatus)
                             ? namedLocationIcon(dropoff.name || 'Dropoff', 'dropoff')
                             : (isDashboard ? dashboardBriefcase : minimalDropoffIcon)
                     }

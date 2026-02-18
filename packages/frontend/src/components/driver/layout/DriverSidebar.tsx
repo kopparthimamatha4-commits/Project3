@@ -20,14 +20,11 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
     // The user requested a specific dark green color: #005f4e
     const menuItems = [
         { icon: IconlyHome, label: 'Home', href: '/driver/dashboard' },
-        { icon: IconlyActivity, label: 'Performance', href: '/driver/performance' },
         { icon: IconlyTime, label: 'Trip History', href: '/driver/trips' },
         { icon: IconlyWallet, label: 'Earnings', href: '/driver/earnings' },
         { icon: IconlyDocument, label: 'Documents', href: '/driver/documents' },
         { icon: IconlySupport, label: 'Help & Support', href: '/driver/help' },
         { icon: IconlySetting, label: 'Settings', href: '/driver/settings' },
-        // Added Profile link back
-        { icon: User, label: 'Profile', href: '/driver/profile' },
     ];
 
     const handleLogout = () => {

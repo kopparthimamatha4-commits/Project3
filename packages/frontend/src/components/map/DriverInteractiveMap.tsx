@@ -415,7 +415,7 @@ const DriverInteractiveMap: React.FC<DriverInteractiveMapProps> = ({
     routeStatus = 'idle',
     accuracy
 }) => {
-    const isDriverVisible = ['driver_accepted', 'driver_en_route', 'driver_arrived', 'ride_in_progress', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'arrived_dest', 'payment_pending', 'incoming_request'].includes(routeStatus);
+    const isDriverVisible = ['driver_accepted', 'driver_en_route', 'driver_arrived', 'ride_in_progress', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'arrived_dest', 'payment_pending', 'incoming_request', 'history'].includes(routeStatus);
     const isDashboard = routeStatus !== 'history';
 
     const blinkingIcon = useMemo(() => createBlinkingLocationIcon(isDashboard), [isDashboard]);
@@ -479,8 +479,8 @@ const DriverInteractiveMap: React.FC<DriverInteractiveMapProps> = ({
                 <RoutingMachine
                     waypoints={routeWaypoints}
                     color="#15803d"
-                    weight={4}
-                    opacity={1}
+                    weight={routeStatus === 'history' ? 2 : 4}
+                    opacity={routeStatus === 'history' ? 0.6 : 1}
                 />
             )}
 
@@ -517,7 +517,7 @@ const DriverInteractiveMap: React.FC<DriverInteractiveMapProps> = ({
                 <Marker
                     position={[pickup.lat, pickup.lng]}
                     icon={
-                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request'].includes(routeStatus)
+                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request', 'history'].includes(routeStatus)
                             ? namedLocationIcon(pickup.name || 'Pickup', 'pickup')
                             : (isDashboard
                                 ? (routeStatus === 'finding' ? blinkingIcon : minimalPickupIcon)
@@ -542,7 +542,7 @@ const DriverInteractiveMap: React.FC<DriverInteractiveMapProps> = ({
                 <Marker
                     position={[dropoff.lat, dropoff.lng]}
                     icon={
-                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request'].includes(routeStatus)
+                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request', 'history'].includes(routeStatus)
                             ? namedLocationIcon(dropoff.name || 'Dropoff', 'dropoff')
                             : (isDashboard ? dashboardBriefcase : minimalDropoffIcon)
                     }
