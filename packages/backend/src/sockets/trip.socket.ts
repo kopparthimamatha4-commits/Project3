@@ -3,6 +3,7 @@ import Trip from '../models/Trip';
 import RiderProfile from '../models/RiderProfile';
 import DriverProfile from '../models/DriverProfile';
 import User from '../models/User';
+import Vehicle from '../models/Vehicle';
 
 interface OnlineDriver {
     userId: string;
@@ -138,16 +139,60 @@ export const setupTripSockets = (io: Server) => {
                 };
 
                 if (trip.vehicleId) {
-                    const Vehicle = require('../models/Vehicle').default;
-                    const vehicle = await Vehicle.findById(trip.vehicleId);
+                    const vehicle = await Vehicle.findById(trip.vehicleId).populate('documents');
                     if (vehicle) {
+                        let vehicleImage = vehicle.image;
+
+                        // Fallback to documents if image field is empty (matching Profile UI logic)
+                        if (!vehicleImage && (vehicle as any).documents) {
+                            const imgDoc = (vehicle as any).documents.find((d: any) =>
+                                d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                            );
+                            if (imgDoc) vehicleImage = imgDoc.url;
+                        }
+
                         vehicleInfo = {
                             type: vehicle.type || trip.vehicleType,
                             model: vehicle.modelName || vehicle.vehicleModel,
                             number: vehicle.registrationNumber || vehicle.plateNumber || vehicle.number,
-                            image: vehicle.image,
+                            image: vehicleImage, // Use either direct image or document URL
                             transmission: vehicle.transmission || trip.transmission
                         };
+                    }
+                }
+
+                // If no image yet, try to find a matching vehicle from the rider's profile
+                if (!vehicleInfo.image && riderProfile.vehicles && riderProfile.vehicles.length > 0) {
+                    try {
+                        const riderVehicles = await Vehicle.find({ _id: { $in: riderProfile.vehicles } }).populate('documents');
+                        // Find a vehicle of the same type or just any vehicle with an image
+                        const matchingVehicle = riderVehicles.find((v: any) => {
+                            let hasImage = v.image;
+                            if (!hasImage && v.documents) {
+                                hasImage = v.documents.find((d: any) => d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i)));
+                            }
+                            return hasImage && (v.type === trip.vehicleType || v.category === trip.vehicleType);
+                        }) || riderVehicles.find((v: any) => {
+                            return v.image || (v.documents && v.documents.find((d: any) => d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i))));
+                        });
+
+                        if (matchingVehicle) {
+                            let vImg = matchingVehicle.image;
+                            if (!vImg && (matchingVehicle as any).documents) {
+                                const d = (matchingVehicle as any).documents.find((doc: any) =>
+                                    doc && doc.url && (doc.type === 'OTHER' || doc.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                                );
+                                if (d) vImg = d.url;
+                            }
+
+                            vehicleInfo.image = vImg;
+                            if (!vehicleInfo.model) vehicleInfo.model = matchingVehicle.modelName || matchingVehicle.vehicleModel;
+                            if (!vehicleInfo.number) vehicleInfo.number = matchingVehicle.registrationNumber || matchingVehicle.plateNumber || matchingVehicle.number;
+                            if (!vehicleInfo.transmission) vehicleInfo.transmission = matchingVehicle.transmission;
+                            console.log(`[TripSocket] Found real vehicle image: ${vehicleInfo.image}`);
+                        }
+                    } catch (err) {
+                        console.error("[TripSocket] Error retrieving vehicle from profile:", err);
                     }
                 }
 
@@ -264,6 +309,35 @@ export const setupTripSockets = (io: Server) => {
             } catch (error) {
                 console.error('[TripSocket] Trip accepted error:', error);
                 socket.emit('error', { message: 'Failed to accept trip' });
+            }
+        });
+
+        // Rider cancels ride search
+        socket.on('cancel-ride', async (data?: { tripId?: string }) => {
+            try {
+                const tripId = data?.tripId;
+                console.log(`[TripSocket] Rider cancelled ride. tripId: ${tripId || 'unknown'}`);
+
+                if (tripId) {
+                    // Update trip status in DB
+                    await Trip.findByIdAndUpdate(tripId, {
+                        status: 'CANCELLED',
+                        cancelledBy: 'rider',
+                        cancellationReason: 'Rider cancelled during search'
+                    });
+                }
+
+                // Broadcast to all drivers to dismiss the incoming request
+                const payload = { tripId: tripId || null, rideId: tripId || null, cancelledBy: 'rider' };
+                io.to('drivers').emit('RIDE_CANCELLED', payload);
+
+                if (tripId) {
+                    io.to(`ride-${tripId}`).emit('RIDE_CANCELLED', payload);
+                }
+
+                console.log(`[TripSocket] RIDE_CANCELLED broadcast to all drivers`);
+            } catch (error) {
+                console.error('[TripSocket] Cancel ride error:', error);
             }
         });
 

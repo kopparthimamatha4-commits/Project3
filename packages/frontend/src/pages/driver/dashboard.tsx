@@ -148,11 +148,13 @@ export default function DriverDashboard() {
         const onNewRide = (trip: any) => {
             if (status !== 'online') return;
 
-            console.log("[Dashboard] Adding New Ride Request:", trip);
+            console.log("[Dashboard] New ride received. vehicle.image:", trip.vehicle?.image || '(none ??? rider has no vehicle photo)');
+            console.log("[Dashboard] Full ride data:", trip);
             // Verify if trip has rider info
             const riderData = trip.rider || {};
 
             const formattedRide = {
+                ...trip,
                 tripId: trip._id,
                 rideId: trip._id, // Keep for backward compatibility
                 rider: {
@@ -188,8 +190,7 @@ export default function DriverDashboard() {
                 paymentMethod: trip.paymentMethod || 'cash',
                 rideType: trip.serviceType || trip.vehicleType,
                 notes: trip.notes || '',
-                createdAt: trip.createdAt || new Date().toISOString(),
-                ...trip
+                createdAt: trip.createdAt || new Date().toISOString()
             };
 
             setRide(formattedRide);
@@ -260,11 +261,28 @@ export default function DriverDashboard() {
         newSocket.on('RIDE_TAKEN', onRideTaken);
         newSocket.on('ride:incoming_request', onIncomingRequest);
 
+        // When rider cancels ??? immediately collapse the incoming request panel
+        const onRideCancelled = (data: { tripId?: string; rideId?: string }) => {
+            console.log('[Dashboard] RIDE_CANCELLED received ??? collapsing incoming request panel', data);
+            setRide((prev: any) => {
+                // Only clear if the cancelled trip matches current ride (or if no tripId sent, clear anyway)
+                const tripId = data?.tripId || data?.rideId;
+                if (!tripId || !prev || prev.tripId === tripId || prev.rideId === tripId) {
+                    setStatus('online');
+                    return null;
+                }
+                return prev;
+            });
+        };
+
+        newSocket.on('RIDE_CANCELLED', onRideCancelled);
+
         return () => {
             newSocket.off('connect', onConnect);
             newSocket.off('NEW_RIDE_REQUEST', onNewRide);
             newSocket.off('RIDE_TAKEN', onRideTaken);
             newSocket.off('ride:incoming_request', onIncomingRequest);
+            newSocket.off('RIDE_CANCELLED', onRideCancelled);
         };
     }, [status, user]);
 
@@ -380,32 +398,45 @@ export default function DriverDashboard() {
             return;
         }
         const mockRide = {
+            tripId: "TRIP-" + Math.floor(Math.random() * 1000),
             rideId: "RID-" + Math.floor(Math.random() * 1000),
-            passenger: {
+            rider: {
+                id: "rider-001",
                 name: "Rahul Sharma",
                 rating: 4.8,
-                image: "https://randomuser.me/api/portraits/men/32.jpg",
-                isVerified: true
+                profileImage: "https://randomuser.me/api/portraits/men/32.jpg",
+                totalTrips: 42,
+                phone: "+91 98765 43210"
             },
             pickup: {
-                address: "Hitech City, Hyderabad",
+                address: "Hitech City Metro Station, Hyderabad",
+                name: "Hitech City Metro Station",
                 lat: 17.4435,
                 lng: 78.3772,
-                distance: "0.8 km"
+                distanceFromDriver: "0.8 km"
             },
             dropoff: {
-                address: "Jubilee Hills, Hyderabad",
+                address: "Jubilee Hills Check Post, Hyderabad",
+                name: "Jubilee Hills Check Post",
                 lat: 17.4326,
                 lng: 78.4071
             },
-            fare: "285",
-            distance: "5.2 km",
-            duration: "18 mins",
-            otp: "4521",
-            type: "Ride Mini",
-            vehicleType: "Sedan",
-            transmission: "Manual", // Added transmission
-            notes: "I have luggage."
+            fare: 285,
+            distance: "5.2",
+            duration: "18",
+            paymentMethod: "cash" as const,
+            rideType: "Ride Mini",
+            vehicleType: "4w",
+            vehicle: {
+                type: "Sedan",
+                model: "Honda City",
+                // Inline SVG car ??? always loads, no CORS, no network needed
+                // Real rides use the actual Cloudinary URL from rider's vehicle profile
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Crect width='200' height='100' fill='%23f1f5f9'/%3E%3Cg transform='translate(20,20)'%3E%3Crect x='20' y='30' width='120' height='35' rx='6' fill='%2394a3b8'/%3E%3Crect x='35' y='15' width='80' height='30' rx='8' fill='%23cbd5e1'/%3E%3Ccircle cx='45' cy='68' r='12' fill='%2364748b'/%3E%3Ccircle cx='45' cy='68' r='6' fill='%23e2e8f0'/%3E%3Ccircle cx='115' cy='68' r='12' fill='%2364748b'/%3E%3Ccircle cx='115' cy='68' r='6' fill='%23e2e8f0'/%3E%3Crect x='38' y='18' width='35' height='22' rx='4' fill='%23bfdbfe' opacity='0.7'/%3E%3Crect x='77' y='18' width='35' height='22' rx='4' fill='%23bfdbfe' opacity='0.7'/%3E%3C/g%3E%3C/svg%3E",
+                transmission: "Automatic"
+            },
+            notes: "I have luggage.",
+            createdAt: new Date().toISOString()
         };
         setRide(mockRide);
         setStatus('request');
@@ -516,8 +547,6 @@ export default function DriverDashboard() {
                                 onDecline={handleRejectRide}
                             />
                         )}
-
-                        {/* ACTIVE TRIP - Keep existing controls for now */}
 
                         {/* ACTIVE TRIP - Unified Component */}
                         {['pickup_nav', 'arrived_pickup', 'otp_verification', 'in_progress'].includes(status) && ride && (

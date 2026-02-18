@@ -7,7 +7,7 @@ import RiderProfile from '../models/RiderProfile';
 import Vehicle from '../models/Vehicle';
 
 class TripService {
-    private io: Server | null = null;
+    public io: Server | null = null;
     private activeDrivers: Map<string, { socketId: string, driver: any }> = new Map();
 
     setSocket(io: Server) {
@@ -161,13 +161,23 @@ class TripService {
         };
 
         if (populatedRide.vehicleId) {
-            const vehicle = await Vehicle.findById(populatedRide.vehicleId);
+            const vehicle = await Vehicle.findById(populatedRide.vehicleId).populate('documents');
             if (vehicle) {
+                let vehicleImage = (vehicle as any).image;
+
+                // Fallback to documents if direct image is empty (matching Profile UI)
+                if (!vehicleImage && (vehicle as any).documents) {
+                    const imgDoc = (vehicle as any).documents.find((d: any) =>
+                        d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                    );
+                    if (imgDoc) vehicleImage = imgDoc.url;
+                }
+
                 vehicleInfo = {
                     type: (vehicle as any).type || populatedRide.vehicleType,
                     model: (vehicle as any).modelName || (vehicle as any).vehicleModel,
                     number: (vehicle as any).registrationNumber || (vehicle as any).plateNumber || (vehicle as any).number,
-                    image: (vehicle as any).image,
+                    image: vehicleImage,
                     transmission: (vehicle as any).transmission || (populatedRide as any).transmission
                 };
             }
@@ -176,17 +186,32 @@ class TripService {
         // If no vehicle image or model yet, try to retrieve from the rider's profile saved vehicles
         if (!vehicleInfo.image && riderProfile && riderProfile.vehicles && riderProfile.vehicles.length > 0) {
             try {
-                const riderVehicles = await Vehicle.find({ _id: { $in: riderProfile.vehicles } });
+                const riderVehicles = await Vehicle.find({ _id: { $in: riderProfile.vehicles } }).populate('documents');
                 // Try to find a vehicle with an image, preferably matching the category
                 const vType = (populatedRide.vehicleType || 'standard').toLowerCase();
-                const matchedVehicle = riderVehicles.find(v => v.image && (v as any).type && (v as any).type.toLowerCase() === vType)
-                    || riderVehicles.find(v => v.image);
+                const matchedVehicle = riderVehicles.find(v => {
+                    let hasImg = (v as any).image;
+                    if (!hasImg && (v as any).documents) {
+                        hasImg = (v as any).documents.find((d: any) => d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i)));
+                    }
+                    return hasImg && (v as any).type && (v as any).type.toLowerCase() === vType;
+                }) || riderVehicles.find(v => {
+                    return (v as any).image || ((v as any).documents && (v as any).documents.find((d: any) => d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i))));
+                });
 
                 if (matchedVehicle) {
-                    vehicleInfo.image = (matchedVehicle as any).image;
+                    let vImg = (matchedVehicle as any).image;
+                    if (!vImg && (matchedVehicle as any).documents) {
+                        const d = (matchedVehicle as any).documents.find((doc: any) =>
+                            doc && doc.url && (doc.type === 'OTHER' || doc.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                        );
+                        if (d) vImg = d.url;
+                    }
+
+                    vehicleInfo.image = vImg;
                     if (!vehicleInfo.model) vehicleInfo.model = (matchedVehicle as any).modelName || (matchedVehicle as any).vehicleModel;
                     if (!vehicleInfo.transmission) vehicleInfo.transmission = (matchedVehicle as any).transmission;
-                    console.log(`[TripService] Found vehicle image from rider profile: ${vehicleInfo.image}`);
+                    console.log(`[TripService] Found real vehicle image: ${vehicleInfo.image}`);
                 }
             } catch (err) {
                 console.error("[TripService] Error retrieving vehicle from profile:", err);

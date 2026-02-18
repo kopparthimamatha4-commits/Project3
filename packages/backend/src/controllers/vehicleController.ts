@@ -92,6 +92,11 @@ export const addVehicle = async (req: Request, res: Response) => {
                         status: 'pending'
                     });
                     docIds.push(doc._id);
+
+                    // Sync the primary image field for the vehicle object
+                    if (item.field === 'image') {
+                        vehicle.image = docUrl;
+                    }
                 }
             }
 
@@ -162,6 +167,11 @@ export const updateVehicle = async (req: Request, res: Response) => {
                         status: 'pending'
                     });
                     docIds.push(doc._id);
+
+                    // Sync the primary image field for the vehicle object
+                    if (item.field === 'image') {
+                        vehicle.image = docUrl;
+                    }
                 }
             }
 

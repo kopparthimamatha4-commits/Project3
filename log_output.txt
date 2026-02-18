@@ -1,0 +1,93 @@
+a45ea0e | revanthkumar46 | chore: sync latest updates, cleanup temporary files, and implement recent UI/logic changes
+0ea20b2 | Vivek | chore: commit remaining changes before pulling latest updates
+b8ead1e | Vivek | feat: restructure Admin/Driver/Rider dashboards and restore support section
+3fcbfaf | revanthkumar46 | Merge remote-tracking branch 'origin/main'
+8266260 | revanthkumar46 | Refine driver matching, vehicle details, and current location precision
+e7b62ba | Vivek | Refine Admin Dashboard sections (Drivers, Verification, Trips, Finances, Analytics): Standardized stats layout (Icon Left, Content Right) and removed hover scale effects for visual consistency.
+3888d0b | Vivek | fix: access control for admins on driver and rider layouts
+7a8379c | Vivek | style: uniform icon styling across admin and driver dashboards, removed hover animations
+c206ae2 | revanthkumar46 | Refine Incoming Request UI: Minimalist design, correct rider info, map updates
+62cb5ce | revanthkumar46 | feat(rider): Redesign driver search UI with circular progress and incentive system
+d3dffad | MAMATHA_KOPPARTHI4 | feat: enhance driver demo data and functionality
+4a94181 | revanthkumar46 | feat(driver-booking): enhanced map visuals, thin routing, teardrop markers, and optimized driver workflows
+2396088 | Vivek | Comprehensive project updates and Admin Portal refinements
+cd32994 | Vivek | UI: Modernized Admin Login UI and refined AdminHeader icons for consistency
+4a537cc | revanthkumar46 | feat(driver): Complete driver dashboard UI flow from request to completion
+2baad4d | revanthkumar46 | Merge unique updates from feature/all-ui-updates preserving local features
+d16c133 | revanthkumar46 | fix(frontend): align socket fallback port to 4000
+9b3f39f | revanthkumar46 | fix(backend): secure password field and resolve lockfile conflicts
+2f2808e | revanthkumar46 | fix(frontend): resolve build errors and merge conflicts in profile, dashboard and services
+989ec45 | revanthkumar46 | fix(backend): resolve build errors - add missing types to User model and fix property access in matching service
+0ea172e | Revanth Kumar | Refactor User model with additional interfaces and fields
+4b23694 | revanthkumar46 |  feat: add script to seed MVP database with comprehensive rider and driver data, including profiles, vehicles, documents, and transactions.
+613a18c | revanthkumar46 | Merge branch 'main' of https://github.com/DeepvibeDrive/DDrive
+5bfac13 | revanthkumar46 | Refine Auth Flow & UI: Fix Login Success, Add Register Route, Clean Settings
+f1116b9 | Vivek | feat: unified landing page styling, standardized port to 4000, and enhanced auth logic for email/phone login
+7836ad3 | Vivek | UI Refinements: Premium branding synchronization, broad-line typography, and improved trip card layout
+406d2c0 | Revanth Kumar | Merge pull request #12 from DeepvibeDrive/feature/rider-misc-pages
+2eeee88 | revanthkumar46 | Refactor Auth Flow, Role Selection, and Profile Management
+d87ef5f | lavanyadamacharla | Update rider pages, wallet, and UI components
+2d3ca03 | revanthkumar46 | Enhance authentication flow, integrate real user data, and refine UI
+250fb6d | revanthkumar46 | feat(driver): Redesign Dashboard with Split-View & New Overview - Implemented resizable split-view layout for Driver Dashboard - Added new stacked DriverOverviewSection with Earnings, Recent Rides, styling - Fixed API route in DriverHeader - Polish UI with smooth rounded corners and minimal spacing
+058c9e9 | revanthkumar46 | Refactor: Move contents from DDrive-main nested folder to root
+cca1116 | Vivek | Merge remote changes and resolve conflicts in settings, headers
+845b1a7 | Vivek | feat(ui): implement animated logout door icon and refine header layouts
+ff3e800 | revanthkumar46 | feat: add Top Places and Top Services sections to rider dashboard with clean minimalist UI
+e047a35 | revanthkumar46 | Redesign Rider Profile, Fix Header Animations, Update Driver Header, and Enhance Booking Dropdown
+4bf9823 | revanthkumar46 | Update gitignore and sync recent UI/Auth changes
+0253812 | revanthkumar46 | feat: Implement OTP login, signup verification timer, and UI enhancements
+791b860 | Vivek | Fixed build errors and restored Next.js environment
+f62d7e5 | revanthkumar46 | Refine landing page header: minimize buttons, add PNG logo, fix dev script
+ee99ad1 | Vivek | Push all remaining code updates and root package-lock
+affea3d | Vivek | Fix landing page: restore missing Button component, configure SVGR for SVG imports, and update next.config.ts
+43724fc | Vivek | Merge remote-tracking branch 'origin/main' into main (resolved conflicts in Button, DriverHeader, and RoleSelection)
+80eb30f | Vivek | Refine AuthDoorIcon structure and animation, update workflow
+b88ef51 | revanthkumar46 | feat: redesign earnings and documents pages for driver app
+16308cc | revanthkumar46 | Cleanup documentation and unify API endpoints
+0f898af | revanthkumar46 | Resolve merge conflicts from feat/pending-changes-v2
+ea6dfb5 | revanthkumar46 | Merge remote-tracking branch 'origin/feat/driver-ui-polish' into main
+ff34aed | revanthkumar46 | Fix TypeScript errors in RouteMap.tsx
+29bf4b3 | revanthkumar46 | Merge remote-tracking branch 'origin/main' into main after resolving conflicts
+a135879 | revanthkumar46 | Refine Ride Booking UI and Services implementation
+4bf6fc5 | Vivek | Refine landing page animations, remove tire shadows, adjust layout gaps, and update text positioning
+6746f5f | Vivek | Enhance Admin Settings UI: Improve gradients, add password logic, and fix table hover styles
+d478203 | Vivek | Enhance Admin UI: Dark mode improvements, icon updates, and premium settings page styling
+4491b77 | Vivek | Admin Refinements: Chart toggles, UI polish, Pie Chart integration, and infra fixes
+7d7120c | Vivek | Refine Admin Dashboard: Financials filtering, standardized badges, transaction details, and global help modal
+9317352 | Vivek | Merge conflict resolution and updates
+bb80810 | Vivek | Enhance Admin Dashboard: Interactive Revenue Analytics, Pending Approvals, and improved Rider Profile UI with History view
+20762a1 | lavanyadamacharla | feat(driver): Polish UI for documents, history, notifications, and trip pages
+3bc3147 | revanthkumar46 | Update D-Drive application: Enhanced driver profile, documents module, booking panel, and backend integration
+94c6313 | Vivek | Merge branch 'main' of https://github.com/DeepvibeDrive/DDrive into main
+1ff7295 | Vivek | feat: Enhance Driver App UI (History, Earnings, Notifications)
+7503530 | Revanth Kumar | Merge pull request #5 from DeepvibeDrive/feat/help-ui-refinement
+02d0235 | revanthkumar46 | feat: Enhanced Driver Module - Profile, Documents, Earnings with Charts
+fe04d1d | revanthkumar46 | feat: Implement efficient driver matching algorithm and UI improvements
+a847520 | lavanyadamacharla | feat(rider): refine Help Center UI with premium corner rounding strategy
+2740208 | revanthkumar46 | feat: Complete Driver and Rider Dashboard UI with real-time features
+1280876 | Vivek | Refactor landing page: reduce spacing, update CTA, improve sections
+dc285f8 | revanthkumar46 | Enhance BookingOptions with custom minimal icons and styling
+38ed7e2 | revanthkumar46 | Enhance RiderHome with Booking Options buttons and local Top Places images
+9e19798 | revanthkumar46 | Enhance Rider Dashboard: Add Minimal Booking Options Buttons and Update Top Places with high-res Unsplash images
+c8e1805 | revanthkumar46 | Complete Booking Flow: Payment Processing, Success, Rating, and Feedback Screens
+924155b | revanthkumar46 | Major Update: Refined Booking Panel UI, split-screen layout, and minimal components
+fb205cd | lavanyadamacharla | chore: save pending changes
+ea6342d | revanthkumar46 | Resolve merge conflicts in Button.tsx and env files
+1ed9f30 | revanthkumar46 | Update code files
+8b73c0d | User | chore: format live-trip.tsx
+37cceb3 | User | feat(frontend): enhance accessibility with WCAG-compliant components and test page
+75866a1 | revanthkumar46 | feat: enhance rider app with dark mode, responsive header, notifications, and footer sketch
+5d7c433 | lavanyadamacharla | Add trip-completed page and update related UI components
+e837545 | revanthkumar46 | Merge branch 'main' of https://github.com/DeepvibeDrive/DDrive
+06bbbe6 | revanthkumar46 | Refactor Rider Profile layout, add ShineButton component, and fix socket/storage issues
+49a76b9 | lavanyadamacharla | Merge remote-tracking branch 'origin/main' into feature/all-ui-updates
+30c81aa | lavanyadamacharla | Feat: Update UI for User Profile, Fare Estimate, Driver Earnings, Analytics, and Reusable Cards
+a34fa8b | User | feat: Add Search Suggestions, Driver Trip UI, and Admin Bookings page
+42ab8b0 | lavanyadamacharla | feat: Add Profile Setup page and File Upload component
+4549075 | User | Update frontend: Hero section, Onboarding flow, and Signup integration
+6347506 | User | Initial commit
+3697791 | Revanth Kumar | Update ARCHITECTURE_AND_ENV.md
+af6c1a4 | revanthkumar46 | docs: update architecture and environment guide with detailed explanations
+903e6a1 | revanthkumar46 | feat: setup frontend and backend folder structure and boilerplate
+f70d38a | revanthkumar46 | fix: remove nested git in frontend
+dbb2a31 | revanthkumar46 | chore: initial monorepo scaffold

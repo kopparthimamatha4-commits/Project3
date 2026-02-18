@@ -1,0 +1,39 @@
+a45ea0e revanthkumar46 chore: sync latest updates, cleanup temporary files, and implement recent UI/logic changes
+0ea20b2 Vivek chore: commit remaining changes before pulling latest updates
+b8ead1e Vivek feat: restructure Admin/Driver/Rider dashboards and restore support section
+3fcbfaf revanthkumar46 Merge remote-tracking branch 'origin/main'
+8266260 revanthkumar46 Refine driver matching, vehicle details, and current location precision
+e7b62ba Vivek Refine Admin Dashboard sections (Drivers, Verification, Trips, Finances, Analytics): Standardized stats layout (Icon Left, Content Right) and removed hover scale effects for visual consistency.
+3888d0b Vivek fix: access control for admins on driver and rider layouts
+7a8379c Vivek style: uniform icon styling across admin and driver dashboards, removed hover animations
+c206ae2 revanthkumar46 Refine Incoming Request UI: Minimalist design, correct rider info, map updates
+62cb5ce revanthkumar46 feat(rider): Redesign driver search UI with circular progress and incentive system
+d3dffad MAMATHA_KOPPARTHI4 feat: enhance driver demo data and functionality
+4a94181 revanthkumar46 feat(driver-booking): enhanced map visuals, thin routing, teardrop markers, and optimized driver workflows
+2396088 Vivek Comprehensive project updates and Admin Portal refinements
+cd32994 Vivek UI: Modernized Admin Login UI and refined AdminHeader icons for consistency
+4a537cc revanthkumar46 feat(driver): Complete driver dashboard UI flow from request to completion
+2baad4d revanthkumar46 Merge unique updates from feature/all-ui-updates preserving local features
+d16c133 revanthkumar46 fix(frontend): align socket fallback port to 4000
+9b3f39f revanthkumar46 fix(backend): secure password field and resolve lockfile conflicts
+2f2808e revanthkumar46 fix(frontend): resolve build errors and merge conflicts in profile, dashboard and services
+989ec45 revanthkumar46 fix(backend): resolve build errors - add missing types to User model and fix property access in matching service
+0ea172e Revanth Kumar Refactor User model with additional interfaces and fields
+4b23694 revanthkumar46  feat: add script to seed MVP database with comprehensive rider and driver data, including profiles, vehicles, documents, and transactions.
+613a18c revanthkumar46 Merge branch 'main' of https://github.com/DeepvibeDrive/DDrive
+5bfac13 revanthkumar46 Refine Auth Flow & UI: Fix Login Success, Add Register Route, Clean Settings
+f1116b9 Vivek feat: unified landing page styling, standardized port to 4000, and enhanced auth logic for email/phone login
+7836ad3 Vivek UI Refinements: Premium branding synchronization, broad-line typography, and improved trip card layout
+406d2c0 Revanth Kumar Merge pull request #12 from DeepvibeDrive/feature/rider-misc-pages
+2eeee88 revanthkumar46 Refactor Auth Flow, Role Selection, and Profile Management
+d87ef5f lavanyadamacharla Update rider pages, wallet, and UI components
+2d3ca03 revanthkumar46 Enhance authentication flow, integrate real user data, and refine UI
+5d7c433 lavanyadamacharla Add trip-completed page and update related UI components
+49a76b9 lavanyadamacharla Merge remote-tracking branch 'origin/main' into feature/all-ui-updates
+30c81aa lavanyadamacharla Feat: Update UI for User Profile, Fare Estimate, Driver Earnings, Analytics, and Reusable Cards
+42ab8b0 lavanyadamacharla feat: Add Profile Setup page and File Upload component
+3697791 Revanth Kumar Update ARCHITECTURE_AND_ENV.md
+af6c1a4 revanthkumar46 docs: update architecture and environment guide with detailed explanations
+903e6a1 revanthkumar46 feat: setup frontend and backend folder structure and boilerplate
+f70d38a revanthkumar46 fix: remove nested git in frontend
+dbb2a31 revanthkumar46 chore: initial monorepo scaffold

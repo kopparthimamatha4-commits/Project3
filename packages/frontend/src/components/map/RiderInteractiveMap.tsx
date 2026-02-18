@@ -260,7 +260,7 @@ const BoundsFitter: React.FC<{
 
         let points: L.LatLngExpression[] = [];
 
-        if (['preview', 'fare_confirm', 'history'].includes(routeStatus)) {
+        if (['preview', 'fare_confirm', 'finding', 'searching', 'history'].includes(routeStatus)) {
             if (pickup) points.push([pickup.lat, pickup.lng]);
             if (dropoff) points.push([dropoff.lat, dropoff.lng]);
             stops.forEach(s => points.push([s.lat, s.lng]));
@@ -469,7 +469,7 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
     let routeWaypoints: { lat: number; lng: number }[] | null = null;
     let secondaryRouteWaypoints: { lat: number; lng: number }[] | null = null;
 
-    if (['preview', 'fare_confirm', 'finding', 'history'].includes(routeStatus) && pickup && dropoff) {
+    if (['preview', 'fare_confirm', 'finding', 'searching', 'history'].includes(routeStatus) && pickup && dropoff) {
         routeWaypoints = [pickup, ...stops, dropoff];
     } else if (['driver_accepted', 'driver_en_route', 'driver_found', 'assigned', 'arriving', 'request'].includes(routeStatus) && driverLocation && pickup) {
         routeWaypoints = [driverLocation, pickup];
@@ -497,7 +497,7 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
             className="z-0"
         >
             <MapResizer />
-            {!['preview', 'fare_confirm', 'finding', 'history'].includes(routeStatus) && (
+            {!['preview', 'fare_confirm', 'finding', 'searching', 'history'].includes(routeStatus) && (
                 <MapUpdater center={center} zoom={zoom} />
             )}
             <BoundsFitter pickup={pickup} dropoff={dropoff} stops={stops} routeStatus={routeStatus} driverLocation={driverLocation} />
@@ -536,7 +536,7 @@ const RiderInteractiveMap: React.FC<RiderInteractiveMapProps> = ({
             )}
 
             {/* Active Route */}
-            {routeWaypoints && routeWaypoints.length >= 2 && !['incoming_request'].includes(routeStatus) && (['preview', 'fare_confirm', 'finding'].includes(routeStatus) || isDriverVisible) && (
+            {routeWaypoints && routeWaypoints.length >= 2 && !['incoming_request'].includes(routeStatus) && (['preview', 'fare_confirm', 'finding', 'searching'].includes(routeStatus) || isDriverVisible) && (
                 <RoutingMachine
                     waypoints={routeWaypoints}
                     color="#1e40af"

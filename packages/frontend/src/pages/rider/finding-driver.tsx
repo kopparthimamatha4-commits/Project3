@@ -110,7 +110,7 @@ export default function FindingDriver() {
     }, [router]);
 
     const handleCancel = () => {
-        if (socket) socket.emit('cancel-ride');
+        if (socket) socket.emit('cancel-ride', { tripId: (router.query.tripId as string) || undefined });
         router.back();
     };
 

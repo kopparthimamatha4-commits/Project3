@@ -67,9 +67,9 @@ export const MapContainer: React.FC<MapContainerProps> = ({
         center = [dropoff.lat, dropoff.lng];
     }
 
-    // Use PremiumRoutePreview for location selection states (preview, fare_confirm) and incoming requests for drivers
+    // Use PremiumRoutePreview for location selection states (preview, fare_confirm, finding) and incoming requests for drivers
     const usePremiumPreview =
-        ((theme === 'rider' && ['preview', 'fare_confirm'].includes(routeStatus || '')) ||
+        ((theme === 'rider' && ['preview', 'fare_confirm', 'finding'].includes(routeStatus || '')) ||
             (theme === 'driver' && routeStatus === 'incoming_request')) &&
         pickup && isValid(pickup.lat) && isValid(pickup.lng) &&
         dropoff && isValid(dropoff.lat) && isValid(dropoff.lng);

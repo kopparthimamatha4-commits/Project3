@@ -281,6 +281,18 @@ export const cancelTrip = async (req: Request, res: Response) => {
         const role = (req as any).user?.role;
         const { reason } = req.body;
         const trip = await tripService.cancelTrip(req.params.tripId, userId, role, reason);
+
+        // Broadcast cancellation to all drivers and the trip room
+        const io = tripService.io;
+        if (io) {
+            const payload = { tripId: req.params.tripId, rideId: req.params.tripId, cancelledBy: role };
+            // Notify all drivers (in case multiple received the request)
+            io.to('drivers').emit('RIDE_CANCELLED', payload);
+            // Notify the specific trip room (rider's socket)
+            io.to(`ride-${req.params.tripId}`).emit('RIDE_CANCELLED', payload);
+            console.log(`[TripController] RIDE_CANCELLED emitted for trip ${req.params.tripId}`);
+        }
+
         res.json(trip);
     } catch (error: any) {
         res.status(500).json({ error: error.message || 'Internal server error' });
