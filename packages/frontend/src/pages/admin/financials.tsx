@@ -22,6 +22,7 @@ import {
     Briefcase
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { adminService } from '../../services/admin.service';
 
 // --- Mock Data ---
 const MOCK_REVENUE_SOURCES = [
@@ -51,6 +52,57 @@ const mockTransactions = [
 
 export default function AdminFinancialsPage() {
     const router = useRouter();
+    const [transactions, setTransactions] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [stats, setStats] = useState({
+        totalRevenue: 0,
+        netProfit: 0,
+        pendingPayouts: 0
+    });
+
+    useEffect(() => {
+        const fetchFinancials = async () => {
+            setLoading(true);
+            try {
+                // Fetch stats from dashboard stats which includes revenue
+                const statsRes = await adminService.getDashboardStats();
+                if (statsRes.success) {
+                    setStats({
+                        totalRevenue: statsRes.data.totalRevenue || 0,
+                        netProfit: (statsRes.data.totalRevenue || 0) * 0.2, // 20% platform fee
+                        pendingPayouts: 45200 // Could be another endpoint
+                    });
+                }
+
+                const res = await adminService.getTransactions({
+                    page: 1,
+                    limit: 50
+                });
+                if (res.success && res.data.length > 0) {
+                    const mappedTxns = res.data.map((t: any) => ({
+                        id: t._id.substring(0, 8).toUpperCase(),
+                        date: new Date(t.createdAt).toLocaleString(),
+                        type: t.title || t.type,
+                        recipient: t.userId?.name || 'Unknown',
+                        amount: `₹${t.amount.toLocaleString()}`,
+                        status: t.status,
+                        role: t.userId?.role || 'rider'
+                    }));
+                    setTransactions(mappedTxns);
+                } else {
+                    setTransactions(mockTransactions);
+                }
+            } catch (err) {
+                console.error('Fetch financials error:', err);
+                setTransactions(mockTransactions);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchFinancials();
+    }, []);
+
     const [selectedStat, setSelectedStat] = useState<string | null>(null);
     const [showAllTransactions, setShowAllTransactions] = useState(false);
     const [transactionFilter, setTransactionFilter] = useState('all');
@@ -68,12 +120,12 @@ export default function AdminFinancialsPage() {
     }, [router.query.type]);
 
     // Calculate totals
-    const totalRevenue = "₹8,45,230";
-    const netProfit = "₹1,24,500";
-    const pendingPayouts = "₹45,200";
+    const totalRevenue = `₹${stats.totalRevenue.toLocaleString()}`;
+    const netProfitValue = `₹${stats.netProfit.toLocaleString()}`;
+    const pendingPayoutsValue = `₹${stats.pendingPayouts.toLocaleString()}`;
 
     const getFilteredTransactions = () => {
-        let filtered = mockTransactions;
+        let filtered = transactions;
         if (transactionFilter !== 'all') {
             filtered = filtered.filter(t => t.status === transactionFilter);
         }
@@ -249,8 +301,8 @@ export default function AdminFinancialsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {[
                         { title: 'Total Revenue', value: totalRevenue, icon: Wallet, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
-                        { title: 'Net Profit', value: netProfit, icon: IndianRupee, color: 'text-teal-600', bg: 'bg-teal-50', border: 'border-teal-100' },
-                        { title: 'Pending Payouts', value: pendingPayouts, icon: Clock, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-100' },
+                        { title: 'Net Profit', value: netProfitValue, icon: IndianRupee, color: 'text-teal-600', bg: 'bg-teal-50', border: 'border-teal-100' },
+                        { title: 'Pending Payouts', value: pendingPayoutsValue, icon: Clock, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-100' },
                     ].map((stat, idx) => (
                         <div key={idx} className={`bg-white dark:bg-slate-900 p-6 rounded-2xl border ${stat.border} dark:border-slate-800 shadow-sm flex items-center gap-4`}>
                             <div className={`flex items-center justify-center shrink-0 ${stat.color} dark:bg-transparent`}>

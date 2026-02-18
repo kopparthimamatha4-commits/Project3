@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Menu, PanelLeftClose } from 'lucide-react';
+import { Menu, PanelLeftClose, User } from 'lucide-react';
 import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout, IconlyDocument, IconlyTime } from '@/components/common/IconlyIcons';
 import { useAuth } from '@/context/AuthContext';
 import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
@@ -18,16 +18,16 @@ export const DriverSidebar: React.FC<DriverSidebarProps> = ({ onClose, collapsed
     const { logout } = useAuth();
 
     // The user requested a specific dark green color: #005f4e
-    // Profile Link removed from Sidebar as requested
-
     const menuItems = [
         { icon: IconlyHome, label: 'Home', href: '/driver/dashboard' },
+        { icon: IconlyActivity, label: 'Performance', href: '/driver/performance' },
         { icon: IconlyTime, label: 'Trip History', href: '/driver/trips' },
         { icon: IconlyWallet, label: 'Earnings', href: '/driver/earnings' },
-        { icon: IconlyDocument, label: 'Documents', href: '/driver/documents' }, // Updated to IconlyDocument
+        { icon: IconlyDocument, label: 'Documents', href: '/driver/documents' },
         { icon: IconlySupport, label: 'Help & Support', href: '/driver/help' },
         { icon: IconlySetting, label: 'Settings', href: '/driver/settings' },
-        // Profile removed
+        // Added Profile link back
+        { icon: User, label: 'Profile', href: '/driver/profile' },
     ];
 
     const handleLogout = () => {

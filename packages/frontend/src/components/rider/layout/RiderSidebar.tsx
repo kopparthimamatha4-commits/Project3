@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Menu, PanelLeftClose } from 'lucide-react';
+import { Menu, PanelLeftClose, User } from 'lucide-react';
 import { IconlyHome, IconlyActivity, IconlyWallet, IconlySupport, IconlySetting, IconlyLogout, IconlyDocument } from '@/components/common/IconlyIcons';
 import { LogoutDoorIcon } from '@/components/ui/LogoutDoorIcon';
 import { useAuth } from '@/context/AuthContext';
@@ -21,11 +21,13 @@ export const RiderSidebar: React.FC<RiderSidebarProps> = ({ onClose, collapsed =
 
     const menuItems = [
         { icon: IconlyHome, label: 'Home', href: '/rider/dashboard' },
+        { icon: IconlyActivity, label: 'Activity', href: '/rider/activity' },
         { icon: IconlyActivity, label: 'My Rides', href: '/rider/rides' },
         { icon: IconlyWallet, label: 'Wallet', href: '/rider/wallet' },
         { icon: IconlyDocument, label: 'Documents', href: '/rider/documents' },
         { icon: IconlySupport, label: 'Help & Support', href: '/rider/support' },
         { icon: IconlySetting, label: 'Settings', href: '/rider/settings' },
+        { icon: User, label: 'Profile', href: '/rider/profile' },
     ];
 
     const handleLogout = () => {

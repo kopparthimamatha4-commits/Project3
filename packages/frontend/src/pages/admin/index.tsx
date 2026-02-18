@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+import { adminService } from '../../services/admin.service';
 import { AdminLayout } from '@/components/admin/layout/AdminLayout';
 import {
     TrendingUp,
@@ -596,6 +597,45 @@ export default function AdminDashboard() {
     const [timeRange, setTimeRange] = useState<'weekly' | 'monthly' | 'yearly'>('weekly');
     const [timeMenuOpen, setTimeMenuOpen] = useState(false);
 
+    const [stats, setStats] = useState({
+        totalRevenue: '₹0',
+        totalTrips: '0',
+        newUsers: '0',
+        pendingApprovals: '0',
+        revenueTrend: '+0%',
+        tripsTrend: '+0%',
+        usersTrend: '+0%',
+        approvalsTrend: '+0%'
+    });
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            setLoading(true);
+            try {
+                const res = await adminService.getDashboardStats();
+                if (res.success) {
+                    setStats({
+                        totalRevenue: `₹${(res.data.totalRevenue || 0).toLocaleString()}`,
+                        totalTrips: (res.data.totalTrips || 0).toString(),
+                        newUsers: (res.data.newUsers || 0).toString(),
+                        pendingApprovals: (res.data.pendingApprovals || 0).toString(),
+                        revenueTrend: res.data.revenueTrend || '+0%',
+                        tripsTrend: res.data.tripsTrend || '+0%',
+                        usersTrend: res.data.usersTrend || '+0%',
+                        approvalsTrend: res.data.approvalsTrend || '+0%'
+                    });
+                }
+            } catch (err) {
+                console.error('Fetch dashboard stats error:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchStats();
+    }, []);
+
     const getCurrentData = () => {
         switch (timeRange) {
             case 'weekly': return revenueData; // revenueData is daily for a week
@@ -694,9 +734,9 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatCard
                         title="Total Revenue"
-                        value="₹8,45,230"
+                        value={stats.totalRevenue}
                         trend="up"
-                        trendValue="+12.5%"
+                        trendValue={stats.revenueTrend}
                         icon={Wallet}
                         themeColor="blue"
                         onClick={() => handleCardClick('revenue', 'Financial Insights')}
@@ -705,9 +745,9 @@ export default function AdminDashboard() {
                     />
                     <StatCard
                         title="Total Trips"
-                        value="1,240"
+                        value={stats.totalTrips}
                         trend="up"
-                        trendValue="+8%"
+                        trendValue={stats.tripsTrend}
                         icon={Car}
                         themeColor="emerald"
                         onClick={() => handleCardClick('active_trips', 'Real-time Trips')}
@@ -716,9 +756,9 @@ export default function AdminDashboard() {
                     />
                     <StatCard
                         title="New Users"
-                        value="342"
-                        trend="down"
-                        trendValue="-2%"
+                        value={stats.newUsers}
+                        trend="up"
+                        trendValue={stats.usersTrend}
                         icon={Users}
                         themeColor="violet"
                         onClick={() => handleCardClick('activity_log', 'Platform Activity')}
@@ -727,9 +767,9 @@ export default function AdminDashboard() {
                     />
                     <StatCard
                         title="Pending Approvals"
-                        value="18"
-                        trend="up"
-                        trendValue="+4"
+                        value={stats.pendingApprovals}
+                        trend="down"
+                        trendValue={stats.approvalsTrend}
                         icon={FileClock}
                         themeColor="amber"
                         onClick={() => handleCardClick('approvals', 'Pending Approvals')}
