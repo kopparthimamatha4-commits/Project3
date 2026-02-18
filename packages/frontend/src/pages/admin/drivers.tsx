@@ -450,51 +450,43 @@ export default function AdminDriversPage() {
                     </div>
                     {/* Stats Grid - Using real data count (basic) */}
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between group transition-all duration-500 hover:border-blue-200 dark:hover:border-blue-800 hover:bg-blue-50/50 dark:hover:bg-blue-900/10">
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="p-0 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform duration-300"><User className="w-8 h-8" /></span>
-                                <span className="text-xs font-semibold px-2 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-lg flex items-center gap-1"><TrendingUp className="w-3 h-3" /> Live</span>
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-5 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+                            <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0">
+                                <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                             </div>
                             <div>
-                                <p className="text-3xl font-medium text-slate-900 dark:text-white tracking-tight">{totalDrivers}</p>
-                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Total Drivers</p>
+                                <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Total Drivers</p>
+                                <h3 className="text-3xl font-bold text-slate-900 dark:text-white mt-0.5">{totalDrivers}</h3>
                             </div>
                         </div>
 
-                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between group transition-all duration-500 hover:border-emerald-200 dark:hover:border-emerald-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10">
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="p-0 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform duration-300"><Activity className="w-8 h-8" /></span>
-                                <span className="text-xs font-semibold px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-lg">Now</span>
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-5 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+                            <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center shrink-0">
+                                <Activity className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
                             </div>
                             <div>
-                                <p className="text-3xl font-medium text-slate-900 dark:text-white tracking-tight">{drivers.filter(d => d.onlineStatus === 'online').length}</p>
-                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Active Online</p>
+                                <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Active Online</p>
+                                <h3 className="text-3xl font-bold text-slate-900 dark:text-white mt-0.5">{drivers.filter(d => d.onlineStatus === 'online').length}</h3>
                             </div>
                         </div>
 
-                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between group transition-all duration-500 hover:border-amber-200 dark:hover:border-amber-800 hover:bg-amber-50/50 dark:hover:bg-amber-900/10">
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="p-0 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform duration-300">
-                                    <IndianRupee className="w-8 h-8" />
-                                </span>
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-5 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+                            <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
+                                <IndianRupee className="w-8 h-8 text-amber-600 dark:text-amber-400" />
                             </div>
                             <div>
-                                <p className="text-3xl font-medium text-slate-900 dark:text-white tracking-tight">₹{drivers.reduce((acc, curr) => acc + (curr.stats?.earnings || 0), 0).toLocaleString()}</p>
-                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Total Earnings</p>
+                                <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Total Earnings</p>
+                                <h3 className="text-3xl font-bold text-slate-900 dark:text-white mt-0.5">₹{drivers.reduce((acc, curr) => acc + (curr.stats?.earnings || 0), 0).toLocaleString()}</h3>
                             </div>
                         </div>
 
-                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between group transition-all duration-500 hover:border-purple-200 dark:hover:border-purple-800 hover:bg-purple-50/50 dark:hover:bg-purple-900/10">
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="p-0 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform duration-300">
-                                    <AlertCircle className="w-8 h-8" />
-                                </span>
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-5 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+                            <div className="w-14 h-14 rounded-2xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center shrink-0">
+                                <AlertCircle className="w-8 h-8 text-purple-600 dark:text-purple-400" />
                             </div>
                             <div>
-                                <p className="text-3xl font-medium text-slate-900 dark:text-white tracking-tight">
-                                    {drivers.filter(d => !d.isVerified).length}
-                                </p>
-                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Pending Approval</p>
+                                <p className="text-slate-500 dark:text-slate-400 text-xs font-bold">Pending Approval</p>
+                                <h3 className="text-3xl font-bold text-slate-900 dark:text-white mt-0.5">{drivers.filter(d => !d.isVerified).length}</h3>
                             </div>
                         </div>
                     </div>
