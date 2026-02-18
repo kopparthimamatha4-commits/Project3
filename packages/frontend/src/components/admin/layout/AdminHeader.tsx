@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, Search, HelpCircle, X, FileText, ExternalLink, Moon, Sun, User } from 'lucide-react';
+import { Bell, HelpCircle, X, FileText, ExternalLink, Moon, Sun, User } from 'lucide-react';
 import { ThemeToggleIcon } from '@/components/ui/ThemeToggleIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -143,21 +143,8 @@ export const AdminHeader: React.FC = () => {
         <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 px-8 flex items-center justify-between transition-all">
             <DocsModal />
 
-            {/* Left: Search Bar (Global) */}
-            <div className="flex-1 max-w-xl hidden md:block">
-                <div className="relative group">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 dark:group-focus-within:text-blue-400 transition-colors" />
-                    <input
-                        type="text"
-                        placeholder="Search for drivers, users, or trip IDs..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900 focus:border-blue-400 dark:focus:border-blue-700 focus:bg-white dark:focus:bg-slate-900 transition-all shadow-sm"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                        <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-600">CTRL</kbd>
-                        <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-600">K</kbd>
-                    </div>
-                </div>
-            </div>
+            {/* Left: Branding/Spacer Area (Actions pushed to right) */}
+            <div className="flex-1"></div>
 
             {/* Right: Actions */}
             <div className="flex items-center gap-4 ml-6">
