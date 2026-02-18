@@ -7,7 +7,21 @@ class SocketService {
 
     connect() {
         if (!this.socket) {
-            const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+            let token = null;
+            if (typeof window !== 'undefined') {
+                const path = window.location.pathname;
+                let role = null;
+                if (path.startsWith('/driver')) role = 'driver';
+                else if (path.startsWith('/rider')) role = 'rider';
+                else if (path.startsWith('/admin')) role = 'admin';
+
+                if (role) {
+                    token = localStorage.getItem(`${role}_token`);
+                }
+                if (!token) {
+                    token = localStorage.getItem('token');
+                }
+            }
 
             this.socket = io(SOCKET_URL, {
                 transports: ['websocket'],

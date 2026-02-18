@@ -64,6 +64,7 @@ export interface ITrip extends Document {
     };
     serviceType?: string;
     vehicleId?: mongoose.Types.ObjectId;
+    rejectedBy?: mongoose.Types.ObjectId[];
     driverEarnings?: number;
     timeline: ITimeline[];
     createdAt: Date;
@@ -137,6 +138,7 @@ const TripSchema = new Schema<ITrip>({
     paymentStatus: { type: String, default: 'pending' },
     serviceType: { type: String },
     vehicleId: { type: Schema.Types.ObjectId, ref: 'Vehicle' },
+    rejectedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     fareDetails: {
         baseFare: { type: Number },
         distanceFare: { type: Number },

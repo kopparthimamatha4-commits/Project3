@@ -7,9 +7,19 @@ const InteractiveMap = dynamic(() => import('./InteractiveMap'), {
     loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
 });
 
-const ExactRouteMap = dynamic(() => import('./ExactRouteMap'), {
+const RiderInteractiveMap = dynamic(() => import('./RiderInteractiveMap'), {
     ssr: false,
-    loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
+    loading: () => <div className="w-full h-full bg-sky-50 animate-pulse" />
+});
+
+const DriverInteractiveMap = dynamic(() => import('./DriverInteractiveMap'), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-green-50 animate-pulse" />
+});
+
+const PremiumRoutePreview = dynamic(() => import('./PremiumRoutePreview'), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-sky-50 animate-pulse" />
 });
 
 // Update MapContainerProps to pass through to InteractiveMap
@@ -49,28 +59,31 @@ export const MapContainer: React.FC<MapContainerProps> = ({
         center = [startLocation.lat, startLocation.lng];
     } else if (pickup && isValid(pickup.lat) && isValid(pickup.lng)) {
         center = [pickup.lat, pickup.lng];
+    } else if (riderLocation && isValid(riderLocation.lat) && isValid(riderLocation.lng)) {
+        center = [riderLocation.lat, riderLocation.lng];
+    } else if (driverLocation && isValid(driverLocation.lat) && isValid(driverLocation.lng)) {
+        center = [driverLocation.lat, driverLocation.lng];
     } else if (dropoff && isValid(dropoff.lat) && isValid(dropoff.lng)) {
         center = [dropoff.lat, dropoff.lng];
     }
 
-    // Determine if we should use the ExactRouteMap
-    // Used for: Pickup/Dropoff selected -> Finding Driver
-    const useExactMap =
-        theme === 'rider' &&
-        ['preview', 'fare_confirm', 'finding', 'request_sent'].includes(routeStatus || '') &&
+    // Use PremiumRoutePreview for location selection states (preview, fare_confirm) and incoming requests for drivers
+    const usePremiumPreview =
+        ((theme === 'rider' && ['preview', 'fare_confirm'].includes(routeStatus || '')) ||
+            (theme === 'driver' && routeStatus === 'incoming_request')) &&
         pickup && isValid(pickup.lat) && isValid(pickup.lng) &&
         dropoff && isValid(dropoff.lat) && isValid(dropoff.lng);
 
     return (
         <div className={className}>
-            {useExactMap ? (
-                <ExactRouteMap
+            {usePremiumPreview ? (
+                <PremiumRoutePreview
                     pickup={pickup!}
                     dropoff={dropoff!}
                     className="w-full h-full"
                 />
-            ) : (
-                <InteractiveMap
+            ) : theme === 'rider' ? (
+                <RiderInteractiveMap
                     center={center}
                     zoom={18}
                     pickup={pickup}
@@ -80,7 +93,16 @@ export const MapContainer: React.FC<MapContainerProps> = ({
                     routeStatus={routeStatus}
                     showSurge={false}
                     nearbyDrivers={nearbyDrivers}
-                    theme={theme}
+                    accuracy={accuracy}
+                />
+            ) : (
+                <DriverInteractiveMap
+                    center={center}
+                    zoom={18}
+                    pickup={pickup}
+                    dropoff={dropoff}
+                    driverLocation={driverLocation}
+                    routeStatus={routeStatus}
                     accuracy={accuracy}
                 />
             )}

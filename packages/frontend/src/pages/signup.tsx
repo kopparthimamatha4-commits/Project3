@@ -41,27 +41,22 @@ export default function SignupPage() {
     useEffect(() => {
         if (step === 'success') return;
 
-        // Auto-redirect if already logged in - check immediately
-        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-        const userStr = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+        // Auto-redirect if already logged in - check immediately using service
+        const token = authService.getToken();
+        const user = authService.getStoredUser();
 
-        if (token && userStr && router.isReady) {
-            try {
-                const user = JSON.parse(userStr);
-                const role = user.role || 'rider';
-                const dashboardRoutes = {
-                    rider: '/rider/dashboard',
-                    driver: '/driver/dashboard',
-                    admin: '/admin'
-                };
+        if (token && user && router.isReady) {
+            const role = user.role || 'rider';
+            const dashboardRoutes = {
+                rider: '/rider/dashboard',
+                driver: '/driver/dashboard',
+                admin: '/admin'
+            };
+            // @ts-ignore
+            if (dashboardRoutes[role]) {
                 // @ts-ignore
-                if (dashboardRoutes[role]) {
-                    // @ts-ignore
-                    router.replace(dashboardRoutes[role]);
-                    return;
-                }
-            } catch (e) {
-                console.error("Error parsing user for redirect", e);
+                router.replace(dashboardRoutes[role]);
+                return;
             }
         }
 
@@ -324,7 +319,7 @@ export default function SignupPage() {
             if (response.success) {
                 // Update local storage with fresh profile data (name, email etc)
                 // Use token from response (new signup) or existing token (legacy flow)
-                const token = response.token || localStorage.getItem('token');
+                const token = response.token || authService.getToken();
 
                 if (token && response.user) {
                     authService.storeAuthData(token, response.user, response.profile);

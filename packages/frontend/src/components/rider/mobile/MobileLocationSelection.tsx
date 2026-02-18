@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { FaMapMarkerAlt, FaLocationArrow, FaPlus, FaClock, FaEllipsisV, FaCar, FaMotorcycle, FaStar, FaArrowLeft, FaTimes, FaSearch, FaChevronDown, FaUserPlus, FaRegUser, FaMobileAlt } from 'react-icons/fa';
 import { BiCurrentLocation } from 'react-icons/bi';
+import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 
 // Dynamic import for Leaflet Map to avoid SSR issues
 const RouteMap = dynamic(() => import('@/components/common/RouteMap'), {
@@ -54,6 +55,15 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
     const [pickupLocation, setPickupLocation] = useState<Location | null>(null);
     const [dropoffLocation, setDropoffLocation] = useState<Location | null>(initialDestination ? { ...initialDestination, lat: 17.4435, lng: 78.3772 } : null);
 
+    // Sync pickup with current location
+    const { location: realLoc } = useCurrentLocation();
+    useEffect(() => {
+        if (realLoc?.name && (!pickupQuery || pickupQuery === 'Locating...' || pickupQuery === 'Hyderabad')) {
+            setPickupQuery(realLoc.name);
+            setPickupLocation(realLoc);
+        }
+    }, [realLoc]);
+
     // Booking For State
     const [bookingFor, setBookingFor] = useState<{ type: 'me' | 'other', name?: string, phone?: string }>({ type: 'me' });
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -78,9 +88,25 @@ export const MobileLocationSelection: React.FC<MobileLocationSelectionProps> = (
             query = stop ? stop.query : '';
         }
 
-        if (!query) return HYDERABAD_LOCATIONS;
-        return HYDERABAD_LOCATIONS.filter(l => l.name.toLowerCase().includes(query.toLowerCase()) || l.address.toLowerCase().includes(query.toLowerCase()));
-    }, [pickupQuery, dropoffQuery, activeInput, stops]);
+        const baseLocations = [...HYDERABAD_LOCATIONS];
+
+        // Replace mock Current Location with real one if available
+        if (realLoc) {
+            const currentIdx = baseLocations.findIndex(l => l.name === 'Current Location');
+            if (currentIdx !== -1) {
+                baseLocations[currentIdx] = {
+                    name: 'Current Location',
+                    address: realLoc.name || realLoc.address || 'Detected Location',
+                    lat: realLoc.lat,
+                    lng: realLoc.lng,
+                    icon: <FaLocationArrow size={10} className='text-blue-500' />
+                };
+            }
+        }
+
+        if (!query) return baseLocations;
+        return baseLocations.filter(l => l.name.toLowerCase().includes(query.toLowerCase()) || l.address.toLowerCase().includes(query.toLowerCase()));
+    }, [pickupQuery, dropoffQuery, activeInput, stops, realLoc]);
 
     const handleLocationSelect = (loc: Location) => {
         if (activeInput === 'pickup') {

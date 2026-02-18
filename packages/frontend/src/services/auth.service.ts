@@ -27,6 +27,15 @@ export interface SignupData {
     role: 'rider' | 'driver' | 'admin';
 }
 
+const getRoleFromPath = () => {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname;
+    if (path.startsWith('/driver')) return 'driver';
+    if (path.startsWith('/rider')) return 'rider';
+    if (path.startsWith('/admin')) return 'admin';
+    return null;
+};
+
 export const authService = {
     /**
      * Step 1: Request OTP for phone number
@@ -63,7 +72,7 @@ export const authService = {
      * (Called after OTP verification for legacy/hybrid flow)
      */
     completeSignup: async (data: SignupData): Promise<AuthResponse> => {
-        const token = localStorage.getItem('token');
+        const token = authService.getToken();
         if (!token) {
             // Fallback to register if no token
             return authService.register(data);
@@ -89,6 +98,12 @@ export const authService = {
      * Logout - clear local storage
      */
     logout: () => {
+        const role = getRoleFromPath();
+        if (role) {
+            localStorage.removeItem(`${role}_token`);
+            localStorage.removeItem(`${role}_user`);
+            localStorage.removeItem(`${role}_profile`);
+        }
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         localStorage.removeItem('profile');
@@ -98,7 +113,7 @@ export const authService = {
      * Check if user is authenticated
      */
     isAuthenticated: (): boolean => {
-        const token = localStorage.getItem('token');
+        const token = authService.getToken();
         return !!token;
     },
 
@@ -106,6 +121,12 @@ export const authService = {
      * Get stored token
      */
     getToken: (): string | null => {
+        if (typeof window === 'undefined') return null;
+        const role = getRoleFromPath();
+        if (role) {
+            const roleToken = localStorage.getItem(`${role}_token`);
+            if (roleToken) return roleToken;
+        }
         return localStorage.getItem('token');
     },
 
@@ -113,10 +134,17 @@ export const authService = {
      * Store auth data in localStorage
      */
     storeAuthData: (token: string, user: any, profile?: any) => {
+        const role = user.role;
+        // Store both as global fallback and role-prefixed for isolation
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
+
+        localStorage.setItem(`${role}_token`, token);
+        localStorage.setItem(`${role}_user`, JSON.stringify(user));
+
         if (profile) {
             localStorage.setItem('profile', JSON.stringify(profile));
+            localStorage.setItem(`${role}_profile`, JSON.stringify(profile));
         }
     },
 
@@ -124,10 +152,33 @@ export const authService = {
      * Get stored user data
      */
     getStoredUser: () => {
-        const userStr = localStorage.getItem('user');
-        if (userStr) {
+        if (typeof window === 'undefined') return null;
+        const role = getRoleFromPath();
+        const userStr = role ? localStorage.getItem(`${role}_user`) : localStorage.getItem('user');
+        const finalUserStr = userStr || localStorage.getItem('user');
+
+        if (finalUserStr) {
             try {
-                return JSON.parse(userStr);
+                return JSON.parse(finalUserStr);
+            } catch (e) {
+                return null;
+            }
+        }
+        return null;
+    },
+
+    /**
+     * Get stored profile data
+     */
+    getStoredProfile: () => {
+        if (typeof window === 'undefined') return null;
+        const role = getRoleFromPath();
+        const profileStr = role ? localStorage.getItem(`${role}_profile`) : localStorage.getItem('profile');
+        const finalProfileStr = profileStr || localStorage.getItem('profile');
+
+        if (finalProfileStr) {
+            try {
+                return JSON.parse(finalProfileStr);
             } catch (e) {
                 return null;
             }

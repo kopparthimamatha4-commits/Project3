@@ -1,7 +1,22 @@
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4001/api';
 
+const getRoleFromPath = () => {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname;
+    if (path.startsWith('/driver')) return 'driver';
+    if (path.startsWith('/rider')) return 'rider';
+    if (path.startsWith('/admin')) return 'admin';
+    return null;
+};
+
 const handleUnauthorized = () => {
     if (typeof window !== 'undefined') {
+        const role = getRoleFromPath();
+        if (role) {
+            localStorage.removeItem(`${role}_token`);
+            localStorage.removeItem(`${role}_user`);
+            localStorage.removeItem(`${role}_profile`);
+        }
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         localStorage.removeItem('profile');
@@ -18,7 +33,15 @@ const getHeaders = (isFormData: boolean = false) => {
     const headers: any = {};
     let token = null;
     try {
-        token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+        if (typeof window !== 'undefined') {
+            const role = getRoleFromPath();
+            if (role) {
+                token = localStorage.getItem(`${role}_token`);
+            }
+            if (!token) {
+                token = localStorage.getItem('token');
+            }
+        }
     } catch (e) {
         // LocalStorage access denied
     }

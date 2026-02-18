@@ -18,7 +18,9 @@ import {
     confirmPayment,
     getSystemState,
     getEstimate,
-    getQuote
+    getQuote,
+    retryTrip,
+    rebookTrip
 } from '../controllers/tripController';
 import { protect, authorize } from '../middleware/authMiddleware';
 
@@ -51,6 +53,8 @@ router.post('/:tripId/pay', protect, initiatePayment);
 router.post('/:tripId/confirm-payment', protect, authorize('driver', 'admin'), confirmPayment);
 router.post('/:tripId/cancel', protect, cancelTrip);
 router.post('/:tripId/rate', protect, rateTrip);
+router.post('/:tripId/retry', protect, retryTrip);
+router.post('/:tripId/rebook', protect, rebookTrip);
 router.get('/:tripId/invoice', protect, generateInvoice);
 
 // Transactions

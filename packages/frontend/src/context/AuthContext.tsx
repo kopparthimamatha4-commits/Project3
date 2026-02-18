@@ -32,16 +32,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
                 // Try to get from localStorage first
                 const storedUser = authService.getStoredUser();
-                const storedProfile = localStorage.getItem('profile');
+                const storedProfile = authService.getStoredProfile();
 
                 if (storedUser) {
                     setUser(storedUser);
                     if (storedProfile) {
-                        try {
-                            setProfile(JSON.parse(storedProfile));
-                        } catch (e) {
-                            console.error('Failed to parse profile:', e);
-                        }
+                        setProfile(storedProfile);
                     }
                     setLoading(false);
 

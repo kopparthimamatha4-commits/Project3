@@ -106,6 +106,16 @@ export default function DriverDashboard() {
 
     const isLoading = authLoading || profileLoading;
 
+    // Adjust layout for Incoming Request
+    useEffect(() => {
+        if (status === 'request') {
+            setLeftPanelWidth(28);
+        } else if (status === 'online' || status === 'offline') {
+            // Restore default or keep previous
+            // setLeftPanelWidth(35);
+        }
+    }, [status]);
+
     // Socket Connection
     useEffect(() => {
         if (!user) return;
@@ -117,7 +127,16 @@ export default function DriverDashboard() {
         const onConnect = () => {
             console.log("[Dashboard] Socket connected, registering driver...", user.id);
             // We still emit this so TripService tracks the socket ID mapping
-            newSocket.emit('register-driver', user);
+            newSocket.emit('register-driver', { ...user, ...currentDriver });
+
+            // If we are already online, make sure the new socket system knows
+            if (status === 'online') {
+                newSocket.emit('driver:online', {
+                    userId: user.id,
+                    location: realLocation || { lat: 17.4475, lng: 78.3755 },
+                    vehicleType: currentDriver?.vehicleType || 'standard'
+                });
+            }
         };
 
         if (newSocket.connected) {
@@ -131,36 +150,45 @@ export default function DriverDashboard() {
 
             console.log("[Dashboard] Adding New Ride Request:", trip);
             // Verify if trip has rider info
-            const rider = trip.rider || {};
+            const riderData = trip.rider || {};
 
             const formattedRide = {
-                rideId: trip._id,
-                passenger: {
-                    name: rider.name || "Rider",
-                    rating: rider.rating || 5.0,
-                    image: rider.profileImage || "/rider-app-assets/user-avatar.png",
-                    isVerified: rider.isVerified || false,
-                    phone: rider.phone
+                tripId: trip._id,
+                rideId: trip._id, // Keep for backward compatibility
+                rider: {
+                    id: riderData._id || riderData.id,
+                    name: riderData.name || "Rider",
+                    rating: riderData.rating || 5.0,
+                    profileImage: riderData.profileImage || "/rider-app-assets/user-avatar.png",
+                    totalTrips: riderData.totalTrips || 0,
+                    phone: riderData.phone
+                },
+                vehicle: {
+                    type: trip.vehicle?.type || trip.vehicleType || 'Standard',
+                    model: trip.vehicle?.model,
+                    image: trip.vehicle?.image,
+                    transmission: trip.vehicle?.transmission || trip.transmission || 'Auto'
                 },
                 pickup: {
-                    address: trip.pickup.address || trip.pickup.name,
-                    lat: trip.pickup.lat,
-                    lng: trip.pickup.lng,
-                    distance: `${(trip.distance || 0).toFixed(1)} km`
+                    address: trip.pickup?.address || trip.pickup?.name,
+                    lat: trip.pickup?.lat,
+                    lng: trip.pickup?.lng,
+                    name: trip.pickup?.name,
+                    distanceFromDriver: 'Nearby'
                 },
                 dropoff: {
-                    address: trip.dropoff.address || trip.dropoff.name,
-                    lat: trip.dropoff.lat,
-                    lng: trip.dropoff.lng
+                    address: trip.dropoff?.address || trip.dropoff?.name,
+                    lat: trip.dropoff?.lat,
+                    lng: trip.dropoff?.lng,
+                    name: trip.dropoff?.name
                 },
                 fare: trip.fare,
-                distance: `${(trip.distance || 0).toFixed(1)} km`,
-                duration: `${(trip.duration || 0).toFixed(0)} mins`,
-                otp: trip.otp,
-                type: 'Ride',
-                vehicleType: trip.vehicleType,
-                transmission: trip.transmission || 'Auto',
+                distance: trip.distance,
+                duration: trip.duration,
+                paymentMethod: trip.paymentMethod || 'cash',
+                rideType: trip.serviceType || trip.vehicleType,
                 notes: trip.notes || '',
+                createdAt: trip.createdAt || new Date().toISOString(),
                 ...trip
             };
 
@@ -179,15 +207,76 @@ export default function DriverDashboard() {
             });
         };
 
+        // New socket event handler for ride:incoming_request
+        const onIncomingRequest = (data: any) => {
+            if (status !== 'online') return;
+
+            console.log("[Dashboard] Incoming ride request:", data);
+
+            // Format data for IncomingRequestPanel
+            const formattedRide = {
+                tripId: data.tripId,
+                rider: {
+                    id: data.rider.id,
+                    name: data.rider.name || "Rider",
+                    profileImage: data.rider.profileImage,
+                    rating: data.rider.rating || 5.0,
+                    totalTrips: data.rider.totalTrips || 0,
+                    phone: data.rider.phone
+                },
+                vehicle: {
+                    type: data.vehicle?.type || data.vehicleType || 'Standard',
+                    model: data.vehicle?.model,
+                    image: data.vehicle?.image,
+                    transmission: data.vehicle?.transmission || data.transmission || 'Auto',
+                },
+                pickup: {
+                    lat: data.pickup.lat,
+                    lng: data.pickup.lng,
+                    name: data.pickup.name,
+                    address: data.pickup.address,
+                    distanceFromDriver: data.pickup.distanceFromDriver
+                },
+                dropoff: {
+                    lat: data.dropoff.lat,
+                    lng: data.dropoff.lng,
+                    name: data.dropoff.name,
+                    address: data.dropoff.address
+                },
+                fare: data.fare,
+                distance: data.distance,
+                duration: data.duration,
+                paymentMethod: data.paymentMethod,
+                rideType: data.rideType,
+                notes: data.notes,
+                createdAt: data.createdAt
+            };
+
+            setRide(formattedRide);
+            setStatus('request');
+        };
+
         newSocket.on('NEW_RIDE_REQUEST', onNewRide);
         newSocket.on('RIDE_TAKEN', onRideTaken);
+        newSocket.on('ride:incoming_request', onIncomingRequest);
 
         return () => {
             newSocket.off('connect', onConnect);
             newSocket.off('NEW_RIDE_REQUEST', onNewRide);
             newSocket.off('RIDE_TAKEN', onRideTaken);
+            newSocket.off('ride:incoming_request', onIncomingRequest);
         };
     }, [status, user]);
+
+    // Sync driver location to socket
+    useEffect(() => {
+        if (socket && status !== 'offline' && realLocation && user) {
+            socket.emit('driver:location_update', {
+                userId: user.id,
+                location: realLocation
+            });
+        }
+    }, [socket, status, realLocation, user]);
 
 
     // --- Handlers ---
@@ -198,9 +287,17 @@ export default function DriverDashboard() {
         if (!user) return;
         try {
             const res = await api.put('/drivers/status', { status: 'online' });
-            if (!res.success) {
+            if (res.success) {
+                // Emit socket event for real-time tracking
+                if (socket) {
+                    socket.emit('driver:online', {
+                        userId: user.id,
+                        location: realLocation || { lat: 17.4475, lng: 78.3755 }, // Fallback if location not ready
+                        vehicleType: currentDriver?.vehicleType || 'standard'
+                    });
+                }
+            } else {
                 console.error("API failed to set online status", res.error);
-                // Optionally revert if critical, but for now we keep the UI responsive
             }
         } catch (err) {
             console.error("Failed to go online", err);
@@ -215,7 +312,12 @@ export default function DriverDashboard() {
         if (!user) return;
         try {
             const res = await api.put('/drivers/status', { status: 'offline' });
-            if (!res.success) {
+            if (res.success) {
+                // Emit socket event to remove from online map
+                if (socket) {
+                    socket.emit('driver:offline', { userId: user.id });
+                }
+            } else {
                 console.error("API failed to set offline status", res.error);
             }
         } catch (err) {
@@ -224,15 +326,23 @@ export default function DriverDashboard() {
     };
 
     const handleAcceptRide = async () => {
-        if (!ride) return;
+        if (!ride || !user) return;
         try {
-            const res = await api.post(`/trips/${ride.rideId}/driver-accept`, {
+            // Call API to persist acceptance
+            const res = await api.post(`/trips/${ride.tripId || ride.rideId}/driver-accept`, {
                 driverInfo: {
-                    location: realLocation
+                    location: realLocation || { lat: 0, lng: 0 } // Fallback for type safety
                 }
             });
 
             if (res || res.status === 'DRIVER_ACCEPTED') {
+                // Emit socket event for immediate rider notification
+                if (socket) {
+                    socket.emit('trip:accepted', {
+                        tripId: ride.tripId || ride.rideId,
+                        driverId: user.id
+                    });
+                }
                 setStatus('pickup_nav');
             } else {
                 console.error("Failed to accept ride", res);
@@ -241,13 +351,19 @@ export default function DriverDashboard() {
             }
         } catch (err) {
             console.error("Error accepting ride:", err);
-            // fallback for now
             setStatus('online');
             setRide(null);
         }
     };
 
     const handleRejectRide = () => {
+        if (ride && user && socket) {
+            // Notify backend that this driver rejected it, so it can find another one
+            socket.emit('trip:rejected', {
+                tripId: ride.tripId || ride.rideId,
+                driverId: user.id
+            });
+        }
         setStatus('online');
         setRide(null);
     };

@@ -65,8 +65,8 @@ export default function AdminLoginPage() {
             }
 
             if (typeof window !== 'undefined') {
-                localStorage.setItem('token', response.token || '');
-                localStorage.setItem('user', JSON.stringify(response.user));
+                // Use service to store data with proper role isolation
+                authService.storeAuthData(response.token || '', response.user, response.profile);
                 setUser(response.user);
             }
 

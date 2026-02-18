@@ -98,9 +98,13 @@ io.on('connection', (socket: any) => {
 
 import { tripService } from './services/tripService';
 import { RideStateMachine } from './services/rideStateMachine';
+import setupTripSockets from './sockets/trip.socket';
 
 tripService.setSocket(io);
 RideStateMachine.setSocket(io);
+
+// Setup trip sockets for real-time ride requests
+setupTripSockets(io);
 
 const PORT = process.env.PORT || 4000;
 

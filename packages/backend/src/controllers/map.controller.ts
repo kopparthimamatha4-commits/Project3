@@ -62,11 +62,23 @@ export const getReverseGeocode = async (req: Request, res: Response) => {
                 const data = await response.json();
                 if (data && data.display_name) {
                     const address = data.address;
-                    const cityName = address.city || address.town || address.village || address.suburb || address.county || "Unknown City";
+                    // Prioritize more granular area names for "Area name" requirement
+                    const areaName = address.neighbourhood ||
+                        address.suburb ||
+                        address.residential ||
+                        address.retail ||
+                        address.commercial ||
+                        address.road ||
+                        address.city ||
+                        address.town ||
+                        address.village ||
+                        address.county ||
+                        "Unknown Location";
+
                     return res.json({
                         success: true,
                         data: {
-                            name: cityName,
+                            name: areaName,
                             address: data.display_name,
                             full: data
                         }
@@ -84,10 +96,10 @@ export const getReverseGeocode = async (req: Request, res: Response) => {
         // Simple rough check for Hyderabad context (since previous data was hyd)
         if (latVal > 17.0 && latVal < 18.0 && lngVal > 78.0 && lngVal < 79.0) {
             mockAddress = `Near Hitech City, Hyderabad (${latVal.toFixed(4)}, ${lngVal.toFixed(4)})`;
-            mockName = "Hyderabad Area";
+            mockName = "Current Area";
         } else {
             mockAddress = `Location at ${latVal.toFixed(4)}, ${lngVal.toFixed(4)}`;
-            mockName = "Current Location";
+            mockName = "Detected Area";
         }
 
         res.json({

@@ -162,6 +162,13 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     // Inputs
     const [pickup, setPickup] = useState(currentLocationName);
     const [dropoff, setDropoff] = useState('');
+
+    // Sync pickup with current location when it's high-precision (not just city)
+    useEffect(() => {
+        if (currentLocationName && (!pickup || pickup === 'Locating...' || pickup === 'Hyderabad')) {
+            setPickup(currentLocationName);
+        }
+    }, [currentLocationName]);
     const [stops, setStops] = useState<string[]>([]);
 
     // Sync to parent for map updates
@@ -911,12 +918,26 @@ export const DesktopSearching = ({ onCancel, initialFare = 0 }: { onCancel: () =
 
                 {/* Actions */}
                 <div className="mt-auto space-y-2 pb-2">
-                    <button
-                        onClick={handleRetry}
-                        className="w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
-                    >
-                        Retry / rebook
-                    </button>
+                    <div className="grid grid-cols-2 gap-2">
+                        <button
+                            onClick={() => {
+                                handleRetry();
+                                if (onRetry) onRetry();
+                            }}
+                            className="bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium text-xs shadow-md transition-all active:scale-[0.98]"
+                        >
+                            Retry
+                        </button>
+                        <button
+                            onClick={() => {
+                                handleRetry();
+                                if (onRebook) onRebook();
+                            }}
+                            className="bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-medium text-xs shadow-md transition-all active:scale-[0.98]"
+                        >
+                            Rebook
+                        </button>
+                    </div>
                     <button
                         onClick={onCancel}
                         className="w-full py-2 text-xs font-medium text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"

@@ -152,6 +152,26 @@ export const driverAcceptTrip = async (req: Request, res: Response) => {
     }
 };
 
+export const retryTrip = async (req: Request, res: Response) => {
+    try {
+        const { tripId } = req.params;
+        const trip = await tripService.retryRide(tripId);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+};
+
+export const rebookTrip = async (req: Request, res: Response) => {
+    try {
+        const { tripId } = req.params;
+        const trip = await tripService.rebookRide(tripId);
+        res.json(trip);
+    } catch (error: any) {
+        res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+};
+
 export const driverArrived = async (req: Request, res: Response) => {
     try {
         const { tripId } = req.params;

@@ -556,6 +556,16 @@ export default function RiderDashboard() {
                                             setBookingData(null);
                                             setView('IDLE');
                                         }}
+                                        onRetry={() => {
+                                            if (bookingData?._id) {
+                                                api.post('/trips/' + bookingData._id + '/retry').catch(console.error);
+                                            }
+                                        }}
+                                        onRebook={() => {
+                                            if (bookingData?._id) {
+                                                api.post('/trips/' + bookingData._id + '/rebook').catch(console.error);
+                                            }
+                                        }}
                                     />
                                 )}
 

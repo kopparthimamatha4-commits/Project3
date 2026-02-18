@@ -3,6 +3,8 @@ import { Server } from 'socket.io';
 import mongoose from 'mongoose';
 import User, { IUser } from '../models/User';
 import Transaction, { ITransaction } from '../models/Transaction';
+import RiderProfile from '../models/RiderProfile';
+import Vehicle from '../models/Vehicle';
 
 class TripService {
     private io: Server | null = null;
@@ -75,6 +77,19 @@ class TripService {
         });
     }
 
+    // Calculate rider rating from past trips
+    private async calculateRiderRating(riderId: string): Promise<number> {
+        const trips = await Trip.find({
+            rider: riderId,
+            riderRating: { $exists: true, $ne: null }
+        });
+
+        if (trips.length === 0) return 5.0; // Default rating for new riders
+
+        const totalRating = trips.reduce((sum, trip) => sum + (trip.riderRating || 0), 0);
+        return parseFloat((totalRating / trips.length).toFixed(1));
+    }
+
     async requestRide(rideData: Partial<ITrip>): Promise<ITrip> {
         const newRide = new Trip({
             ...rideData,
@@ -93,51 +108,163 @@ class TripService {
         console.log('[TripService] ===== NEW RIDE CREATED =====');
         console.log('[TripService] Ride ID:', newRide._id);
 
-        const populatedRide = await Trip.findById(newRide._id).populate('rider', 'name rating profileImage isVerified phone');
+        this.searchAndNotifyDrivers(newRide._id.toString());
 
-        if (this.io && populatedRide) {
-            let radius = 15000; // Increased base radius for discovery
-            const vType = (rideData.vehicleType || 'standard').toLowerCase();
-            if (vType.includes('bike')) radius = 8000;
-            else if (vType.includes('premium')) radius = 25000;
+        return newRide;
+    }
 
-            console.log(`[TripService] Searching for "${vType}" drivers within ${radius}m`);
-            let nearbyDrivers = await this.getNearbyDrivers(rideData.pickup!, radius);
+    async retryRide(tripId: string): Promise<ITrip> {
+        const trip = await Trip.findById(tripId);
+        if (!trip) throw new Error('Trip not found');
 
-            if (nearbyDrivers.length === 0) {
-                console.log(`[TripService] No drivers within ${radius}m. Trying Wide Search (100km)`);
-                nearbyDrivers = await this.getNearbyDrivers(rideData.pickup!, 100000);
-            }
+        // Reset status to REQUESTED for another round
+        trip.status = 'REQUESTED';
+        await trip.save();
 
-            let notifiedCount = 0;
-            nearbyDrivers.forEach(driver => {
-                const driverIdStr = driver._id.toString();
-                const session = this.activeDrivers.get(driverIdStr);
+        this.searchAndNotifyDrivers(tripId, trip.rejectedBy?.map(id => id.toString()));
+        return trip;
+    }
 
-                if (session) {
-                    console.log(`[TripService] Emitting request to Driver ${driverIdStr} (Socket: ${session.socketId})`);
-                    this.io!.to(session.socketId).emit('NEW_RIDE_REQUEST', populatedRide);
-                    notifiedCount++;
-                } else {
-                    console.warn(`[TripService] Driver ${driverIdStr} is ONLINE in DB but has NO ACTIVE SOCKET session.`);
-                }
+    async rebookRide(tripId: string): Promise<ITrip> {
+        const trip = await Trip.findById(tripId);
+        if (!trip) throw new Error('Trip not found');
+
+        // Clear rejections for full retry
+        trip.rejectedBy = [];
+        trip.status = 'REQUESTED';
+        await trip.save();
+
+        this.searchAndNotifyDrivers(tripId);
+        return trip;
+    }
+
+    async searchAndNotifyDrivers(tripId: string, excludeIds: string[] = []) {
+        const populatedRide = await Trip.findById(tripId)
+            .populate({
+                path: 'rider',
+                select: 'name rating isVerified phone'
             });
+        if (!this.io || !populatedRide) return;
 
-            // Always broadcast to the general room as a safety net
-            this.io!.to('drivers').emit('NEW_RIDE_REQUEST', populatedRide);
-            console.log(`[TripService] Notified: ${notifiedCount} drivers.`);
+        // Get additional rider data
+        const riderProfile = await RiderProfile.findOne({ userId: populatedRide.rider._id });
+        const riderRating = await this.calculateRiderRating(populatedRide.rider._id.toString());
+        const riderTrips = await Trip.countDocuments({
+            rider: populatedRide.rider._id,
+            status: { $in: ['RIDE_COMPLETED', 'PAYMENT_COMPLETED'] }
+        });
 
-            // Expiration (2 mins)
-            setTimeout(async () => {
-                const r = await Trip.findById(newRide._id);
-                if (r && r.status === 'REQUESTED') {
-                    const { RideStateMachine } = await import('./rideStateMachine');
-                    await RideStateMachine.transition(newRide._id.toString(), 'EXPIRED', { reason: 'No driver accepted' });
-                    await User.findByIdAndUpdate(rideData.rider, { currentRideId: null });
-                }
-            }, 120000);
+        // Get vehicle details
+        let vehicleInfo: any = {
+            type: populatedRide.vehicleType,
+            transmission: (populatedRide as any).transmission
+        };
+
+        if (populatedRide.vehicleId) {
+            const vehicle = await Vehicle.findById(populatedRide.vehicleId);
+            if (vehicle) {
+                vehicleInfo = {
+                    type: (vehicle as any).type || populatedRide.vehicleType,
+                    model: (vehicle as any).modelName || (vehicle as any).vehicleModel,
+                    number: (vehicle as any).registrationNumber || (vehicle as any).plateNumber || (vehicle as any).number,
+                    image: (vehicle as any).image,
+                    transmission: (vehicle as any).transmission || (populatedRide as any).transmission
+                };
+            }
         }
-        return populatedRide || newRide;
+
+        // If no vehicle image or model yet, try to retrieve from the rider's profile saved vehicles
+        if (!vehicleInfo.image && riderProfile && riderProfile.vehicles && riderProfile.vehicles.length > 0) {
+            try {
+                const riderVehicles = await Vehicle.find({ _id: { $in: riderProfile.vehicles } });
+                // Try to find a vehicle with an image, preferably matching the category
+                const vType = (populatedRide.vehicleType || 'standard').toLowerCase();
+                const matchedVehicle = riderVehicles.find(v => v.image && (v as any).type && (v as any).type.toLowerCase() === vType)
+                    || riderVehicles.find(v => v.image);
+
+                if (matchedVehicle) {
+                    vehicleInfo.image = (matchedVehicle as any).image;
+                    if (!vehicleInfo.model) vehicleInfo.model = (matchedVehicle as any).modelName || (matchedVehicle as any).vehicleModel;
+                    if (!vehicleInfo.transmission) vehicleInfo.transmission = (matchedVehicle as any).transmission;
+                    console.log(`[TripService] Found vehicle image from rider profile: ${vehicleInfo.image}`);
+                }
+            } catch (err) {
+                console.error("[TripService] Error retrieving vehicle from profile:", err);
+            }
+        }
+
+        let radius = 15000;
+        const vType = (populatedRide.vehicleType || 'standard').toLowerCase();
+        if (vType.includes('bike')) radius = 8000;
+        else if (vType.includes('premium')) radius = 25000;
+
+        console.log(`[TripService] Searching for "${vType}" drivers within ${radius}m, excluding: ${excludeIds.length}`);
+        let nearbyDrivers = await this.getNearbyDrivers(populatedRide.pickup!, radius, excludeIds);
+
+        if (nearbyDrivers.length === 0 && excludeIds.length === 0) {
+            console.log(`[TripService] No drivers within ${radius}m. Trying Wide Search (100km)`);
+            nearbyDrivers = await this.getNearbyDrivers(populatedRide.pickup!, 100000);
+        }
+
+        const enhancedData = {
+            tripId: populatedRide._id.toString(),
+            rideId: populatedRide._id.toString(),
+            rider: {
+                id: populatedRide.rider._id.toString(),
+                name: riderProfile?.name || (populatedRide.rider as any).name,
+                profileImage: riderProfile?.profileImage || (populatedRide.rider as any).profileImage || "/rider-app-assets/user-avatar.png",
+                rating: riderRating,
+                totalTrips: riderTrips,
+                phone: (populatedRide.rider as any).phone
+            },
+            vehicle: vehicleInfo,
+            pickup: {
+                lat: populatedRide.pickup.lat,
+                lng: populatedRide.pickup.lng,
+                name: populatedRide.pickup.name,
+                address: populatedRide.pickup.address,
+                distanceFromDriver: 'Nearby'
+            },
+            dropoff: {
+                lat: populatedRide.dropoff.lat,
+                lng: populatedRide.dropoff.lng,
+                name: populatedRide.dropoff.name,
+                address: populatedRide.dropoff.address
+            },
+            fare: populatedRide.fare,
+            distance: populatedRide.distance,
+            duration: populatedRide.duration,
+            paymentMethod: populatedRide.paymentMethod,
+            rideType: (populatedRide as any).serviceType || populatedRide.vehicleType,
+            notes: populatedRide.notes,
+            createdAt: populatedRide.createdAt
+        };
+
+        let notifiedCount = 0;
+        nearbyDrivers.forEach(driver => {
+            const driverIdStr = driver._id.toString();
+            const session = this.activeDrivers.get(driverIdStr);
+
+            if (session) {
+                console.log(`[TripService] Emitting request to Driver ${driverIdStr} (Socket: ${session.socketId})`);
+                this.io!.to(session.socketId).emit('NEW_RIDE_REQUEST', enhancedData);
+                this.io!.to(session.socketId).emit('ride:incoming_request', enhancedData);
+                notifiedCount++;
+            }
+        });
+
+        this.io!.to('drivers').emit('NEW_RIDE_REQUEST', enhancedData);
+        console.log(`[TripService] Notified: ${notifiedCount} drivers.`);
+
+        // Expiration (2 mins)
+        setTimeout(async () => {
+            const r = await Trip.findById(populatedRide._id);
+            if (r && r.status === 'REQUESTED') {
+                const { RideStateMachine } = await import('./rideStateMachine');
+                await RideStateMachine.transition(populatedRide._id.toString(), 'EXPIRED', { reason: 'No driver accepted' });
+                await User.findByIdAndUpdate(populatedRide.rider, { currentRideId: null });
+            }
+        }, 120000);
     }
 
     async acceptRide(rideId: string, driverId: string, driverInfo: any): Promise<ITrip> {
@@ -325,13 +452,13 @@ class TripService {
         return Trip.findById(rideId).populate('driver').populate('rider');
     }
 
-    async getNearbyDrivers(location: any, radius: number = 5000) {
+    async getNearbyDrivers(location: any, radius: number = 5000, excludeIds: string[] = []) {
         if (!location || !location.lat) return [];
 
         console.log(`[TripService] Querying DB for drivers near [${location.lat}, ${location.lng}] within ${radius}m`);
 
         // Find Online drivers near location
-        const drivers = await User.find({
+        const query: any = {
             role: 'driver',
             isOnline: true,
             currentLocation: {
@@ -340,7 +467,13 @@ class TripService {
                     $maxDistance: radius
                 }
             }
-        }).select('_id name currentLocation isOnline role');
+        };
+
+        if (excludeIds.length > 0) {
+            query._id = { $nin: excludeIds.map(id => new mongoose.Types.ObjectId(id)) };
+        }
+
+        const drivers = await User.find(query).select('_id name currentLocation isOnline role');
 
         console.log(`[TripService] DB Query Result: Found ${drivers.length} drivers.`);
         return drivers;

@@ -1,0 +1,558 @@
+import React, { useEffect, useRef, useMemo } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap, Tooltip } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet-routing-machine';
+
+// --- Custom D-Drive Icons (SVG) ---
+
+const createIcon = (svg: string, size: [number, number], anchor: [number, number]) => {
+    return new L.DivIcon({
+        html: `<div class="drop-shadow-lg transition-transform hover:scale-110">${svg}</div>`,
+        className: 'bg-transparent',
+        iconSize: size,
+        iconAnchor: anchor,
+        popupAnchor: [0, -anchor[1] - 5]
+    });
+};
+
+// Helper to create blinking icon dynamically
+const createBlinkingLocationIcon = (isDashboard: boolean = false) => {
+    const colors = { fill: '#16a34a', pulse: 'bg-green-500' };
+
+    const size = isDashboard ? [24, 24] : [64, 64];
+    const iconSize = isDashboard ? 'w-4 h-4' : 'w-10 h-10';
+    const coreSize = isDashboard ? 'h-2.5 w-2.5' : 'h-8 w-8';
+
+    return new L.DivIcon({
+        html: `
+            <div class="relative flex items-center justify-center ${isDashboard ? 'w-6 h-6' : 'w-16 h-16'}">
+                 <!-- Tiny Pulse/Blinker Ring -->
+                 <span class="absolute inline-flex ${isDashboard ? 'h-4 w-4' : 'h-12 w-12'} rounded-full ${colors.pulse} opacity-40 animate-pulse"></span>
+                 
+                 <!-- Small Static Core Glow -->
+                 <span class="absolute inline-flex ${coreSize} rounded-full ${colors.pulse} opacity-20"></span>
+                 
+                 <div class="relative z-10 drop-shadow-sm">
+                    <svg viewBox="0 0 24 24" fill="${colors.fill}" stroke="white" stroke-width="3" class="${iconSize}">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+                        <circle cx="12" cy="9" r="1.5" fill="white" />
+                    </svg>
+                 </div>
+            </div>
+        `,
+        className: 'bg-transparent',
+        iconSize: size as [number, number],
+        iconAnchor: isDashboard ? [12, 12] : [32, 54],
+        popupAnchor: [0, -12]
+    });
+};
+
+// Dashboard User Location (Dot with small Pulse) - Driver Green
+const getDashboardUserLocationIcon = () => {
+    const colors = { core: 'bg-emerald-600', pulse: 'bg-transparent' };
+
+    return createIcon(
+        `<div class="relative flex items-center justify-center">
+            <!-- Outer Ring -->
+            <div class="absolute w-5 h-5 bg-white rounded-full shadow-md z-10"></div>
+            <!-- Inner Dot -->
+            <div class="absolute w-3.5 h-3.5 ${colors.core} rounded-full z-20"></div>
+        </div>`,
+        [32, 32],
+        [16, 16]
+    );
+};
+
+// Black Circle with Briefcase (Destination/Pickup for Dashboard)
+const dashboardBriefcaseIcon = createIcon(
+    `<div class="relative flex items-center justify-center group">
+        <div class="w-8 h-8 bg-slate-900 rounded-full border-2 border-white shadow-xl flex items-center justify-center transform transition-transform group-hover:scale-110">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" class="w-4 h-4">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+        </div>
+        <div class="absolute -bottom-1 w-1.5 h-1.5 bg-slate-900 rounded-full border border-white"></div>
+    </div>`,
+    [36, 42],
+    [18, 36]
+);
+
+// Minimal Pickup Icon
+const minimalPickupIcon = createIcon(
+    `<div class="w-4 h-4 bg-emerald-500 rounded-full border-2 border-white shadow-[0_2px_4px_rgba(0,0,0,0.2)] ring-1 ring-emerald-500/20"></div>`,
+    [16, 16],
+    [8, 8]
+);
+
+// Minimal Dropoff Icon
+const minimalDropoffIcon = createIcon(
+    `<div class="w-4 h-4 bg-red-500 rounded-[3px] border-2 border-white shadow-[0_2px_4px_rgba(0,0,0,0.2)] ring-1 ring-red-500/20"></div>`,
+    [16, 16],
+    [8, 8]
+);
+
+// Live Trip Dot
+const liveTripDotIcon = (color: string, pulse: boolean = false) => createIcon(
+    `<div class="relative flex items-center justify-center w-4 h-4 transition-all duration-1000 ease-linear">
+        ${pulse ? `<span class="absolute inline-flex h-full w-full rounded-full ${color} opacity-40 animate-ping"></span>` : ''}
+        <div class="w-2.5 h-2.5 ${color} rounded-full border-2 border-white shadow-sm ring-1 ring-black/5"></div>
+    </div>`,
+    [16, 16],
+    [8, 8]
+);
+
+// Minimal Vehicle Icon
+const createVehicleIcon = (color: 'green' | 'grey') => {
+    const isGreen = color === 'green';
+    return new L.DivIcon({
+        html: `
+            <div class="relative w-8 h-8 flex items-center justify-center transition-all duration-700 ease-in-out">
+                <div class="relative z-10 drop-shadow-md transform -rotate-45">
+                    <svg viewBox="0 0 24 24" fill="${isGreen ? '#10b981' : '#94a3b8'}" stroke="white" stroke-width="1.5" class="w-6 h-6">
+                         <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                    </svg>
+                </div>
+            </div>
+        `,
+        className: 'bg-transparent',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -16]
+    });
+};
+
+const driverIconGreen = createVehicleIcon('green');
+
+// Named Location Icon with small font
+const namedLocationIcon = (name: string, type: 'pickup' | 'dropoff') => {
+    const colorClass = type === 'pickup' ? 'bg-emerald-500 ring-emerald-500/30' : 'bg-red-500 ring-red-500/30';
+    return new L.DivIcon({
+        html: `
+            <div class="flex items-center gap-2 transform -translate-x-[6px] -translate-y-1/2 group hover:z-[9999]">
+                <div class="w-3 h-3 ${colorClass} rounded-full border-[1.5px] border-white shadow-lg ring-2"></div>
+                <div class="bg-white/95 backdrop-blur-sm px-2 py-0.5 rounded-md shadow-md border border-slate-200/50">
+                    <span class="text-[9px] font-medium text-slate-900 whitespace-nowrap leading-none block">${name}</span>
+                </div>
+            </div>
+        `,
+        className: 'bg-transparent',
+        iconSize: [200, 20],
+        iconAnchor: [6, 10],
+        popupAnchor: [0, -10]
+    });
+};
+
+// Minimal Stop Icon
+const minimalStopIcon = createIcon(
+    `<div class="w-2.5 h-2.5 bg-slate-400 rounded-full border-2 border-white shadow-sm"></div>`,
+    [10, 10],
+    [5, 5]
+);
+
+// --- Components ---
+
+const MapResizer: React.FC = () => {
+    const map = useMap();
+    useEffect(() => {
+        const resizeObserver = new ResizeObserver(() => {
+            map.invalidateSize();
+        });
+
+        const container = map.getContainer();
+        if (container) {
+            resizeObserver.observe(container);
+        }
+
+        map.invalidateSize();
+
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [map]);
+    return null;
+};
+
+const MapUpdater: React.FC<{ center: [number, number], zoom: number }> = ({ center, zoom }) => {
+    const map = useMap();
+    const lastPosRef = useRef<[number, number] | null>(null);
+
+    useEffect(() => {
+        const isValid = (n: any) => typeof n === 'number' && !isNaN(n) && Number.isFinite(n);
+
+        if (!center || !Array.isArray(center) || center.length < 2) {
+            return;
+        }
+
+        const [lat, lng] = center;
+
+        if (!isValid(lat) || !isValid(lng) || !isValid(zoom)) {
+            console.warn("[MapUpdater] Invalid coordinates received:", { lat, lng, zoom });
+            return;
+        }
+
+        const lastPos = lastPosRef.current;
+        const isSmallMove = lastPos &&
+            Math.abs(lastPos[0] - lat) < 0.0002 &&
+            Math.abs(lastPos[1] - lng) < 0.0002;
+
+        try {
+            if (isSmallMove) {
+                map.panTo([lat, lng], { animate: true, duration: 0.8 });
+            } else {
+                map.flyTo([lat, lng], zoom, { duration: 1.5, easeLinearity: 0.25 });
+            }
+            lastPosRef.current = [lat, lng];
+        } catch (e) {
+            console.error("MapUpdater Error:", e);
+        }
+    }, [center, zoom, map]);
+
+    return null;
+};
+
+// Component to fit map to route bounds
+const BoundsFitter: React.FC<{
+    pickup?: { lat: number; lng: number } | null;
+    dropoff?: { lat: number; lng: number } | null;
+    stops?: { lat: number; lng: number }[];
+    driverLocation?: { lat: number; lng: number } | null;
+    routeStatus: string;
+}> = ({ pickup, dropoff, stops = [], driverLocation, routeStatus }) => {
+    const map = useMap();
+    useEffect(() => {
+        if (!map) return;
+
+        let points: L.LatLngExpression[] = [];
+
+        if (['preview', 'fare_confirm', 'history'].includes(routeStatus)) {
+            if (pickup) points.push([pickup.lat, pickup.lng]);
+            if (dropoff) points.push([dropoff.lat, dropoff.lng]);
+            stops.forEach(s => points.push([s.lat, s.lng]));
+        }
+        else if (['driver_accepted', 'driver_en_route', 'driver_found', 'assigned', 'arriving', 'request'].includes(routeStatus)) {
+            if (driverLocation) points.push([driverLocation.lat, driverLocation.lng]);
+            if (pickup) points.push([pickup.lat, pickup.lng]);
+            if (dropoff) points.push([dropoff.lat, dropoff.lng]);
+        }
+        else if (['ride_in_progress', 'in_progress'].includes(routeStatus)) {
+            if (driverLocation) points.push([driverLocation.lat, driverLocation.lng]);
+            if (dropoff) points.push([dropoff.lat, dropoff.lng]);
+            stops.forEach(s => points.push([s.lat, s.lng]));
+        }
+
+        if (points.length < 2) {
+            if (['arrived_dest', 'payment_pending', 'completed'].includes(routeStatus) && dropoff) {
+                const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+                if (isValid(dropoff.lat) && isValid(dropoff.lng)) {
+                    map.flyTo([dropoff.lat, dropoff.lng], 18, { animate: true, duration: 1.5 });
+                }
+            }
+            return;
+        }
+
+        try {
+            const bounds = L.latLngBounds(points);
+            map.fitBounds(bounds, {
+                padding: [40, 40],
+                maxZoom: 18,
+                animate: true,
+                duration: 1.5
+            });
+        } catch (e) {
+            console.error("BoundsFitter Error:", e);
+        }
+    }, [map, routeStatus,
+        pickup?.lat, pickup?.lng,
+        dropoff?.lat, dropoff?.lng,
+        driverLocation?.lat, driverLocation?.lng,
+        stops.length
+    ]);
+
+    return null;
+};
+
+// Routing Machine Component
+const RoutingMachine: React.FC<{
+    waypoints: { lat: number; lng: number }[];
+    color: string;
+    weight?: number;
+    opacity?: number;
+}> = ({ waypoints, color, weight = 3, opacity = 1 }) => {
+    const map = useMap();
+    const routingControlRef = useRef<any>(null);
+
+    const stringifiedWaypoints = JSON.stringify(waypoints);
+
+    useEffect(() => {
+        if (!map) return;
+
+        const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+        const validWaypoints = waypoints.filter(p => p && isValid(p.lat) && isValid(p.lng));
+
+        if (validWaypoints.length < 2) return;
+
+        const leafletWaypoints = validWaypoints.map(p => L.latLng(p.lat, p.lng));
+
+        // @ts-ignore
+        const control = L.Routing.control({
+            waypoints: leafletWaypoints,
+            // @ts-ignore
+            router: L.Routing.osrmv1({
+                serviceUrl: 'https://router.project-osrm.org/route/v1',
+                profile: 'driving',
+                routingOptions: {
+                    alternatives: false,
+                    steps: false
+                }
+            }),
+            lineOptions: {
+                styles: [
+                    { color: color, opacity: opacity, weight: weight, className: 'animate-in fade-in duration-700' }
+                ],
+                extendToWaypoints: true,
+                missingRouteTolerance: 10
+            },
+            show: false,
+            addWaypoints: false,
+            routeWhileDragging: false,
+            fitSelectedRoutes: false,
+            showAlternatives: false,
+            // @ts-ignore
+            createMarker: () => null
+        });
+
+        // @ts-ignore
+        const originalClearLines = control._clearLines;
+        // @ts-ignore
+        control._clearLines = function () {
+            // @ts-ignore
+            if (!this._map) return;
+            // @ts-ignore
+            originalClearLines.call(this);
+        };
+
+        control.addTo(map);
+
+        const container = control.getContainer();
+        if (container) {
+            container.style.display = 'none';
+        }
+
+        routingControlRef.current = control;
+
+        return () => {
+            if (map && routingControlRef.current) {
+                try {
+                    map.removeControl(routingControlRef.current);
+                } catch (e) {
+                    // Ignore cleanup errors
+                }
+                routingControlRef.current = null;
+            }
+        };
+    }, [map]);
+
+    useEffect(() => {
+        if (!routingControlRef.current || !waypoints || waypoints.length < 2) return;
+        if (!map || !map.getContainer()) return;
+
+        try {
+            // @ts-ignore
+            if (routingControlRef.current._map) {
+                const isValid = (n: any) => typeof n === 'number' && Number.isFinite(n);
+                const validWaypoints = waypoints.filter(p => p && isValid(p.lat) && isValid(p.lng));
+
+                if (validWaypoints.length < 2) return;
+
+                const leafletWaypoints = validWaypoints.map(p => L.latLng(p.lat, p.lng));
+                routingControlRef.current.setWaypoints(leafletWaypoints);
+            }
+        } catch (e) {
+            console.error("Error updating waypoints:", e);
+        }
+
+    }, [stringifiedWaypoints, map]);
+
+    return null;
+};
+
+export type MapRouteStatus =
+    | 'idle' | 'location_input'
+    | 'preview'
+    | 'fare_confirm'
+    | 'finding'
+    | 'request_sent'
+    | 'driver_accepted'
+    | 'driver_en_route'
+    | 'driver_arrived'
+    | 'ride_in_progress'
+    | 'arrived_dest'
+    | 'payment_pending'
+    | 'completed'
+    | 'incoming_request'
+    | 'searching' | 'driver_found' | 'assigned' | 'arriving' | 'arrived' | 'in_progress' | 'history';
+
+interface DriverInteractiveMapProps {
+    center: [number, number];
+    zoom: number;
+    pickup?: { lat: number; lng: number; name?: string } | null;
+    dropoff?: { lat: number; lng: number; name?: string } | null;
+    stops?: { lat: number; lng: number; name?: string }[];
+    driverLocation?: { lat: number; lng: number; name?: string } | null;
+    routeStatus?: MapRouteStatus;
+    accuracy?: number | null;
+}
+
+const DriverInteractiveMap: React.FC<DriverInteractiveMapProps> = ({
+    center,
+    zoom,
+    pickup,
+    dropoff,
+    stops = [],
+    driverLocation,
+    routeStatus = 'idle',
+    accuracy
+}) => {
+    const isDriverVisible = ['driver_accepted', 'driver_en_route', 'driver_arrived', 'ride_in_progress', 'driver_found', 'assigned', 'arriving', 'arrived', 'in_progress', 'arrived_dest', 'payment_pending', 'incoming_request'].includes(routeStatus);
+    const isDashboard = routeStatus !== 'history';
+
+    const blinkingIcon = useMemo(() => createBlinkingLocationIcon(isDashboard), [isDashboard]);
+    const dashboardUserLocation = useMemo(() => getDashboardUserLocationIcon(), []);
+    const dashboardBriefcase = useMemo(() => dashboardBriefcaseIcon, []);
+    const greenDot = useMemo(() => liveTripDotIcon('bg-emerald-500'), []);
+
+    // Route Endpoints & Waypoints
+    let routeWaypoints: { lat: number; lng: number }[] | null = null;
+    let secondaryRouteWaypoints: { lat: number; lng: number }[] | null = null;
+
+    if (['preview', 'fare_confirm', 'finding', 'history'].includes(routeStatus) && pickup && dropoff) {
+        routeWaypoints = [pickup, ...stops, dropoff];
+    } else if (['driver_accepted', 'driver_en_route', 'driver_found', 'assigned', 'arriving', 'request'].includes(routeStatus) && driverLocation && pickup) {
+        routeWaypoints = [driverLocation, pickup];
+
+        if (dropoff) {
+            secondaryRouteWaypoints = [pickup, dropoff];
+        }
+    } else if (['ride_in_progress', 'in_progress'].includes(routeStatus)) {
+        const startPoint = driverLocation || pickup;
+        if (startPoint && dropoff) {
+            routeWaypoints = [startPoint, ...stops, dropoff];
+        }
+    }
+
+    // Soft Green Map Style with Labels
+    const DRIVER_MAP_STYLE = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+
+    return (
+        <MapContainer
+            center={center}
+            zoom={zoom}
+            style={{ height: '100%', width: '100%', background: '#d1fae5' }}
+            zoomControl={false}
+            attributionControl={false}
+            className="z-0"
+        >
+            <MapResizer />
+            {!['preview', 'fare_confirm', 'finding', 'history'].includes(routeStatus) && (
+                <MapUpdater center={center} zoom={zoom} />
+            )}
+            <BoundsFitter pickup={pickup} dropoff={dropoff} stops={stops} routeStatus={routeStatus} driverLocation={driverLocation} />
+
+            <TileLayer
+                url={DRIVER_MAP_STYLE}
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            />
+
+            {/* Active Driver */}
+            {driverLocation && (
+                <Marker
+                    position={[driverLocation.lat, driverLocation.lng]}
+                    icon={isDashboard ? dashboardUserLocation : blinkingIcon}
+                    zIndexOffset={1000}
+                />
+            )}
+
+            {/* Active Route */}
+            {routeWaypoints && routeWaypoints.length >= 2 && !['incoming_request'].includes(routeStatus) && (['preview', 'fare_confirm', 'finding'].includes(routeStatus) || isDriverVisible) && (
+                <RoutingMachine
+                    waypoints={routeWaypoints}
+                    color="#15803d"
+                    weight={4}
+                    opacity={1}
+                />
+            )}
+
+            {/* Secondary Route */}
+            {secondaryRouteWaypoints && secondaryRouteWaypoints.length >= 2 && (
+                <RoutingMachine
+                    waypoints={secondaryRouteWaypoints}
+                    color="#16a34a"
+                    weight={3}
+                    opacity={0.8}
+                />
+            )}
+
+            {/* Direct Line */}
+            {driverLocation && (pickup || dropoff) && (
+                <Polyline
+                    positions={[
+                        [driverLocation.lat, driverLocation.lng],
+                        (pickup && ['driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving'].includes(routeStatus))
+                            ? [pickup.lat, pickup.lng]
+                            : (dropoff ? [dropoff.lat, dropoff.lng] : [driverLocation.lat, driverLocation.lng])
+                    ]}
+                    pathOptions={{
+                        color: '#64748b',
+                        weight: 2,
+                        opacity: 0.8,
+                        dashArray: '1, 4'
+                    }}
+                />
+            )}
+
+            {/* Pickup Marker */}
+            {pickup && (routeStatus !== 'ride_in_progress' && routeStatus !== 'in_progress') && (
+                <Marker
+                    position={[pickup.lat, pickup.lng]}
+                    icon={
+                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request'].includes(routeStatus)
+                            ? namedLocationIcon(pickup.name || 'Pickup', 'pickup')
+                            : (isDashboard
+                                ? (routeStatus === 'finding' ? blinkingIcon : minimalPickupIcon)
+                                : createBlinkingLocationIcon(false))
+                    }
+                    zIndexOffset={900}
+                >
+                </Marker>
+            )}
+
+            {/* Stop Markers */}
+            {stops.map((stop, i) => (
+                <Marker key={`stop-${i}`} position={[stop.lat, stop.lng]} icon={minimalStopIcon}>
+                    <Tooltip direction="top" offset={[0, -5]} className="!bg-transparent !border-0 !shadow-none !text-slate-500 text-[9px] font-medium !p-0 font-sans backdrop-blur-none">
+                        {stop.name || `Stop ${i + 1}`}
+                    </Tooltip>
+                </Marker>
+            ))}
+
+            {/* Dropoff Marker */}
+            {dropoff && (
+                <Marker
+                    position={[dropoff.lat, dropoff.lng]}
+                    icon={
+                        ['preview', 'fare_confirm', 'finding', 'driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'incoming_request'].includes(routeStatus)
+                            ? namedLocationIcon(dropoff.name || 'Dropoff', 'dropoff')
+                            : (isDashboard ? dashboardBriefcase : minimalDropoffIcon)
+                    }
+                    zIndexOffset={900}
+                >
+                </Marker>
+            )}
+
+        </MapContainer>
+    );
+};
+
+export default DriverInteractiveMap;
