@@ -46,6 +46,9 @@ export interface ITrip extends Document {
     cancellationReason?: string;
     cancellationPenalty?: number;
     cancelledAt?: Date;
+    acceptedAt?: Date;
+
+    // Ratings
     rating?: number;
     review?: string;
     riderRating?: number;
@@ -83,13 +86,7 @@ const LocationSchema = new Schema({
 const TripSchema = new Schema<ITrip>({
     rider: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     driver: { type: Schema.Types.ObjectId, ref: 'User' },
-    driverInfo: {
-        name: String,
-        vehicle: { type: Schema.Types.Mixed },
-        phone: { type: String },
-        rating: { type: Number },
-        image: { type: String }
-    },
+    driverInfo: { type: Schema.Types.Mixed },
     pickup: { type: LocationSchema, required: true },
     dropoff: { type: LocationSchema, required: true },
     stops: [LocationSchema],
@@ -159,7 +156,8 @@ const TripSchema = new Schema<ITrip>({
     }],
 
     startedAt: { type: Date },
-    completedAt: { type: Date }
+    completedAt: { type: Date },
+    acceptedAt: { type: Date }
 }, {
     timestamps: true
 });

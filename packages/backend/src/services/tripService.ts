@@ -305,47 +305,86 @@ class TripService {
             throw new Error('Ride no longer available for acceptance');
         }
 
-        // --- ATTEMPT SAVE DRIVER INFO ---
+        // --- FETCH FULL DRIVER DETAILS FIRST ---
+        let fullDriverInfo = { ...driverInfo }; // Start with location
+        try {
+            const driverUser = await User.findById(driverId);
+            const driverProfile = await import('../models/DriverProfile').then(m => m.default.findOne({ userId: driverId }));
+            const vehicle = await Vehicle.findOne({ driverId: driverId, isActive: true });
+
+            if (driverUser) {
+                fullDriverInfo.name = driverUser.name;
+                fullDriverInfo.phone = driverUser.phone;
+                fullDriverInfo.profileImage = driverProfile?.profileImage;
+                fullDriverInfo.rating = driverProfile?.rating || 5.0;
+                fullDriverInfo.tripsCount = driverProfile?.totalTrips || 0;
+
+                if (vehicle) {
+                    fullDriverInfo.vehicle = {
+                        model: vehicle.modelName || (vehicle as any).vehicleModel,
+                        number: vehicle.registrationNumber || (vehicle as any).plateNumber,
+                        color: vehicle.color || 'White',
+                        type: vehicle.type
+                    };
+                }
+            }
+        } catch (loaderErr) {
+            console.error("Failed to load full driver details", loaderErr);
+        }
+
+        // --- ATTEMPT SAVE TRIP ---
         ride.driver = new mongoose.Types.ObjectId(driverId);
-        ride.driverInfo = driverInfo;
+        ride.driverInfo = fullDriverInfo;
+        ride.status = 'DRIVER_ACCEPTED';
+        ride.acceptedAt = new Date();
 
         try {
-            console.log('[TripService] Persisting DriverInfo to Trip document...');
+            console.log('[TripService] Persisting DriverInfo (Full) to Trip document...');
             await ride.save();
         } catch (saveErr: any) {
             console.error('[TripService] CRITICAL: Failed to save driverInfo to Trip:', saveErr.message);
-            if (saveErr.errors) {
-                console.error('[TripService] Validation Errors:', JSON.stringify(saveErr.errors, null, 2));
-            }
             throw new Error(`Technical error assigning driver: ${saveErr.message}`);
         }
 
         // Update driver's state
         await User.findByIdAndUpdate(driverId, { currentRideId: rideId });
 
-        // Transition Status
-        const { RideStateMachine } = await import('./rideStateMachine');
-        const updatedRide = await RideStateMachine.transition(rideId, 'DRIVER_ACCEPTED', {
-            driverId,
-            driverInfo,
-            acceptedAt: new Date()
-        });
-
+        // EMIT EVENTS MANUALLY TO ENSURE FLOW
         if (this.io) {
-            const data = { ride: updatedRide.toObject(), driver: driverInfo, otp: updatedRide.otp };
+            // 1. Notify Room (Rider) - DRIVER_ACCEPTED
+            const data = { ride: ride.toObject(), driver: fullDriverInfo, otp: ride.otp };
+            console.log(`[TripService] Emitting DRIVER_ACCEPTED to room ride-${rideId}`);
+
             this.io.to(`ride-${rideId}`).emit('DRIVER_ACCEPTED', data);
 
+            // 2. Notify Driver Specific - REQUEST_ACCEPTED
             const session = this.activeDrivers.get(driverId);
-            if (session) this.io.to(session.socketId).emit('REQUEST_ACCEPTED', updatedRide);
+            if (session) {
+                this.io.to(session.socketId).emit('REQUEST_ACCEPTED', ride);
+            }
 
-            // Broadcast 'TAKEN' to others
+            // 3. Broadcast 'TAKEN' to others
             this.activeDrivers.forEach((s, id) => {
                 if (id !== driverId) this.io!.to(s.socketId).emit('RIDE_TAKEN', { rideId });
             });
+
+            // 4. Trigger Next State Immediately - DRIVER_ON_THE_WAY
+            // This ensures Rider Dashboard moves to 'DRIVER_ON_THE_WAY' / 'DRIVER_ACCEPTED' view
+            setTimeout(async () => {
+                try {
+                    const { RideStateMachine } = await import('./rideStateMachine');
+                    await RideStateMachine.transition(rideId, 'DRIVER_ON_THE_WAY', {
+                        lat: driverInfo.location?.lat,
+                        lng: driverInfo.location?.lng
+                    });
+                } catch (e) {
+                    console.error("Auto transition to ON_THE_WAY failed", e);
+                }
+            }, 500);
         }
 
         console.log('[TripService] ===== RIDE ACCEPTANCE COMPLETE =====');
-        return updatedRide;
+        return ride;
     }
 
     async driverArrived(rideId: string, driverId: string): Promise<ITrip> {

@@ -4,7 +4,8 @@ import { OnboardingStatusCard } from '@/components/rider/dashboard/OnboardingSta
 import { MapContainer } from '@/components/map/MapContainer';
 import { TopPlaces } from '@/components/rider/home/TopPlaces';
 import { TopServices } from '@/components/rider/home/TopServices';
-import { DesktopBookingFlow, DesktopSearching, DesktopDriverMatched, DesktopDriverArrived, DesktopRideInProgress, DesktopPayment, DesktopPaymentWaiting, DesktopRating } from '@/components/rider/home/DesktopComponents';
+import { DesktopBookingFlow, DesktopSearching, DesktopDriverArrived, DesktopRideInProgress, DesktopPayment, DesktopPaymentWaiting, DesktopRating } from '@/components/rider/home/DesktopComponents';
+import { RiderDriverAssigned } from '@/components/rider/booking/RiderDriverAssigned';
 import { ChatPanel } from '@/components/rider/booking/ChatPanel';
 import { CallChoiceModal } from '@/components/rider/booking/CallChoiceModal';
 import { MobileHome } from '@/components/rider/mobile/MobileHome';
@@ -558,25 +559,40 @@ export default function RiderDashboard() {
                                         }}
                                         onRetry={() => {
                                             if (bookingData?._id) {
-                                                api.post('/trips/' + bookingData._id + '/retry').catch(console.error);
+                                                api.post('/trips/' + bookingData._id + '/retry', {}).catch(console.error);
                                             }
                                         }}
                                         onRebook={() => {
                                             if (bookingData?._id) {
-                                                api.post('/trips/' + bookingData._id + '/rebook').catch(console.error);
+                                                api.post('/trips/' + bookingData._id + '/rebook', {}).catch(console.error);
                                             }
                                         }}
                                     />
                                 )}
 
-                                {(view === 'DRIVER_ACCEPTED' || view === 'DRIVER_ON_THE_WAY' || view === 'DRIVER_EN_ROUTE_TO_PICKUP' || view === 'chat') && assignedDriver && (
-                                    <DesktopDriverMatched
-                                        driver={assignedDriver}
-                                        pickup={bookingData?.pickup?.address || bookingData?.pickup?.name || 'Pickup'}
-                                        dropoff={bookingData?.dropoff?.address || bookingData?.dropoff?.name || 'Dropoff'}
+                                {(view === 'DRIVER_ACCEPTED' || view === 'DRIVER_ON_THE_WAY' || view === 'DRIVER_EN_ROUTE_TO_PICKUP') && assignedDriver && (
+                                    <RiderDriverAssigned
+                                        driver={{
+                                            name: assignedDriver.name,
+                                            image: assignedDriver.profileImage,
+                                            rating: assignedDriver.rating,
+                                            tripsCount: assignedDriver.tripsCount,
+                                            phone: assignedDriver.phone,
+                                            vehicle: {
+                                                model: assignedDriver.vehicle?.model,
+                                                number: assignedDriver.vehicle?.number,
+                                                color: assignedDriver.vehicle?.color,
+                                                type: assignedDriver.vehicle?.type
+                                            }
+                                        }}
                                         otp={otp}
                                         eta={assignedDriver?.eta || '5 mins'}
-                                        onCall={() => console.log('Call handled by component overlay')}
+                                        distance={assignedDriver?.distance || '2.4 km'}
+                                        pickup={bookingData?.pickup?.address || bookingData?.pickup?.name || 'Pickup'}
+                                        dropoff={bookingData?.dropoff?.address || bookingData?.dropoff?.name || 'Dropoff'}
+                                        fare={bookingData?.fare || 0}
+                                        rideDistance={bookingData?.distance}
+                                        onCall={() => setIsCallModalOpen(true)}
                                         onMessage={() => setView('chat')}
                                         onCancel={(reason: string) => {
                                             api.post('/trips/' + bookingData?._id + '/cancel', { reason }).catch(console.error);
@@ -584,6 +600,15 @@ export default function RiderDashboard() {
                                             setAssignedDriver(null);
                                             setView('IDLE');
                                         }}
+                                        onShare={() => { /* Implement share logic if needed at parent level */ }}
+                                    />
+                                )}
+
+                                {view === 'chat' && assignedDriver && (
+                                    <ChatPanel
+                                        driver={assignedDriver}
+                                        onBack={() => setView('DRIVER_ACCEPTED')}
+                                        onCall={() => setIsCallModalOpen(true)}
                                     />
                                 )}
 
@@ -591,7 +616,7 @@ export default function RiderDashboard() {
                                     <DesktopDriverArrived
                                         driver={assignedDriver}
                                         otp={otp}
-                                        onCall={() => console.log('Call handled by component overlay')}
+                                        onCall={() => setIsCallModalOpen(true)}
                                         onMessage={() => setView('chat')}
                                         onCancel={(reason: string) => {
                                             api.post('/trips/' + bookingData?._id + '/cancel', { reason }).catch(console.error);

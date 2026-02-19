@@ -9,6 +9,7 @@ export interface IDriverProfile extends Document {
     transmissionExpertise: 'manual' | 'automatic' | 'both';
     rating: number;
     totalRatings: number; // To calculate average
+    totalTrips?: number;
     isOnline: boolean;
     documents: mongoose.Types.ObjectId[]; // Ref to Document collection
     bankDetails?: {
@@ -71,6 +72,10 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
         type: Boolean,
         default: false,
         index: true
+    },
+    totalTrips: {
+        type: Number,
+        default: 0
     },
     documents: [{
         type: Schema.Types.ObjectId,
