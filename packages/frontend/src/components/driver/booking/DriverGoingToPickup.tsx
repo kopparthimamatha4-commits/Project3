@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, MessageCircle, Phone, Navigation, Star, MapPin } from 'lucide-react';
+import { User, MessageCircle, Phone, Navigation, Star, MapPin, X } from 'lucide-react';
 
 interface RiderInfo {
     id: string;
@@ -21,6 +21,7 @@ interface VehicleInfo {
     model?: string;
     number?: string;
     color?: string;
+    image?: string;
 }
 
 interface DriverGoingToPickupProps {
@@ -35,13 +36,15 @@ interface DriverGoingToPickupProps {
     onArrived: () => void;
     onCall: () => void;
     onMessage: () => void;
+    onCancel: () => void;
 }
 
 export const DriverGoingToPickup: React.FC<DriverGoingToPickupProps> = ({
     ride,
     onArrived,
     onCall,
-    onMessage
+    onMessage,
+    onCancel
 }) => {
     const [riderImgError, setRiderImgError] = useState(false);
     const eta = "6 mins";
@@ -88,7 +91,14 @@ export const DriverGoingToPickup: React.FC<DriverGoingToPickupProps> = ({
                             )}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h2 className="text-[15px] font-medium text-slate-900 leading-tight mb-0.5">{ride.rider.name}</h2>
+                            <div className="flex items-center justify-between">
+                                <h2 className="text-[15px] font-medium text-slate-900 leading-tight mb-0.5">{ride.rider.name}</h2>
+                                {ride.pickup.distanceFromDriver && (
+                                    <p className="text-[11px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                                        {ride.pickup.distanceFromDriver} away
+                                    </p>
+                                )}
+                            </div>
                             <div className="flex items-center gap-1">
                                 <Star size={11} className="text-amber-500 fill-amber-500" />
                                 <span className="text-[12px] text-amber-500 font-medium">{(ride.rider.rating || 5.0).toFixed(1)}</span>
@@ -96,26 +106,35 @@ export const DriverGoingToPickup: React.FC<DriverGoingToPickupProps> = ({
                         </div>
                     </div>
 
-                    <div className="bg-slate-50 rounded-lg px-3 py-2.5 flex items-center justify-between border border-slate-100/50 shrink-0">
-                        <div className="flex flex-col gap-0.5 min-w-0 flex-1 mr-4">
-                            <span className="text-[10px] text-slate-400 font-normal uppercase tracking-wider">Vehicle</span>
-                            <div className="flex items-center gap-2 text-[13px] text-slate-900 font-medium whitespace-nowrap overflow-hidden text-ellipsis">
-                                <span className="capitalize shrink-0">{ride.vehicle?.model || 'Sedan'}</span>
-                                <span className="text-slate-300 shrink-0">|</span>
-                                <span className="uppercase whitespace-nowrap">{ride.vehicle?.number || 'TS09AB1234'}</span>
-                            </div>
+                    <div className="bg-slate-50 rounded-lg px-3 py-2.5 flex items-center gap-3 border border-slate-100/50 shrink-0">
+                        {/* Vehicle Image */}
+                        <div className="w-10 h-10 rounded-full bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+                            {ride.vehicle?.image ? (
+                                <img src={resolveUrl(ride.vehicle.image) || ''} alt="Vehicle" className="w-full h-full object-cover" />
+                            ) : (
+                                <Navigation size={20} className="text-slate-300 rotate-45" />
+                            )}
                         </div>
-                        <div className="flex flex-col items-end gap-0.5 shrink-0">
-                            <div className="w-3.5 h-3.5 rounded-full border border-white shadow-sm" style={{ backgroundColor: (ride.vehicle?.color || 'silver').toLowerCase() }}></div>
-                            <span className="text-[10px] text-slate-400 font-normal capitalize">{ride.vehicle?.color || 'Silver'}</span>
+
+                        <div className="flex-1 flex items-center justify-between min-w-0">
+                            <div className="flex flex-col gap-0.5 min-w-0">
+                                <span className="text-[10px] text-slate-400 font-normal tracking-wider uppercase">Vehicle</span>
+                                <div className="flex items-center gap-2 text-[13px] text-slate-900 font-medium truncate">
+                                    <span className="capitalize">{ride.vehicle?.model || 'Standard'}</span>
+                                    <span className="text-slate-300">|</span>
+                                    <span className="uppercase text-slate-600 text-[12px]">{ride.vehicle?.number || 'TS00XX0000'}</span>
+                                </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-0.5 shrink-0">
+                                <div className="w-3 h-3 rounded-full border border-white shadow-sm" style={{ backgroundColor: (ride.vehicle?.color || 'Silver').toLowerCase() }}></div>
+                                <span className="text-[10px] text-slate-400 font-normal capitalize">{ride.vehicle?.color || 'Silver'}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Route Section */}
-                <div className="flex flex-col gap-4 relative py-1 shrink-0 justify-center flex-1">
-                    <div className="absolute left-[6px] top-[10px] bottom-[10px] w-[1px] border-l border-dashed border-slate-300"></div>
-
+                <div className="flex flex-col gap-2 relative py-1 shrink-0 justify-center flex-1">
                     <div className="flex item-start gap-3 relative z-10">
                         <div className="w-3.5 h-3.5 rounded-full bg-white border-[3px] border-emerald-500 shrink-0 mt-0.5 shadow-sm"></div>
                         <div className="flex-1 min-w-0">
@@ -123,9 +142,6 @@ export const DriverGoingToPickup: React.FC<DriverGoingToPickupProps> = ({
                             <p className="text-[13px] text-slate-900 font-medium leading-tight truncate">
                                 {ride.pickup.name || ride.pickup.address}
                             </p>
-                            {ride.pickup.distanceFromDriver && (
-                                <p className="text-[11px] text-emerald-600 font-medium">{ride.pickup.distanceFromDriver} away</p>
-                            )}
                         </div>
                     </div>
 
@@ -168,6 +184,13 @@ export const DriverGoingToPickup: React.FC<DriverGoingToPickupProps> = ({
                         className="w-12 h-11 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors"
                     >
                         <MessageCircle size={18} />
+                    </button>
+
+                    <button
+                        onClick={onCancel}
+                        className="w-12 h-11 rounded-xl border border-red-200 bg-red-50 flex items-center justify-center text-red-600 hover:bg-red-100 transition-colors"
+                    >
+                        <X size={18} />
                     </button>
 
                     <button

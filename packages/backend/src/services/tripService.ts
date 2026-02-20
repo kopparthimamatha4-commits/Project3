@@ -248,7 +248,8 @@ class TripService {
                 lng: populatedRide.pickup.lng,
                 name: populatedRide.pickup.name,
                 address: populatedRide.pickup.address,
-                distanceFromDriver: 'Nearby'
+                distanceFromDriver: 'Nearby',
+                riderProfileImage: riderProfile?.profileImage // Added for fallback
             },
             dropoff: {
                 lat: populatedRide.dropoff.lat,
@@ -324,12 +325,59 @@ class TripService {
                         model: vehicle.modelName || (vehicle as any).vehicleModel,
                         number: vehicle.registrationNumber || (vehicle as any).plateNumber,
                         color: vehicle.color || 'White',
-                        type: vehicle.type
+                        type: vehicle.type,
+                        image: vehicle.image || ""
                     };
+
+                    // Fallback for image from documents if directly missing
+                    if (!fullDriverInfo.vehicle.image && (vehicle as any).documents) {
+                        const imgDoc = (vehicle as any).documents.find((d: any) =>
+                            d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                        );
+                        if (imgDoc) fullDriverInfo.vehicle.image = imgDoc.url;
+                    }
+                }
+
+                // --- PRIORITY: If trip has vehicleId (Rider's Car) ---
+                if (ride.vehicleId) {
+                    try {
+                        const riderVehicle = await Vehicle.findById(ride.vehicleId).populate('documents');
+                        if (riderVehicle) {
+                            console.log(`[TripService] Overriding with Rider's vehicle data for trip ${rideId}`);
+                            let vImg = (riderVehicle as any).image;
+                            if (!vImg && (riderVehicle as any).documents) {
+                                const d = (riderVehicle as any).documents.find((doc: any) =>
+                                    doc && doc.url && (doc.type === 'OTHER' || doc.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                                );
+                                if (d) vImg = d.url;
+                            }
+
+                            fullDriverInfo.vehicle = {
+                                model: (riderVehicle as any).modelName || (riderVehicle as any).vehicleModel,
+                                number: (riderVehicle as any).registrationNumber || (riderVehicle as any).plateNumber,
+                                color: riderVehicle.color || 'White',
+                                type: riderVehicle.type,
+                                image: vImg || ""
+                            };
+                        }
+                    } catch (vehErr) {
+                        console.error("Error fetching rider vehicle", vehErr);
+                    }
                 }
             }
         } catch (loaderErr) {
             console.error("Failed to load full driver details", loaderErr);
+        }
+
+        // --- FETCH RIDER PROFILE FOR IMAGE ---
+        try {
+            const riderProfile = await RiderProfile.findOne({ userId: ride.rider._id });
+            if (riderProfile && riderProfile.profileImage) {
+                // If the User model doesn't have it (or even if it does), ensure the one from RiderProfile is available
+                (ride.rider as any).profileImage = riderProfile.profileImage;
+            }
+        } catch (rpErr) {
+            console.error("Failed to fetch rider profile image", rpErr);
         }
 
         // --- ATTEMPT SAVE TRIP ---

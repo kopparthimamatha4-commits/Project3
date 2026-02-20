@@ -22,6 +22,16 @@ const PremiumRoutePreview = dynamic(() => import('./PremiumRoutePreview'), {
     loading: () => <div className="w-full h-full bg-sky-50 animate-pulse" />
 });
 
+const DriverPickupMap = dynamic(() => import('./DriverPickupMap'), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
+});
+
+const RiderAssignedMap = dynamic(() => import('./RiderAssignedMap'), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-sky-50 animate-pulse" />
+});
+
 // Update MapContainerProps to pass through to InteractiveMap
 interface MapContainerProps {
     startLocation?: { lat: number; lng: number; name?: string };
@@ -74,6 +84,14 @@ export const MapContainer: React.FC<MapContainerProps> = ({
         pickup && isValid(pickup.lat) && isValid(pickup.lng) &&
         dropoff && isValid(dropoff.lat) && isValid(dropoff.lng);
 
+    // Use Post-Accept map for driver en-route to pickup or rider waiting for driver
+    const postAcceptStates = ['driver_accepted', 'driver_en_route', 'driver_arrived', 'arriving', 'assigned'];
+    const usePostAcceptMap =
+        postAcceptStates.includes(routeStatus || '') &&
+        pickup && isValid(pickup.lat) && isValid(pickup.lng) &&
+        dropoff && isValid(dropoff.lat) && isValid(dropoff.lng) &&
+        driverLocation && isValid(driverLocation.lat) && isValid(driverLocation.lng);
+
     return (
         <div className={className}>
             {usePremiumPreview ? (
@@ -82,6 +100,22 @@ export const MapContainer: React.FC<MapContainerProps> = ({
                     dropoff={dropoff!}
                     className="w-full h-full"
                 />
+            ) : usePostAcceptMap ? (
+                theme === 'driver' ? (
+                    <DriverPickupMap
+                        pickup={pickup!}
+                        dropoff={dropoff!}
+                        driverLocation={driverLocation!}
+                        className="w-full h-full"
+                    />
+                ) : (
+                    <RiderAssignedMap
+                        pickup={pickup!}
+                        dropoff={dropoff!}
+                        driverLocation={driverLocation!}
+                        className="w-full h-full"
+                    />
+                )
             ) : theme === 'rider' ? (
                 <RiderInteractiveMap
                     center={center}

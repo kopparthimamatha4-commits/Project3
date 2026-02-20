@@ -585,15 +585,16 @@ export default function DriverDashboard() {
                                     dropoff: ride.dropoff,
                                     fare: ride.fare,
                                     distance: ride.distance,
-                                    vehicle: {
-                                        model: ride.vehicle?.model || 'Sedan',
-                                        number: ride.vehicle?.number || 'TS 09 EQ 1234',
-                                        color: ride.vehicle?.color || 'Silver'
+                                    vehicle: ride.driverInfo?.vehicle || ride.vehicle || {
+                                        model: 'Standard',
+                                        number: 'TS00XX0000',
+                                        color: 'Silver'
                                     }
                                 }}
                                 onArrived={handleConfirmArrival}
                                 onCall={handleContact}
                                 onMessage={() => alert("Chat coming soon")}
+                                onCancel={handleCancelRide}
                             />
                         )}
 
