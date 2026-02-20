@@ -46,7 +46,7 @@ export default function DriverFound() {
             console.log('[Rider] Ride Started');
             setStatus('ride_in_progress');
             // Update trip data with start info if needed
-            if (data) setTrip(prev => ({ ...prev, ...data }));
+            if (data) setTrip((prev: any) => ({ ...prev, ...data }));
         });
 
         newSocket.on('RIDE_ARRIVED', (data: any) => {

@@ -25,7 +25,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({ children, allowedRoles }) 
                     driver: '/driver/dashboard',
                     admin: '/admin'
                 };
-                router.push(dashboardRoutes[user.role] || '/');
+                router.push(dashboardRoutes[user.role as keyof typeof dashboardRoutes] || '/');
             }
         }
     }, [user, loading, allowedRoles, router]);
