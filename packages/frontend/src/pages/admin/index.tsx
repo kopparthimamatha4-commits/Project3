@@ -975,9 +975,9 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Right Column: Recent Activity & Signups */}
-                    <div className="flex flex-col gap-6 lg:w-96">
+                    <div className="flex flex-col gap-6 h-full">
                         {/* 1. Live Fleet Status (Replaces Recent Registrations) */}
-                        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 flex flex-col h-[520px] transition-all duration-500 hover:border-emerald-200 dark:hover:border-emerald-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 group">
+                        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 flex flex-col h-[420px] transition-all duration-500 hover:border-emerald-200 dark:hover:border-emerald-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 group">
                             <div className="flex items-center justify-between mb-6">
                                 <div>
                                     <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Live Fleet</h3>
@@ -1053,7 +1053,7 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* 2. Recent Activity Card */}
-                        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 flex flex-col h-[520px] transition-all duration-500 hover:border-violet-200 dark:hover:border-violet-800 hover:bg-violet-50/50 dark:hover:bg-violet-900/10 group">
+                        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 flex flex-col h-[420px] transition-all duration-500 hover:border-violet-200 dark:hover:border-violet-800 hover:bg-violet-50/50 dark:hover:bg-violet-900/10 group">
                             <div className="flex items-center justify-between mb-8">
                                 <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">System Activity</h3>
                                 <button
