@@ -50,6 +50,10 @@ Design system and UI guidelines:
 
 1. **[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)** - Design system documentation
 
+1. **[ADMIN_PANEL.md](ADMIN_PANEL.md)** - Admin command center & management operations
+2. **[RIDER_APP.md](RIDER_APP.md)** - Rider experience, booking flow, and tracking
+3. **[DRIVER_APP.md](DRIVER_APP.md)** - Driver mission control, earnings, and operations
+
 ---
 
 ## 👥 Team & Collaboration
