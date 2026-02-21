@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/D--DRIVE-Ride%20Booking%20Platform-black?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xOC45MiA2LjAxQzE4LjcyIDUuNDIgMTguMTYgNSAxNy41IDVoLTExYy0uNjYgMC0xLjIxLjQyLTEuNDIgMS4wMUwzIDEydjhjMCAuNTUuNDUgMSAxIDFoMWMuNTUgMCAxLS40NSAxLTF2LTFoMTJ2MWMwIC41NS40NSAxIDEgMWgxYy41NSAwIDEtLjQ1IDEtMXYtOGwtMi4wOC01Ljk5ek02LjUgMTZjLS44MyAwLTEuNS0uNjctMS41LTEuNVM1LjY3IDEzIDYuNSAxM3MxLjUuNjcgMS41IDEuNVM3LjMzIDE2IDYuNSAxNnptMTEgMGMtLjgzIDAtMS41LS42Ny0xLjUtMS41UzE2LjY3IDEzIDE3LjUgMTNzMS41LjY3IDEuNSAxLjUtLjY3IDEuNS0xLjUgMS41ek01IDE2bDEtNWgxMmwxIDVINXoiLz48L3N2Zz4=" />
+<img src="https://img.shields.io/badge/D--DRIVE-Driver%20Booking%20Platform-black?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xOC45MiA2LjAxQzE4LjcyIDUuNDIgMTguMTYgNSAxNy41IDVoLTExYy0uNjYgMC0xLjIxLjQyLTEuNDIgMS4wMUwzIDEydjhjMCAuNTUuNDUgMSAxIDFoMWMuNTUgMCAxLS40NSAxLTF2LTFoMTJ2MWMwIC41NS40NSAxIDEgMWgxYy41NSAwIDEtLjQ1IDEtMXYtOGwtMi4wOC01Ljk5ek02LjUgMTZjLS44MyAwLTEuNS0uNjctMS41LTEuNVM1LjY3IDEzIDYuNSAxM3MxLjUuNjcgMS41IDEuNVM3LjMzIDE2IDYuNSAxNnptMTEgMGMtLjgzIDAtMS41LS42Ny0xLjUtMS41UzE2LjY3IDEzIDE3LjUgMTNzMS41LjY3IDEuNSAxLjUtLjY3IDEuNS0xLjUgMS41ek01IDE2bDEtNWgxMmwxIDVINXoiLz48L3N2Zz4=" />
 
 # 🚖 D-Drive
 
-### **Production-Grade Ride-Hailing Platform**
+### **Production-Grade Driver-Booking Platform**
 
 *A full-stack, real-time ride booking system built with Next.js, Node.js, MongoDB, and Socket.io*
 
@@ -48,7 +48,7 @@
 
 ## 🌟 Overview
 
-D-Drive is a **production-grade ride-hailing platform** built with a strict layered architecture. It consists of three client applications, a central Node.js backend, a MongoDB database, a Socket.io real-time engine, and a Redis caching/scaling layer.
+D-Drive is a **production-grade Driver-Booking platform** built with a strict layered architecture. It consists of three client applications, a central Node.js backend, a MongoDB database, a Socket.io real-time engine, and a Redis caching/scaling layer.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -109,7 +109,7 @@ npm / yarn / pnpm / bun
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/d-drive.git
+git clone https://github.com/DeepvibeDrive/DDrive.git
 cd d-drive
 
 # Install dependencies for all apps
