@@ -16,10 +16,10 @@ export const getDashboardData = async (req: Request, res: Response) => {
         const userId = getUserId(req);
         if (!userId) return res.status(401).json({ success: false, message: 'Unauthorized' });
 
-        const totalRides = await Trip.countDocuments({ rider: userId, status: 'completed' });
+        const totalRides = await Trip.countDocuments({ rider: userId, status: 'COMPLETED' });
 
         // Calculate total spent
-        const completedTrips = await Trip.find({ rider: userId, status: 'completed' }).select('fare distance');
+        const completedTrips = await Trip.find({ rider: userId, status: 'COMPLETED' }).select('fare distance');
         const totalSpent = completedTrips.reduce((sum, trip) => sum + (trip.fare || 0), 0);
         const totalDistance = completedTrips.reduce((sum, trip) => sum + (trip.distance || 0), 0);
 
@@ -29,7 +29,7 @@ export const getDashboardData = async (req: Request, res: Response) => {
         startOfMonth.setHours(0, 0, 0, 0);
         const thisMonthRides = await Trip.countDocuments({
             rider: userId,
-            status: 'completed',
+            status: 'COMPLETED',
             createdAt: { $gte: startOfMonth }
         });
 
@@ -122,7 +122,7 @@ export const getWalletBalance = async (req: Request, res: Response) => {
         // Calculate balance from transactions
         const transactions = await Transaction.find({ userId });
         const balance = transactions.reduce((acc, txn) => {
-            return txn.type === 'credit' ? acc + txn.amount : acc - txn.amount;
+            return txn.type === 'CREDIT' ? acc + txn.amount : acc - txn.amount;
         }, 0);
 
         res.json({ success: true, data: { balance, currency: 'INR' } });
@@ -152,11 +152,11 @@ export const addMoneyToWallet = async (req: Request, res: Response) => {
         await Transaction.create({
             userId,
             amount: Number(amount),
-            type: 'credit',
+            type: 'CREDIT',
             title: 'Wallet Top-up',
             description: 'Added money to wallet',
             method: 'online',
-            status: 'completed'
+            status: 'SUCCESS'
         });
 
         res.json({ success: true, message: 'Funds added' });
@@ -266,7 +266,7 @@ export const cancelRide = async (req: Request, res: Response) => {
         // In reality, check if logic allows cancellation
         await Trip.findOneAndUpdate(
             { _id: tripId, rider: userId },
-            { status: 'cancelled', cancelledBy: 'rider', cancelReason: reason || 'User requested' }
+            { status: 'CANCELLED', cancelledBy: 'rider', cancellationReason: reason || 'User requested' }
         );
 
         res.json({ success: true, message: 'Ride cancelled' });

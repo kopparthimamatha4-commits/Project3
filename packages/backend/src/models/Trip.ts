@@ -16,12 +16,14 @@ export interface ITrip extends mongoose.Document {
     lng: number;
     address: string;
     name?: string;
+    location?: { type: string, coordinates: number[] };
   };
   dropoff: {
     lat: number;
     lng: number;
     address: string;
     name?: string;
+    location?: { type: string, coordinates: number[] };
   };
   status: 'REQUESTED' | 'DRIVER_ACCEPTED' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED' | 'DRIVER_ON_THE_WAY' | 'DRIVER_ARRIVED' | 'ARRIVED_AT_DESTINATION' | 'PAYMENT_COMPLETED' | 'RIDE_STARTED' | 'RIDE_COMPLETED';
   otp: string;
@@ -48,7 +50,7 @@ export interface ITrip extends mongoose.Document {
   isPaid?: boolean;
   cancellationReason?: string;
   cancellationPenalty?: number;
-  cancelledBy?: 'rider' | 'driver' | 'system';
+  cancelledBy?: 'RIDER' | 'DRIVER' | 'SYSTEM';
   rejectedBy?: mongoose.Types.ObjectId[];
   idempotencyKey: string;
   isDeleted: boolean;
@@ -77,13 +79,21 @@ const TripSchema = new Schema<ITrip>({
     lat: { type: Number, required: true },
     lng: { type: Number, required: true },
     address: { type: String, required: true },
-    name: { type: String }
+    name: { type: String },
+    location: {
+      type: { type: String, enum: ['Point'], default: 'Point' },
+      coordinates: { type: [Number], required: true }
+    }
   },
   dropoff: {
     lat: { type: Number, required: true },
     lng: { type: Number, required: true },
     address: { type: String, required: true },
-    name: { type: String }
+    name: { type: String },
+    location: {
+      type: { type: String, enum: ['Point'], default: 'Point' },
+      coordinates: { type: [Number], required: true }
+    }
   },
   status: {
     type: String,
@@ -118,7 +128,7 @@ const TripSchema = new Schema<ITrip>({
   isPaid: { type: Boolean, default: false },
   cancellationReason: { type: String },
   cancellationPenalty: { type: Number, default: 0 },
-  cancelledBy: { type: String, enum: ['rider', 'driver', 'system'] },
+  cancelledBy: { type: String, enum: ['RIDER', 'DRIVER', 'SYSTEM'] },
   rejectedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
   idempotencyKey: { type: String, required: true, unique: true },
   isDeleted: { type: Boolean, default: false },
@@ -140,6 +150,22 @@ const TripSchema = new Schema<ITrip>({
   toObject: { virtuals: true }
 });
 
+// Sync location coordinates with lat/lng
+TripSchema.pre('save', function() {
+  if (this.pickup && this.pickup.lat && this.pickup.lng) {
+    this.pickup.location = {
+      type: 'Point',
+      coordinates: [this.pickup.lng, this.pickup.lat]
+    };
+  }
+  if (this.dropoff && this.dropoff.lat && this.dropoff.lng) {
+    this.dropoff.location = {
+      type: 'Point',
+      coordinates: [this.dropoff.lng, this.dropoff.lat]
+    };
+  }
+});
+
 // Virtuals for backward compatibility with population
 TripSchema.virtual('rider', {
   ref: 'User',
@@ -156,7 +182,13 @@ TripSchema.virtual('driver', {
 });
 
 // Extra Indexes
-TripSchema.index({ 'pickup.lat': 1, 'pickup.lng': 1 }); // For geo-queries
+TripSchema.index({ 'pickup.location': '2dsphere' });
+TripSchema.index({ 'dropoff.location': '2dsphere' });
+TripSchema.index({ riderId: 1 });
+TripSchema.index({ driverId: 1 });
+TripSchema.index({ status: 1 });
+TripSchema.index({ idempotencyKey: 1 }, { unique: true });
+TripSchema.index({ isDeleted: 1 });
 TripSchema.index({ createdAt: 1 });
 
 export default mongoose.model<ITrip>('Trip', TripSchema);

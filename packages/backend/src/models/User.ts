@@ -6,9 +6,9 @@ export interface IUser extends Document {
   phone: string;
   passwordHash: string;
   password?: string; // Alias for compatibility
-  role: 'rider' | 'driver' | 'admin';
-  status: 'ACTIVE' | 'BLOCKED' | 'SUSPENDED' | 'active' | 'blocked';
-  verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'pending' | 'verified';
+  role: 'RIDER' | 'DRIVER' | 'ADMIN';
+  status: 'ACTIVE' | 'BLOCKED' | 'SUSPENDED';
+  verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
   isVerified?: boolean; // Compatibility field
   rating: number;
   totalTrips: number;
@@ -17,7 +17,8 @@ export interface IUser extends Document {
   isDeleted: boolean;
   isOnline: boolean; // Keeping this for socket heartbeats
   currentRideId?: string;
-  currentLocation?: { type: string, coordinates: number[] };
+  location?: { type: string, coordinates: number[] };
+  currentLocation?: { type: string, coordinates: number[] }; // Alias for compatibility
   createdAt: Date;
   updatedAt: Date;
   // Populated fields
@@ -36,18 +37,18 @@ const UserSchema = new Schema<IUser>({
   phone: { type: String, required: true, unique: true },
   passwordHash: { type: String, required: true, select: false },
   password: { type: String, select: false }, // Alias field
-  role: { type: String, enum: ['rider', 'driver', 'admin'], required: true },
-  status: { type: String, enum: ['ACTIVE', 'BLOCKED', 'SUSPENDED', 'active', 'blocked'], default: 'ACTIVE' },
-  verificationStatus: { type: String, enum: ['PENDING', 'VERIFIED', 'REJECTED', 'pending', 'verified'], default: 'PENDING' },
+  role: { type: String, enum: ['RIDER', 'DRIVER', 'ADMIN'], required: true, index: true },
+  status: { type: String, enum: ['ACTIVE', 'BLOCKED', 'SUSPENDED'], default: 'ACTIVE', index: true },
+  verificationStatus: { type: String, enum: ['PENDING', 'VERIFIED', 'REJECTED'], default: 'PENDING', index: true },
   isVerified: { type: Boolean, default: false },
   rating: { type: Number, default: 0.0 },
   totalTrips: { type: Number, default: 0 },
   profilePhoto: { type: String },
   profileImage: { type: String }, // Alias
-  isDeleted: { type: Boolean, default: false },
+  isDeleted: { type: Boolean, default: false, index: true },
   isOnline: { type: Boolean, default: false },
   currentRideId: { type: String },
-  currentLocation: {
+  location: {
     type: { type: String, enum: ['Point'], default: 'Point' },
     coordinates: { type: [Number], default: [0, 0] }
   },
@@ -59,8 +60,16 @@ const UserSchema = new Schema<IUser>({
   timestamps: true
 });
 
+UserSchema.index({ location: '2dsphere' });
+
 // Sync aliases
 UserSchema.pre('save', function() {
+  if (this.currentLocation && !this.location) {
+    this.location = {
+      type: 'Point',
+      coordinates: [this.currentLocation.coordinates[0], this.currentLocation.coordinates[1]]
+    };
+  }
   if (this.password && !this.passwordHash) {
     this.passwordHash = this.password;
   } else if (this.passwordHash && !this.password) {
@@ -74,8 +83,16 @@ UserSchema.pre('save', function() {
   }
 });
 
-// Indexes
-UserSchema.index({ currentLocation: '2dsphere' });
+// Virtuals for backward compatibility
+UserSchema.virtual('currentLocation').get(function() {
+  if (this.location && this.location.coordinates) {
+    return {
+      lat: this.location.coordinates[1],
+      lng: this.location.coordinates[0]
+    };
+  }
+  return null;
+});
 
 // Virtual population for Profiles
 UserSchema.virtual('riderProfile', {

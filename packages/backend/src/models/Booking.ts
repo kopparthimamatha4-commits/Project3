@@ -16,7 +16,7 @@ export interface IBooking extends Document {
         coordinates: [number, number];
     };
 
-    status: 'requested' | 'accepted' | 'arrived' | 'in_progress' | 'completed' | 'cancelled';
+    status: 'REQUESTED' | 'ACCEPTED' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
     fare: number;
     distance: number; // km
@@ -25,8 +25,8 @@ export interface IBooking extends Document {
     startTime?: Date;
     endTime?: Date;
 
-    paymentMethod: 'cash' | 'online' | 'wallet';
-    paymentStatus: 'pending' | 'paid' | 'failed';
+    paymentMethod: 'CASH' | 'ONLINE' | 'WALLET';
+    paymentStatus: 'PENDING' | 'PAID' | 'FAILED';
 
     rating?: number;
     review?: string;
@@ -49,8 +49,8 @@ const BookingSchema = new Schema<IBooking>({
 
     status: {
         type: String,
-        enum: ['requested', 'accepted', 'arrived', 'in_progress', 'completed', 'cancelled'],
-        default: 'requested',
+        enum: ['REQUESTED', 'ACCEPTED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'],
+        default: 'REQUESTED',
         index: true
     },
 
@@ -61,8 +61,8 @@ const BookingSchema = new Schema<IBooking>({
     startTime: Date,
     endTime: Date,
 
-    paymentMethod: { type: String, enum: ['cash', 'online', 'wallet'], default: 'cash' },
-    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+    paymentMethod: { type: String, enum: ['CASH', 'ONLINE', 'WALLET'], default: 'CASH' },
+    paymentStatus: { type: String, enum: ['PENDING', 'PAID', 'FAILED'], default: 'PENDING' },
 
     rating: Number,
     review: String

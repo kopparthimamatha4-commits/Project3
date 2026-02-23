@@ -3,11 +3,11 @@ import mongoose, { Schema, Document } from 'mongoose';
 export interface IDocumentEntity extends Document {
   driverId: mongoose.Types.ObjectId;
   ownerId?: mongoose.Types.ObjectId; // Alias
-  ownerType?: 'driver' | 'vehicle' | 'user'; // Alias
+  ownerType?: 'DRIVER' | 'VEHICLE' | 'USER'; // Alias
   type: 'DRIVING_LICENSE' | 'AADHAR' | 'PAN' | 'VEHICLE_RC' | 'INSURANCE' | 'PERMIT' | string;
   fileUrl: string;
   url?: string; // Alias
-  status: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'pending' | 'verified' | 'rejected';
+  status: 'PENDING' | 'VERIFIED' | 'REJECTED';
   rejectionReason?: string;
   reviewedBy?: mongoose.Types.ObjectId;
   reviewedAt?: Date;
@@ -25,18 +25,21 @@ const DocumentSchema = new Schema<IDocumentEntity>({
     required: true,
     index: true
   },
-  ownerId: { type: Schema.Types.ObjectId }, // Alias for compatibility
-  ownerType: { type: String, enum: ['driver', 'vehicle', 'user'] }, // Alias for compatibility
+  ownerId: { type: Schema.Types.ObjectId, ref: 'User' }, // Alias for compatibility
+  ownerType: { type: String, enum: ['DRIVER', 'VEHICLE', 'USER'] }, // Alias for compatibility
   type: {
     type: String,
-    required: true
+    enum: ['DRIVING_LICENSE', 'AADHAR', 'PAN', 'VEHICLE_RC', 'INSURANCE', 'PERMIT'],
+    required: true,
+    index: true
   },
   fileUrl: { type: String, required: true },
   url: { type: String }, // Alias for compatibility
   status: {
     type: String,
-    enum: ['PENDING', 'VERIFIED', 'REJECTED', 'pending', 'verified', 'rejected'],
-    default: 'PENDING'
+    enum: ['PENDING', 'VERIFIED', 'REJECTED'],
+    default: 'PENDING',
+    index: true
   },
   rejectionReason: { type: String },
   reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' },
@@ -70,9 +73,6 @@ DocumentSchema.pre('save', function() {
   }
 });
 
-// Indexes
-DocumentSchema.index({ driverId: 1 });
-DocumentSchema.index({ status: 1 });
-DocumentSchema.index({ type: 1 });
+// No explicit indexes needed here as they are defined on the fields
 
 export default mongoose.model<IDocumentEntity>('Document', DocumentSchema);

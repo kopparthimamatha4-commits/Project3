@@ -23,7 +23,7 @@ async function createAdmin() {
         if (existing) {
             console.log('⚠️ Admin user already exists:', email);
             existing.password = hashedPassword; // Update password just in case
-            existing.role = 'admin';
+            existing.role = 'ADMIN';
             await existing.save();
             console.log('✅ Updated existing admin password to:', password);
         } else {
@@ -32,9 +32,9 @@ async function createAdmin() {
                 email,
                 phone: '+910000000000',
                 password: hashedPassword,
-                role: 'admin',
+                role: 'ADMIN',
                 isVerified: true,
-                status: 'active'
+                status: 'ACTIVE'
             });
             console.log('✅ Created new admin user:', email);
         }

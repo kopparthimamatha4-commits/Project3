@@ -4,13 +4,13 @@ export interface ITransaction extends Document {
   userId: mongoose.Types.ObjectId;
   tripId?: mongoose.Types.ObjectId;
   amount: number;
-  type: 'DEBIT' | 'CREDIT' | 'REFUND' | 'COMMISSION' | 'TOPUP' | 'debit' | 'credit';
+  type: 'DEBIT' | 'CREDIT' | 'REFUND' | 'COMMISSION' | 'TOPUP';
   description?: string;
   title?: string;
   method?: string;
   balanceBefore?: number;
   balanceAfter?: number;
-  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'completed' | 'pending' | 'failed';
+  status: 'PENDING' | 'SUCCESS' | 'FAILED';
   referenceId?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -22,8 +22,9 @@ const TransactionSchema = new Schema<ITransaction>({
   amount: { type: Number, required: true },
   type: {
     type: String,
-    enum: ['DEBIT', 'CREDIT', 'REFUND', 'COMMISSION', 'TOPUP', 'debit', 'credit'],
-    required: true
+    enum: ['DEBIT', 'CREDIT', 'REFUND', 'COMMISSION', 'TOPUP'],
+    required: true,
+    index: true
   },
   description: { type: String },
   title: { type: String },
@@ -32,19 +33,25 @@ const TransactionSchema = new Schema<ITransaction>({
   balanceAfter: { type: Number },
   status: {
     type: String,
-    enum: ['PENDING', 'SUCCESS', 'FAILED', 'completed', 'pending', 'failed'],
-    default: 'PENDING'
+    enum: ['PENDING', 'SUCCESS', 'FAILED'],
+    default: 'PENDING',
+    index: true
   },
   referenceId: { type: String, unique: true, sparse: true }
 }, {
   timestamps: true
 });
 
-// Pre-save to ensure referenceId exists
+// Pre-save to ensure referenceId exists and normalization
 TransactionSchema.pre('save', function() {
   if (!this.referenceId) {
     this.referenceId = `TX-${Date.now()}-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
   }
+  
+  // Normalize strings
+  if (this.type) this.type = this.type.toUpperCase() as any;
+  if (this.status) this.status = this.status.toUpperCase() as any;
+
   if (!this.description && this.title) {
     this.description = this.title;
   }
@@ -53,9 +60,6 @@ TransactionSchema.pre('save', function() {
 // Indexes
 TransactionSchema.index({ userId: 1 });
 TransactionSchema.index({ tripId: 1 });
-TransactionSchema.index({ type: 1 });
-TransactionSchema.index({ status: 1 });
-TransactionSchema.index({ referenceId: 1 }, { unique: true });
 TransactionSchema.index({ createdAt: 1 });
 
 export default mongoose.model<ITransaction>('Transaction', TransactionSchema);

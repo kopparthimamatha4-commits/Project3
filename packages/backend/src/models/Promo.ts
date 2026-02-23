@@ -3,7 +3,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 export interface IPromo extends Document {
     code: string;
     description: string;
-    discountType: 'percentage' | 'fixed';
+    discountType: 'PERCENTAGE' | 'FIXED';
     discountValue: number;
     minAmount: number;
     maxDiscount?: number;
@@ -27,9 +27,9 @@ const PromoSchema = new Schema<IPromo>({
     description: { type: String, required: true },
     discountType: {
         type: String,
-        enum: ['percentage', 'fixed'],
+        enum: ['PERCENTAGE', 'FIXED'],
         required: true,
-        default: 'percentage'
+        default: 'PERCENTAGE'
     },
     discountValue: { type: Number, required: true },
     minAmount: { type: Number, default: 0 },

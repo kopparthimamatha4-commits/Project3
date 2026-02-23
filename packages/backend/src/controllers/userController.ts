@@ -188,8 +188,14 @@ export const updateSettings = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             await RiderProfile.findOneAndUpdate(
+                { userId },
+                { preferences: req.body },
+                { new: true }
+            );
+        } else if (user.role === 'DRIVER') {
+            await DriverProfile.findOneAndUpdate(
                 { userId },
                 { preferences: req.body },
                 { new: true }
@@ -231,8 +237,14 @@ export const updatePreferences = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             await RiderProfile.findOneAndUpdate(
+                { userId },
+                { preferences },
+                { new: true, upsert: true }
+            );
+        } else if (user.role === 'DRIVER') {
+            await DriverProfile.findOneAndUpdate(
                 { userId },
                 { preferences },
                 { new: true, upsert: true }

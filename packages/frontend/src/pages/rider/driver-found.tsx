@@ -3,7 +3,14 @@ import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/context/AuthContext';
 import { io } from 'socket.io-client';
-import InteractiveMap from '@/components/map/InteractiveMap';
+import dynamic from 'next/dynamic';
+
+const InteractiveMap = dynamic(() => import('@/components/map/InteractiveMap'), {
+    ssr: false,
+    loading: () => <div className="h-full w-full bg-slate-100 dark:bg-slate-900 animate-pulse flex items-center justify-center">
+        <span className="text-slate-400 text-sm font-medium">Loading Map...</span>
+    </div>
+});
 import { Phone, MessageSquare, Star, ShieldCheck, X } from 'lucide-react';
 import { RatingModal } from '@/components/rider/booking/RatingModal';
 import { api } from '@/services/api';

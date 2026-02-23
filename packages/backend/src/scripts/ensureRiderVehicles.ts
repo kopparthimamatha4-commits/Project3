@@ -7,7 +7,7 @@ const MONGODB_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/DDriveDa
 
 async function run() {
     await mongoose.connect(MONGODB_URI);
-    const riders = await User.find({ role: 'rider' });
+    const riders = await User.find({ role: 'RIDER' });
     console.log(`Found ${riders.length} riders.`);
 
     for (const rider of riders) {
@@ -30,29 +30,29 @@ async function run() {
             console.log(`- Adding 2 vehicles for ${rider.name}`);
 
             const v1 = await Vehicle.create({
+                driverId: rider._id,
                 riderId: rider._id,
-                make: rider.name === 'Rajesh Kumar' ? 'Honda' : 'Hyundai',
-                vehicleModel: rider.name === 'Rajesh Kumar' ? 'City' : 'Verna',
-                plateNumber: `TS-09-${rider.name === 'Rajesh Kumar' ? 'AB' : 'CD'}-1234`,
-                transmission: 'automatic',
-                fuelType: 'petrol',
-                category: 'sedan',
+                vehicleNumber: `TS-09-${rider.name === 'Rajesh Kumar' ? 'AB' : 'CD'}-1234`,
+                vehicleType: 'CAR',
+                vehicleModel: rider.name === 'Rajesh Kumar' ? 'Honda City' : 'Hyundai Verna',
                 color: 'Silver',
-                type: '4w',
-                isVerified: true
+                year: 2022,
+                transmission: 'automatic',
+                category: 'sedan',
+                rcStatus: 'VERIFIED'
             });
 
             const v2 = await Vehicle.create({
+                driverId: rider._id,
                 riderId: rider._id,
-                make: rider.name === 'Rajesh Kumar' ? 'Royal Enfield' : 'Yamaha',
-                vehicleModel: rider.name === 'Rajesh Kumar' ? 'Classic 350' : 'MT-15',
-                plateNumber: `TS-08-${rider.name === 'Rajesh Kumar' ? 'RE' : 'YM'}-5678`,
-                transmission: 'manual',
-                fuelType: 'petrol',
-                category: 'hatchback',
+                vehicleNumber: `TS-08-${rider.name === 'Rajesh Kumar' ? 'RE' : 'YM'}-5678`,
+                vehicleType: 'BIKE',
+                vehicleModel: rider.name === 'Rajesh Kumar' ? 'Royal Enfield Classic 350' : 'Yamaha MT-15',
                 color: 'Black',
-                type: '2w',
-                isVerified: true
+                year: 2021,
+                transmission: 'manual',
+                category: 'bike',
+                rcStatus: 'VERIFIED'
             });
 
             await RiderProfile.findOneAndUpdate(

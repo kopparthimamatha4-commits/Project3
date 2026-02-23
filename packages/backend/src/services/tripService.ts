@@ -53,7 +53,7 @@ class TripService {
 
                     // Update DB with high frequency location
                     await User.findByIdAndUpdate(data.driverId, {
-                        currentLocation: { type: 'Point', coordinates: [data.location.lng, data.location.lat] },
+                        location: { type: 'Point', coordinates: [data.location.lng, data.location.lat] },
                         isOnline: true // Ensure they stay online while updating location
                     });
 
@@ -573,7 +573,7 @@ class TripService {
         const query: any = {
             role: 'driver',
             isOnline: true,
-            currentLocation: {
+            location: {
                 $near: {
                     $geometry: { type: 'Point', coordinates: [location.lng, location.lat] },
                     $maxDistance: radius
@@ -585,7 +585,7 @@ class TripService {
             query._id = { $nin: excludeIds.map(id => new mongoose.Types.ObjectId(id)) };
         }
 
-        const drivers = await User.find(query).select('_id name currentLocation isOnline role');
+        const drivers = await User.find(query).select('_id name location isOnline role');
 
         console.log(`[TripService] DB Query Result: Found ${drivers.length} drivers.`);
         return drivers;

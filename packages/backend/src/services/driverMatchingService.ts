@@ -118,9 +118,9 @@ export class DriverMatchingService {
 
         // Step 1: Filter drivers without location data
         const driversWithLocation = availableDrivers.filter(
-            driver => driver.driverProfile?.currentLocation &&
-                driver.driverProfile.currentLocation.coordinates &&
-                driver.driverProfile.currentLocation.coordinates.length === 2
+            driver => (driver.location || driver.currentLocation) &&
+                (driver.location?.coordinates || (driver as any).currentLocation?.coordinates) &&
+                ((driver.location?.coordinates?.length === 2) || (driver as any).currentLocation?.coordinates?.length === 2)
         );
 
         console.log(`✅ Drivers with valid location: ${driversWithLocation.length}`);
@@ -130,7 +130,8 @@ export class DriverMatchingService {
         const driversInRange: DriverMatch[] = [];
 
         for (const driver of driversWithLocation) {
-            const [lng, lat] = driver.driverProfile!.currentLocation!.coordinates;
+            const coords = driver.location?.coordinates || (driver as any).currentLocation?.coordinates;
+            const [lng, lat] = coords;
             // Safe to use non-null assertion since we filtered for valid locations
             const distance = this.calculateDistance(
                 pickupLocation,
@@ -142,14 +143,14 @@ export class DriverMatchingService {
                 const eta = this.calculateETA(distance);
                 const priorityScore = this.calculatePriorityScore(
                     distance,
-                    driver.driverProfile?.rating || 4.5, // Default rating if missing
+                    driver.rating || 4.5, // Default rating if missing
                     radiusKm
                 );
 
                 driversInRange.push({
                     id: (driver as any)._id.toString(), // Convert Mongo ID
                     name: driver.name,
-                    rating: driver.driverProfile?.rating || 4.5,
+                    rating: driver.rating || 4.5,
                     currentLocation: { lat, lng },
                     distanceKm: Math.round(distance * 100) / 100, // Round to 2 decimals
                     estimatedArrivalMins: eta,

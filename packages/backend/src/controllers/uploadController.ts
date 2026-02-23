@@ -29,7 +29,7 @@ export const uploadRiderProfileImage = async (req: Request, res: Response) => {
         if (!user) return res.status(401).json({ error: 'User not found' });
 
         // Upload to Cloudinary using buffer
-        const imageUrl = await uploadProfileImage(req.file.buffer, { name: user.name, role: 'rider' });
+        const imageUrl = await uploadProfileImage(req.file.buffer, { name: user.name, role: 'RIDER' });
 
         // Update rider profile
         const profile = await RiderProfile.findOneAndUpdate(
@@ -69,7 +69,7 @@ export const uploadDriverProfileImage = async (req: Request, res: Response) => {
         if (!user) return res.status(401).json({ error: 'User not found' });
 
         // Upload to Cloudinary using buffer
-        const imageUrl = await uploadProfileImage(req.file.buffer, { name: user.name, role: 'driver' });
+        const imageUrl = await uploadProfileImage(req.file.buffer, { name: user.name, role: 'DRIVER' });
 
         // Update driver profile
         const profile = await DriverProfile.findOneAndUpdate(
@@ -117,18 +117,18 @@ export const uploadVehicleImages = async (req: Request, res: Response) => {
 
         // Upload all images with context
         const uploadPromises = (req.files as any[]).map((file: any) =>
-            uploadVehicleImage(file.buffer, { name: user.name, role: 'rider' }, vehicle.vehicleModel)
+            uploadVehicleImage(file.buffer, { name: user.name, role: 'RIDER' }, vehicle.vehicleModel)
         );
         const imageUrls = await Promise.all(uploadPromises);
 
         // Create document records for each image
         const documentPromises = imageUrls.map(url =>
             Document.create({
-                ownerType: 'vehicle',
+                ownerType: 'VEHICLE',
                 ownerId: vehicleId,
                 type: 'OTHER',
                 url,
-                status: 'verified'
+                status: 'VERIFIED'
             })
         );
         const documents = await Promise.all(documentPromises);
@@ -173,7 +173,7 @@ export const uploadDocumentFile = async (req: Request, res: Response) => {
 
         // If it's a vehicle document, get vehicle context
         let vehicleModel = '';
-        if (ownerType === 'vehicle' && ownerId) {
+        if (ownerType === 'VEHICLE' && ownerId) {
             const vehicle = await Vehicle.findById(ownerId);
             if (vehicle) vehicleModel = vehicle.vehicleModel;
         }
@@ -183,17 +183,17 @@ export const uploadDocumentFile = async (req: Request, res: Response) => {
 
         // Create document record
         const document = await Document.create({
-            ownerType: ownerType || 'driver',
+            ownerType: ownerType || 'DRIVER',
             ownerId: ownerId || userId,
             type: documentType,
             url: documentUrl,
-            status: 'pending',
+            status: 'PENDING',
             expiryDate: expiryDate ? new Date(expiryDate) : undefined,
             metadata: metadata ? JSON.parse(metadata) : {}
         });
 
         // Update appropriate profile with document reference
-        if (ownerType === 'driver' || (!ownerType && user.role === 'driver')) {
+        if (ownerType === 'DRIVER' || (!ownerType && user.role === 'DRIVER')) {
             await DriverProfile.findOneAndUpdate(
                 { userId: ownerId || userId },
                 { $push: { documents: document._id } }

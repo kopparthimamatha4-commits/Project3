@@ -31,20 +31,20 @@ export const register = async (req: Request, res: Response) => {
             email,
             phone,
             password: hashedPassword,
-            role: role || 'rider',
+            role: (role || 'rider').toUpperCase(),
             isVerified: true,
-            status: 'active'
+            status: 'ACTIVE'
         });
 
         // Create Profile based on role
         let profile;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profile = await RiderProfile.create({
                 userId: user._id,
                 name: user.name,
                 profileImage: `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random&color=fff`
             });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profile = await DriverProfile.create({
                 userId: user._id,
                 name: user.name,
@@ -93,9 +93,9 @@ export const login = async (req: Request, res: Response) => {
 
         // Fetch profile
         let profile;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profile = await RiderProfile.findOne({ userId: user._id });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profile = await DriverProfile.findOne({ userId: user._id });
         }
 
@@ -128,9 +128,9 @@ export const getMe = async (req: any, res: Response) => {
         }
 
         let profile;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profile = await RiderProfile.findOne({ userId: user._id }).populate('savedLocations');
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profile = await DriverProfile.findOne({ userId: user._id }).populate('vehicleId');
         }
 
@@ -176,9 +176,9 @@ export const verifyOtp = async (req: Request, res: Response) => {
 
         // Fetch profile
         let profile;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profile = await RiderProfile.findOne({ userId: user._id });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profile = await DriverProfile.findOne({ userId: user._id });
         }
 

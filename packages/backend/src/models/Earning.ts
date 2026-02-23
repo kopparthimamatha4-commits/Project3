@@ -6,8 +6,8 @@ export interface IEarning extends Document {
     bookingId: mongoose.Types.ObjectId;
     amount: number;
     currency: string;
-    type: 'trip' | 'incentive' | 'bonus' | 'adjustment';
-    status: 'pending' | 'processed';
+    type: 'TRIP' | 'INCENTIVE' | 'BONUS' | 'ADJUSTMENT';
+    status: 'PENDING' | 'PROCESSED';
     date: Date;
 }
 
@@ -18,13 +18,13 @@ const EarningSchema = new Schema<IEarning>({
     currency: { type: String, default: 'INR' },
     type: {
         type: String,
-        enum: ['trip', 'incentive', 'bonus', 'adjustment'],
-        default: 'trip'
+        enum: ['TRIP', 'INCENTIVE', 'BONUS', 'ADJUSTMENT'],
+        default: 'TRIP'
     },
     status: {
         type: String,
-        enum: ['pending', 'processed'],
-        default: 'processed'
+        enum: ['PENDING', 'PROCESSED'],
+        default: 'PROCESSED'
     },
     date: { type: Date, default: Date.now, index: true }
 }, {

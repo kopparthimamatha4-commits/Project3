@@ -6,7 +6,7 @@ export interface IDriverProfile extends Document {
     name: string;
     profileImage?: string;
     experienceYears: number;
-    transmissionExpertise: 'manual' | 'automatic' | 'both';
+    transmissionExpertise: 'MANUAL' | 'AUTOMATIC' | 'BOTH';
     rating: number;
     totalRatings: number; // To calculate average
     totalTrips?: number;
@@ -31,7 +31,7 @@ export interface IDriverProfile extends Document {
         updatedAt?: Date;
     };
     joinedAt: Date;
-    onboardingStatus: 'pending' | 'documents_submitted' | 'under_review' | 'verified' | 'rejected';
+    onboardingStatus: 'PENDING' | 'DOCUMENTS_SUBMITTED' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
     preferences?: {
         language: string;
         notifications: boolean;
@@ -58,8 +58,8 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
     },
     transmissionExpertise: {
         type: String,
-        enum: ['manual', 'automatic', 'both'],
-        default: 'both'
+        enum: ['MANUAL', 'AUTOMATIC', 'BOTH'],
+        default: 'BOTH'
     },
     rating: {
         type: Number,
@@ -112,8 +112,8 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
     },
     onboardingStatus: {
         type: String,
-        enum: ['pending', 'documents_submitted', 'under_review', 'verified', 'rejected'],
-        default: 'pending'
+        enum: ['PENDING', 'DOCUMENTS_SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'REJECTED'],
+        default: 'PENDING'
     },
     preferences: {
         language: { type: String, default: 'en' },

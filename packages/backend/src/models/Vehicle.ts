@@ -6,7 +6,7 @@ export interface IVehicle extends Document {
   riderId?: mongoose.Types.ObjectId; // Alias for compatibility
   vehicleNumber: string;
   registrationNumber?: string; // Alias for compatibility
-  vehicleType: 'bike' | 'auto' | 'car' | 'suv';
+  vehicleType: 'BIKE' | 'AUTO' | 'CAR' | 'SUV';
   type?: string; // Alias for compatibility
   vehicleModel: string;
   modelName?: string; // Alias for compatibility
@@ -44,7 +44,7 @@ const VehicleSchema = new Schema<IVehicle>({
   },
   vehicleType: {
     type: String,
-    enum: ['bike', 'auto', 'car', 'suv'],
+    enum: ['BIKE', 'AUTO', 'CAR', 'SUV'],
     required: true
   },
   vehicleModel: { type: String, required: true },
@@ -62,11 +62,12 @@ const VehicleSchema = new Schema<IVehicle>({
   insuranceStatus: {
     type: String,
     enum: ['VALID', 'EXPIRED', 'PENDING'],
-    default: 'PENDING'
+    default: 'PENDING',
+    index: true
   },
   insuranceExpiry: { type: Date },
-  isActive: { type: Boolean, default: true },
-  isDeleted: { type: Boolean, default: false }
+  isActive: { type: Boolean, default: true, index: true },
+  isDeleted: { type: Boolean, default: false, index: true }
 }, {
   timestamps: true,
   collection: 'vehicles',

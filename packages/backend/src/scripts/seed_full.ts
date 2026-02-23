@@ -45,9 +45,9 @@ async function seedDatabase() {
             email: 'rajesh.kumar@example.com',
             phone: '+919876543210',
             password: hashedPassword,
-            role: 'rider',
+            role: 'RIDER',
             isVerified: true,
-            status: 'active',
+            status: 'ACTIVE',
             currentLocation: {
                 type: 'Point',
                 coordinates: [78.4867, 17.3850]
@@ -59,9 +59,9 @@ async function seedDatabase() {
             email: 'priya.sharma@example.com',
             phone: '+919876543211',
             password: hashedPassword,
-            role: 'rider',
+            role: 'RIDER',
             isVerified: true,
-            status: 'active',
+            status: 'ACTIVE',
             currentLocation: {
                 type: 'Point',
                 coordinates: [77.5946, 12.9716]
@@ -73,10 +73,10 @@ async function seedDatabase() {
             email: 'vikram.singh@example.com',
             phone: '+919876543212',
             password: hashedPassword,
-            role: 'driver',
+            role: 'DRIVER',
             isVerified: true,
             isOnline: true,
-            status: 'active',
+            status: 'ACTIVE',
             currentLocation: {
                 type: 'Point',
                 coordinates: [78.4867, 17.3850]
@@ -88,10 +88,10 @@ async function seedDatabase() {
             email: 'amit.patel@example.com',
             phone: '+919876543213',
             password: hashedPassword,
-            role: 'driver',
+            role: 'DRIVER',
             isVerified: true,
             isOnline: false,
-            status: 'active',
+            status: 'ACTIVE',
             currentLocation: {
                 type: 'Point',
                 coordinates: [77.5946, 12.9716]
@@ -103,9 +103,9 @@ async function seedDatabase() {
             email: 'admin@ddrive.com',
             phone: '+910000000000',
             password: hashedPassword,
-            role: 'admin',
+            role: 'ADMIN',
             isVerified: true,
-            status: 'active'
+            status: 'ACTIVE'
         });
 
         console.log('✅ Created 5 users\n');
@@ -177,23 +177,29 @@ async function seedDatabase() {
         // Create vehicles
         console.log('🚙 Creating vehicles...');
         const vehicle1 = await Vehicle.create({
+            driverId: driver1._id,
             riderId: driver1._id,
+            vehicleNumber: 'TS09AB1234',
+            vehicleType: 'CAR',
             vehicleModel: 'Honda City',
-            make: 'Honda',
-            plateNumber: 'TS09AB1234',
-            category: 'sedan',
+            color: 'White',
+            year: 2022,
             transmission: 'automatic',
-            fuelType: 'petrol'
+            category: 'sedan',
+            rcStatus: 'VERIFIED'
         });
 
         const vehicle2 = await Vehicle.create({
+            driverId: driver2._id,
             riderId: driver2._id,
+            vehicleNumber: 'KA01CD5678',
+            vehicleType: 'SUV',
             vehicleModel: 'Mahindra XUV700',
-            make: 'Mahindra',
-            plateNumber: 'KA01CD5678',
-            category: 'suv',
+            color: 'Silver',
+            year: 2023,
             transmission: 'automatic',
-            fuelType: 'diesel'
+            category: 'suv',
+            rcStatus: 'VERIFIED'
         });
 
         console.log('✅ Created 2 vehicles\n');
@@ -209,7 +215,7 @@ async function seedDatabase() {
             rating: 4.8,
             totalRatings: 100,
             isOnline: true,
-            onboardingStatus: 'verified'
+            onboardingStatus: 'VERIFIED'
         });
 
         await DriverProfile.create({
@@ -221,7 +227,7 @@ async function seedDatabase() {
             rating: 4.9,
             totalRatings: 150,
             isOnline: false,
-            onboardingStatus: 'verified'
+            onboardingStatus: 'VERIFIED'
         });
 
         console.log('✅ Created 2 driver profiles\n');
@@ -230,18 +236,18 @@ async function seedDatabase() {
         console.log('📄 Creating documents...');
         await Document.create({
             ownerId: driver1._id,
-            ownerType: 'driver',
+            ownerType: 'DRIVER',
             type: 'license',
             url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
-            status: 'verified'
+            status: 'VERIFIED'
         });
 
         await Document.create({
             ownerId: driver2._id,
-            ownerType: 'driver',
+            ownerType: 'DRIVER',
             type: 'license',
             url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
-            status: 'verified'
+            status: 'VERIFIED'
         });
 
         console.log('✅ Created 2 documents\n');
@@ -259,7 +265,7 @@ async function seedDatabase() {
             const createdAt = new Date();
             createdAt.setDate(createdAt.getDate() - daysAgo);
 
-            const status = i % 5 === 4 ? 'cancelled' : 'completed';
+            const status = i % 5 === 4 ? 'CANCELLED' : 'COMPLETED';
             const baseFare = 100 + Math.random() * 400;
             const distance = 5 + Math.random() * 20;
             const duration = Math.floor(distance * 3);
@@ -282,10 +288,10 @@ async function seedDatabase() {
                 fare: Math.round(baseFare),
                 status,
                 paymentMethod: i % 3 === 0 ? 'cash' : i % 3 === 1 ? 'online' : 'wallet',
-                paymentStatus: status === 'completed' ? 'paid' : 'pending',
-                rating: status === 'completed' ? Math.floor(4 + Math.random() * 2) : undefined,
+                paymentStatus: status === 'COMPLETED' ? 'paid' : 'PENDING',
+                rating: status === 'COMPLETED' ? Math.floor(4 + Math.random() * 2) : undefined,
                 startTime: createdAt,
-                endTime: status === 'completed' ? new Date(createdAt.getTime() + duration * 60000) : undefined
+                endTime: status === 'COMPLETED' ? new Date(createdAt.getTime() + duration * 60000) : undefined
             });
 
             bookings.push(booking);
@@ -297,7 +303,7 @@ async function seedDatabase() {
         console.log('💰 Creating transactions...');
         let transactionCount = 0;
         for (const booking of bookings) {
-            if (booking.status === 'completed') {
+            if (booking.status === 'COMPLETED') {
                 await Transaction.create({
                     userId: booking.riderId,
                     tripId: booking._id,
@@ -306,7 +312,7 @@ async function seedDatabase() {
                     title: 'Trip Payment',
                     description: `Payment for trip ${booking.tripId}`,
                     method: booking.paymentMethod,
-                    status: 'completed',
+                    status: 'COMPLETED',
                     createdAt: booking.endTime || booking.startTime
                 });
 
@@ -319,7 +325,7 @@ async function seedDatabase() {
                     title: 'Trip Earning',
                     description: `Earning from trip ${booking.tripId}`,
                     method: booking.paymentMethod,
-                    status: 'completed',
+                    status: 'COMPLETED',
                     createdAt: booking.endTime || booking.startTime
                 });
 

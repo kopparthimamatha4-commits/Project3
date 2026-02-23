@@ -43,7 +43,7 @@ const seedDDrive = async () => {
       email: 'admin@ddrive.com',
       phone: '+910000000000',
       passwordHash,
-      role: 'admin',
+      role: 'ADMIN',
       status: 'ACTIVE',
       verificationStatus: 'VERIFIED'
     });
@@ -56,7 +56,7 @@ const seedDDrive = async () => {
         email: 'john@rider.com',
         phone: '+919999999991',
         passwordHash,
-        role: 'rider',
+        role: 'RIDER',
         status: 'ACTIVE',
         verificationStatus: 'VERIFIED',
         currentLocation: { type: 'Point', coordinates: [78.4867, 17.3850] }
@@ -66,7 +66,7 @@ const seedDDrive = async () => {
         email: 'jane@rider.com',
         phone: '+919999999992',
         passwordHash,
-        role: 'rider',
+        role: 'RIDER',
         status: 'ACTIVE',
         verificationStatus: 'VERIFIED',
         currentLocation: { type: 'Point', coordinates: [77.5946, 12.9716] }
@@ -81,7 +81,7 @@ const seedDDrive = async () => {
         email: 'sam@driver.com',
         phone: '+918888888881',
         passwordHash,
-        role: 'driver',
+        role: 'DRIVER',
         status: 'ACTIVE',
         verificationStatus: 'VERIFIED',
         isOnline: true,
@@ -92,7 +92,7 @@ const seedDDrive = async () => {
         email: 'sara@driver.com',
         phone: '+918888888882',
         passwordHash,
-        role: 'driver',
+        role: 'DRIVER',
         status: 'ACTIVE',
         verificationStatus: 'VERIFIED',
         isOnline: true,
@@ -106,7 +106,7 @@ const seedDDrive = async () => {
     for (const user of allUsers) {
       await Wallet.create({
         userId: user._id,
-        balance: user.role === 'admin' ? 100000 : 1000,
+        balance: user.role === 'ADMIN' ? 100000 : 1000,
         currency: 'INR'
       });
     }
