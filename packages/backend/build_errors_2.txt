@@ -1,0 +1,20 @@
+﻿
+> backend@1.0.0 build
+> tsc
+
+src/models/User.ts(35,3): error TS2322: Type '{ type: (typeof Schema.Types.Mixed)[]; default: never[]; }' is not assignable to type 'SchemaDefinitionProperty<any[], IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<DefaultSchemaOptions>> & Omit<...> & { ...; }> | undefined'.
+  Types of property 'type' are incompatible.
+    Type '(typeof Mixed)[]' is not assignable to type 'typeof Mixed | AnyArray<ObjectIdSchemaDefinition> | AnyArray<SchemaTypeOptions<ObjectId, IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<...>> & Omit<...> & { ...; }>> | undefined'.
+      Type '(typeof Mixed)[]' is not assignable to type 'ObjectIdSchemaDefinition[]'.
+        Type 'typeof Mixed' is not assignable to type 'ObjectIdSchemaDefinition'.
+          Type 'typeof Mixed' is not assignable to type 'typeof ObjectId'.
+            Types of property 'schemaName' are incompatible.
+              Type '"Mixed"' is not assignable to type '"ObjectId"'.
+src/models/User.ts(36,3): error TS2322: Type '{ type: (typeof Schema.Types.Mixed)[]; default: never[]; }' is not assignable to type 'SchemaDefinitionProperty<any[], IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<DefaultSchemaOptions>> & Omit<...> & { ...; }> | undefined'.
+  Types of property 'type' are incompatible.
+    Type '(typeof Mixed)[]' is not assignable to type 'typeof Mixed | AnyArray<ObjectIdSchemaDefinition> | AnyArray<SchemaTypeOptions<ObjectId, IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<...>> & Omit<...> & { ...; }>> | undefined'.
+      Type '(typeof Mixed)[]' is not assignable to type 'ObjectIdSchemaDefinition[]'.
+        Type 'typeof Mixed' is not assignable to type 'ObjectIdSchemaDefinition'.
+          Type 'typeof Mixed' is not assignable to type 'typeof ObjectId'.
+            Types of property 'schemaName' are incompatible.
+              Type '"Mixed"' is not assignable to type '"ObjectId"'.

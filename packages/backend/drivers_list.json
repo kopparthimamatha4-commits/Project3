@@ -1,0 +1,45 @@
+﻿[dotenv@17.2.3] injecting env (4) from .env -- tip: ⚙️  suppress all logs with { quiet: true }
+[
+  {
+    "_id": "6996a4116a656b75d0486da5",
+    "name": "Vikram Singh",
+    "email": "vikram.singh@example.com",
+    "phone": "+919876543212",
+    "password": "$2b$10$yWU6WskwB1vZYI1o4lEV3uuCG2amCfTXmgx/LK1cXd3RaZ3cUICH2",
+    "role": "driver",
+    "isVerified": true,
+    "isOnline": false,
+    "currentLocation": {
+      "type": "Point",
+      "coordinates": [
+        78.4867,
+        17.385
+      ]
+    },
+    "status": "active",
+    "createdAt": "2026-02-19T05:48:01.369Z",
+    "updatedAt": "2026-02-19T10:08:41.231Z",
+    "__v": 0
+  },
+  {
+    "_id": "6996a4116a656b75d0486da7",
+    "name": "Amit Patel",
+    "email": "amit.patel@example.com",
+    "phone": "+919876543213",
+    "password": "$2b$10$yWU6WskwB1vZYI1o4lEV3uuCG2amCfTXmgx/LK1cXd3RaZ3cUICH2",
+    "role": "driver",
+    "isVerified": true,
+    "isOnline": false,
+    "currentLocation": {
+      "type": "Point",
+      "coordinates": [
+        77.5946,
+        12.9716
+      ]
+    },
+    "status": "active",
+    "createdAt": "2026-02-19T05:48:01.372Z",
+    "updatedAt": "2026-02-19T05:48:01.372Z",
+    "__v": 0
+  }
+]

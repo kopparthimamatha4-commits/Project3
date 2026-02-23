@@ -1,0 +1,6 @@
+﻿.next/dev/types/validator.ts(7,6): error TS2300: Duplicate identifier 'PagesPageConfig'.
+.next/types/validator.ts(7,6): error TS2300: Duplicate identifier 'PagesPageConfig'.
+src/components/driver/layout/DriverHeader.tsx(3,10): error TS2305: Module '"@/context/AuthContext"' has no exported member 'useAuthContext'.
+src/components/driver/layout/DriverSidebar.tsx(5,10): error TS2305: Module '"@/context/AuthContext"' has no exported member 'useAuthContext'.
+src/components/landing/HeroSection.tsx(4,10): error TS2305: Module '"../../context/AuthContext"' has no exported member 'useAuthContext'.
+src/components/rider/booking/flow/ArrivalScreen.tsx(4,10): error TS2614: Module '"../BookingPanel"' has no exported member 'Driver'. Did you mean to use 'import Driver from "../BookingPanel"' instead?

@@ -1,0 +1,14 @@
+﻿VIKRAM BANK: {
+  "accountHolderName": "Vikram Singh",
+  "accountNumber": "1122334455",
+  "ifscCode": "SBIN0001234",
+  "bankName": "State Bank of India",
+  "branch": "Banjara Hills, Hyderabad"
+}
+AMIT BANK: {
+  "accountHolderName": "Amit Sharma",
+  "accountNumber": "9876543210",
+  "ifscCode": "ICIC0005678",
+  "bankName": "ICICI Bank",
+  "branch": "Gachibowli, Hyderabad"
+}

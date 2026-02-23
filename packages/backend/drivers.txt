@@ -1,0 +1,3 @@
+﻿[dotenv@17.2.3] injecting env (4) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+ID: 6996a4116a656b75d0486da5 | Name: Vikram Singh | Email: vikram.singh@example.com
+ID: 6996a4116a656b75d0486da7 | Name: Amit Patel | Email: amit.patel@example.com

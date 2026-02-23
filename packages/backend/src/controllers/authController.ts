@@ -230,13 +230,8 @@ export const login = async (req: Request, res: Response) => {
         }
 
         // Get profile data
-<<<<<<< HEAD
         let profileData: any = null;
-        if (user.role === 'rider') {
-=======
-        let profileData = null;
         if (user.role === 'RIDER') {
->>>>>>> origin/main
             profileData = await RiderProfile.findOne({ userId: user._id });
         } else if (user.role === 'DRIVER') {
             profileData = await DriverProfile.findOne({ userId: user._id });

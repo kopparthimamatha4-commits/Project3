@@ -1,0 +1,29 @@
+﻿
+> backend@1.0.0 build
+> tsc
+
+src/controllers/booking.controller.ts(77,39): error TS2554: Expected 3 arguments, but got 2.
+src/controllers/driver.controller.ts(266,49): error TS2339: Property 'location' does not exist on type 'Document<unknown, {}, IDriverProfile, {}, DefaultSchemaOptions> & IDriverProfile & Required<{ _id: ObjectId; }> & { ...; } & { ...; }'.
+src/controllers/userController.ts(141,15): error TS2552: Cannot find name 'Transaction'. Did you mean 'IDBTransaction'?
+src/models/User.ts(35,3): error TS2322: Type '{ type: (typeof Schema.Types.Mixed)[]; default: never[]; }' is not assignable to type 'SchemaDefinitionProperty<any[], IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<DefaultSchemaOptions>> & Omit<...> & { ...; }> | undefined'.
+  Types of property 'type' are incompatible.
+    Type '(typeof Mixed)[]' is not assignable to type 'typeof Mixed | AnyArray<ObjectIdSchemaDefinition> | AnyArray<SchemaTypeOptions<ObjectId, IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<...>> & Omit<...> & { ...; }>> | undefined'.
+      Type '(typeof Mixed)[]' is not assignable to type 'ObjectIdSchemaDefinition[]'.
+        Type 'typeof Mixed' is not assignable to type 'ObjectIdSchemaDefinition'.
+          Type 'typeof Mixed' is not assignable to type 'typeof ObjectId'.
+            Types of property 'schemaName' are incompatible.
+              Type '"Mixed"' is not assignable to type '"ObjectId"'.
+src/models/User.ts(36,3): error TS2322: Type '{ type: (typeof Schema.Types.Mixed)[]; default: never[]; }' is not assignable to type 'SchemaDefinitionProperty<any[], IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<DefaultSchemaOptions>> & Omit<...> & { ...; }> | undefined'.
+  Types of property 'type' are incompatible.
+    Type '(typeof Mixed)[]' is not assignable to type 'typeof Mixed | AnyArray<ObjectIdSchemaDefinition> | AnyArray<SchemaTypeOptions<ObjectId, IUser, Document<unknown, {}, IUser, { id: string; }, ResolveSchemaOptions<...>> & Omit<...> & { ...; }>> | undefined'.
+      Type '(typeof Mixed)[]' is not assignable to type 'ObjectIdSchemaDefinition[]'.
+        Type 'typeof Mixed' is not assignable to type 'ObjectIdSchemaDefinition'.
+          Type 'typeof Mixed' is not assignable to type 'typeof ObjectId'.
+            Types of property 'schemaName' are incompatible.
+              Type '"Mixed"' is not assignable to type '"ObjectId"'.
+src/routes/notifications.ts(24,30): error TS2339: Property 'createdAt' does not exist on type 'Document<unknown, {}, INotification, {}, DefaultSchemaOptions> & INotification & Required<{ _id: ObjectId; }> & { ...; } & { ...; }'.
+src/routes/settingsRoutes.ts(14,5): error TS2305: Module '"../controllers/settingsController"' has no exported member 'updateAppSettings'.
+src/routes/userRoutes.ts(13,5): error TS2305: Module '"../controllers/userController"' has no exported member 'removePaymentMethod'.
+src/routes/userRoutes.ts(16,5): error TS2305: Module '"../controllers/userController"' has no exported member 'updateVehicle'.
+src/routes/userRoutes.ts(17,5): error TS2305: Module '"../controllers/userController"' has no exported member 'removeVehicle'.
+src/routes/userRoutes.ts(18,5): error TS2305: Module '"../controllers/userController"' has no exported member 'updatePreferences'.

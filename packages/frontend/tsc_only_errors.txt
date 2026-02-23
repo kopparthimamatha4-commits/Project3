@@ -1,0 +1,38 @@
+﻿.next/dev/types/validator.ts(7,6): error TS2300: Duplicate identifier 'PagesPageConfig'.
+.next/types/validator.ts(7,6): error TS2300: Duplicate identifier 'PagesPageConfig'.
+src/components/auth/RoleGuard.tsx(28,29): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ rider: string; driver: string; admin: string; }'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(295,81): error TS2300: Duplicate identifier 'chartData'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(317,11): error TS2300: Duplicate identifier 'chartData'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(317,23): error TS2367: This comparison appears to be unintentional because the types '"line" | "area" | "bar"' and '"cumulative"' have no overlap.
+src/components/driver/dashboard/DriverOverviewSection.tsx(336,51): error TS2367: This comparison appears to be unintentional because the types '"line" | "area" | "bar"' and '"cumulative"' have no overlap.
+src/components/driver/dashboard/DriverOverviewSection.tsx(336,125): error TS2345: Argument of type '"cumulative"' is not assignable to parameter of type 'SetStateAction<"line" | "area" | "bar">'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(387,47): error TS2322: Type '{ earnings: any[]; trips: any[]; } | undefined' is not assignable to type 'any[] | undefined'.
+  Type '{ earnings: any[]; trips: any[]; }' is missing the following properties from type 'any[]': length, pop, push, concat, and 35 more.
+src/components/driver/dashboard/DriverOverviewSection.tsx(405,46): error TS18048: 'chartData' is possibly 'undefined'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(405,56): error TS2339: Property 'map' does not exist on type '{ earnings: any[]; trips: any[]; }'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(405,61): error TS7006: Parameter '_' implicitly has an 'any' type.
+src/components/driver/dashboard/DriverOverviewSection.tsx(405,64): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/components/driver/dashboard/DriverOverviewSection.tsx(406,75): error TS18048: 'chartData' is possibly 'undefined'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(406,85): error TS2339: Property 'length' does not exist on type '{ earnings: any[]; trips: any[]; }'.
+src/components/driver/dashboard/DriverOverviewSection.tsx(410,61): error TS2367: This comparison appears to be unintentional because the types '"area"' and '"cumulative"' have no overlap.
+src/components/driver/dashboard/DriverOverviewSection.tsx(411,48): error TS2322: Type '{ earnings: any[]; trips: any[]; } | undefined' is not assignable to type 'any[] | undefined'.
+  Type '{ earnings: any[]; trips: any[]; }' is missing the following properties from type 'any[]': length, pop, push, concat, and 35 more.
+src/components/driver/dashboard/DriverOverviewSection.tsx(431,48): error TS2322: Type '{ earnings: any[]; trips: any[]; } | undefined' is not assignable to type 'any[] | undefined'.
+  Type '{ earnings: any[]; trips: any[]; }' is missing the following properties from type 'any[]': length, pop, push, concat, and 35 more.
+src/components/rider/home/DesktopComponents.tsx(928,37): error TS2304: Cannot find name 'onRetry'.
+src/components/rider/home/DesktopComponents.tsx(928,46): error TS2304: Cannot find name 'onRetry'.
+src/components/rider/home/DesktopComponents.tsx(937,37): error TS2304: Cannot find name 'onRebook'.
+src/components/rider/home/DesktopComponents.tsx(937,47): error TS2304: Cannot find name 'onRebook'.
+src/pages/driver/profile.tsx(150,42): error TS18046: 'err' is of type 'unknown'.
+src/pages/driver/profile.tsx(151,24): error TS2345: Argument of type '(prev: DriverProfile | null) => { _error: any; id?: string | undefined; name?: string | undefined; email?: string | undefined; phone?: string | undefined; alternatePhone?: string | undefined; ... 11 more ...; bankDetails?: { ...; } | undefined; }' is not assignable to parameter of type 'SetStateAction<DriverProfile | null>'.
+  Type '(prev: DriverProfile | null) => { _error: any; id?: string | undefined; name?: string | undefined; email?: string | undefined; phone?: string | undefined; alternatePhone?: string | undefined; ... 11 more ...; bankDetails?: { ...; } | undefined; }' is not assignable to type '(prevState: DriverProfile | null) => DriverProfile | null'.
+    Call signature return types '{ _error: any; id?: string | undefined; name?: string | undefined; email?: string | undefined; phone?: string | undefined; alternatePhone?: string | undefined; profileImage?: string | undefined; ... 10 more ...; bankDetails?: { ...; } | undefined; }' and 'DriverProfile | null' are incompatible.
+      The types of 'id' are incompatible between these types.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/pages/driver/profile.tsx(151,54): error TS18046: 'err' is of type 'unknown'.
+src/pages/rider/dashboard.tsx(560,41): error TS2322: Type '{ initialFare: any; onCancel: () => void; onRetry: () => void; onRebook: () => void; }' is not assignable to type 'IntrinsicAttributes & { onCancel: () => void; initialFare?: number | undefined; }'.
+  Property 'onRetry' does not exist on type 'IntrinsicAttributes & { onCancel: () => void; initialFare?: number | undefined; }'.
+src/pages/rider/dashboard.tsx(562,53): error TS2554: Expected 2 arguments, but got 1.
+src/pages/rider/dashboard.tsx(567,53): error TS2554: Expected 2 arguments, but got 1.
+src/pages/rider/driver-found.tsx(49,31): error TS7006: Parameter 'prev' implicitly has an 'any' type.

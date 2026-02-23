@@ -1,0 +1,3 @@
+﻿[dotenv@17.2.3] injecting env (4) from .env -- tip: 🔄 add secrets lifecycle management: https://dotenvx.com/ops
+Using secret: your-super-secret-jwt-key
+TOKEN: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImFjNGQ4NDg4LTNmNjctNDkyOS1iNWEwLTBmNmY0NjI4YWQ4MyIsInJvbGUiOiJkcml2ZXIiLCJpYXQiOjE3NzE0OTgzNzcsImV4cCI6MTc3MTUwMTk3N30.IyWTspBWALLdJk-pIz19nbGNDs-ZhhGM3Vk4ikfriqI
