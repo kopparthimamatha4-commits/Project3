@@ -631,6 +631,8 @@ export default function DriverDashboard() {
                         recentRides={currentDriver?.recentRides}
                         busyArea={currentDriver?.busyArea || "Hitech City"}
                         chartData={performance}
+                        acceptanceRate={performance?.stats?.acceptanceRate}
+                        completionRate={performance?.stats?.completionRate}
                     />
                 </div>
 

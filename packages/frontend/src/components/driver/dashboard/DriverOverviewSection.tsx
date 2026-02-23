@@ -19,6 +19,8 @@ interface DriverOverviewSectionProps {
     rating: number;
     busyArea?: string;
     recentRides?: any[];
+    acceptanceRate?: number;
+    completionRate?: number;
     chartData?: {
         earnings: any[];
         trips: any[];
@@ -292,7 +294,8 @@ const ChartTypeBtn = ({ active, icon: Icon, onClick }: { active: boolean, icon: 
 );
 
 export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
-    earnings, trips, hours, rating, busyArea = "Hitech City", recentRides = [], chartData
+    earnings, trips, hours, rating, busyArea = "Hitech City", recentRides = [], chartData,
+    acceptanceRate = 98, completionRate = 95
 }) => {
     const router = useRouter();
 
@@ -561,7 +564,7 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
                     <div className="bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl h-[100px]">
-                        <AcceptanceVisual value={98} />
+                        <AcceptanceVisual value={acceptanceRate} />
                     </div>
                     <div className="bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl h-[100px]">
                         <RatingVisual value={rating} />

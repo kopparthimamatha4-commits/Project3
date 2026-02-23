@@ -6,6 +6,7 @@ import DriverProfile from '../models/DriverProfile';
 import Trip from '../models/Trip';
 import Earning from '../models/Earning';
 import Document from '../models/Document';
+import mongoose from 'mongoose';
 import { uploadDocument } from '../utils/cloudinaryUtils';
 
 // Helper to get User ID
@@ -99,6 +100,23 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             { $group: { _id: null, total: { $sum: '$amount' } } }
         ]);
 
+        const recentRides = await Booking.find({ driverId: user._id })
+            .populate('riderId', 'name profileImage rating')
+            .sort({ startTime: -1 })
+            .limit(3);
+
+        const formattedRecentRides = recentRides.map(b => ({
+            id: b.tripId || b._id.toString().substring(0, 8),
+            time: new Date(b.startTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            from: b.startLocation.address,
+            to: b.endLocation.address,
+            fare: b.fare,
+            status: b.status,
+            riderName: (b.riderId as any)?.name || 'Guest',
+            pickup: b.startLocation,
+            dropoff: b.endLocation
+        }));
+
         const response = {
             id: user._id,
             name: driverProfile.name,
@@ -132,6 +150,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
                 month: earningsMonth[0]?.total || 0,
                 total: user.walletBalance || 0
             },
+            recentRides: formattedRecentRides,
             statistics: (driverProfile as any).statistics || {
                 acceptanceRate: 98,
                 completionRate: 95,
@@ -384,31 +403,89 @@ export const getDriverPerformance = async (req: Request, res: Response) => {
         const userId = getUserId(req);
         if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
+        const driverId = new mongoose.Types.ObjectId(userId);
         const { period = 'week' } = req.query;
 
-        // In a real app, this would query the Earning model with aggregation
-        // Mocking a structured response that mirrors the DB structure
-        const earningsData = [
-            { time: '6am', amount: 0 }, { time: '9am', amount: 150 }, { time: '12pm', amount: 450 },
-            { time: '3pm', amount: 300 }, { time: '6pm', amount: 600 }, { time: '9pm', amount: 200 }
-        ];
+        // 1. Get Driver Stats from Profile
+        const profile = await DriverProfile.findOne({ userId });
+        const stats = (profile as any)?.statistics || {
+            acceptanceRate: 98,
+            completionRate: 95,
+            cancellationRate: 2,
+            onlineHours: 42
+        };
 
-        const tripsData = [
-            { day: 'M', trips: 12 }, { day: 'T', trips: 18 }, { day: 'W', trips: 10 },
-            { day: 'T', trips: 15 }, { day: 'F', trips: 22 }, { day: 'S', trips: 28 }, { day: 'S', trips: 14 }
-        ];
+        // 2. Fetch Earnings & Trips Data (Real aggregation)
+        let earningsData: any[] = [];
+        let tripsData: any[] = [];
+
+        const now = new Date();
+        const todayStart = new Date(now.setHours(0, 0, 0, 0));
+
+        if (period === 'today' || period === 'day') {
+            const aggregate = await Earning.aggregate([
+                { $match: { driverId, date: { $gte: todayStart } } },
+                {
+                    $group: {
+                        _id: { $hour: '$date' },
+                        amount: { $sum: '$amount' }
+                    }
+                },
+                { $sort: { _id: 1 } }
+            ]);
+
+            const buckets = [6, 9, 12, 15, 18, 21];
+            earningsData = buckets.map(hour => {
+                const label = hour === 12 ? '12pm' : hour > 12 ? `${hour - 12}pm` : `${hour}am`;
+                const record = aggregate.find(a => a._id >= hour && a._id < hour + 3);
+                return { time: label, amount: record ? record.amount : 0 };
+            });
+        } else {
+            // Default: Last 7 Days
+            const weekStart = new Date();
+            weekStart.setDate(weekStart.getDate() - 7);
+            weekStart.setHours(0, 0, 0, 0);
+
+            const [earningsAgg, tripsAgg] = await Promise.all([
+                Earning.aggregate([
+                    { $match: { driverId, date: { $gte: weekStart } } },
+                    { $group: { _id: { $dayOfWeek: '$date' }, amount: { $sum: '$amount' } } }
+                ]),
+                Booking.aggregate([
+                    { $match: { driverId, startTime: { $gte: weekStart } } },
+                    { $group: { _id: { $dayOfWeek: '$startTime' }, trips: { $sum: 1 } } }
+                ])
+            ]);
+
+            const daysShort = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            const daysFull = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+            earningsData = daysFull.map((day, i) => {
+                const record = earningsAgg.find(a => a._id === (i + 1));
+                return { time: day, amount: record ? record.amount : 0 };
+            });
+
+            tripsData = daysShort.map((day, i) => {
+                const record = tripsAgg.find(a => a._id === (i + 1));
+                return { day, trips: record ? record.trips : 0 };
+            });
+        }
 
         res.json({
             success: true,
             earnings: earningsData,
-            trips: tripsData,
+            trips: tripsData.length > 0 ? tripsData : [
+                { day: 'M', trips: 0 }, { day: 'T', trips: 0 }, { day: 'W', trips: 0 },
+                { day: 'T', trips: 0 }, { day: 'F', trips: 0 }, { day: 'S', trips: 0 }, { day: 'S', trips: 0 }
+            ],
             stats: {
-                acceptanceRate: 98,
-                completionRate: 95,
-                rating: 4.8
+                acceptanceRate: stats.acceptanceRate,
+                completionRate: stats.completionRate,
+                rating: profile?.rating || 5.0
             }
         });
     } catch (error) {
+        console.error('Performance Error:', error);
         res.status(500).json({ error: 'Failed to fetch performance data' });
     }
 };
