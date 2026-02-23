@@ -298,5 +298,33 @@
     "vehicles": [],
     "createdAt": "2026-02-06T10:25:30.119Z",
     "password": "$2b$10$OcEtHUb0EhNcym56ICEb0ueF3DvltZwiqspH5mZVAl7dfbW4Pi0/G"
+  },
+  {
+    "id": "DRV-AMIT-001",
+    "name": "Amit Sharma",
+    "email": "amit@ddrive.com",
+    "phone": "9987654321",
+    "passwordHash": "$2b$10$Fw2Z840uY3eDm6cOz.ERguNk5XzlS5ZYF3ACUIY4VjXhuCguhzcoS",
+    "role": "driver",
+    "rating": 4.6,
+    "walletBalance": 1200,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2024-01-15T10:30:00.000Z"
+  },
+  {
+    "id": "DRV-VIKRAM-001",
+    "name": "Vikram Singh",
+    "email": "vikram@ddrive.com",
+    "phone": "9876543210",
+    "passwordHash": "$2b$10$Fw2Z840uY3eDm6cOz.ERguNk5XzlS5ZYF3ACUIY4VjXhuCguhzcoS",
+    "role": "driver",
+    "rating": 4.9,
+    "walletBalance": 2500,
+    "savedPlaces": [],
+    "paymentMethods": [],
+    "vehicles": [],
+    "createdAt": "2024-02-10T14:20:00.000Z"
   }
 ]

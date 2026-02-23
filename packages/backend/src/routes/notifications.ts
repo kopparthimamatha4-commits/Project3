@@ -2,13 +2,15 @@ import { Router, Request, Response } from 'express';
 import path from 'path';
 import fs from 'fs';
 
+import { protect } from '../middleware/authMiddleware';
+
 const router = Router();
 
-// Get all notifications for a driver
-router.get('/notifications/:driverId', (req: Request, res: Response) => {
+// Get all notifications for a driver from JSON
+router.get('/notifications', protect, (req: any, res: Response) => {
     try {
-        const { driverId } = req.params;
-        const dataPath = path.join(__dirname, '../data/notifications.json');
+        const driverId = req.user?.id || 'DRV-001'; // Fallback for demo
+        const dataPath = path.join(process.cwd(), 'data/notifications.json');
 
         let data: any = { notifications: [] };
 
@@ -51,7 +53,11 @@ router.get('/notifications/:driverId', (req: Request, res: Response) => {
             fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
         }
 
-        const driverNotifications = data.notifications.filter((n: any) => n.driverId === driverId);
+        const driverNotifications = data.notifications.filter((n: any) =>
+            n.driverId === driverId ||
+            n.driverId === req.user.email ||
+            n.driverId === req.user.name
+        );
 
         res.json({
             success: true,
@@ -69,7 +75,7 @@ router.get('/notifications/:driverId', (req: Request, res: Response) => {
 router.get('/notifications/:id/detail', (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const dataPath = path.join(__dirname, '../data/notifications.json');
+        const dataPath = path.join(process.cwd(), 'data/notifications.json');
 
         if (!fs.existsSync(dataPath)) {
             return res.status(404).json({
@@ -111,7 +117,7 @@ router.get('/notifications/:id/detail', (req: Request, res: Response) => {
 router.put('/notifications/:id/read', (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const dataPath = path.join(__dirname, '../data/notifications.json');
+        const dataPath = path.join(process.cwd(), 'data/notifications.json');
 
         if (!fs.existsSync(dataPath)) {
             return res.status(404).json({
@@ -152,7 +158,7 @@ router.put('/notifications/:id/read', (req: Request, res: Response) => {
 router.put('/notifications/:driverId/read-all', (req: Request, res: Response) => {
     try {
         const { driverId } = req.params;
-        const dataPath = path.join(__dirname, '../data/notifications.json');
+        const dataPath = path.join(process.cwd(), 'data/notifications.json');
 
         if (!fs.existsSync(dataPath)) {
             return res.status(404).json({
@@ -185,7 +191,7 @@ router.put('/notifications/:driverId/read-all', (req: Request, res: Response) =>
 router.delete('/notifications/:id', (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const dataPath = path.join(__dirname, '../data/notifications.json');
+        const dataPath = path.join(process.cwd(), 'data/notifications.json');
 
         if (!fs.existsSync(dataPath)) {
             return res.status(404).json({
@@ -216,7 +222,7 @@ router.delete('/notifications/:id', (req: Request, res: Response) => {
 router.delete('/notifications/:driverId/clear', (req: Request, res: Response) => {
     try {
         const { driverId } = req.params;
-        const dataPath = path.join(__dirname, '../data/notifications.json');
+        const dataPath = path.join(process.cwd(), 'data/notifications.json');
 
         if (!fs.existsSync(dataPath)) {
             return res.status(404).json({
