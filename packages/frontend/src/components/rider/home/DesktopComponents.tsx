@@ -32,6 +32,7 @@ interface DesktopBookingFlowProps {
     onViewChange?: any;
     onCallDriver?: any;
     vehicles?: any[];
+    savedPlaces?: any[];
     onServiceChange?: (service: string) => void;
 }
 
@@ -149,6 +150,7 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
     estimate,
     fares = [],
     vehicles = [],
+    savedPlaces = [],
     onServiceChange
 }) => {
     // Phase 1: Search & Config
@@ -250,15 +252,16 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
         setDropoff(temp);
     };
 
-    // Mock Suggestions
+    // Combined Suggestions (Saved + Default)
     const suggestions = [
+        ...savedPlaces.map(p => p.name || p.address),
         "Apollo Hospital, Jubilee Hills",
         "Inorbit Mall, Madhapur",
         "Raidurg Metro Station",
         "Ikea Hyderabad",
         "Charminar, Old City",
         "Gachibowli Stadium"
-    ].sort(); // Alphabetically sorted
+    ];
 
     const handleSuggestionClick = (val: string) => {
         if (activeInput === 'pickup') setPickup(val);
@@ -427,7 +430,7 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
                             {/* Suggestions */}
                             {suggestions
                                 .filter(loc => {
-                                    const query = activeInput === 'pickup' ? pickup : activeInput === 'dropoff' ? dropoff : typeof activeInput === 'number' ? stops[activeInput] : '';
+                                    const query = activeInput === 'pickup' ? pickup : activeInput === 'dropoff' ? dropoff : typeof activeInput === 'number' ? stops[activeInput as number] : '';
                                     if (!query) return true;
                                     if (typeof query === 'string' && query === currentLocationName) return true;
                                     if (typeof query === 'object') return true; // Already selected

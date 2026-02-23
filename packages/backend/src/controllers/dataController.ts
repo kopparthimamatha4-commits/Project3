@@ -1,20 +1,13 @@
 import { Request, Response } from 'express';
-import { JsonStore } from '../utils/jsonStore';
-
-const contentStore = new JsonStore<any>('content.json');
-const articlesStore = new JsonStore<any[]>('articles.json');
-const supportStore = new JsonStore<any>('support.json');
+import AppContent from '../models/AppContent';
+import SupportRequest from '../models/SupportRequest';
+import mongoose from 'mongoose';
 
 export const getContent = async (req: Request, res: Response) => {
     try {
         const { type } = req.params;
-        const allContent: any = await contentStore.read();
-
-        if (allContent[type]) {
-            res.json({ content: allContent[type] });
-        } else {
-            res.status(404).json({ message: 'Content not found' });
-        }
+        const content = await AppContent.find({ type, isActive: true });
+        res.json({ content });
     } catch (error) {
         res.status(500).json({ message: 'Error fetching content' });
     }
@@ -22,7 +15,7 @@ export const getContent = async (req: Request, res: Response) => {
 
 export const getArticles = async (req: Request, res: Response) => {
     try {
-        const articles = await articlesStore.read();
+        const articles = await AppContent.find({ type: 'article', isActive: true });
         res.json(articles);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching articles' });
@@ -32,8 +25,7 @@ export const getArticles = async (req: Request, res: Response) => {
 export const getArticleById = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const articles = await articlesStore.read();
-        const article = articles.find((a: any) => a.id === id);
+        const article = await AppContent.findById(id);
 
         if (article) {
             res.json(article);
@@ -47,19 +39,16 @@ export const getArticleById = async (req: Request, res: Response) => {
 
 export const getSupportFaqs = async (req: Request, res: Response) => {
     try {
-        const faqs = await supportStore.read();
+        const faqs = await AppContent.find({ type: 'faq', isActive: true });
         res.json(faqs);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching FAQs' });
     }
 };
 
-const helpStore = new JsonStore<any>('help_center.json');
-const supportRequestsStore = new JsonStore<any>('support_requests.json');
-
 export const getHelpCenterData = async (req: Request, res: Response) => {
     try {
-        const data = await helpStore.read();
+        const data = await AppContent.find({ type: 'help_center', isActive: true });
         res.json(data);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching Help Center data' });
@@ -69,19 +58,16 @@ export const getHelpCenterData = async (req: Request, res: Response) => {
 export const submitChatMessage = async (req: Request, res: Response) => {
     try {
         const { userId, message, timestamp } = req.body;
-        const requests: any = await supportRequestsStore.read();
-        const newRequest = {
-            id: `chat-${Date.now()}`,
+        const newRequest = await SupportRequest.create({
             type: 'chat',
-            userId,
+            userId: new mongoose.Types.ObjectId(userId),
             message,
-            timestamp: timestamp || new Date().toISOString(),
+            timestamp: timestamp || new Date(),
             status: 'pending'
-        };
-        requests.push(newRequest);
-        await supportRequestsStore.write(requests);
-        res.json({ success: true, requestId: newRequest.id });
+        });
+        res.json({ success: true, requestId: newRequest._id });
     } catch (error) {
+        console.error('Submit chat error:', error);
         res.status(500).json({ message: 'Error submitting chat message' });
     }
 };
@@ -89,19 +75,15 @@ export const submitChatMessage = async (req: Request, res: Response) => {
 export const submitEmailSupport = async (req: Request, res: Response) => {
     try {
         const { userId, subject, body, timestamp } = req.body;
-        const requests: any = await supportRequestsStore.read();
-        const newRequest = {
-            id: `email-${Date.now()}`,
+        const newRequest = await SupportRequest.create({
             type: 'email',
-            userId,
+            userId: new mongoose.Types.ObjectId(userId),
             subject,
             body,
-            timestamp: timestamp || new Date().toISOString(),
+            timestamp: timestamp || new Date(),
             status: 'pending'
-        };
-        requests.push(newRequest);
-        await supportRequestsStore.write(requests);
-        res.json({ success: true, requestId: newRequest.id });
+        });
+        res.json({ success: true, requestId: newRequest._id });
     } catch (error) {
         res.status(500).json({ message: 'Error submitting email support' });
     }
@@ -110,21 +92,18 @@ export const submitEmailSupport = async (req: Request, res: Response) => {
 export const submitSafetyReport = async (req: Request, res: Response) => {
     try {
         const { userId, issueType, description, timestamp } = req.body;
-        const requests: any = await supportRequestsStore.read();
-        const newRequest = {
-            id: `safety-${Date.now()}`,
+        const newRequest = await SupportRequest.create({
             type: 'safety',
-            userId,
+            userId: new mongoose.Types.ObjectId(userId),
             issueType,
             description,
-            timestamp: timestamp || new Date().toISOString(),
+            timestamp: timestamp || new Date(),
             status: 'urgent',
             priority: 'high'
-        };
-        requests.push(newRequest);
-        await supportRequestsStore.write(requests);
-        res.json({ success: true, requestId: newRequest.id, message: 'Safety report submitted. Our team will contact you shortly.' });
+        });
+        res.json({ success: true, requestId: newRequest._id, message: 'Safety report submitted. Our team will contact you shortly.' });
     } catch (error) {
         res.status(500).json({ message: 'Error submitting safety report' });
     }
 };
+

@@ -10,7 +10,9 @@ import Notification from '../models/Notification';
 // Get User Profile (Basic)
 export const getUserProfile = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
+        const userId = (req as any).user?.id;
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
         const user = await User.findById(userId).select('-password');
 
         if (!user) {
@@ -26,9 +28,10 @@ export const getUserProfile = async (req: Request, res: Response) => {
 // Update User Profile
 export const updateUserProfile = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
-        const updates = req.body;
+        const userId = (req as any).user?.id;
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
+        const updates = req.body;
         const updatedUser = await User.findByIdAndUpdate(userId, updates, { new: true }).select('-password');
 
         if (!updatedUser) {
@@ -41,10 +44,12 @@ export const updateUserProfile = async (req: Request, res: Response) => {
     }
 };
 
-// ===== SAVED PLACES (Now in Location collection) =====
+// ===== SAVED PLACES =====
 export const getSavedPlaces = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
+        const userId = (req as any).user?.id;
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
         const locations = await Location.find({ userId });
         res.json({ success: true, data: locations });
     } catch (error) {
@@ -54,7 +59,9 @@ export const getSavedPlaces = async (req: Request, res: Response) => {
 
 export const addSavedPlace = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
+        const userId = (req as any).user?.id;
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
         const { name, address, coordinates, type } = req.body;
 
         const location = await Location.create({
@@ -81,11 +88,12 @@ export const removeSavedPlace = async (req: Request, res: Response) => {
     }
 };
 
-// ===== PAYMENT METHODS (Stub - can be separate collection if needed) =====
+// ===== PAYMENT METHODS =====
 export const getPaymentMethods = async (req: Request, res: Response) => {
     try {
-        // TODO: Implement PaymentMethod collection if needed
-        res.json({ success: true, data: [] });
+        const userId = (req as any).user?.id;
+        const user = await User.findById(userId).select('paymentMethods');
+        res.json({ success: true, data: user?.paymentMethods || [] });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }
@@ -93,45 +101,62 @@ export const getPaymentMethods = async (req: Request, res: Response) => {
 
 export const addPaymentMethod = async (req: Request, res: Response) => {
     try {
-        // TODO: Implement
-        res.json({ success: true, data: {} });
+        const userId = (req as any).user?.id;
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        const newMethod = { ...req.body, id: `pm_${Date.now()}` };
+        if (!user.paymentMethods) user.paymentMethods = [];
+        user.paymentMethods.push(newMethod);
+        await user.save();
+
+        res.json({ success: true, data: newMethod });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
 
-export const removePaymentMethod = async (req: Request, res: Response) => {
+// ===== WALLET =====
+export const getUserWallet = async (req: Request, res: Response) => {
     try {
-        // TODO: Implement
-        res.json({ success: true, message: 'Payment method removed' });
+        const userId = (req as any).user?.id;
+        const user = await User.findById(userId).select('walletBalance');
+        res.json({ success: true, data: { balance: user?.walletBalance || 0, currency: 'INR' } });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
 
-// ===== WALLET (Stub - can be separate Wallet/Transaction collection) =====
-export const getWalletBalance = async (req: Request, res: Response) => {
+export const addMoneyToWallet = async (req: Request, res: Response) => {
     try {
-        // TODO: Implement Wallet collection
-        res.json({ success: true, data: { balance: 0 } });
+        const userId = (req as any).user?.id;
+        const { amount, method } = req.body;
+
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        user.walletBalance = (user.walletBalance || 0) + amount;
+        await user.save();
+
+        await Transaction.create({
+            userId,
+            amount,
+            type: 'credit',
+            title: 'Wallet Top-up',
+            method: method || 'UPI',
+            status: 'completed'
+        });
+
+        res.json({ success: true, data: { balance: user.walletBalance, message: 'Funds added successfully' } });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
 
-export const addWalletFunds = async (req: Request, res: Response) => {
-    try {
-        // TODO: Implement
-        res.json({ success: true, data: { balance: 0 } });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-// ===== VEHICLES (Rider-owned, now in Vehicle collection) =====
+// ===== VEHICLES =====
 export const getVehicles = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
+        const userId = (req as any).user?.id;
         const vehicles = await Vehicle.find({ riderId: userId }).populate('documents');
         res.json({ success: true, data: vehicles });
     } catch (error) {
@@ -141,7 +166,7 @@ export const getVehicles = async (req: Request, res: Response) => {
 
 export const addVehicle = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
+        const userId = (req as any).user?.id;
         const vehicleData = { ...req.body, riderId: userId };
 
         const vehicle = await Vehicle.create(vehicleData);
@@ -158,96 +183,9 @@ export const addVehicle = async (req: Request, res: Response) => {
     }
 };
 
-export const removeVehicle = async (req: Request, res: Response) => {
-    try {
-        const userId = req.params.userId || '1';
-        const vehicleId = req.params.vehicleId;
-
-        await Vehicle.findByIdAndDelete(vehicleId);
-
-        // Remove from RiderProfile
-        await RiderProfile.findOneAndUpdate(
-            { userId },
-            { $pull: { vehicles: vehicleId } }
-        );
-
-        res.json({ success: true, message: 'Vehicle removed' });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-// ===== SETTINGS (Can be embedded in User or separate) =====
-export const updateSettings = async (req: Request, res: Response) => {
-    try {
-        const userId = req.params.userId || '1';
-
-        // For now, store in RiderProfile or DriverProfile preferences
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ error: 'User not found' });
-        }
-
-        if (user.role === 'rider') {
-            await RiderProfile.findOneAndUpdate(
-                { userId },
-                { preferences: req.body },
-                { new: true }
-            );
-        }
-
-        res.json({ success: true, data: req.body });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-// ===== ADDITIONAL MISSING FUNCTIONS =====
-
-export const updateVehicle = async (req: Request, res: Response) => {
-    try {
-        const vehicleId = req.params.vehicleId;
-        const updates = req.body;
-
-        const vehicle = await Vehicle.findByIdAndUpdate(vehicleId, updates, { new: true });
-
-        if (!vehicle) {
-            return res.status(404).json({ error: 'Vehicle not found' });
-        }
-
-        res.json({ success: true, data: vehicle });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-export const updatePreferences = async (req: Request, res: Response) => {
-    try {
-        const userId = req.params.userId || '1';
-        const preferences = req.body;
-
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ error: 'User not found' });
-        }
-
-        if (user.role === 'rider') {
-            await RiderProfile.findOneAndUpdate(
-                { userId },
-                { preferences },
-                { new: true, upsert: true }
-            );
-        }
-
-        res.json({ success: true, data: preferences });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
 export const getUserNotifications = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
+        const userId = (req as any).user?.id;
         const notifications = await Notification.find({ userId }).sort({ createdAt: -1 }).limit(50);
         res.json({ success: true, data: notifications });
     } catch (error) {
@@ -255,25 +193,3 @@ export const getUserNotifications = async (req: Request, res: Response) => {
     }
 };
 
-export const getUserWallet = async (req: Request, res: Response) => {
-    try {
-        const userId = req.params.userId || '1';
-        // TODO: Implement proper Wallet collection
-        // For now, return mock data
-        res.json({ success: true, data: { balance: 0, currency: 'INR' } });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-
-export const addMoneyToWallet = async (req: Request, res: Response) => {
-    try {
-        const userId = req.params.userId || '1';
-        const { amount } = req.body;
-
-        // TODO: Implement proper Wallet transaction
-        res.json({ success: true, data: { balance: amount, message: 'Funds added successfully' } });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};

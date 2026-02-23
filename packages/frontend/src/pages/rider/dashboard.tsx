@@ -538,6 +538,7 @@ export default function RiderDashboard() {
                                             estimate={estimate}
                                             fares={fares}
                                             vehicles={riderProfile?.riderProfile?.vehicles || []}
+                                            savedPlaces={savedPlaces}
                                             onServiceChange={(service) => {
                                                 if (service === 'Hourly Driver') setRideMode('hourly');
                                                 else if (service === 'Outstation') setRideMode('outstation');

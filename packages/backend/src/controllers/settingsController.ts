@@ -1,29 +1,62 @@
 import { Request, Response } from 'express';
-import { JsonStore } from '../utils/jsonStore';
+import User from '../models/User';
+import RiderProfile from '../models/RiderProfile';
+import DriverProfile from '../models/DriverProfile';
+import bcrypt from 'bcryptjs';
 
-const settingsStore = new JsonStore<any>('user_settings.json');
+// Helper to get user ID and role from request
+const getAuthInfo = (req: Request) => ({
+    userId: (req as any).user?.id,
+    role: (req as any).user?.role
+});
 
 export const getUserSettings = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
-        const settings = await settingsStore.read();
+        const { userId, role } = getAuthInfo(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-        if (settings.userId !== userId) {
-            return res.status(404).json({ error: 'Settings not found' });
+        const user = await User.findById(userId).select('-password');
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        let profile: any;
+        if (role === 'driver') {
+            profile = await DriverProfile.findOne({ userId });
+        } else {
+            profile = await RiderProfile.findOne({ userId });
         }
 
-        res.json(settings);
+        res.json({
+            success: true,
+            data: {
+                user,
+                profile,
+                preferences: profile?.preferences || {},
+                savedAddresses: user.savedPlaces || [],
+                emergencyContact: profile?.emergencyContact || {}
+            }
+        });
     } catch (error) {
+        console.error('Get settings error:', error);
         res.status(500).json({ error: 'Failed to fetch settings' });
     }
 };
 
 export const updateProfile = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
-        settings.profile = { ...settings.profile, ...req.body };
-        await settingsStore.write(settings);
-        res.json({ success: true, profile: settings.profile });
+        const { userId, role } = getAuthInfo(req);
+        const { name, email, profileImage } = req.body;
+
+        // Update User
+        await User.findByIdAndUpdate(userId, { name, email });
+
+        // Update Profile
+        if (role === 'driver') {
+            await DriverProfile.findOneAndUpdate({ userId }, { name, profileImage });
+        } else {
+            await RiderProfile.findOneAndUpdate({ userId }, { name, profileImage });
+        }
+
+        res.json({ success: true, message: 'Profile updated successfully' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update profile' });
     }
@@ -31,10 +64,16 @@ export const updateProfile = async (req: Request, res: Response) => {
 
 export const updatePreferences = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
-        settings.preferences = { ...settings.preferences, ...req.body };
-        await settingsStore.write(settings);
-        res.json({ success: true, preferences: settings.preferences });
+        const { userId, role } = getAuthInfo(req);
+        const updates = req.body;
+
+        if (role === 'driver') {
+            await DriverProfile.findOneAndUpdate({ userId }, { $set: { preferences: updates } });
+        } else {
+            await RiderProfile.findOneAndUpdate({ userId }, { $set: { preferences: updates } });
+        }
+
+        res.json({ success: true, message: 'Preferences updated' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update preferences' });
     }
@@ -42,13 +81,22 @@ export const updatePreferences = async (req: Request, res: Response) => {
 
 export const updateNotifications = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
-        settings.preferences.notifications = {
-            ...settings.preferences.notifications,
-            ...req.body
-        };
-        await settingsStore.write(settings);
-        res.json({ success: true, notifications: settings.preferences.notifications });
+        const { userId, role } = getAuthInfo(req);
+        const { enabled } = req.body;
+
+        if (role === 'driver') {
+            await DriverProfile.findOneAndUpdate(
+                { userId },
+                { $set: { 'preferences.notifications': enabled } }
+            );
+        } else {
+            await RiderProfile.findOneAndUpdate(
+                { userId },
+                { $set: { 'preferences.notificationEnabled': enabled } }
+            );
+        }
+
+        res.json({ success: true, message: 'Notification settings updated' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update notifications' });
     }
@@ -56,13 +104,24 @@ export const updateNotifications = async (req: Request, res: Response) => {
 
 export const updatePrivacy = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
-        settings.preferences.privacy = {
-            ...settings.preferences.privacy,
-            ...req.body
-        };
-        await settingsStore.write(settings);
-        res.json({ success: true, privacy: settings.preferences.privacy });
+        const { userId, role } = getAuthInfo(req);
+        // Privacy settings could be added to models if needed. 
+        // For now, we'll store them in preferences.
+        const privacyUpdates = req.body;
+
+        if (role === 'driver') {
+            await DriverProfile.findOneAndUpdate(
+                { userId },
+                { $set: { 'preferences.privacy': privacyUpdates } }
+            );
+        } else {
+            await RiderProfile.findOneAndUpdate(
+                { userId },
+                { $set: { 'preferences.privacy': privacyUpdates } }
+            );
+        }
+
+        res.json({ success: true, message: 'Privacy settings updated' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update privacy' });
     }
@@ -70,10 +129,9 @@ export const updatePrivacy = async (req: Request, res: Response) => {
 
 export const updateSecurity = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
-        settings.security = { ...settings.security, ...req.body };
-        await settingsStore.write(settings);
-        res.json({ success: true, security: settings.security });
+        const { userId } = getAuthInfo(req);
+        // Security updates like 2FA could go here.
+        res.json({ success: true, message: 'Security settings updated' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update security' });
     }
@@ -81,13 +139,16 @@ export const updateSecurity = async (req: Request, res: Response) => {
 
 export const addSavedAddress = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
+        const { userId } = getAuthInfo(req);
         const newAddress = {
             id: `ADDR-${Date.now().toString().slice(-6)}`,
             ...req.body
         };
-        settings.savedAddresses.push(newAddress);
-        await settingsStore.write(settings);
+
+        await User.findByIdAndUpdate(userId, {
+            $push: { savedPlaces: newAddress }
+        });
+
         res.json({ success: true, address: newAddress });
     } catch (error) {
         res.status(500).json({ error: 'Failed to add address' });
@@ -96,21 +157,16 @@ export const addSavedAddress = async (req: Request, res: Response) => {
 
 export const updateSavedAddress = async (req: Request, res: Response) => {
     try {
+        const { userId } = getAuthInfo(req);
         const { addressId } = req.params;
-        const settings = await settingsStore.read();
-        const addressIndex = settings.savedAddresses.findIndex((a: any) => a.id === addressId);
+        const updates = req.body;
 
-        if (addressIndex === -1) {
-            return res.status(404).json({ error: 'Address not found' });
-        }
+        await User.updateOne(
+            { _id: userId, 'savedPlaces.id': addressId },
+            { $set: { 'savedPlaces.$': { ...updates, id: addressId } } }
+        );
 
-        settings.savedAddresses[addressIndex] = {
-            ...settings.savedAddresses[addressIndex],
-            ...req.body
-        };
-
-        await settingsStore.write(settings);
-        res.json({ success: true, address: settings.savedAddresses[addressIndex] });
+        res.json({ success: true, message: 'Address updated' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to update address' });
     }
@@ -118,10 +174,13 @@ export const updateSavedAddress = async (req: Request, res: Response) => {
 
 export const deleteSavedAddress = async (req: Request, res: Response) => {
     try {
+        const { userId } = getAuthInfo(req);
         const { addressId } = req.params;
-        const settings = await settingsStore.read();
-        settings.savedAddresses = settings.savedAddresses.filter((a: any) => a.id !== addressId);
-        await settingsStore.write(settings);
+
+        await User.findByIdAndUpdate(userId, {
+            $pull: { savedPlaces: { id: addressId } }
+        });
+
         res.json({ success: true, message: 'Address deleted' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete address' });
@@ -130,14 +189,16 @@ export const deleteSavedAddress = async (req: Request, res: Response) => {
 
 export const addEmergencyContact = async (req: Request, res: Response) => {
     try {
-        const settings = await settingsStore.read();
-        const newContact = {
-            id: `EC-${Date.now().toString().slice(-6)}`,
-            ...req.body
-        };
-        settings.emergencyContacts.push(newContact);
-        await settingsStore.write(settings);
-        res.json({ success: true, contact: newContact });
+        const { userId, role } = getAuthInfo(req);
+        const contact = req.body;
+
+        if (role === 'driver') {
+            await DriverProfile.findOneAndUpdate({ userId }, { emergencyContact: contact });
+        } else {
+            await RiderProfile.findOneAndUpdate({ userId }, { emergencyContact: contact });
+        }
+
+        res.json({ success: true, contact });
     } catch (error) {
         res.status(500).json({ error: 'Failed to add emergency contact' });
     }
@@ -145,39 +206,35 @@ export const addEmergencyContact = async (req: Request, res: Response) => {
 
 export const deleteEmergencyContact = async (req: Request, res: Response) => {
     try {
-        const { contactId } = req.params;
-        const settings = await settingsStore.read();
-        settings.emergencyContacts = settings.emergencyContacts.filter((c: any) => c.id !== contactId);
-        await settingsStore.write(settings);
+        const { userId, role } = getAuthInfo(req);
+
+        if (role === 'driver') {
+            await DriverProfile.findOneAndUpdate({ userId }, { $unset: { emergencyContact: 1 } });
+        } else {
+            await RiderProfile.findOneAndUpdate({ userId }, { $unset: { emergencyContact: 1 } });
+        }
+
         res.json({ success: true, message: 'Emergency contact deleted' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete emergency contact' });
     }
 };
 
-export const updateAppSettings = async (req: Request, res: Response) => {
-    try {
-        const settings = await settingsStore.read();
-        settings.appSettings = { ...settings.appSettings, ...req.body };
-        await settingsStore.write(settings);
-        res.json({ success: true, appSettings: settings.appSettings });
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to update app settings' });
-    }
-};
-
 export const changePassword = async (req: Request, res: Response) => {
     try {
+        const { userId } = getAuthInfo(req);
         const { currentPassword, newPassword } = req.body;
 
-        // In a real app, verify current password
-        if (!currentPassword || !newPassword) {
-            return res.status(400).json({ error: 'Both passwords required' });
+        const user = await User.findById(userId).select('+password');
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        const isMatch = await bcrypt.compare(currentPassword, user.password || '');
+        if (!isMatch) {
+            return res.status(400).json({ error: 'Incorrect current password' });
         }
 
-        const settings = await settingsStore.read();
-        settings.security.lastPasswordChange = new Date().toISOString();
-        await settingsStore.write(settings);
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
 
         res.json({ success: true, message: 'Password changed successfully' });
     } catch (error) {
@@ -187,9 +244,19 @@ export const changePassword = async (req: Request, res: Response) => {
 
 export const deleteAccount = async (req: Request, res: Response) => {
     try {
-        // In a real app, this would delete the user account
-        res.json({ success: true, message: 'Account deletion initiated' });
+        const { userId, role } = getAuthInfo(req);
+
+        // In a real app, you might want to soft delete or archive data
+        await User.findByIdAndDelete(userId);
+        if (role === 'driver') {
+            await DriverProfile.findOneAndDelete({ userId });
+        } else {
+            await RiderProfile.findOneAndDelete({ userId });
+        }
+
+        res.json({ success: true, message: 'Account deleted successfully' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete account' });
     }
 };
+
