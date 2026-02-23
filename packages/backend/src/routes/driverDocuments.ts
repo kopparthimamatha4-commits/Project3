@@ -1,53 +1,42 @@
 import { Router, Request, Response } from 'express';
-import path from 'path';
-import fs from 'fs';
+import { Document as DbDocument } from '../models';
 import { protect } from '../middleware/authMiddleware';
+import mongoose from 'mongoose';
 
 const router = Router();
 
-// Get all driver documents from JSON
+// Get all driver documents from Database
 router.get('/:userId', protect, async (req: Request, res: Response) => {
     try {
         const { userId } = req.params;
-        const dataPath = path.join(process.cwd(), 'data/driverDocuments.json');
+        const targetId = userId === 'me' ? (req as any).user.id : userId;
 
-        if (fs.existsSync(dataPath)) {
-            const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+        const documents = await DbDocument.find({
+            ownerId: new mongoose.Types.ObjectId(targetId),
+            ownerType: 'driver'
+        });
 
-            // Try direct ID match
-            let userDocs = data.driverDocs[userId];
+        // Map database documents to the expected frontend format
+        const docMap: any = {};
+        documents.forEach(doc => {
+            const key = doc.type.toLowerCase() === 'dl' ? 'drivingLicense' :
+                doc.type.toLowerCase() === 'rc' ? 'vehicleRegistration' :
+                    doc.type.toLowerCase() === 'insurance' ? 'insurance' :
+                        doc.type.toLowerCase() === 'pcc' ? 'backgroundCheck' : doc.type.toLowerCase();
 
-            // Fallback for demo/seeded users (matching by name/email if possible)
-            if (!userDocs) {
-                const profilesPath = path.join(process.cwd(), 'data/driverProfile.json');
-                if (fs.existsSync(profilesPath)) {
-                    const profilesData = JSON.parse(fs.readFileSync(profilesPath, 'utf-8'));
-                    const profile = Object.values(profilesData.profiles).find((p: any) =>
-                        p.email === (req as any).user.email || p.name === (req as any).user.name
-                    ) as any;
+            docMap[key] = {
+                number: (doc.metadata as any)?.get('number') || '',
+                expiryDate: doc.expiryDate,
+                status: doc.status,
+                url: doc.url
+            };
+        });
 
-                    if (profile) {
-                        userDocs = data.driverDocs[profile.id];
-                    }
-                }
-            }
-
-            // Ultimate fallback
-            if (!userDocs) {
-                userDocs = data.driverDocs["ac4d8488-3f67-4929-b5a0-0f6f4628ad83"] || data.driverDocs["DRV-001"];
-            }
-
-            res.json({ success: true, data: userDocs ? userDocs.documents : {} });
-        } else {
-            res.json({ success: true, data: {} });
-        }
+        res.json({ success: true, data: docMap });
     } catch (error) {
-        console.error('Error reading JSON documents:', error);
-        res.status(500).json({ error: 'Failed to fetch documents from storage' });
+        console.error('Error fetching documents:', error);
+        res.status(500).json({ error: 'Failed to fetch documents' });
     }
 });
-
-// Note: Upload/Delete logic would need similar mapping if implemented for JSON
-// For now, focusing on the GET connection as requested
 
 export default router;

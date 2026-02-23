@@ -145,16 +145,15 @@ export default function DriverProfile() {
             } else {
                 throw new Error("No data returned");
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error('Failed to fetch profile, using fallbacks:', err);
-            (window as any)._lastError = err.message;
-            setProfile((prev) => ({ ...prev, _error: err.message }));
+            (window as any)._lastError = err?.message || "Unknown error";
             // Fallback for new users or API errors to prevent "Page Unavailable"
             setProfile({
-                id: user?.id || "",
-                name: user?.name || "Driver",
-                email: user?.email || "",
-                phone: user?.phone || "",
+                id: (user as any)?.id || "",
+                name: (user as any)?.name || "Driver",
+                email: (user as any)?.email || "",
+                phone: (user as any)?.phone || "",
                 alternatePhone: "",
                 profileImage: "",
                 address: { street: "", city: "Hyderabad", state: "Telangana", pincode: "", country: "India" },
@@ -163,13 +162,33 @@ export default function DriverProfile() {
                 rating: 5.0,
                 totalTrips: 0,
                 joinedDate: new Date().toISOString(),
-                documents: { drivingLicense: { status: 'Missing', expiryDate: '' }, pcc: { status: 'Missing', expiryDate: '' } },
+                documents: {
+                    drivingLicense: { status: "pending", expiryDate: "" },
+                    pcc: { status: "pending", expiryDate: "" }
+                },
                 earnings: { today: 0, week: 0, month: 0, total: 0 },
-                statistics: { acceptanceRate: 100, completionRate: 100, cancellationRate: 0, onlineHours: 0, averageRating: 5 },
-                membership: { type: 'standard', commission: 10, benefits: [], validUntil: '' },
-                bankDetails: { accountHolderName: "", accountNumber: "", ifscCode: "", bankName: "", branch: "" }
+                statistics: {
+                    acceptanceRate: 100,
+                    completionRate: 100,
+                    cancellationRate: 0,
+                    onlineHours: 0,
+                    averageRating: 5.0
+                },
+                membership: {
+                    type: "Standard",
+                    commission: 15,
+                    benefits: ["Basic Support"]
+                },
+                bankDetails: {
+                    accountHolderName: "",
+                    accountNumber: "",
+                    ifscCode: "",
+                    bankName: "",
+                    branch: ""
+                }
             });
-        } finally {
+        }
+        finally {
             setLoading(false);
         }
     };

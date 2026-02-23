@@ -1,69 +1,33 @@
 import { Router, Request, Response } from 'express';
-import path from 'path';
-import fs from 'fs';
-
+import { Notification } from '../models';
 import { protect } from '../middleware/authMiddleware';
+import mongoose from 'mongoose';
 
 const router = Router();
 
-// Get all notifications for a driver from JSON
-router.get('/notifications', protect, (req: any, res: Response) => {
+// Get all notifications for a user/driver from DB
+router.get('/notifications', protect, async (req: any, res: Response) => {
     try {
-        const driverId = req.user?.id || 'DRV-001'; // Fallback for demo
-        const dataPath = path.join(process.cwd(), 'data/notifications.json');
-
-        let data: any = { notifications: [] };
-
-        if (fs.existsSync(dataPath)) {
-            data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-        } else {
-            // Create initial dummy data
-            data = {
-                notifications: [
-                    {
-                        id: '1',
-                        driverId: 'DRV-001',
-                        type: 'earnings',
-                        title: 'Payout Processed',
-                        message: 'Your payout of ₹5,000 has been successfully processed to your bank account.',
-                        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-                        read: false
-                    },
-                    {
-                        id: '2',
-                        driverId: 'DRV-001',
-                        type: 'trip',
-                        title: 'Trip Completed',
-                        message: 'You completed a trip to Jubilee Hills. Earnings: ₹285',
-                        timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-                        read: false
-                    },
-                    {
-                        id: '3',
-                        driverId: 'DRV-001',
-                        type: 'success',
-                        title: 'Rating Received',
-                        message: 'You received a 5-star rating from your last passenger!',
-                        timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-                        read: true,
-                        actionUrl: '/driver/profile'
-                    }
-                ]
-            };
-            fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
-        }
-
-        const driverNotifications = data.notifications.filter((n: any) =>
-            n.driverId === driverId ||
-            n.driverId === req.user.email ||
-            n.driverId === req.user.name
-        );
+        const userId = req.user.id;
+        const notifications = await Notification.find({ userId: new mongoose.Types.ObjectId(userId) })
+            .sort({ createdAt: -1 })
+            .limit(50);
 
         res.json({
             success: true,
-            data: driverNotifications
+            data: notifications.map(n => ({
+                id: n._id,
+                userId: n.userId,
+                type: n.type,
+                title: n.title,
+                message: n.message,
+                timestamp: n.createdAt,
+                read: n.isRead,
+                actionUrl: (n as any).actionUrl
+            }))
         });
     } catch (error) {
+        console.error('Fetch notifications error:', error);
         res.status(500).json({
             success: false,
             message: 'Failed to fetch notifications'
@@ -72,20 +36,10 @@ router.get('/notifications', protect, (req: any, res: Response) => {
 });
 
 // Get notification detail
-router.get('/notifications/:id/detail', (req: Request, res: Response) => {
+router.get('/notifications/:id/detail', protect, async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const dataPath = path.join(process.cwd(), 'data/notifications.json');
-
-        if (!fs.existsSync(dataPath)) {
-            return res.status(404).json({
-                success: false,
-                message: 'Notification not found'
-            });
-        }
-
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-        const notification = data.notifications.find((n: any) => n.id === id);
+        const notification = await Notification.findById(id);
 
         if (!notification) {
             return res.status(404).json({
@@ -94,16 +48,9 @@ router.get('/notifications/:id/detail', (req: Request, res: Response) => {
             });
         }
 
-        // Add full content based on type (this would come from database in production)
-        const detailedNotification = {
-            ...notification,
-            fullContent: notification.fullContent || `Full details for ${notification.title}`,
-            metadata: notification.metadata || {}
-        };
-
         res.json({
             success: true,
-            data: detailedNotification
+            data: notification
         });
     } catch (error) {
         res.status(500).json({
@@ -114,36 +61,25 @@ router.get('/notifications/:id/detail', (req: Request, res: Response) => {
 });
 
 // Mark notification as read
-router.put('/notifications/:id/read', (req: Request, res: Response) => {
+router.put('/notifications/:id/read', protect, async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const dataPath = path.join(process.cwd(), 'data/notifications.json');
+        const notification = await Notification.findByIdAndUpdate(
+            id,
+            { $set: { isRead: true } },
+            { new: true }
+        );
 
-        if (!fs.existsSync(dataPath)) {
-            return res.status(404).json({
-                success: false,
-                message: 'Notifications not found'
-            });
-        }
-
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        const notificationIndex = data.notifications.findIndex((n: any) => n.id === id);
-
-        if (notificationIndex === -1) {
+        if (!notification) {
             return res.status(404).json({
                 success: false,
                 message: 'Notification not found'
             });
         }
 
-        data.notifications[notificationIndex].read = true;
-
-        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
-
         res.json({
             success: true,
-            data: data.notifications[notificationIndex],
+            data: notification,
             message: 'Notification marked as read'
         });
     } catch (error) {
@@ -154,26 +90,14 @@ router.put('/notifications/:id/read', (req: Request, res: Response) => {
     }
 });
 
-// Mark all notifications as read for a driver
-router.put('/notifications/:driverId/read-all', (req: Request, res: Response) => {
+// Mark all notifications as read
+router.put('/notifications/read-all', protect, async (req: any, res: Response) => {
     try {
-        const { driverId } = req.params;
-        const dataPath = path.join(process.cwd(), 'data/notifications.json');
-
-        if (!fs.existsSync(dataPath)) {
-            return res.status(404).json({
-                success: false,
-                message: 'Notifications not found'
-            });
-        }
-
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        data.notifications = data.notifications.map((n: any) =>
-            n.driverId === driverId ? { ...n, read: true } : n
+        const userId = req.user.id;
+        await Notification.updateMany(
+            { userId: new mongoose.Types.ObjectId(userId), isRead: false },
+            { $set: { isRead: true } }
         );
-
-        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
 
         res.json({
             success: true,
@@ -188,23 +112,17 @@ router.put('/notifications/:driverId/read-all', (req: Request, res: Response) =>
 });
 
 // Delete a notification
-router.delete('/notifications/:id', (req: Request, res: Response) => {
+router.delete('/notifications/:id', protect, async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const dataPath = path.join(process.cwd(), 'data/notifications.json');
+        const result = await Notification.findByIdAndDelete(id);
 
-        if (!fs.existsSync(dataPath)) {
+        if (!result) {
             return res.status(404).json({
                 success: false,
-                message: 'Notifications not found'
+                message: 'Notification not found'
             });
         }
-
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        data.notifications = data.notifications.filter((n: any) => n.id !== id);
-
-        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
 
         res.json({
             success: true,
@@ -218,24 +136,11 @@ router.delete('/notifications/:id', (req: Request, res: Response) => {
     }
 });
 
-// Clear all notifications for a driver
-router.delete('/notifications/:driverId/clear', (req: Request, res: Response) => {
+// Clear all notifications
+router.delete('/notifications/clear-all', protect, async (req: any, res: Response) => {
     try {
-        const { driverId } = req.params;
-        const dataPath = path.join(process.cwd(), 'data/notifications.json');
-
-        if (!fs.existsSync(dataPath)) {
-            return res.status(404).json({
-                success: false,
-                message: 'Notifications not found'
-            });
-        }
-
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-
-        data.notifications = data.notifications.filter((n: any) => n.driverId !== driverId);
-
-        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+        const userId = req.user.id;
+        await Notification.deleteMany({ userId: new mongoose.Types.ObjectId(userId) });
 
         res.json({
             success: true,

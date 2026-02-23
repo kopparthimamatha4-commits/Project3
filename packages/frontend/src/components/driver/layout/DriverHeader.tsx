@@ -19,6 +19,8 @@ interface DriverHeaderProps {
 export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfileClick, sidebarOpen }) => {
     const router = useRouter();
     const { user, profile } = useAuth();
+
+
     const { theme, setTheme } = useTheme();
     const { locationEnabled, setLocationEnabled, retryLocationUpdate, locationName } = useLocation();
 

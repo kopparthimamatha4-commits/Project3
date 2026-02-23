@@ -248,10 +248,9 @@ export const updateDriverLocation = async (req: Request, res: Response) => {
             { userId },
             {
                 $set: {
-                    'location.lat': lat,
-                    'location.lng': lng,
-                    'location.heading': heading,
-                    'location.lastUpdate': new Date()
+                    'currentLocation.coordinates': [lng, lat],
+                    'currentLocation.heading': heading,
+                    'currentLocation.updatedAt': new Date()
                 }
             },
             { new: true }
@@ -263,7 +262,8 @@ export const updateDriverLocation = async (req: Request, res: Response) => {
         // const io = req.app.get('io');
         // if (io) io.emit('DRIVER_LOCATION_UPDATE', { driverId: profile._id, location: { lat, lng, heading } });
 
-        res.json({ success: true, data: profile.location });
+        res.json({ success: true, data: profile.currentLocation });
+
     } catch (error) {
         console.error('Update Location Error:', error);
         res.status(500).json({ error: 'Failed to update location' });

@@ -1,19 +1,37 @@
 import { Request, Response } from 'express';
-import { JsonStore } from '../utils/jsonStore';
-
-const walletStore = new JsonStore<any>('wallet.json');
+import { User, Transaction } from '../models';
+import mongoose from 'mongoose';
 
 export const getWalletData = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
-        const walletData: any = await walletStore.read();
+        const userId = req.params.userId || (req as any).user?.id || 'ac4d8488-3f67-4929-b5a0-0f6f4628ad83';
 
-        if (walletData.userId !== userId) {
-            return res.status(404).json({ error: 'Wallet not found' });
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User/Wallet not found' });
         }
 
-        res.json(walletData);
+        const transactions = await Transaction.find({ userId: new mongoose.Types.ObjectId(userId) }).sort({ createdAt: -1 });
+
+        res.json({
+            userId: user._id,
+            balance: user.walletBalance || 0,
+            currency: 'INR',
+            status: 'active',
+            paymentMethods: user.paymentMethods || [],
+            transactions: transactions.map(t => ({
+                id: t._id,
+                type: t.type,
+                amount: t.amount,
+                title: t.title,
+                description: t.description,
+                status: t.status,
+                timestamp: t.createdAt,
+                method: t.method
+            }))
+        });
     } catch (error) {
+        console.error('getWalletData error:', error);
         res.status(500).json({ error: 'Failed to fetch wallet data' });
     }
 };
@@ -21,73 +39,68 @@ export const getWalletData = async (req: Request, res: Response) => {
 export const addMoney = async (req: Request, res: Response) => {
     try {
         const { amount, paymentMethod } = req.body;
+        const userId = (req as any).user?.id || 'ac4d8488-3f67-4929-b5a0-0f6f4628ad83';
 
         if (!amount || amount <= 0) {
             return res.status(400).json({ error: 'Invalid amount' });
         }
 
-        const walletData: any = await walletStore.read();
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
 
         // Update balance
-        walletData.balance += amount;
+        user.walletBalance = (user.walletBalance || 0) + amount;
+        await user.save();
 
         // Add transaction
-        const newTransaction = {
-            id: `TXN-${Date.now()}`,
+        const transaction = new Transaction({
+            userId: user._id,
             type: 'credit',
-            category: 'topup',
             amount,
             title: 'Wallet Top-up',
             description: `Added via ${paymentMethod || 'UPI'}`,
-            paymentMethod: paymentMethod || 'UPI',
-            status: 'completed',
-            timestamp: new Date().toISOString()
-        };
+            method: paymentMethod || 'UPI',
+            status: 'completed'
+        });
 
-        walletData.transactions.unshift(newTransaction);
-
-        await walletStore.write(walletData);
+        await transaction.save();
 
         res.json({
             success: true,
-            newBalance: walletData.balance,
-            transaction: newTransaction
+            newBalance: user.walletBalance,
+            transaction: {
+                id: transaction._id,
+                type: transaction.type,
+                amount: transaction.amount,
+                title: transaction.title,
+                status: transaction.status,
+                timestamp: transaction.createdAt
+            }
         });
     } catch (error) {
+        console.error('addMoney error:', error);
         res.status(500).json({ error: 'Failed to add money' });
     }
 };
 
 export const getTransactions = async (req: Request, res: Response) => {
     try {
-        const userId = req.params.userId || '1';
-        const { type, category, limit } = req.query;
+        const userId = req.params.userId || (req as any).user?.id || 'ac4d8488-3f67-4929-b5a0-0f6f4628ad83';
+        const { type, limit } = req.query;
 
-        const walletData: any = await walletStore.read();
+        const query: any = { userId: new mongoose.Types.ObjectId(userId) };
+        if (type) query.type = type;
 
-        if (walletData.userId !== userId) {
-            return res.status(404).json({ error: 'Wallet not found' });
-        }
+        let transactionsQuery = Transaction.find(query).sort({ createdAt: -1 });
+        if (limit) transactionsQuery = transactionsQuery.limit(parseInt(limit as string));
 
-        let transactions = walletData.transactions;
-
-        // Filter by type
-        if (type) {
-            transactions = transactions.filter((t: any) => t.type === type);
-        }
-
-        // Filter by category
-        if (category) {
-            transactions = transactions.filter((t: any) => t.category === category);
-        }
-
-        // Limit results
-        if (limit) {
-            transactions = transactions.slice(0, parseInt(limit as string));
-        }
+        const transactions = await transactionsQuery;
 
         res.json(transactions);
     } catch (error) {
+        console.error('getTransactions error:', error);
         res.status(500).json({ error: 'Failed to fetch transactions' });
     }
 };
@@ -95,28 +108,31 @@ export const getTransactions = async (req: Request, res: Response) => {
 export const addPaymentMethod = async (req: Request, res: Response) => {
     try {
         const { type, provider, identifier, cardNumber, cardType, expiryDate } = req.body;
+        const userId = (req as any).user?.id || 'ac4d8488-3f67-4929-b5a0-0f6f4628ad83';
 
-        const walletData: any = await walletStore.read();
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
 
         const newPaymentMethod = {
             id: `PM-${Date.now().toString().slice(-6)}`,
             type,
             provider,
-            identifier: identifier || undefined,
-            cardNumber: cardNumber || undefined,
-            cardType: cardType || undefined,
-            expiryDate: expiryDate || undefined,
-            isDefault: walletData.paymentMethods.length === 0,
+            identifier,
+            cardNumber: cardNumber ? `**** **** **** ${cardNumber.slice(-4)}` : undefined,
+            cardType,
+            expiryDate,
+            isDefault: (user.paymentMethods || []).length === 0,
             isVerified: true,
             addedDate: new Date().toISOString()
         };
 
-        walletData.paymentMethods.push(newPaymentMethod);
-
-        await walletStore.write(walletData);
+        if (!user.paymentMethods) user.paymentMethods = [];
+        user.paymentMethods.push(newPaymentMethod);
+        await user.save();
 
         res.json({ success: true, paymentMethod: newPaymentMethod });
     } catch (error) {
+        console.error('addPaymentMethod error:', error);
         res.status(500).json({ error: 'Failed to add payment method' });
     }
 };
@@ -124,49 +140,97 @@ export const addPaymentMethod = async (req: Request, res: Response) => {
 export const removePaymentMethod = async (req: Request, res: Response) => {
     try {
         const { methodId } = req.params;
+        const userId = (req as any).user?.id || 'ac4d8488-3f67-4929-b5a0-0f6f4628ad83';
 
-        const walletData: any = await walletStore.read();
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
 
-        const methodIndex = walletData.paymentMethods.findIndex((m: any) => m.id === methodId);
-
-        if (methodIndex === -1) {
-            return res.status(404).json({ error: 'Payment method not found' });
-        }
-
-        walletData.paymentMethods.splice(methodIndex, 1);
-
-        await walletStore.write(walletData);
+        user.paymentMethods = (user.paymentMethods || []).filter((m: any) => m.id !== methodId);
+        await user.save();
 
         res.json({ success: true, message: 'Payment method removed' });
     } catch (error) {
+        console.error('removePaymentMethod error:', error);
         res.status(500).json({ error: 'Failed to remove payment method' });
+    }
+};
+
+export const withdraw = async (req: Request, res: Response) => {
+    try {
+        const { amount, bankDetails } = req.body;
+        const userId = (req as any).user?.id;
+
+        if (!userId) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        if (!amount || amount <= 0) {
+            return res.status(400).json({ error: 'Invalid amount' });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        if ((user.walletBalance || 0) < amount) {
+            return res.status(400).json({ error: 'Insufficient balance' });
+        }
+
+        // Deduct balance
+        user.walletBalance -= amount;
+        await user.save();
+
+        // Create transaction
+        const transaction = new Transaction({
+            userId: user._id,
+            type: 'debit',
+            amount,
+            title: 'Withdrawal',
+            description: `Withdrawal to bank account ${bankDetails?.accountNumber?.slice(-4) || ''}`,
+            method: 'bank_transfer',
+            status: 'completed' // Usually pending, but completing for simplicity in this flow
+        });
+
+        await transaction.save();
+
+        res.json({
+            success: true,
+            newBalance: user.walletBalance,
+            transaction: {
+                id: transaction._id,
+                amount: transaction.amount,
+                status: transaction.status,
+                timestamp: transaction.createdAt
+            }
+        });
+    } catch (error) {
+        console.error('Withdraw error:', error);
+        res.status(500).json({ error: 'Failed to process withdrawal' });
     }
 };
 
 export const setDefaultPaymentMethod = async (req: Request, res: Response) => {
     try {
         const { methodId } = req.params;
+        const userId = (req as any).user?.id || 'ac4d8488-3f67-4929-b5a0-0f6f4628ad83';
 
-        const walletData: any = await walletStore.read();
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
 
-        // Set all to non-default
-        walletData.paymentMethods.forEach((m: any) => {
-            m.isDefault = false;
+        if (!user.paymentMethods) return res.status(404).json({ error: 'No payment methods found' });
+
+        user.paymentMethods.forEach((m: any) => {
+            m.isDefault = m.id === methodId;
         });
 
-        // Set selected as default
-        const method = walletData.paymentMethods.find((m: any) => m.id === methodId);
-
-        if (!method) {
-            return res.status(404).json({ error: 'Payment method not found' });
-        }
-
-        method.isDefault = true;
-
-        await walletStore.write(walletData);
+        // Mark as modified if it's a mixed type or nested
+        user.markModified('paymentMethods');
+        await user.save();
 
         res.json({ success: true, message: 'Default payment method updated' });
     } catch (error) {
+        console.error('setDefaultPaymentMethod error:', error);
         res.status(500).json({ error: 'Failed to update default payment method' });
     }
 };

@@ -3,10 +3,15 @@ import { RiderLayout } from '@/components/rider/layout/RiderLayout';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/context/AuthContext';
 import { io } from 'socket.io-client';
-import InteractiveMap from '@/components/map/InteractiveMap';
+import dynamic from 'next/dynamic';
+const InteractiveMap = dynamic(() => import('@/components/map/InteractiveMap'), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-slate-50 animate-pulse" />
+});
 import { Phone, MessageSquare, Star, ShieldCheck, X } from 'lucide-react';
 import { RatingModal } from '@/components/rider/booking/RatingModal';
 import { api } from '@/services/api';
+
 
 export default function DriverFound() {
     const router = useRouter();
@@ -46,7 +51,7 @@ export default function DriverFound() {
             console.log('[Rider] Ride Started');
             setStatus('ride_in_progress');
             // Update trip data with start info if needed
-            if (data) setTrip(prev => ({ ...prev, ...data }));
+            if (data) setTrip((prev: any) => ({ ...prev, ...data }));
         });
 
         newSocket.on('RIDE_ARRIVED', (data: any) => {
@@ -68,6 +73,7 @@ export default function DriverFound() {
             // Update driver marker on map (Functional update to avoid dependency)
             setDriver((prev: any) => prev ? ({ ...prev, location: loc }) : prev);
         });
+
 
         // If we navigated here from finding-driver, we might have passed data/ID
         // For now, let's assume we fetch the active trip or listen to the room we joined

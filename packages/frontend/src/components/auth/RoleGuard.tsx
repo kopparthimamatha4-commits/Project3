@@ -20,12 +20,13 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({ children, allowedRoles }) 
                 router.push(isAuthPath);
             } else if (!allowedRoles.includes(user.role)) {
                 // Wrong role, redirect to correct dashboard
-                const dashboardRoutes = {
+                const dashboardRoutes: Record<string, string> = {
                     rider: '/rider/dashboard',
                     driver: '/driver/dashboard',
                     admin: '/admin'
                 };
                 router.push(dashboardRoutes[user.role] || '/');
+
             }
         }
     }, [user, loading, allowedRoles, router]);

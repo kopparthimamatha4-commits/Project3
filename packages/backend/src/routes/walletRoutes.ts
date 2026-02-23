@@ -1,12 +1,22 @@
 import express from 'express';
-import { getWalletData, addMoney, getTransactions, addPaymentMethod, removePaymentMethod, setDefaultPaymentMethod } from '../controllers/walletController';
+import { getWalletData, addMoney, getTransactions, addPaymentMethod, removePaymentMethod, setDefaultPaymentMethod, withdraw } from '../controllers/walletController';
 
 const router = express.Router();
 
-// Wallet routes
-router.get('/user/:userId', getWalletData);
+import { protect } from '../middleware/authMiddleware';
+
+// All wallet routes are protected
+router.use(protect);
+
+// Wallet data & transactions
+router.get('/data', getWalletData);
+router.get('/user/:userId', getWalletData); // Maintain compatibility
+router.get('/transactions', getTransactions);
+router.get('/transactions/:userId', getTransactions); // Maintain compatibility
+
+// Core operations
 router.post('/add-money', addMoney);
-router.get('/transactions/:userId', getTransactions);
+router.post('/withdraw', withdraw);
 
 // Payment methods
 router.post('/payment-methods', addPaymentMethod);

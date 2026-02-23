@@ -8,7 +8,10 @@ export interface INotification extends Document {
     type: 'info' | 'warning' | 'success' | 'error' | 'promotion';
     isRead: boolean;
     metadata?: any;
+    createdAt?: Date;
+    updatedAt?: Date;
 }
+
 
 const NotificationSchema = new Schema<INotification>({
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },

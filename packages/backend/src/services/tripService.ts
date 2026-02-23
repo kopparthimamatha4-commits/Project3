@@ -5,6 +5,8 @@ import User, { IUser } from '../models/User';
 import Transaction, { ITransaction } from '../models/Transaction';
 import RiderProfile from '../models/RiderProfile';
 import Vehicle from '../models/Vehicle';
+import Earning from '../models/Earning';
+import Booking from '../models/Booking';
 
 class TripService {
     public io: Server | null = null;
@@ -400,20 +402,72 @@ class TripService {
         updatedRide.paymentMethod = method as any;
         await updatedRide.save();
 
-        // Update Stats
+        // Update User Balances & Stats
         await User.findByIdAndUpdate(driverId, {
-            $inc: { 'statistics.totalEarnings': driverEarnings, 'statistics.totalTrips': 1 }
+            $inc: {
+                'statistics.totalEarnings': driverEarnings,
+                'statistics.totalTrips': 1,
+                'walletBalance': driverEarnings
+            }
+        });
+
+        await User.findByIdAndUpdate(ride.rider, {
+            $inc: { 'walletBalance': -finalFare }
         });
 
         // Transactions
         await new Transaction({
-            userId: ride.rider, tripId: ride._id, amount: finalFare, type: 'debit',
-            title: 'Ride Payment', method, status: 'completed'
+            userId: ride.rider,
+            tripId: ride._id,
+            amount: finalFare,
+            type: 'debit',
+            title: 'Ride Payment',
+            method,
+            status: 'completed'
         }).save();
 
         await new Transaction({
-            userId: new mongoose.Types.ObjectId(driverId), tripId: ride._id, amount: driverEarnings,
-            type: 'credit', title: 'Ride Earnings', method: 'wallet', status: 'completed'
+            userId: new mongoose.Types.ObjectId(driverId),
+            tripId: ride._id,
+            amount: driverEarnings,
+            type: 'credit',
+            title: 'Ride Earnings',
+            method: 'wallet',
+            status: 'completed'
+        }).save();
+
+        // Create Earning record for Driver Dashboard stats
+        await new Earning({
+            driverId: new mongoose.Types.ObjectId(driverId),
+            bookingId: ride._id,
+            amount: driverEarnings,
+            type: 'trip',
+            status: 'processed',
+            date: new Date()
+        }).save();
+
+        // Create archival Booking record
+        await new Booking({
+            tripId: (ride as any).tripId || ride._id.toString().substring(0, 8),
+            riderId: ride.rider,
+            driverId: new mongoose.Types.ObjectId(driverId),
+            vehicleId: ride.vehicleId || new mongoose.Types.ObjectId(), // Fallback if missing
+            startLocation: {
+                address: ride.pickup?.address || 'Unknown',
+                coordinates: [ride.pickup?.lng || 0, ride.pickup?.lat || 0]
+            },
+            endLocation: {
+                address: ride.dropoff?.address || 'Unknown',
+                coordinates: [ride.dropoff?.lng || 0, ride.dropoff?.lat || 0]
+            },
+            status: 'completed',
+            fare: finalFare,
+            distance: ride.distance || 0,
+            duration: ride.duration || 0,
+            startTime: ride.startedAt || new Date(),
+            endTime: new Date(),
+            paymentMethod: method as any,
+            paymentStatus: 'paid'
         }).save();
 
         return updatedRide;

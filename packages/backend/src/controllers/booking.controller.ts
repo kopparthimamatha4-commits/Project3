@@ -74,8 +74,9 @@ export const getBookingStatus = async (req: Request, res: Response) => {
                 const bestDriver = await DriverProfile.findOne({ isOnline: true }).populate('userId');
                 if (bestDriver) {
                     const user = bestDriver.userId as any;
-                    await tripService.acceptRide(id, user._id.toString());
+                    await tripService.acceptRide(id, user._id.toString(), bestDriver);
                     trip = await tripService.getTripById(id);
+
                 }
             }
         }

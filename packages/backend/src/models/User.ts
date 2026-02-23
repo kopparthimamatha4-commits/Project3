@@ -10,6 +10,10 @@ export interface IUser extends Document {
   isOnline: boolean;
   currentRideId?: string;
   status: 'active' | 'inactive' | 'blocked';
+  walletBalance: number;
+  savedPlaces: any[];
+  paymentMethods: any[];
+  vehicles: string[];
   createdAt: Date;
   updatedAt: Date;
   currentLocation?: { type: string, coordinates: number[] };
@@ -27,6 +31,12 @@ const UserSchema = new Schema<IUser>({
   isVerified: { type: Boolean, default: false },
   isOnline: { type: Boolean, default: false },
   currentRideId: { type: String },
+  walletBalance: { type: Number, default: 0 },
+  savedPlaces: { type: Schema.Types.Mixed, default: [] },
+  paymentMethods: { type: Schema.Types.Mixed, default: [] },
+  vehicles: { type: [String], default: [] },
+
+
   currentLocation: {
     type: { type: String, enum: ['Point'], default: 'Point' },
     coordinates: { type: [Number], default: [0, 0] }

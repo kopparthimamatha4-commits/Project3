@@ -12,6 +12,7 @@ export { default as Notification } from './Notification';
 export { default as ActivityLog } from './ActivityLog';
 export { default as Transaction } from './Transaction';
 export { default as Promo } from './Promo';
+export { default as Trip } from './Trip';
 
 // Type exports
 export type { IUser } from './User';
@@ -26,3 +27,4 @@ export type { INotification } from './Notification';
 export type { IActivityLog } from './ActivityLog';
 export type { ITransaction } from './Transaction';
 export type { IPromo } from './Promo';
+export type { ITrip } from './Trip';

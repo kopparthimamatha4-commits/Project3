@@ -298,7 +298,8 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
 
     // State
     const [earningsPeriod, setEarningsPeriod] = useState<'today' | 'yesterday' | 'week' | 'month'>('today');
-    const [chartType, setChartType] = useState<'area' | 'bar' | 'line'>('area');
+    const [chartType, setChartType] = useState<'area' | 'bar' | 'line' | 'cumulative'>('area');
+
     const [selectedRide, setSelectedRide] = useState<any>(recentRides[0] || null);
 
     const earningsData = chartData?.earnings || EARNINGS_DATA[earningsPeriod];
@@ -314,7 +315,8 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
         return acc;
     }, []);
 
-    const chartData = chartType === 'cumulative' ? cumulativeData : currentData;
+    const processedChartData = chartType === 'cumulative' ? (cumulativeData as any[]) : (currentData as any[]);
+
 
     return (
         <div className="mt-4 flex flex-col gap-6 w-full max-w-full overflow-hidden">
@@ -384,7 +386,8 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                         <div className="absolute inset-0" style={{ width: '100%', height: '100%', minWidth: 0, minHeight: 0 }}>
                             <ResponsiveContainer width="100%" height="100%">
                                 {chartType === 'bar' ? (
-                                    <BarChart data={chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                                    <BarChart data={processedChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.3} />
                                         <XAxis dataKey="time" hide />
                                         <YAxis hide />
@@ -402,13 +405,15 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                                             }}
                                         />
                                         <Bar dataKey="amount" radius={[4, 4, 0, 0]}>
-                                            {chartData.map((_, i) => (
-                                                <Cell key={i} fill={i === chartData.length - 1 ? '#10b981' : '#cbd5e1'} />
+                                            {processedChartData.map((_: any, i: number) => (
+                                                <Cell key={i} fill={i === processedChartData.length - 1 ? '#10b981' : '#cbd5e1'} />
                                             ))}
                                         </Bar>
+
                                     </BarChart>
                                 ) : chartType === 'line' || chartType === 'cumulative' ? (
-                                    <LineChart data={chartData} margin={{ top: 10, right: 5, left: -20, bottom: 0 }}>
+                                    <LineChart data={processedChartData} margin={{ top: 10, right: 5, left: -20, bottom: 0 }}>
+
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.3} />
                                         <XAxis dataKey="time" hide />
                                         <YAxis hide />
@@ -428,7 +433,8 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                                     </LineChart>
                                 ) : (
                                     // AREA CHART (Default)
-                                    <AreaChart data={chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                                    <AreaChart data={processedChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+
                                         <defs>
                                             <linearGradient id="colorEarnings" x1="0" y1="0" x2="0" y2="1">
                                                 <stop offset="5%" stopColor="#10b981" stopOpacity={0.1} />

@@ -11,7 +11,6 @@ import {
     deleteSavedAddress,
     addEmergencyContact,
     deleteEmergencyContact,
-    updateAppSettings,
     changePassword,
     deleteAccount
 } from '../controllers/settingsController';
@@ -42,10 +41,8 @@ router.delete('/addresses/:addressId', deleteSavedAddress);
 router.post('/emergency-contacts', addEmergencyContact);
 router.delete('/emergency-contacts/:contactId', deleteEmergencyContact);
 
-// App Settings
-router.put('/app-settings', updateAppSettings);
-
 // Account
 router.delete('/account', deleteAccount);
+
 
 export default router;

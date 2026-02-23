@@ -559,14 +559,15 @@ export default function RiderDashboard() {
                                         }}
                                         onRetry={() => {
                                             if (bookingData?._id) {
-                                                api.post('/trips/' + bookingData._id + '/retry').catch(console.error);
+                                                api.post('/trips/' + bookingData._id + '/retry', {}).catch(console.error);
                                             }
                                         }}
                                         onRebook={() => {
                                             if (bookingData?._id) {
-                                                api.post('/trips/' + bookingData._id + '/rebook').catch(console.error);
+                                                api.post('/trips/' + bookingData._id + '/rebook', {}).catch(console.error);
                                             }
                                         }}
+
                                     />
                                 )}
 

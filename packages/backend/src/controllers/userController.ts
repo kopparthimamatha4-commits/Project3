@@ -6,6 +6,8 @@ import DriverProfile from '../models/DriverProfile';
 import Location from '../models/Location';
 import Vehicle from '../models/Vehicle';
 import Notification from '../models/Notification';
+import Transaction from '../models/Transaction';
+
 
 // Get User Profile (Basic)
 export const getUserProfile = async (req: Request, res: Response) => {
@@ -116,6 +118,23 @@ export const addPaymentMethod = async (req: Request, res: Response) => {
     }
 };
 
+export const removePaymentMethod = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user?.id;
+        const { methodId } = req.params;
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        user.paymentMethods = (user.paymentMethods || []).filter((m: any) => m.id !== methodId);
+        await user.save();
+
+        res.json({ success: true, message: 'Payment method removed' });
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+
 // ===== WALLET =====
 export const getUserWallet = async (req: Request, res: Response) => {
     try {
@@ -182,6 +201,44 @@ export const addVehicle = async (req: Request, res: Response) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
+
+export const updateVehicle = async (req: Request, res: Response) => {
+    try {
+        const { vehicleId } = req.params;
+        const updates = req.body;
+        const vehicle = await Vehicle.findByIdAndUpdate(vehicleId, updates, { new: true });
+        if (!vehicle) return res.status(404).json({ error: 'Vehicle not found' });
+        res.json({ success: true, data: vehicle });
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const removeVehicle = async (req: Request, res: Response) => {
+    try {
+        const { vehicleId } = req.params;
+        const userId = (req as any).user?.id;
+
+        await Vehicle.findByIdAndDelete(vehicleId);
+        await RiderProfile.findOneAndUpdate({ userId }, { $pull: { vehicles: vehicleId } });
+
+        res.json({ success: true, message: 'Vehicle removed' });
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const updatePreferences = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user?.id;
+        const updates = req.body;
+        const user = await User.findByIdAndUpdate(userId, { $set: { preferences: updates } }, { new: true });
+        res.json({ success: true, data: user });
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 
 export const getUserNotifications = async (req: Request, res: Response) => {
     try {
