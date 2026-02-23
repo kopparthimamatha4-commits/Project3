@@ -1,44 +1,83 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IUser extends Document {
-  role: 'rider' | 'driver' | 'admin';
   name: string;
   email: string;
   phone: string;
-  password?: string;
-  isVerified: boolean;
-  isOnline: boolean;
+  passwordHash: string;
+  password?: string; // Alias for compatibility
+  role: 'rider' | 'driver' | 'admin';
+  status: 'ACTIVE' | 'BLOCKED' | 'SUSPENDED' | 'active' | 'blocked';
+  verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'pending' | 'verified';
+  isVerified?: boolean; // Compatibility field
+  rating: number;
+  totalTrips: number;
+  profilePhoto?: string;
+  profileImage?: string; // Alias for compatibility
+  isDeleted: boolean;
+  isOnline: boolean; // Keeping this for socket heartbeats
   currentRideId?: string;
-  status: 'active' | 'inactive' | 'blocked';
+  currentLocation?: { type: string, coordinates: number[] };
   createdAt: Date;
   updatedAt: Date;
-  currentLocation?: { type: string, coordinates: number[] };
   // Populated fields
   driverProfile?: any;
   riderProfile?: any;
+  // Statistics for tripService update
+  statistics?: {
+    totalEarnings: number;
+    totalTrips: number;
+  };
 }
 
 const UserSchema = new Schema<IUser>({
   name: { type: String, required: true },
-  email: { type: String, required: true, unique: true, sparse: true, lowercase: true },
+  email: { type: String, required: true, unique: true, lowercase: true },
   phone: { type: String, required: true, unique: true },
-  password: { type: String, required: true, select: false },
-  role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
+  passwordHash: { type: String, required: true, select: false },
+  password: { type: String, select: false }, // Alias field
+  role: { type: String, enum: ['rider', 'driver', 'admin'], required: true },
+  status: { type: String, enum: ['ACTIVE', 'BLOCKED', 'SUSPENDED', 'active', 'blocked'], default: 'ACTIVE' },
+  verificationStatus: { type: String, enum: ['PENDING', 'VERIFIED', 'REJECTED', 'pending', 'verified'], default: 'PENDING' },
   isVerified: { type: Boolean, default: false },
+  rating: { type: Number, default: 0.0 },
+  totalTrips: { type: Number, default: 0 },
+  profilePhoto: { type: String },
+  profileImage: { type: String }, // Alias
+  isDeleted: { type: Boolean, default: false },
   isOnline: { type: Boolean, default: false },
   currentRideId: { type: String },
   currentLocation: {
     type: { type: String, enum: ['Point'], default: 'Point' },
     coordinates: { type: [Number], default: [0, 0] }
   },
-  status: { type: String, enum: ['active', 'inactive', 'blocked'], default: 'active' }
+  statistics: {
+    totalEarnings: { type: Number, default: 0 },
+    totalTrips: { type: Number, default: 0 }
+  }
 }, {
   timestamps: true
 });
 
+// Sync aliases
+UserSchema.pre('save', function() {
+  if (this.password && !this.passwordHash) {
+    this.passwordHash = this.password;
+  } else if (this.passwordHash && !this.password) {
+    this.password = this.passwordHash;
+  }
+
+  if (this.profileImage && !this.profilePhoto) {
+    this.profilePhoto = this.profileImage;
+  } else if (this.profilePhoto && !this.profileImage) {
+    this.profileImage = this.profilePhoto;
+  }
+});
+
+// Indexes
 UserSchema.index({ currentLocation: '2dsphere' });
 
-// Virtual population for Profiles (since they reference User, not vice-versa)
+// Virtual population for Profiles
 UserSchema.virtual('riderProfile', {
   ref: 'RiderProfile',
   localField: '_id',
@@ -53,7 +92,6 @@ UserSchema.virtual('driverProfile', {
   justOne: true
 });
 
-// Ensure virtuals are included in toJSON/toObject
 UserSchema.set('toObject', { virtuals: true });
 UserSchema.set('toJSON', { virtuals: true });
 
