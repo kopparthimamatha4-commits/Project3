@@ -7,7 +7,7 @@ export class RideStateMachine {
     // Valid state transitions
     private static VALID_TRANSITIONS: Record<string, string[]> = {
         'REQUESTED': ['DRIVER_ACCEPTED', 'EXPIRED', 'CANCELLED'],
-        'DRIVER_ACCEPTED': ['DRIVER_ON_THE_WAY', 'CANCELLED'],
+        'DRIVER_ACCEPTED': ['DRIVER_ON_THE_WAY', 'DRIVER_ARRIVED', 'CANCELLED'],
         'DRIVER_ON_THE_WAY': ['DRIVER_ARRIVED', 'CANCELLED'],
         'DRIVER_ARRIVED': ['RIDE_STARTED', 'CANCELLED'],
         'RIDE_STARTED': ['ARRIVED_AT_DESTINATION', 'CANCELLED'],

@@ -59,22 +59,22 @@ export const verifyOTP = async (req: Request, res: Response) => {
                 phone,
                 role,
                 isVerified: true,
-                status: 'active'
+                status: 'ACTIVE'
             });
 
             // Create corresponding profile
-            if (role === 'rider') {
+            if (role === 'RIDER') {
                 await RiderProfile.create({
                     userId: user._id,
                     name: 'New Rider', // Placeholder, will be updated
                     joinedAt: new Date()
                 });
-            } else if (role === 'driver') {
+            } else if (role === 'DRIVER') {
                 await DriverProfile.create({
                     userId: user._id,
                     name: 'New Driver', // Placeholder, will be updated
                     experienceYears: 0,
-                    transmissionExpertise: 'both',
+                    transmissionExpertise: 'BOTH',
                     rating: 5.0,
                     totalRatings: 0,
                     isOnline: false,
@@ -89,7 +89,7 @@ export const verifyOTP = async (req: Request, res: Response) => {
                 await user.save();
 
                 // Ensure profile exists for the new role
-                if (role === 'rider') {
+                if (role === 'RIDER') {
                     const profileExists = await RiderProfile.findOne({ userId: user._id });
                     if (!profileExists) {
                         await RiderProfile.create({
@@ -98,14 +98,14 @@ export const verifyOTP = async (req: Request, res: Response) => {
                             joinedAt: new Date()
                         });
                     }
-                } else if (role === 'driver') {
+                } else if (role === 'DRIVER') {
                     const profileExists = await DriverProfile.findOne({ userId: user._id });
                     if (!profileExists) {
                         await DriverProfile.create({
                             userId: user._id,
                             name: 'New Driver',
                             experienceYears: 0,
-                            transmissionExpertise: 'both',
+                            transmissionExpertise: 'BOTH',
                             rating: 5.0,
                             totalRatings: 0,
                             isOnline: false,
@@ -118,9 +118,9 @@ export const verifyOTP = async (req: Request, res: Response) => {
 
         // Get profile data
         let profileData: any = null;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profileData = await RiderProfile.findOne({ userId: user._id });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profileData = await DriverProfile.findOne({ userId: user._id });
         }
 
@@ -203,23 +203,23 @@ export const login = async (req: Request, res: Response) => {
             await user.save();
 
             // Ensure profile exists for the new role
-            if (role === 'rider') {
+            if (role === 'RIDER') {
                 const profileExists = await RiderProfile.findOne({ userId: user._id });
                 if (!profileExists) {
                     await RiderProfile.create({
                         userId: user._id,
-                        name: user.role === 'driver' ? 'New Rider' : 'User',
+                        name: user.role === 'DRIVER' ? 'New Rider' : 'User',
                         joinedAt: new Date()
                     });
                 }
-            } else if (role === 'driver') {
+            } else if (role === 'DRIVER') {
                 const profileExists = await DriverProfile.findOne({ userId: user._id });
                 if (!profileExists) {
                     await DriverProfile.create({
                         userId: user._id,
                         name: 'New Driver',
                         experienceYears: 0,
-                        transmissionExpertise: 'both',
+                        transmissionExpertise: 'BOTH',
                         rating: 5.0,
                         totalRatings: 0,
                         isOnline: false,
@@ -230,10 +230,15 @@ export const login = async (req: Request, res: Response) => {
         }
 
         // Get profile data
+<<<<<<< HEAD
         let profileData: any = null;
         if (user.role === 'rider') {
+=======
+        let profileData = null;
+        if (user.role === 'RIDER') {
+>>>>>>> origin/main
             profileData = await RiderProfile.findOne({ userId: user._id });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profileData = await DriverProfile.findOne({ userId: user._id });
         }
 
@@ -277,7 +282,7 @@ export const register = async (req: Request, res: Response) => {
         }
 
         // Restrict Role (Security)
-        if (role === 'admin') {
+        if (role === 'ADMIN') {
             return res.status(403).json({ success: false, message: 'Cannot register as admin. Contact support.' });
         }
 
@@ -292,12 +297,12 @@ export const register = async (req: Request, res: Response) => {
             password: hashedPassword,
             role,
             isVerified: true, // Auto-verify for now or implementation specific
-            status: 'active'
+            status: 'ACTIVE'
         });
 
         // Create Profile
         let profile: any = null; // Explicit type ANY to solve TS issues for now
-        if (role === 'rider') {
+        if (role === 'RIDER') {
             profile = await RiderProfile.create({
                 userId: newUser._id,
                 name: fullName,
@@ -308,7 +313,7 @@ export const register = async (req: Request, res: Response) => {
                 },
                 joinedAt: new Date()
             });
-        } else if (role === 'driver') {
+        } else if (role === 'DRIVER') {
             profile = await DriverProfile.create({
                 userId: newUser._id,
                 name: fullName,
@@ -371,7 +376,7 @@ export const completeSignup = async (req: Request, res: Response) => {
 
         // Update Profile
         let updatedProfile = null;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             updatedProfile = await RiderProfile.findOneAndUpdate(
                 { userId },
                 {
@@ -383,7 +388,7 @@ export const completeSignup = async (req: Request, res: Response) => {
                 },
                 { upsert: true, new: true } // Return new doc
             );
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             updatedProfile = await DriverProfile.findOneAndUpdate(
                 { userId },
                 {
@@ -449,12 +454,12 @@ export const getCurrentUser = async (req: Request, res: Response) => {
         }
 
         let profile = null;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profile = await RiderProfile.findOne({ userId }).populate({
                 path: 'vehicles',
                 populate: { path: 'documents' }
             }).populate('savedLocations');
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profile = await DriverProfile.findOne({ userId }).populate('documents');
         }
 

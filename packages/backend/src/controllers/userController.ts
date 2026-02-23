@@ -228,12 +228,63 @@ export const removeVehicle = async (req: Request, res: Response) => {
     }
 };
 
+// ===== SETTINGS =====
+export const updateSettings = async (req: Request, res: Response) => {
+    try {
+        const userId = (req as any).user?.id;
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (user.role === 'RIDER') {
+            await RiderProfile.findOneAndUpdate(
+                { userId },
+                { preferences: req.body },
+                { new: true }
+            );
+        } else if (user.role === 'DRIVER') {
+            await DriverProfile.findOneAndUpdate(
+                { userId },
+                { preferences: req.body },
+                { new: true }
+            );
+        }
+
+        res.json({ success: true, data: req.body });
+    } catch (error) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 export const updatePreferences = async (req: Request, res: Response) => {
     try {
         const userId = (req as any).user?.id;
-        const updates = req.body;
-        const user = await User.findByIdAndUpdate(userId, { $set: { preferences: updates } }, { new: true });
-        res.json({ success: true, data: user });
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+        const preferences = req.body;
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (user.role === 'RIDER') {
+            await RiderProfile.findOneAndUpdate(
+                { userId },
+                { preferences },
+                { new: true, upsert: true }
+            );
+        } else if (user.role === 'DRIVER') {
+            await DriverProfile.findOneAndUpdate(
+                { userId },
+                { preferences },
+                { new: true, upsert: true }
+            );
+        }
+
+        res.json({ success: true, data: preferences });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error' });
     }

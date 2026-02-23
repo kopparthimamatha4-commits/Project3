@@ -9,7 +9,7 @@ export interface ILocation extends Document {
         lat: number;
         lng: number;
     };
-    type: 'home' | 'work' | 'other';
+    type: 'HOME' | 'WORK' | 'OTHER';
 }
 
 const LocationSchema = new Schema<ILocation>({
@@ -27,8 +27,8 @@ const LocationSchema = new Schema<ILocation>({
     },
     type: {
         type: String,
-        enum: ['home', 'work', 'other'],
-        default: 'other'
+        enum: ['HOME', 'WORK', 'OTHER'],
+        default: 'OTHER'
     }
 }, {
     timestamps: true,

@@ -110,25 +110,25 @@ export const setupTripSockets = (io: Server) => {
                 }
 
                 // Get rider profile
-                const riderProfile = await RiderProfile.findOne({ userId: trip.rider });
+                const riderProfile = await RiderProfile.findOne({ userId: trip.riderId });
                 if (!riderProfile) {
                     console.error(`[TripSocket] Rider profile not found for trip: ${tripId}`);
                     return;
                 }
 
                 // Get rider user info
-                const riderUser = await User.findById(trip.rider);
+                const riderUser = await User.findById(trip.riderId);
                 if (!riderUser) {
                     console.error(`[TripSocket] Rider user not found for trip: ${tripId}`);
                     return;
                 }
 
                 // Calculate rider rating
-                const riderRating = await calculateRiderRating(trip.rider.toString());
+                const riderRating = await calculateRiderRating(trip.riderId.toString());
 
                 // Count rider's total trips
                 const riderTrips = await Trip.countDocuments({
-                    rider: trip.rider,
+                    riderId: trip.riderId,
                     status: { $in: ['RIDE_COMPLETED', 'PAYMENT_COMPLETED'] }
                 });
 
@@ -230,7 +230,7 @@ export const setupTripSockets = (io: Server) => {
                 const requestData = {
                     tripId: trip._id.toString(),
                     rider: {
-                        id: trip.rider._id.toString(),
+                        id: trip.riderId.toString(),
                         name: riderProfile.name,
                         profileImage: riderProfile.profileImage || "/rider-app-assets/user-avatar.png", // Exact path from database
                         rating: riderRating,
@@ -296,7 +296,7 @@ export const setupTripSockets = (io: Server) => {
 
                 // Notify rider
                 const riderSocketId = Array.from(onlineDrivers.values())
-                    .find(d => d.userId === trip.rider.toString())?.socketId;
+                    .find(d => d.userId === trip.riderId.toString())?.socketId;
 
                 if (riderSocketId) {
                     io.to(riderSocketId).emit('trip:driver_accepted', {

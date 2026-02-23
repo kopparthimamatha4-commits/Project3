@@ -5,7 +5,7 @@ export interface INotification extends Document {
     userId: mongoose.Types.ObjectId;
     title: string;
     message: string;
-    type: 'info' | 'warning' | 'success' | 'error' | 'promotion';
+    type: 'INFO' | 'WARNING' | 'SUCCESS' | 'ERROR' | 'PROMOTION';
     isRead: boolean;
     metadata?: any;
     createdAt?: Date;
@@ -19,8 +19,8 @@ const NotificationSchema = new Schema<INotification>({
     message: { type: String, required: true },
     type: {
         type: String,
-        enum: ['info', 'warning', 'success', 'error', 'promotion'],
-        default: 'info'
+        enum: ['INFO', 'WARNING', 'SUCCESS', 'ERROR', 'PROMOTION'],
+        default: 'INFO'
     },
     isRead: { type: Boolean, default: false },
     metadata: Schema.Types.Mixed

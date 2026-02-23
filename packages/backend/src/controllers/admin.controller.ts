@@ -31,16 +31,16 @@ export const getDashboardStats = async (req: Request, res: Response) => {
             pendingDocuments
         ] = await Promise.all([
             User.countDocuments(),
-            User.countDocuments({ role: 'rider' }),
-            User.countDocuments({ role: 'driver' }),
+            User.countDocuments({ role: 'RIDER' }),
+            User.countDocuments({ role: 'DRIVER' }),
             Booking.countDocuments(),
-            Booking.countDocuments({ status: 'completed' }),
+            Booking.countDocuments({ status: 'COMPLETED' }),
             Booking.aggregate([
-                { $match: { status: 'completed' } },
+                { $match: { status: 'COMPLETED' } },
                 { $group: { _id: null, total: { $sum: '$fare' } } }
             ]),
             Vehicle.countDocuments(),
-            AppDocument.countDocuments({ status: 'pending' })
+            AppDocument.countDocuments({ status: 'PENDING' })
         ]);
 
         // Get revenue trends for the last 7 days
@@ -50,7 +50,7 @@ export const getDashboardStats = async (req: Request, res: Response) => {
         const revenueTrends = await Booking.aggregate([
             {
                 $match: {
-                    status: 'completed',
+                    status: 'COMPLETED',
                     startTime: { $gte: sevenDaysAgo }
                 }
             },
@@ -76,10 +76,10 @@ export const getDashboardStats = async (req: Request, res: Response) => {
                 totalUsers,
                 totalRiders,
                 totalDrivers,
-                verifiedDrivers: await User.countDocuments({ role: 'driver', isVerified: true }),
+                verifiedDrivers: await User.countDocuments({ role: 'DRIVER', isVerified: true }),
                 totalBookings,
                 completedBookings,
-                cancelledBookings: await Booking.countDocuments({ status: 'cancelled' }),
+                cancelledBookings: await Booking.countDocuments({ status: 'CANCELLED' }),
                 totalRevenue: totalRevenue[0]?.total || 0,
                 totalVehicles,
                 pendingDocuments
@@ -143,18 +143,18 @@ export const getAllUsers = async (req: Request, res: Response) => {
             userObj.onlineStatus = u.status === 'blocked' ? 'blocked' : (u.isOnline ? 'online' : 'offline');
 
             // Add activity stats (Mocked or aggregated)
-            if (u.role === 'rider') {
+            if (u.role === 'RIDER') {
                 const bookingsCount = await Booking.countDocuments({ riderId: u._id });
                 const totalSpent = await Booking.aggregate([
-                    { $match: { riderId: u._id, status: 'completed' } },
+                    { $match: { riderId: u._id, status: 'COMPLETED' } },
                     { $group: { _id: null, total: { $sum: '$fare' } } }
                 ]);
                 userObj.rides = bookingsCount;
                 userObj.spent = totalSpent[0]?.total || 0;
-            } else if (u.role === 'driver') {
-                const bookingsCount = await Booking.countDocuments({ driverId: u._id, status: 'completed' });
+            } else if (u.role === 'DRIVER') {
+                const bookingsCount = await Booking.countDocuments({ driverId: u._id, status: 'COMPLETED' });
                 const totalEarnings = await Earning.aggregate([
-                    { $match: { driverId: u._id, status: 'processed' } },
+                    { $match: { driverId: u._id, status: 'PROCESSED' } },
                     { $group: { _id: null, total: { $sum: '$amount' } } }
                 ]);
                 userObj.stats = { trips: bookingsCount };
@@ -194,34 +194,34 @@ export const getUserById = async (req: Request, res: Response) => {
 
         // Get profile based on role
         let profile = null;
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             profile = await RiderProfile.findOne({ userId: id })
                 .populate('savedLocations');
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             profile = await DriverProfile.findOne({ userId: id })
                 .populate('documents');
         }
 
         // Add stats for profile view
         const stats: any = {};
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             const bookings = await Booking.find({ riderId: id }).sort({ startTime: -1 }).limit(10);
             const totalSpent = await Booking.aggregate([
-                { $match: { riderId: user._id, status: 'completed' } },
+                { $match: { riderId: user._id, status: 'COMPLETED' } },
                 { $group: { _id: null, total: { $sum: '$fare' } } }
             ]);
             stats.recentTrips = bookings;
             stats.totalSpent = totalSpent[0]?.total || 0;
             stats.totalRides = await Booking.countDocuments({ riderId: id });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             const bookings = await Booking.find({ driverId: id }).sort({ startTime: -1 }).limit(10);
             const earnings = await Earning.aggregate([
-                { $match: { driverId: user._id, status: 'processed' } },
+                { $match: { driverId: user._id, status: 'PROCESSED' } },
                 { $group: { _id: null, total: { $sum: '$amount' } } }
             ]);
             stats.recentTrips = bookings;
             stats.totalEarnings = earnings[0]?.total || 0;
-            stats.totalTrips = await Booking.countDocuments({ driverId: id, status: 'completed' });
+            stats.totalTrips = await Booking.countDocuments({ driverId: id, status: 'COMPLETED' });
         }
 
         res.json({
@@ -270,9 +270,9 @@ export const deleteUser = async (req: Request, res: Response) => {
         }
 
         // Delete associated data
-        if (user.role === 'rider') {
+        if (user.role === 'RIDER') {
             await RiderProfile.deleteOne({ userId: id });
-        } else if (user.role === 'driver') {
+        } else if (user.role === 'DRIVER') {
             await DriverProfile.deleteOne({ userId: id });
         }
 
@@ -289,7 +289,7 @@ export const blockUser = async (req: Request, res: Response) => {
 
         const user = await User.findByIdAndUpdate(
             id,
-            { status: 'blocked' },
+            { status: 'BLOCKED' },
             { new: true }
         ).select('-password');
 
@@ -310,7 +310,7 @@ export const unblockUser = async (req: Request, res: Response) => {
 
         const user = await User.findByIdAndUpdate(
             id,
-            { status: 'active' },
+            { status: 'ACTIVE' },
             { new: true }
         ).select('-password');
 
@@ -554,7 +554,7 @@ export const verifyDocument = async (req: Request, res: Response) => {
 
         const document = await AppDocument.findByIdAndUpdate(
             id,
-            { status: 'verified', verifiedAt: new Date() },
+            { status: 'VERIFIED', verifiedAt: new Date() },
             { new: true }
         );
 
@@ -576,7 +576,7 @@ export const rejectDocument = async (req: Request, res: Response) => {
 
         const document = await AppDocument.findByIdAndUpdate(
             id,
-            { status: 'rejected' },
+            { status: 'REJECTED' },
             { new: true }
         );
 

@@ -55,7 +55,7 @@ class TripService {
 
                     // Update DB with high frequency location
                     await User.findByIdAndUpdate(data.driverId, {
-                        currentLocation: { type: 'Point', coordinates: [data.location.lng, data.location.lat] },
+                        location: { type: 'Point', coordinates: [data.location.lng, data.location.lat] },
                         isOnline: true // Ensure they stay online while updating location
                     });
 
@@ -250,7 +250,8 @@ class TripService {
                 lng: populatedRide.pickup.lng,
                 name: populatedRide.pickup.name,
                 address: populatedRide.pickup.address,
-                distanceFromDriver: 'Nearby'
+                distanceFromDriver: 'Nearby',
+                riderProfileImage: riderProfile?.profileImage // Added for fallback
             },
             dropoff: {
                 lat: populatedRide.dropoff.lat,
@@ -307,47 +308,133 @@ class TripService {
             throw new Error('Ride no longer available for acceptance');
         }
 
-        // --- ATTEMPT SAVE DRIVER INFO ---
+        // --- FETCH FULL DRIVER DETAILS FIRST ---
+        let fullDriverInfo = { ...driverInfo }; // Start with location
+        try {
+            const driverUser = await User.findById(driverId);
+            const driverProfile = await import('../models/DriverProfile').then(m => m.default.findOne({ userId: driverId }));
+            const vehicle = await Vehicle.findOne({ driverId: driverId, isActive: true });
+
+            if (driverUser) {
+                fullDriverInfo.name = driverUser.name;
+                fullDriverInfo.phone = driverUser.phone;
+                fullDriverInfo.profileImage = driverProfile?.profileImage;
+                fullDriverInfo.rating = driverProfile?.rating || 5.0;
+                fullDriverInfo.tripsCount = driverProfile?.totalTrips || 0;
+
+                if (vehicle) {
+                    fullDriverInfo.vehicle = {
+                        model: vehicle.modelName || (vehicle as any).vehicleModel,
+                        number: vehicle.registrationNumber || (vehicle as any).plateNumber,
+                        color: vehicle.color || 'White',
+                        type: vehicle.type,
+                        image: vehicle.image || ""
+                    };
+
+                    // Fallback for image from documents if directly missing
+                    if (!fullDriverInfo.vehicle.image && (vehicle as any).documents) {
+                        const imgDoc = (vehicle as any).documents.find((d: any) =>
+                            d && d.url && (d.type === 'OTHER' || d.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                        );
+                        if (imgDoc) fullDriverInfo.vehicle.image = imgDoc.url;
+                    }
+                }
+
+                // --- PRIORITY: If trip has vehicleId (Rider's Car) ---
+                if (ride.vehicleId) {
+                    try {
+                        const riderVehicle = await Vehicle.findById(ride.vehicleId).populate('documents');
+                        if (riderVehicle) {
+                            console.log(`[TripService] Overriding with Rider's vehicle data for trip ${rideId}`);
+                            let vImg = (riderVehicle as any).image;
+                            if (!vImg && (riderVehicle as any).documents) {
+                                const d = (riderVehicle as any).documents.find((doc: any) =>
+                                    doc && doc.url && (doc.type === 'OTHER' || doc.url.match(/\.(jpg|jpeg|png|webp)$/i))
+                                );
+                                if (d) vImg = d.url;
+                            }
+
+                            fullDriverInfo.vehicle = {
+                                model: (riderVehicle as any).modelName || (riderVehicle as any).vehicleModel,
+                                number: (riderVehicle as any).registrationNumber || (riderVehicle as any).plateNumber,
+                                color: riderVehicle.color || 'White',
+                                type: riderVehicle.type,
+                                image: vImg || ""
+                            };
+                        }
+                    } catch (vehErr) {
+                        console.error("Error fetching rider vehicle", vehErr);
+                    }
+                }
+            }
+        } catch (loaderErr) {
+            console.error("Failed to load full driver details", loaderErr);
+        }
+
+        // --- FETCH RIDER PROFILE FOR IMAGE ---
+        try {
+            const riderProfile = await RiderProfile.findOne({ userId: ride.rider._id });
+            if (riderProfile && riderProfile.profileImage) {
+                // If the User model doesn't have it (or even if it does), ensure the one from RiderProfile is available
+                (ride.rider as any).profileImage = riderProfile.profileImage;
+            }
+        } catch (rpErr) {
+            console.error("Failed to fetch rider profile image", rpErr);
+        }
+
+        // --- ATTEMPT SAVE TRIP ---
         ride.driver = new mongoose.Types.ObjectId(driverId);
-        ride.driverInfo = driverInfo;
+        ride.driverInfo = fullDriverInfo;
+        ride.status = 'DRIVER_ACCEPTED';
+        ride.acceptedAt = new Date();
 
         try {
-            console.log('[TripService] Persisting DriverInfo to Trip document...');
+            console.log('[TripService] Persisting DriverInfo (Full) to Trip document...');
             await ride.save();
         } catch (saveErr: any) {
             console.error('[TripService] CRITICAL: Failed to save driverInfo to Trip:', saveErr.message);
-            if (saveErr.errors) {
-                console.error('[TripService] Validation Errors:', JSON.stringify(saveErr.errors, null, 2));
-            }
             throw new Error(`Technical error assigning driver: ${saveErr.message}`);
         }
 
         // Update driver's state
         await User.findByIdAndUpdate(driverId, { currentRideId: rideId });
 
-        // Transition Status
-        const { RideStateMachine } = await import('./rideStateMachine');
-        const updatedRide = await RideStateMachine.transition(rideId, 'DRIVER_ACCEPTED', {
-            driverId,
-            driverInfo,
-            acceptedAt: new Date()
-        });
-
+        // EMIT EVENTS MANUALLY TO ENSURE FLOW
         if (this.io) {
-            const data = { ride: updatedRide.toObject(), driver: driverInfo, otp: updatedRide.otp };
+            // 1. Notify Room (Rider) - DRIVER_ACCEPTED
+            const data = { ride: ride.toObject(), driver: fullDriverInfo, otp: ride.otp };
+            console.log(`[TripService] Emitting DRIVER_ACCEPTED to room ride-${rideId}`);
+
             this.io.to(`ride-${rideId}`).emit('DRIVER_ACCEPTED', data);
 
+            // 2. Notify Driver Specific - REQUEST_ACCEPTED
             const session = this.activeDrivers.get(driverId);
-            if (session) this.io.to(session.socketId).emit('REQUEST_ACCEPTED', updatedRide);
+            if (session) {
+                this.io.to(session.socketId).emit('REQUEST_ACCEPTED', ride);
+            }
 
-            // Broadcast 'TAKEN' to others
+            // 3. Broadcast 'TAKEN' to others
             this.activeDrivers.forEach((s, id) => {
                 if (id !== driverId) this.io!.to(s.socketId).emit('RIDE_TAKEN', { rideId });
             });
+
+            // 4. Trigger Next State Immediately - DRIVER_ON_THE_WAY
+            // This ensures Rider Dashboard moves to 'DRIVER_ON_THE_WAY' / 'DRIVER_ACCEPTED' view
+            setTimeout(async () => {
+                try {
+                    const { RideStateMachine } = await import('./rideStateMachine');
+                    await RideStateMachine.transition(rideId, 'DRIVER_ON_THE_WAY', {
+                        lat: driverInfo.location?.lat,
+                        lng: driverInfo.location?.lng
+                    });
+                } catch (e) {
+                    console.error("Auto transition to ON_THE_WAY failed", e);
+                }
+            }, 500);
         }
 
         console.log('[TripService] ===== RIDE ACCEPTANCE COMPLETE =====');
-        return updatedRide;
+        return ride;
     }
 
     async driverArrived(rideId: string, driverId: string): Promise<ITrip> {
@@ -540,7 +627,7 @@ class TripService {
         const query: any = {
             role: 'driver',
             isOnline: true,
-            currentLocation: {
+            location: {
                 $near: {
                     $geometry: { type: 'Point', coordinates: [location.lng, location.lat] },
                     $maxDistance: radius
@@ -552,7 +639,7 @@ class TripService {
             query._id = { $nin: excludeIds.map(id => new mongoose.Types.ObjectId(id)) };
         }
 
-        const drivers = await User.find(query).select('_id name currentLocation isOnline role');
+        const drivers = await User.find(query).select('_id name location isOnline role');
 
         console.log(`[TripService] DB Query Result: Found ${drivers.length} drivers.`);
         return drivers;

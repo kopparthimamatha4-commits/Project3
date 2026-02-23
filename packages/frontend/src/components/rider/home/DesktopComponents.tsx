@@ -832,8 +832,7 @@ export const DesktopBookingFlow: React.FC<DesktopBookingFlowProps> = ({
  * DesktopSearching
  * Circular progress-based driver search with incentive options
  */
-export const DesktopSearching = ({ onCancel, initialFare = 0, onRetry, onRebook }: { onCancel: () => void; initialFare?: number; onRetry?: () => void; onRebook?: () => void; }) => {
-
+export const DesktopSearching = ({ onCancel, initialFare = 0, onRetry, onRebook }: { onCancel: () => void; initialFare?: number; onRetry?: () => void; onRebook?: () => void }) => {
     const [progress, setProgress] = useState(0);
     const [selectedIncentive, setSelectedIncentive] = useState<number | null>(null);
     const [appliedIncentive, setAppliedIncentive] = useState<number>(0);

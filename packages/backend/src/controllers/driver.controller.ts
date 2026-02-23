@@ -36,7 +36,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
         }
 
         const user = await User.findById(userId);
-        if (!user || user.role !== 'driver') {
+        if (!user || user.role !== 'DRIVER') {
             return res.status(404).json({ error: 'Driver not found' });
         }
 
@@ -48,9 +48,9 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             try {
                 driverProfile = await DriverProfile.create({
                     userId: user._id,
-                    name: user.role === 'driver' ? 'New Driver' : 'User',
+                    name: user.role === 'DRIVER' ? 'New Driver' : 'User',
                     experienceYears: 0,
-                    transmissionExpertise: 'both',
+                    transmissionExpertise: 'BOTH',
                     rating: 5.0,
                     totalRatings: 0,
                     isOnline: false,
@@ -71,7 +71,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
         }
 
         // Calculate stats
-        const totalTrips = await Trip.countDocuments({ driver: userId, status: 'completed' });
+        const totalTrips = await Trip.countDocuments({ driver: userId, status: 'COMPLETED' });
 
         // Calculate earnings (Today, Week, Month)
         const today = new Date();
@@ -136,13 +136,13 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             totalTrips,
             licenseNumber: '',
             experience: driverProfile.experienceYears?.toString() || '',
-            transmissionExpertise: driverProfile.transmissionExpertise || 'both',
+            transmissionExpertise: driverProfile.transmissionExpertise || 'BOTH',
             membershipType: (driverProfile as any).membershipType || 'standard',
             currentLocation: driverProfile.currentLocation?.coordinates
                 ? { lat: driverProfile.currentLocation.coordinates[1], lng: driverProfile.currentLocation.coordinates[0] }
                 : { lat: 17.4435, lng: 78.3772 },
             status: driverProfile.isOnline ? 'online' : 'offline',
-            onboardingStatus: (driverProfile as any).onboardingStatus || 'pending',
+            onboardingStatus: (driverProfile as any).onboardingStatus || 'PENDING',
             preferences: (driverProfile as any).preferences || { language: 'en', notifications: true, theme: 'dark' },
             earnings: {
                 today: earningsToday[0]?.total || 0,
@@ -160,8 +160,8 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             verification: {
                 isVerified: user.isVerified || false,
                 documentsSubmitted: (driverProfile.documents?.length || 0) > 0,
-                onboardingStatus: (driverProfile as any).onboardingStatus || 'pending',
-                profileComplete: (driverProfile as any).onboardingStatus === 'verified' ? 100 : 80
+                onboardingStatus: (driverProfile as any).onboardingStatus || 'PENDING',
+                profileComplete: (driverProfile as any).onboardingStatus === 'VERIFIED' ? 100 : 80
             },
             city: (driverProfile as any).address?.city || 'Hyderabad',
             documents: {
@@ -229,7 +229,7 @@ export const getTripHistory = async (req: Request, res: Response) => {
                 },
                 distance: `${b.distance} km`,
                 duration: `${b.duration} mins`,
-                status: b.status === 'completed' ? 'completed' : 'cancelled',
+                status: b.status === 'COMPLETED' ? 'COMPLETED' : 'CANCELLED',
                 category: 'Comfort', // Default
                 riderRating: (b.riderId as any)?.rating || 5.0,
                 paymentMethod: b.paymentMethod.toUpperCase()
@@ -328,17 +328,17 @@ export const uploadDriverDocument = async (req: Request, res: Response) => {
         // Upload to Cloudinary with structured path
         const fileUrl = await uploadDocument(
             req.file.buffer,
-            { name: user.name, role: 'driver' },
+            { name: user.name, role: 'DRIVER' },
             type as any
         );
 
         // Create document record
         const doc = await Document.create({
-            ownerType: 'driver',
+            ownerType: 'DRIVER',
             ownerId: userId,
             type: type,
             url: fileUrl,
-            status: 'pending'
+            status: 'PENDING'
         });
 
         // Update Driver Profile

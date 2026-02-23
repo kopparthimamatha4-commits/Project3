@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import { MapContainer } from '@/components/map/MapContainer';
 import { IncomingRequestPanel } from '@/components/driver/booking/IncomingRequestPanel';
+import { DriverGoingToPickup } from '@/components/driver/booking/DriverGoingToPickup';
 import { DriverTripControls } from '@/components/driver/booking/DriverTripControls';
 import { RideCompletionSummary } from '@/components/driver/booking/RideCompletionSummary';
 import { DriverOverviewSection } from '@/components/driver/dashboard/DriverOverviewSection';
@@ -162,8 +163,9 @@ export default function DriverDashboard() {
 
             const formattedRide = {
                 ...trip,
-                tripId: trip._id,
-                rideId: trip._id, // Keep for backward compatibility
+                tripId: trip.tripId, // Correctly use tripId from payload
+                rideId: trip.tripId,
+                _id: trip.tripId,    // Map _id to tripId for consistency
                 rider: {
                     id: riderData._id || riderData.id,
                     name: riderData.name || "Rider",
@@ -223,7 +225,9 @@ export default function DriverDashboard() {
 
             // Format data for IncomingRequestPanel
             const formattedRide = {
+                _id: data.tripId,              // CRITICAL: Map for handleAcceptRide
                 tripId: data.tripId,
+                rideId: data.tripId,
                 rider: {
                     id: data.rider.id,
                     name: data.rider.name || "Rider",
@@ -352,15 +356,31 @@ export default function DriverDashboard() {
 
     const handleAcceptRide = async () => {
         if (!ride || !user) return;
+
+        // Robust ID selection: Check all possible fields
+        const tripIdentifier = ride._id || ride.tripId || ride.rideId;
+
+        if (!tripIdentifier) {
+            console.error("[Dashboard] CRITICAL: No valid trip ID found in ride object", ride);
+            alert("Error: Invalid ride data. Please refresh.");
+            return;
+        }
+
         try {
+            console.log('[Dashboard] Accepting ride:', tripIdentifier);
             // Call API to persist acceptance
-            const res = await api.post(`/trips/${ride.tripId || ride.rideId}/driver-accept`, {
+            const res = await api.post(`/trips/${tripIdentifier}/driver-accept`, {
                 driverInfo: {
                     location: realLocation || { lat: 0, lng: 0 } // Fallback for type safety
                 }
             });
 
-            if (res || res.status === 'DRIVER_ACCEPTED') {
+            console.log('[Dashboard] Accept API response:', res);
+
+            if (res && (res.status === 'DRIVER_ACCEPTED' || res.status === 'DRIVER_ON_THE_WAY')) {
+                // Update the local ride object with the response, which contains full details
+                setRide(res);
+
                 // Emit socket event for immediate rider notification
                 if (socket) {
                     socket.emit('trip:accepted', {
@@ -368,14 +388,19 @@ export default function DriverDashboard() {
                         driverId: user.id
                     });
                 }
+
+                // Force state update to trigger UI change
                 setStatus('pickup_nav');
+                console.log('[Dashboard] State updated to pickup_nav');
             } else {
-                console.error("Failed to accept ride", res);
+                console.error("Failed to accept ride - invalid status in response", res);
+                if (res?.error) alert(res.error);
                 setStatus('online');
                 setRide(null);
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error("Error accepting ride:", err);
+            alert(err.message || "Failed to accept ride");
             setStatus('online');
             setRide(null);
         }
@@ -555,8 +580,33 @@ export default function DriverDashboard() {
                             />
                         )}
 
-                        {/* ACTIVE TRIP - Unified Component */}
-                        {['pickup_nav', 'arrived_pickup', 'otp_verification', 'in_progress'].includes(status) && ride && (
+                        {/* GOING TO PICKUP - New Component */}
+                        {status === 'pickup_nav' && ride && (
+                            <DriverGoingToPickup
+                                ride={{
+                                    rider: ride.rider,
+                                    pickup: {
+                                        ...ride.pickup,
+                                        distanceFromDriver: `${calculateDistance(currentLoc.lat, currentLoc.lng, ride.pickup.lat, ride.pickup.lng)} km`
+                                    },
+                                    dropoff: ride.dropoff,
+                                    fare: ride.fare,
+                                    distance: ride.distance,
+                                    vehicle: ride.driverInfo?.vehicle || ride.vehicle || {
+                                        model: 'Standard',
+                                        number: 'TS00XX0000',
+                                        color: 'Silver'
+                                    }
+                                }}
+                                onArrived={handleConfirmArrival}
+                                onCall={handleContact}
+                                onMessage={() => alert("Chat coming soon")}
+                                onCancel={handleCancelRide}
+                            />
+                        )}
+
+                        {/* ACTIVE TRIP - Unified Component (Only for post-arrival stages) */}
+                        {['arrived_pickup', 'otp_verification', 'in_progress'].includes(status) && ride && (
                             <DriverActiveTrip
                                 ride={ride}
                                 status={status}
