@@ -9,8 +9,8 @@ import walletRoutes from './routes/walletRoutes';
 import settingsRoutes from './routes/settingsRoutes';
 import riderRoutes from './routes/rider.routes';
 import driverRoutes from './routes/driver.routes';
-import driverProfileRoutes from './routes/driverProfile';
 import driverDocumentsRoutes from './routes/driverDocuments';
+
 import notificationsRoutes from './routes/notifications';
 import adminRoutes from './routes/admin.routes';
 import uploadRoutes from './routes/upload';
@@ -50,8 +50,8 @@ app.use('/api/driver', driverRoutes);
 app.use('/api/drivers', driverRoutes);
 
 // JSON Data Routes (Mock/Development)
-app.use('/api/driver-profile', driverProfileRoutes);
 app.use('/api/driver-documents', driverDocumentsRoutes);
+
 app.use('/api/notifications-data', notificationsRoutes);
 
 app.use('/api/maps', mapRoutes);

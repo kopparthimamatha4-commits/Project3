@@ -85,9 +85,10 @@ export default function DriverProfile() {
 
     const fetchProfile = async () => {
         try {
-            // Using NEW JSON-based endpoint for richer data as requested
-            const res = await api.get('/driver-profile/profile');
+            // Using the standardized /api/driver/profile endpoint which provides real calculated data
+            const res = await api.get('/driver/profile');
             const data = res.success ? res.data : null;
+
 
             if (data) {
                 // Documents Object Handling (Fix for "docs.find is not a function")

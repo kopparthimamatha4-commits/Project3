@@ -19,7 +19,12 @@ interface DriverOverviewSectionProps {
     rating: number;
     busyArea?: string;
     recentRides?: any[];
+    chartData?: {
+        earnings: any[];
+        trips: any[];
+    };
 }
+
 
 // --- Data ---
 const EARNINGS_DATA = {
@@ -287,18 +292,21 @@ const ChartTypeBtn = ({ active, icon: Icon, onClick }: { active: boolean, icon: 
 );
 
 export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
-    earnings, trips, hours, rating, busyArea = "Hitech City", recentRides = []
+    earnings, trips, hours, rating, busyArea = "Hitech City", recentRides = [], chartData
 }) => {
     const router = useRouter();
 
     // State
     const [earningsPeriod, setEarningsPeriod] = useState<'today' | 'yesterday' | 'week' | 'month'>('today');
-    const [selectedRide, setSelectedRide] = useState(recentRides[0] || null);
-    const [chartType, setChartType] = useState<'area' | 'bar' | 'line' | 'cumulative'>('area');
+    const [chartType, setChartType] = useState<'area' | 'bar' | 'line'>('area');
+    const [selectedRide, setSelectedRide] = useState<any>(recentRides[0] || null);
+
+    const earningsData = chartData?.earnings || EARNINGS_DATA[earningsPeriod];
+    const tripsHistoryData = chartData?.trips || TRIPS_DATA;
 
 
     // Chart Data Preparation
-    const currentData = EARNINGS_DATA[earningsPeriod];
+    const currentData = earningsData; // Use earningsData here
     // Simple cumulative logic for demo
     const cumulativeData = currentData.reduce((acc: any[], curr, i) => {
         const prev = i > 0 ? acc[i - 1].amount : 0;

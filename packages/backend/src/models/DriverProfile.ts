@@ -10,6 +10,15 @@ export interface IDriverProfile extends Document {
     rating: number;
     totalRatings: number; // To calculate average
     isOnline: boolean;
+    alternatePhone?: string;
+    address?: {
+        street: string;
+        city: string;
+        state: string;
+        pincode: string;
+        country: string;
+    };
+    membershipType: 'standard' | 'gold' | 'premium';
     documents: mongoose.Types.ObjectId[]; // Ref to Document collection
     bankDetails?: {
         bankName: string;
@@ -22,6 +31,12 @@ export interface IDriverProfile extends Document {
         name: string;
         phone: string;
         relationship: string;
+    };
+    statistics?: {
+        acceptanceRate: number;
+        completionRate: number;
+        cancellationRate: number;
+        onlineHours: number;
     };
     currentLocation?: {
         type: 'Point';
@@ -37,6 +52,7 @@ export interface IDriverProfile extends Document {
         theme: 'light' | 'dark' | 'system';
     };
 }
+
 
 const DriverProfileSchema = new Schema<IDriverProfile>({
     userId: {
@@ -72,6 +88,19 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
         default: false,
         index: true
     },
+    alternatePhone: { type: String },
+    address: {
+        street: { type: String, default: '' },
+        city: { type: String, default: 'Hyderabad' },
+        state: { type: String, default: 'Telangana' },
+        pincode: { type: String, default: '' },
+        country: { type: String, default: 'India' }
+    },
+    membershipType: {
+        type: String,
+        enum: ['standard', 'gold', 'premium'],
+        default: 'standard'
+    },
     documents: [{
         type: Schema.Types.ObjectId,
         ref: 'Document'
@@ -88,7 +117,14 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
         phone: { type: String },
         relationship: { type: String }
     },
+    statistics: {
+        acceptanceRate: { type: Number, default: 100 },
+        completionRate: { type: Number, default: 100 },
+        cancellationRate: { type: Number, default: 0 },
+        onlineHours: { type: Number, default: 0 }
+    },
     currentLocation: {
+
         type: {
             type: String,
             enum: ['Point'],

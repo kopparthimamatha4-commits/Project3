@@ -104,13 +104,22 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             name: driverProfile.name,
             email: user.email,
             phone: user.phone,
+            alternatePhone: (driverProfile as any).alternatePhone || '',
             profileImage: driverProfile.profileImage,
+            address: (driverProfile as any).address || {
+                street: '',
+                city: 'Hyderabad',
+                state: 'Telangana',
+                pincode: '',
+                country: 'India'
+            },
             rating: driverProfile.rating || 5.0,
             totalRatings: driverProfile.totalRatings || 0,
             totalTrips,
             licenseNumber: '',
             experience: driverProfile.experienceYears?.toString() || '',
             transmissionExpertise: driverProfile.transmissionExpertise || 'both',
+            membershipType: (driverProfile as any).membershipType || 'standard',
             currentLocation: driverProfile.currentLocation?.coordinates
                 ? { lat: driverProfile.currentLocation.coordinates[1], lng: driverProfile.currentLocation.coordinates[0] }
                 : { lat: 17.4435, lng: 78.3772 },
@@ -120,7 +129,14 @@ export const getDriverProfile = async (req: Request, res: Response) => {
             earnings: {
                 today: earningsToday[0]?.total || 0,
                 week: earningsWeek[0]?.total || 0,
-                month: earningsMonth[0]?.total || 0
+                month: earningsMonth[0]?.total || 0,
+                total: user.walletBalance || 0
+            },
+            statistics: (driverProfile as any).statistics || {
+                acceptanceRate: 98,
+                completionRate: 95,
+                cancellationRate: 2,
+                onlineHours: 42
             },
             verification: {
                 isVerified: user.isVerified || false,
@@ -128,10 +144,18 @@ export const getDriverProfile = async (req: Request, res: Response) => {
                 onboardingStatus: (driverProfile as any).onboardingStatus || 'pending',
                 profileComplete: (driverProfile as any).onboardingStatus === 'verified' ? 100 : 80
             },
-            city: 'Hyderabad',
-            documents: driverProfile.documents || [],
+            city: (driverProfile as any).address?.city || 'Hyderabad',
+            documents: {
+                drivingLicense: {
+                    status: (driverProfile.documents as any[])?.find(d => d.type === 'DL')?.status || 'pending',
+                    expiryDate: (driverProfile.documents as any[])?.find(d => d.type === 'DL')?.expiryDate || ''
+                },
+                pcc: {
+                    status: (driverProfile.documents as any[])?.find(d => d.type === 'PCC')?.status || 'pending',
+                    expiryDate: (driverProfile.documents as any[])?.find(d => d.type === 'PCC')?.expiryDate || ''
+                }
+            },
             joinedDate: driverProfile.joinedAt,
-            membershipType: 'standard',
             bankDetails: driverProfile.bankDetails || {
                 accountHolderName: driverProfile.name,
                 accountNumber: '',
@@ -145,6 +169,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
                 relationship: ''
             }
         };
+
 
         res.json({ success: true, data: response });
     } catch (error) {
@@ -208,6 +233,40 @@ export const getDriverStatus = async (req: Request, res: Response) => {
         res.json({ success: true, data: { isOnline: profile?.isOnline || false } });
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch driver status' });
+    }
+};
+
+// Update Driver Location
+export const updateDriverLocation = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        const { lat, lng, heading } = req.body;
+
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const profile = await DriverProfile.findOneAndUpdate(
+            { userId },
+            {
+                $set: {
+                    'location.lat': lat,
+                    'location.lng': lng,
+                    'location.heading': heading,
+                    'location.lastUpdate': new Date()
+                }
+            },
+            { new: true }
+        );
+
+        if (!profile) return res.status(404).json({ error: 'Driver profile not found' });
+
+        // Emit socket event for real-time tracking (optional if handled separately)
+        // const io = req.app.get('io');
+        // if (io) io.emit('DRIVER_LOCATION_UPDATE', { driverId: profile._id, location: { lat, lng, heading } });
+
+        res.json({ success: true, data: profile.location });
+    } catch (error) {
+        console.error('Update Location Error:', error);
+        res.status(500).json({ error: 'Failed to update location' });
     }
 };
 
@@ -276,19 +335,82 @@ export const uploadDriverDocument = async (req: Request, res: Response) => {
     }
 };
 
-// Also map updateDriverProfile if needed
+// Update Driver Profile (Detailed)
 export const updateDriverProfile = async (req: Request, res: Response) => {
     try {
         const userId = getUserId(req);
         if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-        // Update DriverProfile
         const updates = req.body;
-        // Exclude sensitive fields manually if needed
-        await DriverProfile.findOneAndUpdate({ userId }, updates);
+        const profile = await DriverProfile.findOne({ userId });
 
-        res.json({ success: true, message: 'Profile updated' });
+        if (!profile) return res.status(404).json({ error: 'Profile not found' });
+
+        // Handle specific nested updates if they exist in the request
+        if (updates.address) profile.address = { ...profile.address as any, ...updates.address };
+        if (updates.bankDetails) profile.bankDetails = { ...profile.bankDetails as any, ...updates.bankDetails };
+        if (updates.emergencyContact) profile.emergencyContact = { ...profile.emergencyContact as any, ...updates.emergencyContact };
+        if (updates.membershipType) profile.membershipType = updates.membershipType;
+        if (updates.preferences) profile.preferences = { ...profile.preferences as any, ...updates.preferences };
+
+        // Handle top-level fields
+        if (updates.name) profile.name = updates.name;
+        if (updates.profileImage) profile.profileImage = updates.profileImage;
+        if (updates.experienceYears !== undefined) profile.experienceYears = updates.experienceYears;
+
+        await profile.save();
+
+        // Sync with User model if needed
+        if (updates.name || updates.email || updates.phone) {
+            await User.findByIdAndUpdate(userId, {
+                $set: {
+                    ...(updates.name && { name: updates.name }),
+                    ...(updates.email && { email: updates.email }),
+                    ...(updates.phone && { phone: updates.phone })
+                }
+            });
+        }
+
+        res.json({ success: true, message: 'Profile updated successfully', data: profile });
     } catch (error) {
-        res.status(500).json({ error: 'Failed' });
+        console.error("Update Profile Error:", error);
+        res.status(500).json({ error: 'Failed to update profile' });
     }
 };
+
+// Get Driver Performance Stats (Charts)
+export const getDriverPerformance = async (req: Request, res: Response) => {
+    try {
+        const userId = getUserId(req);
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const { period = 'week' } = req.query;
+
+        // In a real app, this would query the Earning model with aggregation
+        // Mocking a structured response that mirrors the DB structure
+        const earningsData = [
+            { time: '6am', amount: 0 }, { time: '9am', amount: 150 }, { time: '12pm', amount: 450 },
+            { time: '3pm', amount: 300 }, { time: '6pm', amount: 600 }, { time: '9pm', amount: 200 }
+        ];
+
+        const tripsData = [
+            { day: 'M', trips: 12 }, { day: 'T', trips: 18 }, { day: 'W', trips: 10 },
+            { day: 'T', trips: 15 }, { day: 'F', trips: 22 }, { day: 'S', trips: 28 }, { day: 'S', trips: 14 }
+        ];
+
+        res.json({
+            success: true,
+            earnings: earningsData,
+            trips: tripsData,
+            stats: {
+                acceptanceRate: 98,
+                completionRate: 95,
+                rating: 4.8
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch performance data' });
+    }
+};
+
+

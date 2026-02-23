@@ -59,16 +59,17 @@ export default function DriverDashboard() {
     const [socket, setSocket] = useState<any>(null);
     const [currentDriver, setCurrentDriver] = useState<any>(null);
     const [profileLoading, setProfileLoading] = useState(true);
+    const [performance, setPerformance] = useState<any>(null);
 
     // Role-based access is now handled by RoleGuard in DriverLayout.
     // Redundant manual check removed to prevent flickering.
 
     // Fetch Driver Profile & Status
     useEffect(() => {
-        if (!user) return; // Wait for user to be loaded
-        if (user.role !== 'driver') return; // Don't fetch if not a driver
+        // Access control is handled by RoleGuard in DriverLayout.
+        if (!user || user.role !== 'driver') return;
 
-        const fetchInitData = async () => {
+        const fetchData = async () => {
             try {
                 // Fetch Profile
                 // Use plural 'drivers' to hit the MongoDB controller
@@ -84,6 +85,12 @@ export default function DriverDashboard() {
                     if (isOnline) setStatus('online');
                     else setStatus('offline');
                 }
+
+                // Fetch Performance
+                const perfRes = await api.get('/drivers/performance');
+                if (perfRes.success) {
+                    setPerformance(perfRes.data); // Assuming perfRes.data contains the performance object
+                }
             } catch (error) {
                 console.error("Failed to fetch driver data", error);
             } finally {
@@ -91,7 +98,7 @@ export default function DriverDashboard() {
             }
         };
 
-        fetchInitData();
+        fetchData();
     }, [user]);
 
     // Safety timeout
@@ -617,14 +624,13 @@ export default function DriverDashboard() {
                 {/* --- BOTTOM: OVERVIEW SECTION --- */}
                 <div className="p-4 pt-0 bg-transparent">
                     <DriverOverviewSection
-                        earnings={{
-                            today: currentDriver?.earnings?.today || 0,
-                            week: currentDriver?.earnings?.week || 0
-                        }}
+                        earnings={currentDriver?.earnings || { today: 0, week: 0 }}
                         trips={currentDriver?.totalTrips || 0}
                         hours={currentDriver?.statistics?.onlineHours || 0}
-                        rating={currentDriver?.rating || 5.0}
-                        busyArea={currentDriver?.city || "Hitech City"}
+                        rating={currentDriver?.rating || 4.8}
+                        recentRides={currentDriver?.recentRides}
+                        busyArea={currentDriver?.busyArea || "Hitech City"}
+                        chartData={performance}
                     />
                 </div>
 

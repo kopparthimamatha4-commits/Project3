@@ -1,17 +1,12 @@
 // REFRESHED CONTROLLER
 import { Request, Response } from 'express';
 import { tripService } from '../services/tripService';
+import { DriverProfile, User } from '../models';
 import mongoose from 'mongoose';
 
-// --- Mock Drivers pool for simulation ---
-const MOCK_DRIVERS = [
-    { id: new mongoose.Types.ObjectId(), name: 'Rajesh Kumar', vehicle: 'Toyota Etios', plate: 'TS09 EA 4521', rating: 4.8, phone: '+919876543210', image: 'https://randomuser.me/api/portraits/men/32.jpg' },
-    { id: new mongoose.Types.ObjectId(), name: 'Suresh Reddy', vehicle: 'Maruti Dzire', plate: 'TS07 UB 1234', rating: 4.6, phone: '+919876543211', image: 'https://randomuser.me/api/portraits/men/44.jpg' },
-    { id: new mongoose.Types.ObjectId(), name: 'Ahmed Khan', vehicle: 'Hyundai Xcent', plate: 'TS10 XY 9876', rating: 4.9, phone: '+919876543212', image: 'https://randomuser.me/api/portraits/men/55.jpg' },
-];
-
 export const getEstimate = (req: Request, res: Response) => {
-    // Mocking distance and ETA based on some random logic or fixed for now
+    // Basic estimation based on standard rates
+    // In production, this would use a mapping service (Google/OSS)
     res.json({
         distance: '5.2 km',
         duration: '14 mins'
@@ -34,26 +29,30 @@ export const getQuote = (req: Request, res: Response) => {
 
 export const createBooking = async (req: Request, res: Response) => {
     try {
-        const { pickup, dropoff, vehicleType, userId } = req.body;
+        const { pickup, dropoff, vehicleType } = req.body;
+        const userId = (req as any).user?.id;
+
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
         const newTrip = await tripService.requestRide({
             rider: new mongoose.Types.ObjectId(userId),
             pickup: {
                 name: pickup.name || pickup.address || 'Unknown',
-                address: pickup.name || pickup.address,
+                address: pickup.address || pickup.name,
                 lat: pickup.lat,
                 lng: pickup.lng
             },
             dropoff: {
                 name: dropoff.name || dropoff.address || 'Unknown',
-                address: dropoff.name || dropoff.address,
+                address: dropoff.address || dropoff.name,
                 lat: dropoff.lat,
                 lng: dropoff.lng
             },
             vehicleType: vehicleType,
-            fare: vehicleType === 'two_wheeler' ? 90 : 220,
-            distance: 5.5,
-            duration: 15,
-            paymentMethod: 'wallet'
+            fare: req.body.fare || 0, // Should be calculated or passed from quote
+            distance: req.body.distance || 5,
+            duration: req.body.duration || 15,
+            paymentMethod: req.body.paymentMethod || 'wallet'
         });
         res.json({ success: true, booking: { id: newTrip._id, ...newTrip.toJSON() } });
     } catch (error) {
@@ -68,17 +67,21 @@ export const getBookingStatus = async (req: Request, res: Response) => {
         let trip = await tripService.getTripById(id);
         if (!trip) return res.status(404).json({ message: 'Not found' });
 
+        // Auto-accept simulation if in development and no driver accepts
         if (trip.status === 'REQUESTED') {
-            const elapsed = Date.now() - new Date(trip.createdAt).getTime();
-            if (elapsed > 4000) {
-                const driverInfo = MOCK_DRIVERS[Math.floor(Math.random() * MOCK_DRIVERS.length)];
-                const updatedTrip = await tripService.updateTripStatus(id, 'DRIVER_ACCEPTED');
-                const response = { ...updatedTrip?.toJSON(), driver: driverInfo, status: 'DRIVER_ACCEPTED' };
-                return res.json(response);
+            const elapsed = Date.now() - new Date((trip as any).createdAt).getTime();
+            if (elapsed > 10000) { // 10 seconds timeout for simulation
+                const bestDriver = await DriverProfile.findOne({ isOnline: true }).populate('userId');
+                if (bestDriver) {
+                    const user = bestDriver.userId as any;
+                    await tripService.acceptRide(id, user._id.toString());
+                    trip = await tripService.getTripById(id);
+                }
             }
         }
         res.json(trip);
     } catch (error) {
+        console.error('getBookingStatus error:', error);
         res.status(500).json({ message: 'Error fetching status' });
     }
 };
@@ -111,3 +114,4 @@ export const completeBooking = async (req: Request, res: Response) => {
         res.status(500).json({ message: 'Error completing' });
     }
 };
+
