@@ -106,13 +106,15 @@ RideStateMachine.setSocket(io);
 // Setup trip sockets for real-time ride requests
 setupTripSockets(io);
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 4001;
 
 
 const startServer = async () => {
     await connectDB();
 
     server.listen(PORT, () => {
+        console.log(`🚀 D-Drive Backend starting...`);
+        console.log(`📌 Using Port: ${PORT}`);
         console.log(`🚀 D-Drive Backend running on port ${PORT}`);
         console.log(`📡 Socket.IO enabled for real-time updates`);
     });

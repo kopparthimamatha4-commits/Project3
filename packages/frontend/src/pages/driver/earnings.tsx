@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import {
     Wallet, TrendingUp, Calendar, CreditCard, ChevronRight,
@@ -109,6 +110,7 @@ const BreakdownItem = ({ label, value, color = 'text-slate-900 dark:text-white',
 );
 
 export default function DriverEarnings() {
+    const router = useRouter();
     const [dateRange, setDateRange] = useState('Today');
     const [showBreakdown, setShowBreakdown] = useState(false);
     const [selectedTrip, setSelectedTrip] = useState<any>(null);
@@ -423,7 +425,7 @@ export default function DriverEarnings() {
                                     <p className="font-bold text-lg">Complete 10 Trips</p>
                                     <p className="text-xs text-indigo-100">7/10 completed • Earn ₹300</p>
                                 </div>
-                                <div className="w-12 h-12 rounded-full border-4 border-white/20 flex items-center justify-center text-xs font-bold bg-white/10 backdrop-blur-sm">
+                                <div className="w-12 h-12 rounded-full border-4 border-white/20 flex items-center justify-center text-xs font-bold bg-white/10">
                                     70%
                                 </div>
                             </div>
@@ -441,7 +443,7 @@ export default function DriverEarnings() {
                             </div>
                             <div className="space-y-3">
                                 {currentData.trips.map((trip: any) => (
-                                    <div key={trip.id} onClick={() => setSelectedTrip(trip)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+                                    <div key={trip.id} onClick={() => router.push(`/driver/trips/${trip.id}`)} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 bg-opacity-50 dark:bg-opacity-50">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500">
                                                 <MapPin size={14} />
@@ -508,7 +510,6 @@ export default function DriverEarnings() {
                         right: 0,
                         bottom: 0,
                         backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                        backdropFilter: 'blur(4px)',
                         zIndex: 9999,
                         display: 'flex',
                         alignItems: 'center',
@@ -836,7 +837,7 @@ export default function DriverEarnings() {
 
             {/* Earnings Breakdown Modal */}
             {showBreakdown && (
-                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 animate-in fade-in">
                     <div className="bg-white dark:bg-slate-900 w-full max-w-md sm:rounded-2xl rounded-t-2xl p-6 shadow-2xl animate-in slide-in-from-bottom border border-slate-200 dark:border-slate-800">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-bold">Earnings Breakdown</h3>
@@ -865,7 +866,7 @@ export default function DriverEarnings() {
 
             {/* Trip Details Modal (Simple) */}
             {selectedTrip && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in">
                     <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800 animate-in zoom-in-95 transition-all">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="font-bold text-slate-900 dark:text-white">Trip Details</h3>

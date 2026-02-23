@@ -47,7 +47,13 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/rider', riderRoutes);
 app.use('/api/driver', driverRoutes);
-app.use('/api/drivers', driverRoutes); // Alias for pluralized requests from frontend
+app.use('/api/drivers', driverRoutes);
+
+// JSON Data Routes (Mock/Development)
+app.use('/api/driver-profile', driverProfileRoutes);
+app.use('/api/driver-documents', driverDocumentsRoutes);
+app.use('/api/notifications-data', notificationsRoutes);
+
 app.use('/api/maps', mapRoutes);
 app.use('/api/locations', locationRoutes);
 app.use('/api/admin', adminRoutes);

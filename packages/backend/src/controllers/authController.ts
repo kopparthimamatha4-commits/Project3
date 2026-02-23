@@ -116,28 +116,28 @@ export const verifyOTP = async (req: Request, res: Response) => {
             }
         }
 
-        // Generate Token
-        const token = authService.generateToken(user._id.toString(), user.role);
-
         // Get profile data
-        let profileData = null;
+        let profileData: any = null;
         if (user.role === 'rider') {
             profileData = await RiderProfile.findOne({ userId: user._id });
         } else if (user.role === 'driver') {
             profileData = await DriverProfile.findOne({ userId: user._id });
         }
 
+        // Generate Token
+        const token = authService.generateToken((user as any)._id.toString(), (user as any).role, (profileData as any)?.name || (user as any).name, (user as any).email);
+
         res.status(200).json({
             success: true,
             token,
             user: {
-                id: user._id,
-                phone: user.phone,
-                email: user.email,
-                role: user.role,
-                isVerified: user.isVerified,
-                status: user.status,
-                name: profileData?.name
+                id: (user as any)._id,
+                phone: (user as any).phone,
+                email: (user as any).email,
+                role: (user as any).role,
+                isVerified: (user as any).isVerified,
+                status: (user as any).status,
+                name: (profileData as any)?.name
             },
             profile: profileData,
             isNewUser: !user.createdAt || (Date.now() - new Date(user.createdAt).getTime() < 60000), // Created in last minute
@@ -229,28 +229,28 @@ export const login = async (req: Request, res: Response) => {
             }
         }
 
-        // Generate Token
-        const token = authService.generateToken(user._id.toString(), user.role);
-
         // Get profile data
-        let profileData = null;
+        let profileData: any = null;
         if (user.role === 'rider') {
             profileData = await RiderProfile.findOne({ userId: user._id });
         } else if (user.role === 'driver') {
             profileData = await DriverProfile.findOne({ userId: user._id });
         }
 
+        // Generate Token
+        const token = authService.generateToken((user as any)._id.toString(), (user as any).role, (profileData as any)?.name || (user as any).name, (user as any).email);
+
         res.status(200).json({
             success: true,
             token,
             user: {
-                id: user._id,
-                phone: user.phone,
-                email: user.email,
-                role: user.role,
-                isVerified: user.isVerified,
-                status: user.status,
-                name: profileData?.name
+                id: (user as any)._id,
+                phone: (user as any).phone,
+                email: (user as any).email,
+                role: (user as any).role,
+                isVerified: (user as any).isVerified,
+                status: (user as any).status,
+                name: (profileData as any)?.name
             },
             profile: profileData,
             message: 'Login successful'
@@ -322,7 +322,7 @@ export const register = async (req: Request, res: Response) => {
         }
 
         // Generate Token
-        const token = authService.generateToken(newUser._id.toString(), role);
+        const token = authService.generateToken(newUser._id.toString(), role, fullName, email);
 
         res.status(201).json({
             success: true,

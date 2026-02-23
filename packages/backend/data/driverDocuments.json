@@ -1,89 +1,124 @@
 {
-    "driverId": "DRV-001",
-    "verificationStatus": "incomplete",
-    "lastUpdated": "2025-12-19T12:00:00Z",
-    "driverType": "Four-Wheeler",
-    "documents": {
-        "aadhaar": {
-            "name": "Aadhaar Card",
-            "required": true,
-            "front": {
-                "uploaded": true,
-                "fileName": "aadhaar_front.jpg",
-                "uploadedAt": "2025-12-15T10:30:00Z",
-                "status": "verified",
-                "rejectionReason": null
-            },
-            "back": {
-                "uploaded": true,
-                "fileName": "aadhaar_back.jpg",
-                "uploadedAt": "2025-12-15T10:30:00Z",
-                "status": "verified",
-                "rejectionReason": null
-            },
-            "overallStatus": "verified"
+    "driverDocs": {
+        "ac4d8488-3f67-4929-b5a0-0f6f4628ad83": {
+            "driverId": "DRV-001",
+            "verificationStatus": "incomplete",
+            "lastUpdated": "2025-12-19T12:00:00Z",
+            "driverType": "Four-Wheeler",
+            "documents": {
+                "aadhaar": {
+                    "name": "Aadhaar Card",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "aadhaar_front.jpg",
+                        "status": "verified"
+                    },
+                    "overallStatus": "verified"
+                },
+                "pan": {
+                    "name": "PAN Card",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "pan_card.jpg",
+                        "status": "pending"
+                    },
+                    "overallStatus": "pending"
+                },
+                "drivingLicense": {
+                    "name": "Driving License",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "license_front.jpg",
+                        "status": "verified"
+                    },
+                    "expiryDate": "2028-08-24",
+                    "licenseNumber": "TN1234567890",
+                    "overallStatus": "verified"
+                }
+            }
         },
-        "pan": {
-            "name": "PAN Card",
-            "required": true,
-            "front": {
-                "uploaded": true,
-                "fileName": "pan_card.jpg",
-                "uploadedAt": "2025-12-16T14:20:00Z",
-                "status": "pending",
-                "rejectionReason": null
-            },
-            "overallStatus": "pending"
+        "6996a4116a656b75d0486da7": {
+            "driverId": "6996a4116a656b75d0486da7",
+            "verificationStatus": "verified",
+            "lastUpdated": "2024-01-20T12:00:00Z",
+            "driverType": "Four-Wheeler",
+            "documents": {
+                "aadhaar": {
+                    "name": "Aadhaar Card",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "/uploads/drivers/amit/kyc/aadhaar_front.jpg",
+                        "status": "verified"
+                    },
+                    "overallStatus": "verified"
+                },
+                "pan": {
+                    "name": "PAN Card",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "/uploads/drivers/amit/kyc/pan_card.jpg",
+                        "status": "verified"
+                    },
+                    "overallStatus": "verified"
+                },
+                "drivingLicense": {
+                    "name": "Driving License",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "/uploads/drivers/amit/license/license.jpg",
+                        "status": "verified"
+                    },
+                    "expiryDate": "2032-01-15",
+                    "licenseNumber": "TS08 20220001234",
+                    "overallStatus": "verified"
+                }
+            }
         },
-        "drivingLicense": {
-            "name": "Driving License",
-            "required": true,
-            "front": {
-                "uploaded": true,
-                "fileName": "license_front.jpg",
-                "uploadedAt": "2025-12-14T09:15:00Z",
-                "status": "verified",
-                "rejectionReason": null
-            },
-            "back": {
-                "uploaded": true,
-                "fileName": "license_back.jpg",
-                "uploadedAt": "2025-12-14T09:15:00Z",
-                "status": "verified",
-                "rejectionReason": null
-            },
-            "expiryDate": "2028-08-24",
-            "licenseNumber": "TN1234567890",
-            "vehicleClass": "LMV",
-            "authorizedVehicles": "Four-Wheeler (Car, SUV, Sedan)",
-            "overallStatus": "verified"
+        "6996a4116a656b75d0486da5": {
+            "driverId": "6996a4116a656b75d0486da5",
+            "verificationStatus": "verified",
+            "lastUpdated": "2024-02-15T12:00:00Z",
+            "driverType": "Four-Wheeler",
+            "documents": {
+                "aadhaar": {
+                    "name": "Aadhaar Card",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "/uploads/drivers/vikram/kyc/aadhaar_front.jpg",
+                        "status": "verified"
+                    },
+                    "overallStatus": "verified"
+                },
+                "pan": {
+                    "name": "PAN Card",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "/uploads/drivers/vikram/kyc/pan_card.jpg",
+                        "status": "verified"
+                    },
+                    "overallStatus": "verified"
+                },
+                "drivingLicense": {
+                    "name": "Driving License",
+                    "required": true,
+                    "front": {
+                        "uploaded": true,
+                        "fileName": "/uploads/drivers/vikram/license/license.jpg",
+                        "status": "verified"
+                    },
+                    "expiryDate": "2033-02-10",
+                    "licenseNumber": "TS10 20230005678",
+                    "overallStatus": "verified"
+                }
+            }
         }
-    },
-    "verificationChecklist": {
-        "aadhaarVerified": true,
-        "panVerified": false,
-        "licenseVerified": true,
-        "allDocumentsVerified": false
-    },
-    "canAcceptRides": false,
-    "pendingDocuments": [
-        "PAN Card"
-    ],
-    "expiringDocuments": [],
-    "uploadInstructions": {
-        "acceptedFormats": [
-            "JPG",
-            "JPEG",
-            "PNG",
-            "PDF"
-        ],
-        "maxFileSize": "5MB",
-        "imageQuality": "Clear and readable",
-        "requirements": [
-            "All corners of the document must be visible",
-            "Text should be clearly readable",
-            "No glare or shadows",
-            "Original documents only (no photocopies)"
-        ]
     }
 }

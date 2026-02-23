@@ -525,7 +525,7 @@ export const DriverOverviewSection: React.FC<DriverOverviewSectionProps> = ({
                                         minimal={true}
                                     />
                                     <div className="absolute top-2 right-2 flex flex-col items-end gap-1 z-[400] pointer-events-none">
-                                        <span className="bg-white/90 dark:bg-black/80 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-medium text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-700">
+                                        <span className="bg-white/90 dark:bg-black/80 px-1.5 py-0.5 rounded text-[8px] font-medium text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-700">
                                             {selectedRide.pickup?.name} → {selectedRide.dropoff?.name}
                                         </span>
                                     </div>

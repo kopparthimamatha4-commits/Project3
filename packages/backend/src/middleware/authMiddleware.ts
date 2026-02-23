@@ -18,6 +18,7 @@ export const protect = (req: AuthRequest, res: Response, next: NextFunction) => 
     }
 
     try {
+        // console.log(`[Auth] Verifying token...`);
         const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallbacksecret');
         req.user = decoded;
         next();

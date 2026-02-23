@@ -414,7 +414,7 @@ export const DriverActiveTrip = ({
 
             {/* ☎️ Call Overlay */}
             {overlay === 'call' && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center p-6 bg-white/80 dark:bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
+                <div className="absolute inset-0 z-50 flex items-center justify-center p-6 bg-white/80 dark:bg-slate-950/80 animate-in fade-in">
                     <div className="w-full bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-6 flex flex-col items-center">
                         <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 flex items-center justify-center mb-4">
                             <FaPhone size={20} />
@@ -463,7 +463,7 @@ export const DriverActiveTrip = ({
 
             {/* 🔢 OTP Overlay */}
             {overlay === 'otp' && (
-                <div className="absolute inset-0 z-50 flex flex-col justify-end bg-black/20 backdrop-blur-sm animate-in fade-in">
+                <div className="absolute inset-0 z-50 flex flex-col justify-end bg-black/20 animate-in fade-in">
                     <div className="bg-white dark:bg-slate-900 rounded-t-2xl p-6 animate-in slide-in-from-bottom">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Enter Start OTP</h3>
