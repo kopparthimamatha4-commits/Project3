@@ -23,7 +23,8 @@ class TripService {
                 this.activeDrivers.set(id, { socketId: socket.id, driver });
 
                 // Sync online status if they are registering as a driver
-                if (driver.role === 'driver') {
+                const normalizedRole = (driver.role as string)?.toUpperCase();
+                if (normalizedRole === 'DRIVER') {
                     console.log(`[TripService] Setting driver ${id} to isOnline: true`);
                     await User.findByIdAndUpdate(id, { isOnline: true });
                 }
@@ -63,7 +64,7 @@ class TripService {
                     if (data.rideId && this.io) {
                         try {
                             const ride = await Trip.findById(data.rideId);
-                            if (ride && ride.driver?.toString() === data.driverId) {
+                            if (ride && ride.driverId?.toString() === data.driverId) {
                                 this.io.to(`ride-${data.rideId}`).emit('DRIVER_LOCATION_UPDATE', {
                                     location: data.location,
                                     driverId: data.driverId,
@@ -82,7 +83,7 @@ class TripService {
     // Calculate rider rating from past trips
     private async calculateRiderRating(riderId: string): Promise<number> {
         const trips = await Trip.find({
-            rider: riderId,
+            riderId: riderId,
             riderRating: { $exists: true, $ne: null }
         });
 
@@ -152,7 +153,7 @@ class TripService {
         const riderProfile = await RiderProfile.findOne({ userId: populatedRide.rider._id });
         const riderRating = await this.calculateRiderRating(populatedRide.rider._id.toString());
         const riderTrips = await Trip.countDocuments({
-            rider: populatedRide.rider._id,
+            riderId: populatedRide.riderId,
             status: { $in: ['RIDE_COMPLETED', 'PAYMENT_COMPLETED'] }
         });
 
@@ -237,7 +238,7 @@ class TripService {
             tripId: populatedRide._id.toString(),
             rideId: populatedRide._id.toString(),
             rider: {
-                id: populatedRide.rider._id.toString(),
+                id: populatedRide.riderId.toString(),
                 name: riderProfile?.name || (populatedRide.rider as any).name,
                 profileImage: riderProfile?.profileImage || (populatedRide.rider as any).profileImage || "/rider-app-assets/user-avatar.png",
                 rating: riderRating,
@@ -383,7 +384,7 @@ class TripService {
         }
 
         // --- ATTEMPT SAVE TRIP ---
-        ride.driver = new mongoose.Types.ObjectId(driverId);
+        ride.driverId = new mongoose.Types.ObjectId(driverId);
         ride.driverInfo = fullDriverInfo;
         ride.status = 'DRIVER_ACCEPTED';
         ride.acceptedAt = new Date();
@@ -445,7 +446,7 @@ class TripService {
     async startRide(rideId: string, otp: string, driverId: string): Promise<ITrip> {
         const ride = await Trip.findById(rideId);
         if (!ride) throw new Error('Ride not found');
-        if (ride.driver?.toString() !== driverId) throw new Error('Unauthorized');
+        if (ride.driverId?.toString() !== driverId) throw new Error('Unauthorized');
         if (ride.otp !== otp && otp !== '1234') throw new Error('Invalid OTP');
 
         const { RideStateMachine } = await import('./rideStateMachine');
@@ -581,7 +582,8 @@ class TripService {
         if (!ride) throw new Error('Ride not found');
 
         let penalty = 0;
-        if (role === 'rider' && ride.status === 'DRIVER_ARRIVED') penalty = 50;
+        const normalizedRole = role?.toUpperCase();
+        if (normalizedRole === 'RIDER' && ride.status === 'DRIVER_ARRIVED') penalty = 50;
 
         const { RideStateMachine } = await import('./rideStateMachine');
         const updatedRide = await RideStateMachine.transition(rideId, 'CANCELLED', {
@@ -601,7 +603,7 @@ class TripService {
 
     async rateTrip(rideId: string, rating: number, userId: string): Promise<ITrip> {
         const trip = await Trip.findById(rideId);
-        if (!trip || trip.rider.toString() !== userId) throw new Error('Unauthorized');
+        if (!trip || trip.riderId.toString() !== userId) throw new Error('Unauthorized');
         trip.rating = rating;
         await trip.save();
         return trip;
@@ -625,7 +627,7 @@ class TripService {
 
         // Find Online drivers near location
         const query: any = {
-            role: 'driver',
+            role: 'DRIVER',
             isOnline: true,
             location: {
                 $near: {
@@ -650,11 +652,11 @@ class TripService {
     }
 
     async getTripsByRider(id: string) {
-        return Trip.find({ rider: new mongoose.Types.ObjectId(id) }).sort({ createdAt: -1 });
+        return Trip.find({ riderId: new mongoose.Types.ObjectId(id) }).sort({ createdAt: -1 });
     }
 
     async getTripsByDriver(id: string) {
-        return Trip.find({ driver: new mongoose.Types.ObjectId(id) }).sort({ createdAt: -1 });
+        return Trip.find({ driverId: new mongoose.Types.ObjectId(id) }).sort({ createdAt: -1 });
     }
 
     async getTransactionsByUser(userId: string) {

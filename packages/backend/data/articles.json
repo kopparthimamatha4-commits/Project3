@@ -1,0 +1,29 @@
+[
+    {
+        "id": "1",
+        "title": "Safety First: Our Commitment to Secure Rides",
+        "excerpt": "Learn about the new safety features we've implemented to ensure every journey is secure.",
+        "content": "<h1>Safety First</h1><p>At D-Drive, your safety is our top priority. We have introduced several new features...</p><h2>Real-time Tracking</h2><p>Share your ride details with loved ones...</p><h2>Emergency Assistance</h2><p>In-app SOS button connects you directly to local authorities...</p>",
+        "category": "Safety",
+        "image": "safety_article.jpg",
+        "date": "Oct 15, 2025"
+    },
+    {
+        "id": "2",
+        "title": "Maximizing Your Earnings as a Driver",
+        "excerpt": "Tips and tricks from top-rated drivers on how to get the most out of the platform.",
+        "content": "<h1>Maximizing Earnings</h1><p>Driving with D-Drive gives you flexibility. Here are some tips...</p><h2>Peak Hours</h2><p>Drive during rush hours to earn more...</p>",
+        "category": "Driver Tips",
+        "image": "driver_tips.jpg",
+        "date": "Oct 10, 2025"
+    },
+    {
+        "id": "3",
+        "title": "New City Expansion: Hello Hyderabad!",
+        "excerpt": "We are excited to announce our launch in the City of Pearls.",
+        "content": "<h1>Hello Hyderabad!</h1><p>We are thrilled to bring D-Drive to Hyderabad. Explore the city with us...</p>",
+        "category": "News",
+        "image": "hyderabad_launch.jpg",
+        "date": "Sep 28, 2025"
+    }
+]

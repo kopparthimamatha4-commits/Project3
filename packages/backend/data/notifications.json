@@ -1,0 +1,29 @@
+[
+    {
+        "id": "n_1",
+        "userId": "1",
+        "title": "Ride Completed",
+        "message": "Your ride to Jubilee Hills has been completed. total fare: ₹250",
+        "type": "info",
+        "read": false,
+        "date": "2025-10-14T10:50:00Z"
+    },
+    {
+        "id": "n_2",
+        "userId": "1",
+        "title": "50% Off Promo!",
+        "message": "Use code SAVE50 for your next ride. Valid till Sunday.",
+        "type": "promo",
+        "read": true,
+        "date": "2025-10-13T09:00:00Z"
+    },
+    {
+        "id": "n_3",
+        "userId": "1",
+        "title": "Welcome to Gold Membership",
+        "message": "You have been upgraded to Gold Member status for consistent 5-star ratings!",
+        "type": "success",
+        "read": true,
+        "date": "2025-10-12T12:00:00Z"
+    }
+]

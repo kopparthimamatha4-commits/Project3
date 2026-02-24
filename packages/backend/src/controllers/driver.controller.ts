@@ -8,6 +8,7 @@ import Earning from '../models/Earning';
 import Document from '../models/Document';
 import mongoose from 'mongoose';
 import { uploadDocument } from '../utils/cloudinaryUtils';
+import Booking from '../models/Booking';
 
 // Helper to get User ID
 const getUserId = (req: Request): string | null => {
@@ -71,7 +72,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
         }
 
         // Calculate stats
-        const totalTrips = await Trip.countDocuments({ driver: userId, status: 'COMPLETED' });
+        const totalTrips = await Trip.countDocuments({ driverId: userId, status: 'COMPLETED' });
 
         // Calculate earnings (Today, Week, Month)
         const today = new Date();
@@ -197,7 +198,7 @@ export const getDriverProfile = async (req: Request, res: Response) => {
     }
 };
 
-import Booking from '../models/Booking';
+
 
 export const getTripHistory = async (req: Request, res: Response) => {
     try {
@@ -473,15 +474,17 @@ export const getDriverPerformance = async (req: Request, res: Response) => {
 
         res.json({
             success: true,
-            earnings: earningsData,
-            trips: tripsData.length > 0 ? tripsData : [
-                { day: 'M', trips: 0 }, { day: 'T', trips: 0 }, { day: 'W', trips: 0 },
-                { day: 'T', trips: 0 }, { day: 'F', trips: 0 }, { day: 'S', trips: 0 }, { day: 'S', trips: 0 }
-            ],
-            stats: {
-                acceptanceRate: stats.acceptanceRate,
-                completionRate: stats.completionRate,
-                rating: profile?.rating || 5.0
+            data: {
+                earnings: earningsData,
+                trips: tripsData.length > 0 ? tripsData : [
+                    { day: 'M', trips: 0 }, { day: 'T', trips: 0 }, { day: 'W', trips: 0 },
+                    { day: 'T', trips: 0 }, { day: 'F', trips: 0 }, { day: 'S', trips: 0 }, { day: 'S', trips: 0 }
+                ],
+                stats: {
+                    acceptanceRate: stats.acceptanceRate,
+                    completionRate: stats.completionRate,
+                    rating: profile?.rating || 5.0
+                }
             }
         });
     } catch (error) {

@@ -1,0 +1,342 @@
+[
+  {
+    "userId": "1",
+    "balance": 2450.5,
+    "currency": "INR",
+    "transactions": [
+      {
+        "id": "TXN-2024-001",
+        "type": "debit",
+        "category": "ride",
+        "amount": 285,
+        "title": "Trip Payment",
+        "description": "Hitech City to Jubilee Hills",
+        "tripId": "TRP-2024-001",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-12T14:30:00Z"
+      },
+      {
+        "id": "TXN-2024-002",
+        "type": "credit",
+        "category": "topup",
+        "amount": 1000,
+        "title": "Wallet Top-up",
+        "description": "Added via UPI",
+        "paymentMethod": "UPI",
+        "status": "completed",
+        "timestamp": "2024-12-12T10:00:00Z"
+      },
+      {
+        "id": "TXN-2024-003",
+        "type": "debit",
+        "category": "ride",
+        "amount": 195,
+        "title": "Trip Payment",
+        "description": "Banjara Hills to KPHB Colony",
+        "tripId": "TRP-2024-002",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-11T09:15:00Z"
+      },
+      {
+        "id": "TXN-2024-004",
+        "type": "credit",
+        "category": "refund",
+        "amount": 150,
+        "title": "Refund",
+        "description": "Cancelled trip refund",
+        "tripId": "TRP-2024-004",
+        "status": "completed",
+        "timestamp": "2024-12-10T18:00:00Z"
+      },
+      {
+        "id": "TXN-2024-005",
+        "type": "debit",
+        "category": "ride",
+        "amount": 850,
+        "title": "Trip Payment",
+        "description": "Gachibowli to Airport",
+        "tripId": "TRP-2024-003",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-10T06:00:00Z"
+      },
+      {
+        "id": "TXN-2024-006",
+        "type": "credit",
+        "category": "topup",
+        "amount": 2000,
+        "title": "Wallet Top-up",
+        "description": "Added via Credit Card",
+        "paymentMethod": "Card",
+        "status": "completed",
+        "timestamp": "2024-12-09T15:30:00Z"
+      },
+      {
+        "id": "TXN-2024-007",
+        "type": "debit",
+        "category": "ride",
+        "amount": 120,
+        "title": "Trip Payment",
+        "description": "Ameerpet to Somajiguda",
+        "tripId": "TRP-2024-005",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-08T12:30:00Z"
+      },
+      {
+        "id": "TXN-2024-008",
+        "type": "credit",
+        "category": "cashback",
+        "amount": 50,
+        "title": "Cashback",
+        "description": "Referral bonus",
+        "status": "completed",
+        "timestamp": "2024-12-07T10:00:00Z"
+      },
+      {
+        "id": "TXN-2024-009",
+        "type": "debit",
+        "category": "ride",
+        "amount": 320,
+        "title": "Trip Payment",
+        "description": "Kondapur to Financial District",
+        "tripId": "TRP-2024-006",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-07T08:15:00Z"
+      },
+      {
+        "id": "TXN-2024-010",
+        "type": "debit",
+        "category": "ride",
+        "amount": 210,
+        "title": "Trip Payment",
+        "description": "Kukatpally to Miyapur",
+        "tripId": "TRP-2024-007",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-06T17:00:00Z"
+      },
+      {
+        "id": "TXN-2024-011",
+        "type": "credit",
+        "category": "topup",
+        "amount": 500,
+        "title": "Wallet Top-up",
+        "description": "Added via UPI",
+        "paymentMethod": "UPI",
+        "status": "completed",
+        "timestamp": "2024-12-05T14:00:00Z"
+      },
+      {
+        "id": "TXN-2024-012",
+        "type": "debit",
+        "category": "ride",
+        "amount": 95,
+        "title": "Trip Payment",
+        "description": "LB Nagar to Dilsukhnagar",
+        "tripId": "TRP-2024-008",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-05T10:45:00Z"
+      },
+      {
+        "id": "TXN-2024-013",
+        "type": "debit",
+        "category": "cancellation",
+        "amount": 25,
+        "title": "Cancellation Fee",
+        "description": "Late cancellation charge",
+        "tripId": "TRP-2024-004",
+        "status": "completed",
+        "timestamp": "2024-12-04T18:45:00Z"
+      },
+      {
+        "id": "TXN-2024-014",
+        "type": "debit",
+        "category": "ride",
+        "amount": 165,
+        "title": "Trip Payment",
+        "description": "Uppal to Tarnaka",
+        "tripId": "TRP-2024-009",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-04T15:20:00Z"
+      },
+      {
+        "id": "TXN-2024-015",
+        "type": "debit",
+        "category": "ride",
+        "amount": 75,
+        "title": "Trip Payment",
+        "description": "Mehdipatnam to Tolichowki",
+        "tripId": "TRP-2024-010",
+        "paymentMethod": "Wallet",
+        "status": "completed",
+        "timestamp": "2024-12-03T19:30:00Z"
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "PM-001",
+        "type": "upi",
+        "provider": "Google Pay",
+        "identifier": "user@oksbi",
+        "isDefault": true,
+        "isVerified": true,
+        "addedDate": "2024-01-15T10:00:00Z"
+      },
+      {
+        "id": "PM-002",
+        "type": "card",
+        "provider": "HDFC Bank",
+        "cardNumber": "****1234",
+        "cardType": "Credit Card",
+        "expiryDate": "12/2027",
+        "isDefault": false,
+        "isVerified": true,
+        "addedDate": "2024-02-20T14:30:00Z"
+      },
+      {
+        "id": "PM-003",
+        "type": "upi",
+        "provider": "PhonePe",
+        "identifier": "9876543210@ybl",
+        "isDefault": false,
+        "isVerified": true,
+        "addedDate": "2024-03-10T09:00:00Z"
+      },
+      {
+        "id": "PM-004",
+        "type": "card",
+        "provider": "SBI",
+        "cardNumber": "****5678",
+        "cardType": "Debit Card",
+        "expiryDate": "06/2026",
+        "isDefault": false,
+        "isVerified": true,
+        "addedDate": "2024-04-05T16:00:00Z"
+      }
+    ],
+    "statistics": {
+      "totalSpent": 3890.5,
+      "totalTopups": 3500,
+      "totalRefunds": 150,
+      "totalCashback": 50,
+      "monthlySpending": {
+        "December": 2340,
+        "November": 1550.5
+      }
+    }
+  },
+  {
+    "userId": "ac4d8488-3f67-4929-b5a0-0f6f4628ad83",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "1169713e-f86d-484e-83e4-6820cf4c54c2",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "ec3a5b67-ef3a-4f35-900f-084b3e690762",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "e77dd6d0-5054-4970-a6ed-9b88c610e95e",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "f71088f5-e4ff-4c21-8b29-1d937927145c",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "4fd9cd5c-be95-4eb9-a723-d6b90191deec",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "b155d96c-70af-4511-ad83-aaec12cc76a9",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "402100ab-959a-4c88-9254-f7076513cbc6",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "bd8a30de-d3a3-4836-8950-7664441f2f41",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "dfe486b1-4ca7-4cd9-9dda-9b9b756bf231",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "8473cec0-47fe-45da-bb66-517be1876521",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "fd0d2697-e988-4426-a351-4502d29d6d6f",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "6b5a3fff-8fb1-4a57-94b3-c60a33deea5b",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "42f01958-1371-4882-a909-e04d4e5f73c4",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "614f121b-b8e4-4d16-a70e-d118569951ea",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "8a4a66ec-15de-4abe-8788-642930eadb62",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "6a88aa5e-4588-4778-9454-12f6e444d3a0",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  },
+  {
+    "userId": "3128944b-a7f6-47b0-9251-5bd203527df1",
+    "balance": 0,
+    "cards": [],
+    "transactions": []
+  }
+]

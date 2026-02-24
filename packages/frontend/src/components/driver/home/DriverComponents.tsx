@@ -93,10 +93,9 @@ export const DriverIncomingRequest = ({ request, onAccept, onReject, currentLoca
         return "https://cdn-icons-png.flaticon.com/512/55/55283.png"; // Standard Sedan
     };
 
-    const riderName = request?.passenger?.name || "Rider";
-    const avatarUrl = request?.passenger?.image && !request.passenger.image.includes('user-avatar.png')
-        ? request.passenger.image
-        : `https://ui-avatars.com/api/?name=${encodeURIComponent(riderName)}&background=random&color=fff&size=128`;
+    const riderData = request?.rider || request?.passenger || {};
+    const riderName = riderData.name || "Rider";
+    const avatarUrl = riderData.profileImage || riderData.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(riderName)}&background=random&color=fff&size=128`;
 
     return (
         <div className="flex flex-col h-full bg-white dark:bg-slate-950 font-sans border-r border-slate-100 dark:border-slate-800 animate-in fade-in duration-500 overflow-hidden relative shadow-none">
@@ -300,18 +299,18 @@ export const DriverActiveTrip = ({
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-50 dark:border-slate-800/60">
                 <div className="flex items-center gap-3">
                     <img
-                        src={ride?.passenger?.image || "/rider-app-assets/user-avatar.png"}
+                        src={(ride?.rider || ride?.passenger)?.profileImage || (ride?.rider || ride?.passenger)?.image || "/rider-app-assets/user-avatar.png"}
                         className="w-10 h-10 rounded-full object-cover shadow-sm bg-slate-100"
                         alt="Rider"
                     />
                     <div>
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
-                            {ride?.passenger?.name || 'Rider'}
+                            {(ride?.rider || ride?.passenger)?.name || 'Rider'}
                         </h3>
                         <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
-                            <span className="flex items-center gap-1 font-medium"><FaStar className="text-amber-400 text-[10px]" /> {ride?.passenger?.rating || '5.0'}</span>
+                            <span className="flex items-center gap-1 font-medium"><FaStar className="text-amber-400 text-[10px]" /> {(ride?.rider || ride?.passenger)?.rating || '5.0'}</span>
                             <span className="text-slate-300">•</span>
-                            <span>{ride?.passenger?.tripsCount || 'New'} trips</span>
+                            <span>{(ride?.rider || ride?.passenger)?.totalTrips || (ride?.rider || ride?.passenger)?.tripsCount || 'New'} trips</span>
                         </div>
                     </div>
                 </div>
@@ -385,7 +384,7 @@ export const DriverActiveTrip = ({
                     {ride?.notes && (
                         <div className="col-span-2 pt-2 mt-2 border-t border-slate-200 dark:border-slate-700">
                             <span className="text-[9px] font-bold text-slate-400 block mb-1">Note from Rider</span>
-                            <span className="text-xs font-medium text-slate-600 dark:text-slate-400 italic">"{ride.notes}"</span>
+                            <span className="text-xs font-medium text-slate-600 dark:text-slate-400 italic">&quot;{ride.notes}&quot;</span>
                         </div>
                     )}
                 </div>
@@ -443,7 +442,7 @@ export const DriverActiveTrip = ({
                         {/* Messages would map here */}
                         <div className="flex justify-start mb-3">
                             <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl rounded-tl-none text-xs text-slate-600 dark:text-slate-300 max-w-[80%]">
-                                I'm waiting at the main gate.
+                                I&apos;m waiting at the main gate.
                             </div>
                         </div>
                     </div>
